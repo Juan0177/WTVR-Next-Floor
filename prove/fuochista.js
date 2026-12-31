@@ -1,6 +1,6 @@
 // Prove del Fuochista e delle braci, i danni nel tempo: node --test prove/fuochista.js
 const test = require('node:test'), assert = require('node:assert/strict');
-const { DATI, TESTI, traduci, creaRegole } = require('./carica')();
+const { DATI, TESTI, traduci, creaRegole } = require('./carica')(), { tolto } = require('./carica');
 const G = DATI.generali;
 G.critProbabilita = 0;                        // niente critici: i danni sono esatti
 const R = creaRegole(DATI);
@@ -20,7 +20,7 @@ function progressi(compagni = ['chierica', 'fuochista'], nodi = []) {
 const tocca = (s, chi) => { s.fase = 'azione'; s.attore = chi; };
 function scontro({ compagni, nodi, buff = [], potenziati = [], regione = 'cripta' } = {}) {
   let seme = 1, s;
-  do s = R.nuovaRun(seme++, progressi(compagni, nodi), false, regione); while (s.nemici.length < 2);
+  do s = R.nuovaRun(seme++, progressi(compagni, nodi), false, regione); while (s.nemici.length < 2 || s.nemici.some(n => DATI.nemici[n.tipo].difesa));   // i conti sono senza difese
   Object.assign(s, { buff, potenziati, punti: 3, intesa: 0, adatta: null });   // danni e cure fissi della Cripta, non della zona più alta finita
   for (const n of s.nemici) Object.assign(n, { pv: 50000, pvMax: 50000, attesa: 5000, lastre: 0 });
   R.unita(s, 'lei').copertura = 0;            // le sue frecce in risposta cambierebbero i conti
@@ -289,8 +289,7 @@ test('con ogni coppia: l\'Auto non sbaglia mosse e ogni colpo nemico toglie quan
       if (!azione?.bersagli.length) continue;
       const dopo = ev.slice(ev.indexOf(azione));
       for (const c of previste[azione.id].colpi) {
-        const danno = dopo.find(e => e.tipo === 'danno' && e.id === c.id);
-        assert.deepEqual([c.danno, c.assorbito], [danno.valore, danno.assorbito]);
+        assert.deepEqual([c.danno, c.assorbito], tolto(dopo, c.id, previste[azione.id]));
         colpi++; ardenti += braci[azione.id] > 1;
       }
     }

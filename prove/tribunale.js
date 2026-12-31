@@ -32,7 +32,7 @@ const cè = (ev, tipo) => ev.some(e => e.tipo === tipo);
 function prossimoRound(s) {
   const prima = R.round(s), eventi = [];
   for (let i = 0; i < 40 && R.round(s) === prima; i++) {
-    if (s.fase === 'azione') { eventi.push(...R.esegui(s, DATI.personaggi[s.attore].skill[0], R.vivi(s.nemici)[0].id)); continue; }
+    if (s.fase === 'azione') { eventi.push(...R.esegui(s, DATI.personaggi[s.attore].skill[0], R.bersagliValidi(s, DATI.personaggi[s.attore].skill[0])[0].id)); continue; }
     if (s.fase === 'parata') { eventi.push(...R.risolviParata(s, 'perfetta')); continue; }
     eventi.push(...R.avanza(s));
   }

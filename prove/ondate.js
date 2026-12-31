@@ -10,6 +10,12 @@ const progressi = (regione = 'fucina', cambia = () => {}) => {
   cambia(p);
   return p;
 };
+// L'attacco base di chi è di turno su un bersaglio valido. A carte coperte si gira finché non ce n'è una buona, e si usa quella
+function base(s) {
+  while (R.coperte(s)) R.giraCarta(s, R.cartaAutomatica(s));
+  const skill = s.carte?.mazzo?.scelta ?? DATI.personaggi[s.attore].skill[0];
+  assert.ok(R.esegui(s, skill, R.bersagliValidi(s, skill)[0].id), skill);
+}
 // Vince l'ondata in corso: un colpo per nemico
 function vinci(s) {
   for (let i = 0; i < 500 && !['bivio', 'sconfitta'].includes(s.fase); i++) {
@@ -17,7 +23,7 @@ function vinci(s) {
     for (const n of s.nemici) { n.pv = Math.min(n.pv, 1); n.lastre = n.scudo = 0; }
     if (s.fase === 'avanza') R.avanza(s);
     else if (s.fase === 'parata') R.risolviParata(s, 'fallita');
-    else R.esegui(s, DATI.personaggi[s.attore].skill[0], R.vivi(s.nemici)[0].id);
+    else base(s);
   }
   assert.equal(s.fase, 'bivio');
 }
@@ -25,7 +31,7 @@ function perdi(s) {
   for (const e of s.eroi) { e.pv = 1; e.scudo = 0; }
   for (let i = 0; i < 500 && s.fase !== 'sconfitta'; i++) {
     for (const n of s.nemici) n.pv = n.pvMax = 1e6;
-    if (s.fase === 'avanza') R.avanza(s); else R.esegui(s, DATI.personaggi[s.attore].skill[0], R.vivi(s.nemici)[0].id);
+    if (s.fase === 'avanza') R.avanza(s); else base(s);
   }
   assert.equal(s.fase, 'sconfitta');
 }
@@ -202,7 +208,7 @@ test('ogni miniboss si combatte in ogni regione, e la run si riprende a metà', 
         for (const e of s.eroi) if (!e.preso) e.pv = e.pvMax;   // chi infrange una legge perde parte della vita massima
         if (s.fase === 'parata') R.risolviParata(s, 'fallita');
         else if (s.fase === 'avanza') R.avanza(s);
-        else { R.previsioni?.(s); R.esegui(s, DATI.personaggi[s.attore].skill[0], R.vivi(s.nemici)[0].id); }
+        else { R.previsioni?.(s); base(s); }
         assert.ok(R.vivi(s.nemici).filter(n => !n.chi).length <= 1 + O.miniboss.compagni, 'chi evoca aspetta che ci sia posto');
         assert.equal(s.favore === 0 || !!DATI.regioni[regione].pubblico, true, 'il favore c\'è solo dove c\'è il pubblico');
       }

@@ -52,8 +52,8 @@ test('i nemici normali hanno più barre di vita: ce n\'è uno in quasi ogni grup
   }
   const { s } = nuova(3);
   s.schiera.prima = 'gilda';
-  s.schiera.gruppi = [3, Z.piani[0].mete[0].length + 3];   // Secchio e Rospo, poi Annegato e Anguilla
-  assert.deepEqual(R.mete(s).map(m => m.nemici.map(n => n.barre)), [[2, 2], [3, 2]]);
+  s.schiera.gruppi = [3, Z.piani[0].mete[0].length + 3];   // Secchio, Rospo e Sanguisuga, poi Annegato, Anguilla e Lanterna: chi cura ne ha una sola
+  assert.deepEqual(R.mete(s).map(m => m.nemici.map(n => n.barre)), [[2, 2, 1], [3, 2, 1]]);
   R.entraMeta(s); vinci(s); R.entraMeta(s);
   const [n] = s.nemici, intero = n.scudo;
   assert.equal(n.tipo, 'annegato'); assert.ok(intero > 0);
@@ -72,7 +72,7 @@ test('salvataggio: chi era già in campo nel Pozzo prima delle barre finisce lo 
   const testo = JSON.parse(R.scriviSalvataggio(p, {}, s));
   testo.versione = 48;
   const { run } = R.leggiSalvataggio(JSON.stringify(testo));
-  assert.deepEqual(run.nemici.map(n => [n.tipo, n.barra, n.pvMax]), s.nemici.map(n => [n.tipo, 2, n.pvMax]));
+  assert.deepEqual(run.nemici.map(n => [n.tipo, n.barra, n.pvMax]), s.nemici.map(n => [n.tipo, BARRE[n.tipo] ?? 1, n.pvMax]));
 });
 test('una moneta a round: punti, cure o energia, e il debito passa all\'altra squadra', () => {
   const { s } = nuova(2);
@@ -347,12 +347,12 @@ test('prima di entrare si vede chi perfora, contro la Custode barra per barra', 
 
 // --- Debuff: turni rallentati e bruciatura di chi attacca ---
 const DB = DATI.generali.debuff;
-test('nel Pozzo ci sono nemici che rallentano e nemici che bruciano, altrove nessuno', () => {
+test('nel Pozzo ci sono nemici che rallentano e nemici che bruciano, altrove solo il Mangiafuoco dell\'Arena', () => {
   const zona = new Set(R.pianiDi('pozzo').flatMap(p => (p.gruppi || []).flatMap(g => g.nemici)));
   for (const k of ['lento', 'scotta']) {
     const chi = Object.keys(DATI.nemici).filter(id => [DATI.nemici[id].schema, ...(DATI.nemici[id].atti || [])].flat().some(a => DATI.azioniNemici[a][k]));
     assert.ok(chi.length >= 2, k);
-    for (const id of chi) assert.ok(zona.has(id), id);
+    for (const id of chi) assert.ok(zona.has(id) || (id === 'mangiafuoco' && k === 'scotta'), id);
   }
 });
 test('rallentato: il turno si allontana subito, i seguenti sono più lunghi per quanti ne dice il numero, poi passa', () => {

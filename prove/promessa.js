@@ -130,7 +130,7 @@ test('in panchina non lo prende di mira nessuno, e non lo toccano né i colpi a 
     const x = copia(giu), g = x.nemici[0], [uno, due] = x.eroi;
     due.pv = 400;
     lancia(x, 'lui');
-    x.nemici.length = 1;
+    if (!DATI.azioniNemici[DATI.nemici[tipo].schema[i]].muore) x.nemici.length = 1;   // chi esplode cade, e da solo chiuderebbe lo scontro: lì ne resta un altro
     Object.assign(g, { tipo, turni: i });
     uno.pvMax = uno.pv = 1e7;
     const ev = agisce(x, g), a = ev.find(y => y.tipo === 'azioneNemico');

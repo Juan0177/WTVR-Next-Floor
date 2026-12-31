@@ -231,7 +231,7 @@ test('ogni piano si gioca fino in fondo con ogni squadra, e ogni colpo nemico to
 
 test('nemici, azioni, buff, nodi, pezzi unici e regione hanno i testi in tutte e due le lingue', () => {
   const tipi = new Set(DATI.regioni.osservatorio.piani.flatMap(x => (x.gruppi || []).flatMap(g => g.nemici)));
-  assert.equal(tipi.size, 7);
+  assert.equal(tipi.size, 9);
   for (const lingua of ['en', 'it']) {
     const T = TESTI[lingua];
     for (const id of tipi) {

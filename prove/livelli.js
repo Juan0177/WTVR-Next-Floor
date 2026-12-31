@@ -18,7 +18,7 @@ function vinci(s) {
   while (s.fase === 'avanza' || s.fase === 'azione') {
     for (const e of s.eroi) if (e.pv > 0) e.pv = e.pvMax;
     for (const n of R.vivi(s.nemici)) n.pv = 1;
-    eventi.push(...(s.fase === 'azione' ? R.esegui(s, DATI.personaggi[s.attore].skill[0], R.vivi(s.nemici)[0].id) : R.avanza(s)));
+    eventi.push(...(s.fase === 'azione' ? R.esegui(s, DATI.personaggi[s.attore].skill[0], R.bersagliValidi(s, DATI.personaggi[s.attore].skill[0])[0].id) : R.avanza(s)));
   }
   return eventi;
 }
@@ -256,7 +256,7 @@ test('esperienza: chi perde tiene quella dei nemici già sconfitti, e chi intant
   R.incassa(p, s);
   p.materiali.medaglie = L.costi[0];
   assert.ok(R.alzaEroe(p, 'lui'));
-  for (let i = 0; i < 500 && s.fase !== 'sconfitta'; i++) { for (const e of s.eroi) { e.pv = Math.min(e.pv, 1); e.scudo = 0; } if (s.fase === 'avanza') R.avanza(s); else R.esegui(s, DATI.personaggi[s.attore].skill[0], R.vivi(s.nemici)[0].id); }
+  for (let i = 0; i < 500 && s.fase !== 'sconfitta'; i++) { for (const e of s.eroi) { e.pv = Math.min(e.pv, 1); e.scudo = 0; } if (s.fase === 'avanza') R.avanza(s); else R.esegui(s, DATI.personaggi[s.attore].skill[0], R.bersagliValidi(s, DATI.personaggi[s.attore].skill[0])[0].id); }
   assert.equal(s.fase, 'sconfitta');
   R.incassa(p, s);
   assert.deepEqual([p.livelli.lui, p.livelli.lei, p.esperienza.lui], [2, 1, s.guadagni.esperienza]);

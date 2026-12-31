@@ -10,6 +10,11 @@ module.exports = ({ difese = true, animali = false } = {}) => {
   if (!animali) gioco.DATI.animali.probabilita = 0;
   return gioco;
 };
+// Quanto toglie davvero un colpo nemico, [vita, scudo], da confrontare con quanto era previsto: se un compagno lo segue ci sono dentro tutti e due i colpi. dopo: gli eventi dal colpo in poi
+module.exports.tolto = (dopo, id, previsto) => {
+  const colpi = dopo.filter(e => e.tipo === 'danno' && e.id === id).slice(0, previsto.segue && previsto.bersaglio === id ? 2 : 1);
+  return ['valore', 'assorbito'].map(k => colpi.reduce((t, e) => t + e[k], 0));
+};
 // Riporta i nemici di una run salvata a com'erano prima della versione 28, senza difesa e con più vita
 module.exports.primaDelleDifese = (run, DATI) => {
   for (const n of run.nemici) {
