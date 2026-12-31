@@ -103,7 +103,11 @@ test('il ritorno si vede una volta, con chi torna per terra', async () => {
   for (const guida of DUE) {
     const pr = progressi(guida, true), p = partita(pr);
     assert.ok(!p.attendeRitorno(), 'finché manca');
-    pr.completate.mezzanino = 1; pr.rapito = null;
+    // Si torna davvero dalla run che lo ha liberato: chi era lo dice lei, anche se intanto si è cambiata la guida
+    const s = p.stato = R.iniziaRun(pr, 5, false, 'mezzanino');
+    s.piano = 5; s.fase = 'vittoria'; s.completate.mezzanino = 1; R.incassa(pr, s);
+    assert.equal(s.liberato.chi, altro(guida)); assert.equal(pr.rapito, null);
+    R.scegliGuida(pr, altro(guida));
     assert.ok(p.attendeRitorno());
     await p.ritorno();
     assert.equal(p.fatto[0].luogo, 'mezzanino'); assert.equal(p.fatto[0].chiave, 'grafica.mezzanino.ritorno.' + altro(guida));
@@ -201,5 +205,16 @@ test('la pagina del Mezzanino sta nei riquadri nei quattro formati, con chi manc
     if (!aperte) assert.ok(tutto.includes(M(l).zona.regole.mezzanino.split(' ').slice(0, 3).join(' ')), `${dove}: ${tutto}`);
     for (const q of [...f.schede, ...f.scritte]) assert.ok(q.x >= f.x && q.x + q.l <= f.x + f.largo, `${dove}: esce "${q.t ?? 'un riquadro'}"`);
     for (const q of f.scritte) assert.ok(f.schede.every(r => !dentro({ ...q, l: 1 }, r) || dentro(q, r)), `${dove}: "${q.t}" esce dal riquadro`);
+  }
+});
+
+// --- In campo ---
+test('ogni gruppo di nemici, in ogni zona, ha un posto per ciascuno e nessuno sopra a un altro', () => {
+  for (const [l, a] of FORMATI) for (const zona of ids) for (const [i, piano] of R.pianiDi(zona).entries()) for (const { nemici } of [...(piano.gruppi || []), ...(piano.mete || []).flat()]) {
+    if (nemici.some(t => D.nemici[t].capo)) continue;
+    const posti = formato(l, a).posti.nemici[nemici.length - 1], dove = `${zona} ${i + 1}: ${nemici}`;
+    assert.ok(posti, dove);
+    assert.equal(posti.length, nemici.length, dove);
+    assert.equal(new Set(posti.map(String)).size, nemici.length, dove);
   }
 });
