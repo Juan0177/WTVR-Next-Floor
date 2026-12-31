@@ -4,7 +4,7 @@
 //   ignora: sempre il tank, se c'è ed è in piedi, se no chi ha più vita. acaso: uno qualunque. medio: come rispetta, ma metà delle mosse sono a caso.
 // Casi: tutto ha comprato tutto quello che c'è dopo aver finito Casa (livello massimo, gear, forgia, skill tree, tre tratti a testa).
 //   metà ha metà dei nodi piccoli, le armature di prima, due livelli in meno, niente sovratempra e un tratto a testa: come in simula-giardino.js.
-// Squadre: quassù si sale in quattro. Oltre a John e Jane due lettere tra C (Clara), F (Fosca), R (Rocco), L (Livia), B (Brando), E (Elio), G (Gualtiero), T (Ettore), M (Ivo), Z (Zaira).
+// Squadre: con tre lettere si sale in cinque, con John e Jane in un turno solo, come nel gioco; con due in quattro, ognuno con il suo turno, come prima. GUIDA=lei: il protagonista è Jane. Le lettere sono tra C (Clara), F (Fosca), R (Rocco), L (Livia), B (Brando), E (Elio), G (Gualtiero), T (Ettore), M (Ivo), Z (Zaira).
 //   CR cure e tank; CE cure e chi para; CL cure e spalla; RB tank e danni nel tempo, niente cure; EB chi para e danni nel tempo, niente cure; FR Fosca e tank.
 // Un piano perso si rigioca da capo com'era quando ci si è entrati, fino a cinque volte, e poi si passa lo stesso, con i nemici quasi senza vita e la squadra almeno a metà della sua: così alla Torre arrivano tutte le run, e una squadra debole pesa quanto le altre. Nelle percentuali conta solo la prima prova di ogni piano.
 // Per ogni riga: prove vinte ai piani 1, 2, dal Portinaio e dalla Torre; run finite senza perdere mai; dove si cade alla prima prova (piano, o piano/barra contro i capi); round; errori, cioè round pagati da chi non doveva; premi.
@@ -28,7 +28,9 @@ function progressi(caso, squadra) {
   p.nodi = Object.keys(DATI.nodi).filter(id => aperto(D.nodi[id].regione) && (!metà || !D.nodi[id].piccolo || D.nodi[id].posto[1] % 2 === 0));
   p.tratti = Object.keys(DATI.personaggi).flatMap(id => R.trattiDi(id).slice(0, metà ? 1 : 3));
   p.reclute = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo || R.comprabile(id));
-  for (const x of squadra) R.scegliRecluta(p, LETTERE[x]);
+  if (squadra.length > 2) p.liberato = 'lei';   // da quando è tornato chi mancava: tre compagni, e il turno in due
+  p.guida = process.env.GUIDA || p.guida;
+  for (const x of squadra) if (!R.scegliRecluta(p, LETTERE[x])) throw new Error('non entra ' + x);
   if (process.env.SUBSTAT === 'alte') for (const id in p.equip) for (const g of Object.values(p.equip[id]).filter(g => p.gear[g] > 0)) p.substat[g] = { righe: (SUBSTAT[D.personaggi[id].ruolo] || SUBSTAT.altri).map(k => [k, D.substat.gradi.length - 1]), mancati: 0 };
   return p;
 }
@@ -79,7 +81,7 @@ const nuovo = () => ({ run: [0, 0], piani: {}, round: {}, cade: {}, paga: [0, 0]
 function unisci(a, b) { for (const k in b) if (typeof b[k] === 'object') a[k] = unisci(a[k] || (Array.isArray(b[k]) ? [] : {}), b[k]); else a[k] = (a[k] || 0) + b[k]; return a; }
 if (!isMainThread) parentPort.postMessage(workerData.righe.map(x => { const t = nuovo(); for (let i = 0; i < workerData.quante; i++) gioca(x, t); return t; }));
 else if (require.main === module) {
-  const [quante = 200, giocatori = 'rispetta,ignora', casi = 'metà,tutto', squadre = 'CR,CE,CL,RB,EB,FR', quanti = 2] = process.argv.slice(2), righe = [];
+  const [quante = 200, giocatori = 'rispetta,ignora', casi = 'metà,tutto', squadre = 'CRL,CRE,CEL,CLB,RBE,FRL', quanti = 2] = process.argv.slice(2), righe = [];
   for (const caso of casi.split(',')) for (const giocatore of giocatori.split(',')) for (const squadra of squadre.split(',')) righe.push({ giocatore, caso, squadra });
   const pc = ([a, b] = [0, 0]) => (b ? Math.round(a / b * 100) + '%' : '-').padStart(4), somme = {};
   Promise.all(Array.from({ length: +quanti }, () => new Promise((ok, no) => new Worker(__filename, { workerData: { righe, quante: Math.ceil(quante / quanti) } }).on('message', ok).on('error', no)))).then(tutti => {
