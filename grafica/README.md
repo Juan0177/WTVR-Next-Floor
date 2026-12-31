@@ -20,7 +20,7 @@ Finché non c'è il titolo si vede una barra. È scritta in `index.html` (stile,
 - Niente parole, perché i testi non sono ancora arrivati.
 - Sopra alla barra cammina la squadra, con il primo sulla punta. I suoi disegni non sono ancora arrivati: `Fila.segna` (`viaggio.js`) la lascia già disegnata nel browser (`wtvr-next-floor-grafica-passi`) ogni volta che cambiano squadra o gear, e la volta dopo la barra usa quella. La prima volta ci sono John e Jane, scritti in `FILA` dentro `index.html`: se cambiano i loro passi `prove/viaggio.js` controlla solo la misura, il disegno va riscritto con `Fila.disegna([['lui', 'lei']], gioco.textures)`.
 
-`node --test prove/avvio.js` controlla la barra in una pagina vera (vuole Playwright, altrimenti quelle prove si saltano), che si scarichino meno di 2200 KB compressi prima del titolo e di 3100 in tutto, che i disegni in `generati/` siano identici ai PNG di partenza e che il gioco vada avanti anche quando quelli degli scontri tardano o non arrivano.
+`node --test prove/avvio.js` controlla la barra in una pagina vera (vuole Playwright, altrimenti quelle prove si saltano), che si scarichino meno di 2200 KB compressi prima del titolo e di 3200 in tutto, che i disegni in `generati/` siano identici ai PNG di partenza e che il gioco vada avanti anche quando quelli degli scontri tardano o non arrivano.
 
 ## I viaggi
 
@@ -358,6 +358,15 @@ Nel Tribunale le ombre vanno verso le finestre, non dalla parte opposta: è un i
 
 Torre, Sotterranei e ombre hanno la stessa pagina (`fine.js`): com'è andata, il colpo più forte di tutta la run, i danni di ognuno, i buff presi e che cosa si riporta a casa. Colpo, danni e livelli li tiene `R.conta` in `stato.primato`, che resta nel salvataggio e, se è rovinato, si butta senza perdere la run. «Ripeti» (R, o il pulsante dell'ulti) ricomincia la stessa cosa dalla porta di sempre: dal guardiano, se lo si è superato, altrimenti dal piano 1. Non c'è se il villaggio ha novità, dopo una prima vittoria o se in Casa c'è qualcuno da riportare. Saggio, sfida, lezioni e Stampede hanno la loro pagina. Misure in `ASPETTO.fine`, testi in `grafica.fine`, prove in `prove/fine.js`.
 
+## La scena di fine run
+
+Prima delle pagine di fine scontro e di fine run c'è una scena (`epilogo.js`), chiamata da `ciclo` in `partita.js`. Quando comincia, guadagni e premi sono già salvati.
+
+- **Vittoria**, solo quando si finisce una zona: entrano due bande nere, la stanza reagisce a modo suo e poi c'è la foto di gruppo con il titolo. Con due squadre ci sono tutte e due. Ogni zona ha la sua scena in `TRIONFI`: le prime sei in `trionfi.js`, le altre in `trionfi-alti.js`. Una zona nuova vuole la sua voce, con i quattro colori della foto (`tinte`) e la `scena`, che finisce entro 2600 ms; senza, usa `comune`. Sotto al titolo si legge che il boss non si rialza: dove non è vero la frase sta in `grafica.epilogo.zone`.
+- **Sconfitta**, ovunque cada tutta la squadra: torre, Sotterranei, Vena, ombre, Stampede, saggio e sfida. Le luci si spengono una alla volta, chi resta in piedi diventa una sagoma e il buio si chiude attorno all'ultimo caduto. Il titolo è lo stesso della pagina che viene dopo.
+- Un tocco, Invio, Spazio, Esc o il controller la saltano, ma non nel primo mezzo secondo. Se cambia il formato si passa subito alla pagina.
+- Misure e tempi in `ASPETTO.epilogo`, testi in `grafica.epilogo`, prove in `prove/epilogo.js`.
+
 ## Il bestiario
 
 Dal Menu del villaggio, o dal menu di pausa di uno scontro, si apre l'elenco di tutti i nemici (`bestiario.js`): una tab per ogni zona aperta e una per gli animali che stanno ovunque. Chi non si è mai incontrato è una sagoma grigia. Di chi si è incontrato si leggono nome, tipo e zona; dopo averlo battuto una volta anche vita, attacco, velocità, difesa, resistenze, particolarità e tutte le mosse, divise per fase o barra di vita. I numeri sono quelli della prima volta: nelle zone già finite i nemici seguono la squadra.
@@ -428,6 +437,7 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `pannello.js` | Interfaccia dello scontro: le zone che si toccano e l'ordine in cui si disegna |
 | `scontro/` | I suoi pezzi, aggiunti a `Pannello`: `posti`, `turni`, `testata`, `etichette`, `squadra`, `comandi`, `insieme` (le targhe delle ulti di due compagni), `intenzioni`, `targhe`; `totale` è il danno in alto a destra |
 | `resoconto.js` | Il riepilogo a fine scontro |
+| `epilogo.js`, `trionfi.js`, `trionfi-alti.js` | La scena di vittoria di una zona e quella di sconfitta |
 | `fine.js` | La fine della run e «Ripeti» |
 | `bestiario.js` | Il bestiario |
 | `elenco-quest.js` | Quali quest ci sono, a che punto si è, dove si va e quale si segue. Non disegna niente |

@@ -218,7 +218,7 @@ class Stanza extends Phaser.Scene {
     this.fermi = matchMedia('(prefers-reduced-motion: reduce)');
     this.attori = new Map();
     this.scuote = 0;
-    this.sguardo = { x: 0 };
+    this.sguardo = { x: 0, y: 0 };
     this.creaTrame();
 
     [this.sfondo] = Object.keys(ASPETTO.sfondo[0].fogli);
@@ -233,6 +233,7 @@ class Stanza extends Phaser.Scene {
     this.partita = new Partita(this, this.pannello);
     this.regia = new Regia(this);
     this.introduzione = new Introduzione(this);
+    this.epilogo = new Epilogo(this);
     this.parata = new Parata(this);
     this.carte = new Carte(this);
     this.qte = new Qte(this);
@@ -252,6 +253,7 @@ class Stanza extends Phaser.Scene {
     this.trono?.setPosition(...this.postoTrono());
     this.pannello.disponi();
     this.introduzione.disponi();
+    if (this.epilogo.attivo) this.epilogo.molla();   // le sue misure sono quelle di prima: si passa alla pagina
     this.parata.disegna();
     this.carte.disegna();
     if (this.qte.mossa) this.qte.scrivi();
@@ -336,7 +338,7 @@ class Stanza extends Phaser.Scene {
     for (const a of this.attori.values()) a.segui();
     this.scuote = Math.max(0, this.scuote - s * 22);
     const k = Math.round(this.scuote);
-    this.cameras.main.setScroll(vx + Math.round(this.sguardo.x) + (k ? Phaser.Math.Between(-k, k) : 0), vy + (k ? Phaser.Math.Between(-k, k) : 0));
+    this.cameras.main.setScroll(vx + Math.round(this.sguardo.x) + (k ? Phaser.Math.Between(-k, k) : 0), vy + Math.round(this.sguardo.y) + (k ? Phaser.Math.Between(-k, k) : 0));
     this.luci.disegna();
     this.pannello.segui();
   }

@@ -8,9 +8,9 @@ const pagina = fs.readFileSync(path.join(grafica, 'index.html'), 'utf8'), script
 const TORRE = 'generati/immagini-torre.js', alTitolo = script.filter(f => f !== TORRE);        // TORRE: ciò che si scarica quando il titolo c'è già
 const compresso = f => zlib.gzipSync(fs.readFileSync(path.join(grafica, f))).length / 1024;
 
-test('il peso da scaricare, compresso: prima del titolo sotto i 2200 KB, in tutto sotto i 3100', () => {
+test('il peso da scaricare, compresso: prima del titolo sotto i 2200 KB, in tutto sotto i 3200', () => {
   assert.ok(script.includes(TORRE));
-  for (const [quali, massimo] of [[alTitolo, 2200], [script, 3100]]) {
+  for (const [quali, massimo] of [[alTitolo, 2200], [script, 3200]]) {
     const pesi = quali.map(f => [f, compresso(f)]), tutto = pesi.reduce((n, [, p]) => n + p, compresso('index.html'));
     assert.ok(tutto < massimo, `${Math.round(tutto)} KB: ${pesi.sort((a, b) => b[1] - a[1]).slice(0, 5).map(([f, p]) => `${f} ${Math.round(p)}`).join(', ')}`);
   }
