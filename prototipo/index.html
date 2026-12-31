@@ -7047,9 +7047,8 @@ function creaRegole(DATI) {
     if (x.ulti) return eUlti;
     if (x.alleati) return ['alleato', 'party', 'coppia', 'se'].includes(k.bersaglio);
     if (x.turni) return (!k.guadagno && ritardoDi(s, idSkill) > 0) || !!conNodi(s, idSkill).stordisce || !!k.subito || (!!k.benedice && haNodo(s, 'primaTu'));
-    if (!eUlti && b?.provoca) return false;   // non c'è altra scelta che colpire lui
     const nemici = vivi(s.nemici), presi = k.bersaglio === 'tutti' || (!eUlti && colpisceTutti(s, idSkill)) ? nemici : [b];
-    return nemici.length > 1 && attacca(k) && presi.some(n => n && s.leggi.ultimi.includes(n.id));
+    return nemici.length > 1 && attacca(k) && presi.some(n => n && (eUlti || !n.provoca) && s.leggi.ultimi.includes(n.id));   // chi provoca non conta: con una skill non c'è altra scelta che colpire lui
   }
   // Le leggi che quella mossa infrange su quel bersaglio, [] se è permessa. L'attacco base di chi non ha altro è sempre permesso
   function infrante(s, idSkill, b = null) {
