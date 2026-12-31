@@ -26,6 +26,7 @@ function gioca(id, seme) {
     if (s.fase === 'avanza') { segui(R.avanza(s)); continue; }
     assert.equal(s.fase, 'azione', id);
     const { id: mossa, chiesta, su } = daFare(s);
+    if (passo?.fai && !chiesta) assert.ok(!passo.fai.some(x => D.skill[x] && R.blocco(s, x) === 'punti'), `${id}, passo ${s.scuola.passo}: ${s.attore} non ha i punti per ${passo.fai}`);
     if (passo?.fai && !chiesta) attese[s.scuola.passo] = (attese[s.scuola.passo] || 0) + 1;
     segui(D.ulti[mossa] ? R.lanciaUlti(s, mossa, su) : R.esegui(s, mossa, su));
   }
