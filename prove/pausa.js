@@ -5,7 +5,7 @@ const Pannello = new Function('ASPETTO', 'DATI', 'D', 'R', leggi('mattoni.js') +
 const avanza = new Map(JSON.parse(leggi('lib/carattere.json'))), misure = [[640, 360], [720, 360], [851, 424], [1440, 760], [360, 640], [412, 915], [1080, 1080]];
 global.document = { fullscreenEnabled: true };
 global.schermoIntero = () => {};
-global.Suono = { LIVELLI: [0, 1, 2, 3], livello: () => 2, volume() {} };
+global.Suono = { PASSO: 5, livello: () => 60, volume() {} };
 
 // Il pannello in alto, senza disegnarlo: dove finiscono riquadri e scritte
 function inAlto(lingua, largo, alto, stato, furia = 1) {
@@ -33,8 +33,8 @@ for (const [largo, alto] of [[640, 360], [360, 640]]) for (const lingua of lingu
     p.borgo = { tocca: false };
     p.stanza.formato = ASPETTO.formati[alto > largo ? 'verticale' : 'orizzontale'].disponi(largo, alto);
     S.rifai();
-    const testi = S.corpo.pulsanti.map(b => b.t), volumi = S.corpo.pulsanti.slice(1, 9).map(b => b.y);
-    assert.equal(new Set(volumi).size, 2, 'i volumi stanno su una riga ciascuno');
+    const testi = S.corpo.pulsanti.map(b => b.t), volumi = S.corpo.tocchi.filter(t => t.regola);
+    assert.equal(volumi.length, 2, 'musica ed effetti hanno una barra ciascuno');
     for (const t of [p.t('grafica.continua'), S.tornando(p.stato)]) assert.equal(testi.filter(x => x === t).length, 1, t);
     assert.equal(testi[0], p.t('grafica.continua'));
     for (const q of S.corpo.tocchi) assert.ok(q.x >= 0 && q.x + q.l <= p.stanza.formato.finestra - 4, 'un pulsante esce dal riquadro');

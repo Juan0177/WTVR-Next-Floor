@@ -1215,6 +1215,7 @@ const ASPETTO = {
   // foglio e passi: le lettere già disegnate e quanto avanza ognuna, fatti da strumenti/carattere.js. "file" resta per la casella in cui si scrive il nome
   carattere: { file: 'lib/jersey-10-latin-400-normal.woff2', corpo: 1400 / 75, riga: 14, foglio: 'lib/carattere.png', passi: 'lib/carattere.json', colonne: 16, cella: 24 },
 
+  regolatore: { largo: 260, alto: 30, binario: 8, pomello: [12, 22] },   // i volumi. alto: quanto è alta la parte da toccare
   colori: {
     fondo: 0x171926, scheda: 0x262a40, bordo: 0x4b5273, bordoVivo: 0xffe08a, spento: 0x1d2032,
     testo: 0xf4f1e6, tenue: 0xa9afca, male: 0xff8468, bene: 0x8fe08a, oro: 0xffd27a, marchio: 0xff7a5c, calore: 0xffb05c, trucco: 0xffb4c4,

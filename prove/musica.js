@@ -90,7 +90,7 @@ test('i suoni del pozzo: moneta, debito, rallentamento, bruciatura e la cura che
   for (const nome of sentiti) assert.ok(RUMORI[nome], nome);
 });
 test('i testi del volume ci sono in ogni lingua', () => {
-  for (const { grafica } of Object.values(TESTI)) assert.equal(grafica.suono.livelli.length, Suono.LIVELLI.length);
+  for (const { grafica } of Object.values(TESTI)) for (const k of ['musica', 'effetti', 'tasto', 'quanto']) assert.ok(grafica.suono[k], k);
   assert.ok(ASPETTO.icone.nomi.includes('musica') && ASPETTO.icone.nomi.includes('muto'));
 });
 test('i suoni si calcolano: niente buchi, niente distorsione, giro senza scatti', () => {

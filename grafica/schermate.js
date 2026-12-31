@@ -126,6 +126,19 @@ class Foglio extends Mattoni {
       this.y += a + stacco;
     }
   }
+  // Una barra da trascinare, da 0 a 100: sopra che cosa regola e quanto vale. cambia(valore) riceve il valore nuovo, già a passi
+  // regola e passo sono per chi la tocca: regola(x) la porta dove sta il dito, passo(verso) la sposta di uno
+  regolatore(titolo, scritto, valore, scatto, cambia) {
+    const C = ASPETTO.colori, { largo, alto, binario, pomello: [pl, pa] } = ASPETTO.regolatore, l = Math.min(this.largo, largo), x = this.x + Math.floor((this.largo - l) / 2), corsa = l - pl, X = x + Math.round(corsa * valore / 100), y = this.y + 17, m = y + alto / 2;
+    const porta = v => { const nuovo = Math.max(0, Math.min(100, Math.round(v / scatto) * scatto)); if (nuovo !== valore) { valore = nuovo; cambia(nuovo); } };
+    this.testo(x, this.y, titolo, C.testo);
+    this.testo(x + l - this.larga(scritto), this.y, scritto, valore ? C.oro : C.tenue);
+    this.scheda(x, m - binario / 2, l, binario, C.spento, 0x8a93bd);
+    if (valore) { this.fondo.fillStyle(C.oro); this.fondo.fillRect(x + 2, m - binario / 2 + 2, X - x, binario - 4); }
+    this.scheda(X, m - pa / 2, pl, pa, C.scheda, C.bordoVivo, this.fondo, 2);
+    this.tocchi.push({ x, y, l, a: alto, azione: () => {}, regola: px => porta((px - x - pl / 2) / corsa * 100), passo: verso => porta(valore + verso * scatto) });
+    this.y = y + alto + 2;
+  }
   // Quante colonne larghe almeno minimo ci stanno, e quanto è larga ognuna
   inColonne(voci, minimo) { const quante = Math.max(1, Math.min(voci, Math.floor((this.largo + 8) / (minimo + 8)))); return [quante, Math.floor((this.largo - (quante - 1) * 8) / quante)]; }
   // Carte affiancate, alte uguali in ogni riga
@@ -195,16 +208,28 @@ class Schermate extends Phaser.Scene {
     this.zona = this.add.zone(0, 0, 10, 10).setOrigin(0).setInteractive();
     let giu = null, pizzico = null;
     // Due dita sullo skill tree: il punto dell'albero che sta in mezzo a loro resta lì in mezzo
+    const sotto = p => { const { x, y, width, height } = this.taglio; return this.cornice.tocca(p.x, p.y) || (p.x >= x && p.x < x + width && p.y >= y && p.y < y + height && this.corpo.tocca(p.x - x + this.scorreX, p.y - y + this.scorre)); };
+    const regola = p => giu.barra.regola(p.x - this.taglio.x + this.scorreX);   // la barra presa resta la stessa anche se intanto la pagina si ridisegna
     const dita = () => [this.input.pointer1, this.input.pointer2].filter(p => p?.isDown), tra = ([a, b]) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, lontane: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)) });
+    const altrui = p => giu?.barra && giu.dito !== p && giu.dito.isDown;   // finché un dito tiene la barra, gli altri non contano
     this.zona.on('pointerdown', p => {
+      if (altrui(p)) return;
       if (this.campo) { if (p.event.target === this.campo) return; this.campo.blur(); }   // un tocco fuori dal campo del nome lo chiude; quelli dentro sono suoi
-      giu = { x: p.x, y: p.y, ultimo: { x: p.x, y: p.y }, tempo: p.time, mosso: false };
+      giu = { x: p.x, y: p.y, ultimo: { x: p.x, y: p.y }, tempo: p.time, mosso: false, dito: p };
       this.velocita = this.velocitaX = 0;
+      const t = !this.spiegazione.aperta && dita().length < 2 && sotto(p);
+      if (t?.regola) { giu.barra = t; if (!p.wasTouch) { giu.presa = true; regola(p); } }   // con il dito si aspetta di sapere se vuole la barra o scorrere la pagina
       pizzico = this.nellAlbero() && dita().length === 2 ? { ...tra(dita()), zoom: this.zoom, punto: this.puntoAlbero(tra(dita())) } : null;
     });
     this.zona.on('pointermove', p => {
       if (!giu || !p.isDown) { if (this.luogo === 'titolo') this.indica(this.cornice.tocca(p.x, p.y)?.voce); return; }
       if (pizzico && dita().length === 2) { const ora = tra(dita()); return this.zoomaA(pizzico.zoom * ora.lontane / pizzico.lontane, ora, pizzico.punto); }
+      if (altrui(p)) return;
+      if (giu.barra && !giu.presa) {
+        const dx = Math.abs(p.x - giu.x), dy = Math.abs(p.y - giu.y);
+        if (Math.max(dx, dy) > 5) { if (dx >= dy) giu.presa = true; else giu.barra = null; }
+      }
+      if (giu.presa) return regola(p);
       if (Math.abs(p.y - giu.y) > 5 || (this.massimoX && Math.abs(p.x - giu.x) > 5)) giu.mosso = true;
       if (!giu.mosso) return;
       const passo = Math.max(8, p.time - giu.tempo) / 1000, dx = giu.ultimo.x - p.x, dy = giu.ultimo.y - p.y;
@@ -220,13 +245,13 @@ class Schermate extends Phaser.Scene {
         giu = resta ? { x: resta.x, y: resta.y, ultimo: { x: resta.x, y: resta.y }, tempo: p.time, mosso: true } : null;
         return;
       }
+      if (altrui(p)) return;
+      if (giu?.barra) { regola(p); giu = null; return Effetti.fai('tocco', { storto: 0 }); }   // così si sente subito quanto sono forti gli effetti
       const g = giu;
       giu = null;
       if (!g || g.mosso) { if (g && p.time - g.tempo > 80) this.velocita = this.velocitaX = 0; return; }
       if (this.spiegazione.aperta) return this.spiegazione.chiudi();
-      const { x, y, width, height } = this.taglio;
-      const dentro = p.x >= x && p.x < x + width && p.y >= y && p.y < y + height;
-      const t = this.cornice.tocca(p.x, p.y) || (dentro && this.corpo.tocca(p.x - x + this.scorreX, p.y - y + this.scorre));
+      const t = sotto(p);
       if (t) Effetti.tocco(t.azione);
     });
     this.input.on('wheel', (p, sopra, dx, dy) => {
@@ -494,18 +519,15 @@ class Schermate extends Phaser.Scene {
   }
   tastoConsigli(p) { return { testo: p.t('grafica.consigli.' + (Consigli.accesi ? 'si' : 'no')), azione: () => p.cambiaConsigli() }; }
   volumi(f, p) {
-    for (const chi of ['musica', 'effetti']) {
-      f.paragrafo(p.t('grafica.suono.' + chi), undefined, true);
-      f.fila(Suono.LIVELLI.map((_, i) => ({ testo: p.t(`grafica.suono.livelli.${i}`), vivo: i === Suono.livello(chi), azione: () => { Suono.volume(chi, i); this.rifai(); } })));
-    }
+    for (const chi of ['musica', 'effetti']) { const v = Suono.livello(chi); f.regolatore(p.t('grafica.suono.' + chi), p.t('grafica.suono.quanto', { valore: v }), v, Suono.PASSO, n => { Suono.volume(chi, n); this.daRifare = true; }); }
     if (!p.borgo.tocca) f.paragrafo(p.t('grafica.suono.tasto'), undefined, true);
   }
   // Il menu dello scontro, che intanto resta fermo. Buff e bottino hanno il loro riquadro: buffPresi
   pausa(f, p) {
     this.finestra(() => {
-      Object.assign(f, { x: f.x - 4, largo: f.largo + 8 });   // così sul telefono i quattro volumi stanno su una riga
       f.titolo(p.t('grafica.pausa'));
       f.fila([{ testo: p.t('grafica.continua'), vivo: true, tasto: 'annulla', azione: () => this.chiudi() }], 40);
+      f.y += 4;
       this.volumi(f, p);
       f.y += 4;
       f.fila([{ testo: TESTI[p.lingua].sigla, azione: () => p.cambiaLingua() },
