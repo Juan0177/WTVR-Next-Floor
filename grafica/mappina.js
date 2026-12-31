@@ -1,5 +1,5 @@
 /* MAPPINA: la mappa in piccolo, a quadretti pieni. Nel villaggio è il riquadro nell'angolo in alto a destra: dove si è, dove porta la quest seguita, e toccandola si apre la mappa grande.
-   Legge terreno e oggetti da mappe.js: una casa o una mappa nuova ci entra da sola. Colori e misure sono in ASPETTO.borgo.mappina. Aggiunta a Borgo, va caricata dopo segui-quest.js. */
+   Legge terreno e oggetti da mappe.js: una casa o una mappa nuova ci entra da sola. Dove si è e dove si va lo dicono luoghi.js e segui-quest.js. Colori e misure sono in ASPETTO.borgo.mappina. La mappa grande è in pagina-mappa.js. Aggiunta a Borgo, va caricata dopo luoghi.js. */
 const Mappina = {
   // Quanto è grande una casella: la più grande con cui la mappa ci sta tutta, mai sotto al minimo. Se così non ci sta se ne vede il pezzo attorno a "centro"
   taglio(mappa, l, a, minimo, centro) {
@@ -31,19 +31,22 @@ Object.assign(Borgo.prototype, {
   },
   // Il riquadro, nell'angolo
   postoMappina() { const { casella, largo, alto } = ASPETTO.borgo.mappina, passo = casella(this.formato.largo), l = largo * passo + 4; return { x: this.formato.largo - l - 4, y: 4, l, a: alto * passo + 4, passo }; },
-  allaMappa() { if (!this.bloccato && !this.dialogo) this.partita.schermate.vai('mappa'); },
   bottoneMappina() {
     const { x, y, l, a } = this.postoMappina(), C = ASPETTO.colori;
     this.comandi.scheda(x, y, l, a, ASPETTO.borgo.vuoto, C.bordo, this.comandi.fondo, 2);
     this.comandi.tocchi.push({ x, y, l, a, azione: () => this.allaMappa(), bottone: true, tasto: 'mappa' });
     this.vistaMappina = null;                 // il posto può essere cambiato
   },
-  // A ogni fotogramma, ma si ridisegna solo se si è cambiata casella, mappa o meta
+  // A ogni fotogramma, ma si ridisegna solo se si è cambiata casella, mappa o meta. Dentro a una casa si vede fuori, sulla sua porta (doveSiete, in luoghi.js)
   segnaMappina() {
-    const { capo, mappa, obiettivo } = this, meta = obiettivo?.mappa === mappa && obiettivo.meta, dove = meta && (meta.persona ? [[meta.persona.x, meta.persona.y]] : meta.caselle), chiave = [this.nome, capo.x, capo.y, dove].join('|');
-    if (chiave === this.vistaMappina) return;
-    this.vistaMappina = chiave;
-    const { x, y, l, a, passo: minimo } = this.postoMappina(), C = ASPETTO.colori, g = this.mappina.clear(), t = Mappina.taglio(mappa, l - 4, a - 4, minimo, capo), { passo, da, giu, larghe, alte } = t;
+    const { capo, obiettivo } = this, persona = obiettivo?.meta?.persona, chiave = [this.nome, capo.x, capo.y, persona?.x, persona?.y].join();
+    if (chiave === this.vistaMappina?.chiave && obiettivo === this.vistaMappina.obiettivo) return;
+    this.vistaMappina = { chiave, obiettivo };
+    const qui = this.doveSiete(), g = this.mappina.clear();
+    if (!qui) return;
+    const mappa = this.vistaDi(qui.area), fuori = qui.area === this.nome, centro = fuori ? { x: capo.x, y: capo.y } : { x: Math.floor(qui.x / CASELLA), y: Math.floor(qui.y / CASELLA) };
+    const meta = obiettivo?.seguita && this.versoLa(obiettivo.seguita.meta, qui.area), dove = meta && (meta.persona ? [[meta.persona.x, meta.persona.y]] : meta.caselle);
+    const { x, y, l, a, passo: minimo } = this.postoMappina(), C = ASPETTO.colori, t = Mappina.taglio(mappa, l - 4, a - 4, minimo, centro), { passo, da, giu, larghe, alte } = t;
     const X = x + Math.floor((l - larghe * passo) / 2), Y = y + Math.floor((a - alte * passo) / 2);
     Mappina.disegna(g, mappa, X, Y, t);
     // Un quadretto con il contorno, sempre tutto dentro. cx e cy: la casella, anche a metà tra due
@@ -54,6 +57,6 @@ Object.assign(Borgo.prototype, {
       g.fillStyle(colore).fillRect(px, py, lato, lato);
     };
     if (dove?.length) segno(dove.reduce((s, [x]) => s + x, 0) / dove.length, dove.reduce((s, [, y]) => s + y, 0) / dove.length, C.oro);
-    segno(capo.x, capo.y, C.testo);
+    segno(centro.x, centro.y, C.testo);
   },
 });

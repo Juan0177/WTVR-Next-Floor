@@ -98,6 +98,7 @@ class Borgo extends Phaser.Scene {
   // --- Entrare e uscire dalla scena --------------------------------------
   mostra() {
     this.attivo = true;
+    this.destinazione = null;                 // il luogo scelto sulla mappa (luoghi.js)
     this.scene.setVisible(true);
     this.scene.get('stanza').scene.setVisible(false);   // coperta del tutto: inutile disegnarla
     this.input.enabled = true;
@@ -186,7 +187,7 @@ class Borgo extends Phaser.Scene {
     if (this.nome === 'cimitero') for (const { capo, x, y, l } of TOMBE) if (R.tombaAperta(this.partita.progressi, capo)) this.luci.accendi({ x: x * CASELLA + l * CASELLA / 2, y: y * CASELLA + 6 }, [l * 14 + 8, l * 10 + 4, 0], 'ombre');
   }
   // Quale dei suoi disegni ha adesso: 0 com'era, 1 com'è diventato, e per l'albero 2 dopo che il becchino è sparito, finché non riposa. Il carro è pieno quando non manca più nessuno. Una cosa della quest ha un disegno solo
-  cambiata(o) { const { fase } = this.indagine; return o.fase || o.tipo === 'salaArmi' ? 0 : o.tipo === 'carro' ? !R.inAttesa(this.partita.progressi).length : o.tipo === 'fossaComune' ? fase > 0 : o.tipo === 'fontana' ? this.risorti && fase < 3 : o.tipo === 'alberoSecco' && this.risorti && fase < 3 && this.nome === 'borgo' ? 2 : o.tipo === 'sedeGilda' ? this.sede > 1 : o.capo ? R.tombaAperta(this.partita.progressi, o.capo) : this.nome === 'cimitero' || fase > 2 || this.partita.scene.includes('cimitero'); }
+  cambiata(o, nome = this.nome) { const { fase } = this.indagine; return o.fase || o.tipo === 'salaArmi' ? 0 : o.tipo === 'carro' ? !R.inAttesa(this.partita.progressi).length : o.tipo === 'fossaComune' ? fase > 0 : o.tipo === 'fontana' ? this.risorti && fase < 3 : o.tipo === 'alberoSecco' && this.risorti && fase < 3 && nome === 'borgo' ? 2 : o.tipo === 'sedeGilda' ? this.sede > 1 : o.capo ? R.tombaAperta(this.partita.progressi, o.capo) : nome === 'cimitero' || fase > 2 || this.partita.scene.includes('cimitero'); }
   // Davanti il protagonista scelto, dietro gli altri. Chi segue parte dalla stessa casella ed esce al primo passo
   formaGruppo(dove) {
     const { progressi, squadra } = this.partita, capo = squadra.protagonista;
@@ -279,7 +280,7 @@ class Borgo extends Phaser.Scene {
   decidi(ora, resto, camminava) {
     const verso = this.croce?.verso || Controller.verso || this.tasti.find(([, k]) => k.some(t => t.isDown))?.[0];
     if (verso) {
-      this.strada = null;
+      this.strada = this.destinazione = null;
       if (verso !== this.capo.verso) {        // un tocco breve gira soltanto
         this.capo.verso = verso;
         this.capo.disegna();
@@ -288,6 +289,7 @@ class Borgo extends Phaser.Scene {
       if (ora - (this.girato || 0) < ASPETTO.borgo.giro) return;
       return this.tenta(verso, resto);
     }
+    if (!this.strada && this.destinazione) this.riprende();
     if (!this.strada) return;
     const { passi, verso: infine, persona } = this.strada;
     if (passi.length) { if (!this.tenta(passi.shift(), resto)) this.strada = null; return; }
@@ -771,6 +773,7 @@ class Borgo extends Phaser.Scene {
     };
     this.input.on('pointerdown', p => {
       this.premuto = { id: p.id, dialogo: this.dialogo, x: p.x, y: p.y };
+      if (!this.dialogo) this.destinazione = null;
       if (this.dialogo || this.comandi.tocca(p.x, p.y)) return;
       if (this.croceVisibile && sulla(p)) { this.croce = { id: p.id, verso: sulla(p) }; this.premuto = null; return this.disegnaComandi(); }
       const [ax, ay, r] = this.misure.a;
@@ -802,12 +805,14 @@ class Borgo extends Phaser.Scene {
       if (!this.attivo || schermate.tasto === e) return;   // lo stesso tasto ha appena chiuso una pagina
       schermate.tasto = e;
       if (e.repeat) return;
-      if (['Enter', ' ', 'z', 'Z', 'e', 'E'].includes(e.key)) { this.strada = null; return this.premiA(); }
+      if (['Enter', ' ', 'z', 'Z', 'e', 'E'].includes(e.key)) { if (!this.dialogo) this.strada = this.destinazione = null; return this.premiA(); }
       if (this.dialogo && ['i', 'I'].includes(e.key)) return Controller.nelDialogo('spiega', this);
       if (this.nota.aperta) return this.nota.chiudi();
       if (this.dialogo) { if (['ArrowUp', 'w'].includes(e.key)) this.cursore(-1); if (['ArrowDown', 's'].includes(e.key)) this.cursore(1); return; }
       if (e.key === 'Escape' && !this.bloccato) schermate.vai('menu');
-      if (['q', 'Q'].includes(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) this.alleQuest();
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (['q', 'Q'].includes(e.key)) this.alleQuest();
+      if (['m', 'M'].includes(e.key)) this.allaMappa();
     });
   }
   get tocca() { return this.dito.matches; }
