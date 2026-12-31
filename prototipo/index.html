@@ -260,7 +260,7 @@ const DATI = {
     sangueFreddo: { massimo: 3, perfetta: 2, blocco: 1 },   // Filo che guadagna con una parata perfetta e con un blocco. Resta fino a fine scontro
     // pallore: a ogni cura che riceve da lei, chi viene curato perde questa parte di vita massima, e ne guadagna altrettanta di attacco e di difesa, cioè danni che non subisce. Si somma, e dura fino a fine scontro
     cordoglio: { benedice: 0.25, fiacca: 0.15, pallore: 0.02 },   // benedice: quando lei maledice dei nemici tutta la squadra è benedetta, con questo danno in più. fiacca: quanto fanno in meno i nemici maledetti finché lei è in piedi
-    pelleGalera: { massimo: 0.4 },             // danni in meno che subisce, in proporzione alla vita che gli manca
+    pelleGalera: { massimo: 0.4, ceppi: 2 },   // danni in meno che subisce, in proporzione alla vita che gli manca. ceppi: comincia ogni scontro con i Ceppi già addosso, per tanti suoi turni
     sangueBuono: { energia: 8 },               // la cura di Incisione oltre la vita massima diventa energia, 1 per ogni 1% e non più di così a mossa
     alChilo:   { danno: 0.12, massimo: 5 },    // danno in più per ogni nemico caduto o barra di vita finita, fino a fine scontro
     bancoVince: { energia: 5, volte: 3 },      // a chi fa un critico, tante volte a round a testa
@@ -3220,7 +3220,7 @@ const TESTI = {
       sangueFreddo: { nome: 'Cold Blood', testo: 'A perfect parry gives {perfetta} Edge, a block gives {blocco}. Up to {massimo}, until the fight ends.' },
       cordoglio: { nome: 'The Wrong Path', testo: 'When she curses, the party is blessed: next attack +{percento}%. Cursed enemies deal −{fiacca}%. Each heal of hers: −{pallore}% max health, +{pallore}% attack and defense.',
                      testoNodo: 'When she curses, the party is blessed: next {colpi} attacks +{percento}%. Cursed enemies deal −{fiacca}%. Each heal of hers: −{pallore}% max health, +{pallore}% attack and defense.' },
-      pelleGalera: { nome: 'Prison Hide', testo: 'The more health he is missing, the less damage he takes: up to −{percento}%.' },
+      pelleGalera: { nome: 'Prison Hide', testo: 'The more health he is missing, the less damage he takes: up to −{percento}%. Starts every fight in Shackles, for {turni} turns.' },
       sangueBuono: { nome: 'Good Blood', testo: 'Healing from Incision beyond maximum health becomes energy for whoever gets it, up to {energia} per move.' },
       alChilo: { nome: 'Sold by Weight', testo: 'Each fallen enemy, or finished health bar, gives him +{percento}% damage until the end of the fight. Up to {massimo} times.' },
       bancoVince: { nome: 'The House Wins', testo: 'Every crit by an ally gives them {energia} energy, up to {volte} times per round.' },
@@ -4336,7 +4336,7 @@ const TESTI = {
       sangueFreddo: { nome: 'Sangue freddo', testo: 'Una parata perfetta dà {perfetta} Filo, un blocco {blocco}. Al massimo {massimo}, fino a fine scontro.' },
       cordoglio: { nome: 'La via errata', testo: 'Quando maledice, la squadra è benedetta: prossimo attacco +{percento}%. I nemici maledetti fanno −{fiacca}% danni. Ogni sua cura: −{pallore}% vita massima, +{pallore}% attacco e difesa.',
                      testoNodo: 'Quando maledice, la squadra è benedetta: prossimi {colpi} attacchi +{percento}%. I nemici maledetti fanno −{fiacca}% danni. Ogni sua cura: −{pallore}% vita massima, +{pallore}% attacco e difesa.' },
-      pelleGalera: { nome: 'Pelle di galera', testo: 'Più vita gli manca, meno danni subisce: fino a −{percento}%.' },
+      pelleGalera: { nome: 'Pelle di galera', testo: 'Più vita gli manca, meno danni subisce: fino a −{percento}%. Comincia ogni scontro con i Ceppi addosso, per {turni} turni.' },
       sangueBuono: { nome: 'Sangue buono', testo: 'La cura di Incisione oltre la vita massima diventa energia per chi la riceve, fino a {energia} a mossa.' },
       alChilo: { nome: 'Un tanto al chilo', testo: 'Ogni nemico caduto, o barra di vita finita, gli dà +{percento}% danni fino a fine scontro. Al massimo {massimo} volte.' },
       bancoVince: { nome: 'Il banco vince', testo: 'Ogni critico di un alleato gli dà {energia} energia, fino a {volte} volte a round.' },
@@ -6480,6 +6480,7 @@ function creaRegole(DATI) {
       const { passiva } = D.personaggi[e.id];
       if (usiPassiva(s, passiva)) e[passiva] = usiPassiva(s, passiva);
       if (e.id === D.buff.giaPronto.per && ha(s, 'giaPronto')) e.granito = valore(s, 'giaPronto').colpi;
+      if (passiva === 'pelleGalera') e.ceppi = D.passive[passiva].ceppi;
       if (e.id === 'pietra') e.granito = Math.max(e.granito, nodo(s, 'granitoSubito', 'colpi', 0)) + tratto(s, 'primoPasso', 'granito', 0);
       if (e.id === 'pietra' && haTratto(s, 'primoPasso')) e.provoca = 1;
       if (healer(s) && haNodo(s, 'scudoIniziale')) e.scudo = Math.round(massimoScudo(s) * D.nodi.scudoIniziale.parte);
@@ -10317,7 +10318,7 @@ function creaRegole(DATI) {
   const valoriPassiva = (s, idEroe, id) => ({ ...(id === 'supercritico' && conNodi(s, id)), ...valoriNodo(nodoDi(s, id)), danno: Math.round(unita(s, idEroe).attacco * (D.passive[id].molt || 0) * moltDanno(s) * tifo(s) * grinta(unita(s, idEroe))), ...(id === 'soffiaFuoco' && { braci: D.passive[id].braci }), ...(id === 'sangueFreddo' && { ...valoriFilo(s), ...D.passive[id] , massimo: filoMassimo(s) }), ...(id === 'grazia' && { massimo: massimoScudo(s) }), ...(id === 'cordoglio' && { percento: Math.round(benedice(s) * 100), fiacca: Math.round(D.passive[id].fiacca * 100), pallore: Math.round(D.passive[id].pallore * 100), colpi: usiBenedizione(s) }), ...(id === 'spigoli' && { percento: percentoSpigoli(unita(s, idEroe)) }),
     ...(id === 'radici' && { percento: Math.round(conNodi(s, id).fioritura * 100) }), ...(id === 'tuono' && { danno: Math.round(dannoFuoriTurno(s, unita(s, idEroe), D.passive[id].molt)), colpi: usiPassiva(s, id) }),
     ...(id === 'sporeVive' && { danno: Math.round(dannoSpore(s, { tipo: s.nemici[0]?.tipo, spore: 1 })), massimo: conNodi(s, id).massimo, conta: D.passive[id].fiaccaMassimo, ...Object.fromEntries(['fiacca', 'fiaccaTutti', 'fiaccaForti'].map(k => [k, Math.round(G.braci[k] * D.passive[id].fiacca * 100)])) }),
-    ...(id === 'pelleGalera' && { percento: Math.round(conNodi(s, id).massimo * 100) }), ...(['sangueBuono', 'alChilo', 'bancoVince'].includes(id) && { ...conNodi(s, id), percento: Math.round((conNodi(s, id).danno || 0) * 100) }),
+    ...(id === 'pelleGalera' && { percento: Math.round(conNodi(s, id).massimo * 100), turni: D.passive[id].ceppi }), ...(['sangueBuono', 'alChilo', 'bancoVince'].includes(id) && { ...conNodi(s, id), percento: Math.round((conNodi(s, id).danno || 0) * 100) }),
     ...(id === 'miccia' && { percento: Math.round(conNodi(s, id).danno * 100) }),
     ...(id === 'lievito' && { colpi: conNodi(s, id).colpi, scudo: scudoLievito(s, unita(s, idEroe)) }), ...(id === 'acquaCorrente' && { percento: Math.round(piuCure(s, conNodi(s, id).cura * 1000, unita(s, idEroe)) / 10) }),
     ...(id === 'pescaGrossa' && { percento: Math.round(conNodi(s, id).grossa * 100), percentoSopra: Math.round(D.passive[id].sopra * 100) }), ...(id === 'colori' && { energia: conNodi(s, id).energia, volte: conNodi(s, id).volte }),

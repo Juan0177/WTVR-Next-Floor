@@ -2,7 +2,7 @@
 // In squadra c'è un protagonista solo, l'altro è con l'Entità. Giocano tutti con le mosse di Auto e fermano la barra come il bravo di simula-giardino.js; cambia se finiscono le mosse aperte.
 //   rispetta: le finisce come Auto. medio: come rispetta, ma metà delle mosse sono a caso. ignora: gioca come se la regola non ci fosse, e ne finisce qualcuna per caso.
 // Casi: come in simula-cima.js, ma con quello che c'è dopo aver finito il Pozzo.
-// Squadre: J (John) o N (Jane), che è la guida, e tre compagni: C (Clara), F (Fosca), R (Rocco), L (Livia), B (Brando), E (Elio). Quassù si sale in quattro. Dopo i due punti la ulti in solitaria della guida, se no la prima: JCRL:chiResta. SOLA='chiResta,fiatoSospeso' la cambia a tutte.
+// Squadre: J (John) o N (Jane), che è la guida, e tre compagni: C (Clara), F (Fosca), R (Rocco), L (Livia), B (Brando), E (Elio), G (Gualtiero), T (Ettore), M (Ivo), Z (Zaira). Quassù si sale in quattro. Dopo i due punti la ulti in solitaria della guida, se no la prima: JCRL:chiResta. SOLA='chiResta,fiatoSospeso' la cambia a tutte.
 // Un piano perso si passa lo stesso, rifatto da come ci si era entrati ma con i nemici a un filo di vita: così all'Entità arrivano tutte le run. Nelle percentuali conta solo la prima prova di ogni piano.
 // PIANI='5' gioca davvero solo quei piani, e gli altri li passa così: per tarare in fretta.
 // Per ogni riga: prove vinte ai piani 1, 2, dalla Guardarobiera e dall'Entità; dove si cade contro i capi (piano/barra); round; mosse finite su quelle che contano; quante volte il corrotto è andato in ginocchio, per run.
@@ -13,7 +13,7 @@ for (const [id, [vita, attacco, velocita = 1]] of Object.entries(JSON.parse(proc
 for (const [id, regola] of Object.entries(JSON.parse(process.env.REGOLA || '{}'))) Object.assign(DATI.nemici[id].regola, regola);
 for (const [id, azione] of Object.entries(JSON.parse(process.env.AZIONI || '{}'))) Object.assign(DATI.azioniNemici[id], azione);
 const R = creaRegole(DATI), D = R.dati, r = Math.random, scegli = l => l[Math.floor(r() * l.length)], idRegioni = Object.keys(DATI.regioni), REGIONE = 'mezzanino', piani = DATI.regioni[REGIONE].piani;
-const LETTERE = { J: 'lui', N: 'lei', C: 'chierica', F: 'prefica', R: 'pietra', L: 'gladiatrice', B: 'fuochista', E: 'assassino' }, LOTTA = ['avanza', 'azione', 'parata'], DAVVERO = (process.env.PIANI || '1,2,3,5').split(',').map(Number);
+const LETTERE = { J: 'lui', N: 'lei', C: 'chierica', F: 'prefica', R: 'pietra', L: 'gladiatrice', B: 'fuochista', E: 'assassino', G: 'carceriere', T: 'cerusico', M: 'macellaio', Z: 'cartomante' }, LOTTA = ['avanza', 'azione', 'parata'], DAVVERO = (process.env.PIANI || '1,2,3,5').split(',').map(Number);
 
 function progressi(caso, scelta) {
   const [squadra, ulti = (process.env.SOLA || '').split(',').find(id => D.ulti[id]?.di === LETTERE[scelta[0]])] = scelta.split(':');
@@ -25,7 +25,7 @@ function progressi(caso, scelta) {
   p.sovratempra = metà ? [] : Object.keys(DATI.personaggi);
   p.nodi = Object.keys(DATI.nodi).filter(id => aperto(D.nodi[id].regione) && (!metà || !D.nodi[id].piccolo || D.nodi[id].posto[1] % 2 === 0));
   p.tratti = Object.keys(DATI.personaggi).flatMap(id => R.trattiDi(id).slice(0, metà ? 1 : 3));
-  p.reclute = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo);
+  p.reclute = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo || R.comprabile(id));
   p.guida = LETTERE[squadra[0]];
   for (const x of squadra.slice(1)) p[D.personaggi[LETTERE[x]].ruolo] = LETTERE[x];
   if (!R.rapisci(p)) throw new Error('nessuno da rapire');   // l'altro è con l'Entità

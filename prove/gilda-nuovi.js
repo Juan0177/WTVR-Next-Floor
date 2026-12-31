@@ -346,7 +346,7 @@ test('salvataggio: chi aveva già la gilda non perde niente, e una run a metà s
 });
 
 test('Auto finisce run intere con i nuovi in ogni zona, e usa ogni loro mossa e ulti', () => {
-  const usate = new Set(), zone = Object.keys(DATI.regioni).filter(id => !R.conMete(id) && !R.conBravura(id));
+  const usate = new Set(), zone = Object.keys(DATI.regioni).filter(id => !R.conMete(id) && !R.soloStoria(id));
   for (const regione of zone) for (let seme = 1; seme <= 3; seme++) for (const squadra of [NUOVI, [...NUOVI, 'juan', 'nerina']]) {
     const proprie = Object.fromEntries(NUOVI.map(id => [id, R.ultiPer(id)[seme % 3]])), s = R.iniziaGilda(progressi({ proprie }), seme, regione, squadra);
     for (const e of s.eroi) Object.assign(e, { pv: e.pvMax * (seme % 3 ? 4 : 2), pvMax: e.pvMax * (seme % 3 ? 4 : 2), attacco: e.attacco * 3 });   // più fragili quando Linda porta Gran piena: Auto la tiene per chi sta male
