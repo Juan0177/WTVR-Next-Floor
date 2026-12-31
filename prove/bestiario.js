@@ -31,7 +31,7 @@ const conta = lista => lista.reduce((t, n) => ({ ...t, [n.tipo]: (t[n.tipo] || 0
 
 test('ogni nemico sta in una zona sola, con un solo boss, e i suoi numeri sono quelli che si trovano al piano', () => {
   assert.equal(new Set(TUTTI).size, TUTTI.length);
-  assert.deepEqual([...TUTTI].sort(), Object.keys(D.nemici).filter(t => t !== 'preso').sort());
+  assert.deepEqual([...TUTTI].sort(), Object.keys(D.nemici).filter(t => ![R.BECCHINO, 'preso'].includes(t)).sort());
   for (const z of ZONE) assert.deepEqual(R.nemiciDi(z).filter(t => R.rango(t) === 'boss'), [DATI.regioni[z].capo]);
   const p = progressi(0), s = R.iniziaRun(p, 1);
   for (const n of s.nemici) { const { pv, attacco } = R.misureDi(n.tipo); assert.ok(n.pvMax >= pv[0] && n.pvMax <= pv[1] && Math.round(n.attacco) >= attacco[0] && Math.round(n.attacco) <= attacco[1], n.tipo); }
@@ -194,6 +194,20 @@ for (const [largo, alto] of [[640, 360], [851, 424], [960, 540], [360, 640], [41
   }
 });
 
+test('chi colpisce per una parte della vita la dice al posto dell\'attacco, nelle due lingue', () => {
+  const { misureDi } = R;
+  for (const lingua of Object.keys(TESTI)) for (const [parte, scritto] of [[[0.4, 0.4], '40'], [[0.36, 0.42], '36-42']]) for (const [largo, alto] of [[640, 360], [360, 640]]) {
+    R.misureDi = tipo => ({ ...misureDi(tipo), parteVita: parte });
+    try {
+      const S = schermata(lingua, largo, alto, S => S.numeriBestia(S.corpo, 'cappotto', 'cima')), f = S.corpo;
+      S.rifai();
+      const nuove = f.scritte, riga = nuove.find(q => q.t === TESTI[lingua].grafica.bestiario.parteVita.replace('{percento}', scritto));
+      assert.ok(riga, `${lingua}: ${nuove.map(q => q.t)}`);
+      assert.ok(riga.x >= f.x && riga.x + riga.l <= f.x + f.largo + 1);
+      assert.ok(nuove.every(q => q === riga || q.y !== riga.y || q.x + q.l <= riga.x), 'non tocca il suo nome');
+    } finally { R.misureDi = misureDi; }
+  }
+});
 test('chi non si è mai incontrato non ha nome, e le zone chiuse non si nominano', () => {
   for (const lingua of Object.keys(TESTI)) {
     const T = TESTI[lingua], p = progressi(1);

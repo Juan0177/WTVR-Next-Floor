@@ -11,7 +11,7 @@ function progressi() {
   const p = R.nuoviProgressi();
   for (const id of ids.slice(0, ids.indexOf('cima'))) p.completate[id] = 1;
   p.reclute = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo);
-  for (const id of p.reclute.slice(0, 4)) R.scegliRecluta(p, id);
+  for (const id of ['chierica', 'pietra']) R.scegliRecluta(p, id);   // quassù si sale in quattro
   return p;
 }
 // Davanti alla Torre, alla barra voluta, quando si sceglie chi paga. Dalla seconda in poi qualcuno ha già pagato
@@ -81,8 +81,58 @@ test('chi paga: turno, fuori turno e premio sono quelli delle regole', () => {
     const S = pagina('paga', 'it', 640, 360, s), { stato } = S.partita, T = CIMA('it'), k = R.regolaPaga(stato), scritte = S.corpo.scritte.map(q => q.t);
     const attesi = stato.quote.possono.map(id => R.avanzoCon(stato, stato.quote.quanti > 1 ? [id, S.compagnoDi(stato, id)] : [id]));
     assert.equal(scritte.filter(t => t === T.turno).length, attesi.filter(n => !n).length);
-    for (const n of new Set(attesi.filter(Boolean))) assert.equal(scritte.filter(t => t === T.fuori.replace('{percento}', Math.round(k.costa(n) * 100))).length, attesi.filter(x => x === n).length);
+    for (const n of new Set(attesi.filter(Boolean))) assert.equal(scritte.filter(t => t === T.fuori.replace('{percento}', S.partita.cifra(Math.round(k.costa(n) * 1000) / 10))).length, attesi.filter(x => x === n).length);
   }
+});
+test('chi paga: in quattro le carte stanno due per riga; anche in sei tutto resta nella pagina', () => {
+  const inSei = structuredClone(barre[0]);
+  assert.equal(inSei.eroi.length, 4, 'quassù si sale in quattro');
+  for (const id of Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo && !inSei.eroi.some(e => e.id === id)).slice(0, 2)) { inSei.eroi.push({ ...structuredClone(inSei.eroi[2]), id, tipo: id }); inSei.quote.possono.push(id); inSei.quote.conti[id] = 0; }
+  for (const l of lingue) for (const [w, a] of MISURE) for (const [s, righe] of [[barre[0], 2], [inSei, 2]]) {
+    const S = pagina('paga', l, w, a, s), f = S.corpo, carte = f.tocchi.filter(t => !t.ferma), quante = s.quote.possono.length, dove = `${l} ${w}x${a} in ${quante}`;
+    assert.equal(carte.length, quante + 1, dove);
+    if (w > a) assert.equal(new Set(carte.slice(0, quante).map(t => t.y)).size, righe, dove);
+    for (const id of s.quote.possono) assert.ok(f.scritte.some(q => q.t === S.partita.nomeEroe(id)), `${dove}: ${id}`);
+    for (const q of f.scritte) { assert.doesNotMatch(q.t, PULITO, dove); assert.ok(sta(f, q), `${dove}: esce "${q.t}"`); }
+    for (const q of f.scritte) for (const r of f.scritte) assert.ok(q === r || q.y !== r.y || q.x + q.l <= r.x || r.x + r.l <= q.x, `${dove}: "${q.t}" tocca "${r.t}"`);
+  }
+});
+test('chi paga: colpi, danno e "può cadere" sono quelli di tutto il round, con le mosse che arrivano', () => {
+  let letti = 0;
+  for (const l of lingue) for (const s of barre) for (const guardia of [0, 2]) {
+    const S = pagina('paga', l, 1440, 760, s, (S, p) => { p.stato.eroi.find(e => e.id === 'lui').guardia = guardia; }), { stato } = S.partita, T = CIMA(l), { possono, quanti } = stato.quote, scritte = S.corpo.scritte.map(q => q.t), tutto = scritte.join(' ');
+    const conti = possono.map(id => { const ids = quanti > 1 ? [id, S.compagnoDi(stato, id)] : [id], c = R.contoPaga(stato, ids); return { suo: c[id], copre: id === 'lei' && S.chiCopre(stato, c, ids) }; });
+    for (const { suo } of conti) if (suo) { assert.ok(scritte.includes(S.colpiDi(suo)), `${S.colpiDi(suo)}: ${scritte}`); if (suo.colpi > 1) letti++; }
+    assert.equal(scritte.filter(t => t === T.cade).length, conti.filter(c => c.suo?.cade).length);
+    assert.equal(scritte.filter(t => t === T.niente).length, conti.filter(c => !c.suo && !c.copre).length);
+    if (!guardia) assert.ok(conti.every(c => !c.copre), 'senza guardia John non copre nessuno');
+    else if (quanti === 1) assert.ok(conti[possono.indexOf('lei')].copre, 'in guardia i colpi di Jane li prende John');
+    for (const a of Object.values(R.azioniRound(stato)).flat()) assert.ok(tutto.includes(S.partita.nomeAzione(a.id)), a.id);
+  }
+  assert.ok(letti, 'almeno uno prende più di un colpo');
+});
+test('nessuno passa per illeso se viene colpito solo dopo la prima mossa', () => {
+  const S = pagina('paga', 'it', 851, 424, barre[0]), { stato } = S.partita, contoPaga = R.contoPaga;
+  const unico = stato.quote.possono[1], vero = contoPaga(stato, [unico])[unico];
+  R.contoPaga = (s, ids) => (ids[0] === unico ? { [unico]: { ...vero, colpi: 2, danno: 16558, assorbito: 300, cade: true } } : {});
+  try { S.rifai(); } finally { R.contoPaga = contoPaga; }
+  const scritte = S.corpo.scritte.map(q => q.t);
+  for (const t of ['2 colpi, 16.558', CIMA('it').cade, CIMA('it').scudo.replace('{danno}', '300')]) assert.ok(scritte.join(' ').includes(t), `${t}: ${scritte}`);
+  assert.equal(scritte.filter(t => t === CIMA('it').niente).length, stato.quote.possono.length - 1);
+});
+test('prima di scegliere si può guardare il campo: ci sono le intenzioni e i turni, e la targa della regola tiene il suo conto', async () => {
+  const stato = structuredClone(barre[0]), n = stato.nemici[0], p = Object.assign(Object.create(Partita.prototype), { stato, vista: new Map(), pannello: { disegna() {} }, attore: () => null, scaldano() {}, progressi: progressi(), giro: 0 });
+  p.allinea();
+  assert.deepEqual(Object.keys(p.previsioni), stato.nemici.filter(n => n.pv > 0).map(n => n.id));
+  assert.ok(p.turni.length > 1);
+  stato.quote.errori = 3;
+  R.scegliPaga(stato, [stato.quote.possono.find(id => !R.avanzoDi(stato, id))]);
+  p.allinea();
+  const prima = p.vista.get(n.id).regola.errori, viste = [], { Effetti } = global;
+  Object.assign(p, { stanza: { regia: { resta() {} }, rientrano() {} }, ev_x: () => viste.push(p.vista.get(n.id).regola.errori) });
+  global.Effetti = { evento() {}, fai() {} };
+  try { await p.mostra([{ tipo: 'x', id: n.id }]); } finally { global.Effetti = Effetti; }
+  assert.deepEqual(viste, [prima]);
 });
 test('uno: basta un tocco. Due: il primo si segna, di nuovo ci si ripensa, il secondo conferma', () => {
   const prese = [], prova = s => pagina('paga', 'en', 640, 360, s, (S, p) => { p.scegliePaga = ids => prese.push(ids); });
@@ -147,3 +197,57 @@ test('quando si racconta: il pianerottolo una volta sola, l\'offerta finché non
   assert.equal(p.daRaccontare('villaggio'), false);
   assert.deepEqual(fatte, ['pianerottolo', 'offerta']);
 });
+
+// --- Chi il Portinaio ha tenuto da parte --------------------------------
+const TENUTI = ASPETTO.finale.trattenuto, SCENE = ['portinaio', 'pianerottolo', 'pagoIo', 'meta'], BASE = { portinaio: [], pianerottolo: ASPETTO.borgo.scene.pianerottolo, pagoIo: ASPETTO.finale.voci.pagoIo, meta: ASPETTO.finale.voci.meta };
+// La sezione può non esserci ancora: qui si finge che ci sia, o che manchi
+function conSezione(c, fai) {
+  const { [TENUTI.regione]: vera, ...altre } = D.regioni, prima = D.regioni;
+  D.regioni = c ? { ...prima, [TENUTI.regione]: vera || {} } : altre;
+  try { return fai(); } finally { D.regioni = prima; }
+}
+const partita = (guida, volte, altro = {}) => { const p = Object.assign(Object.create(Partita.prototype), { progressi: progressi(), scene: [], lingua: 'it' }, altro); Object.assign(p.progressi, { guida }); if (volte === null) delete p.progressi.completate[TENUTI.regione]; else p.progressi.completate[TENUTI.regione] = volte; return p; };
+test('chi era stato preso: l\'id della sezione sta in un posto solo', () => {
+  const fs = require('fs'), dove = require('path').join(__dirname, '../grafica');
+  const righe = fs.readdirSync(dove).filter(f => f.endsWith('.js')).flatMap(f => fs.readFileSync(`${dove}/${f}`, 'utf8').split('\n').filter(r => r.includes(`regione: '${TENUTI.regione}'`)));
+  assert.equal(righe.length, 1);
+});
+test('chi era stato preso: senza quella sezione, o se non è finita, la cima è quella di sempre', () => {
+  for (const guida of ['lui', 'lei']) for (const [c, volte] of [[false, null], [false, 1], [true, null], [true, 0]]) conSezione(c, () => {
+    const p = partita(guida, volte, { stato: { regione: 'cima', piano: 3, nemici: [{ id: 'n1', tipo: 'portinaio' }], eroi: [{ id: 'lui' }, { id: 'lei' }] } });
+    assert.equal(p.trattenuto(), null);
+    assert.equal(p.daRaccontare('portinaio'), false);
+    for (const id of SCENE) assert.deepEqual(p.conTrattenuto(id, BASE[id]), BASE[id]);
+  });
+});
+test('chi era stato preso: è chi non è la guida, e ogni battuta in più ha chi la dice, nelle due lingue', () => conSezione(true, () => {
+  for (const l of lingue) assert.deepEqual(Object.keys(FINALE(l).trattenuto).sort(), [...SCENE].sort(), l);
+  for (const [guida, preso] of [['lui', 'lei'], ['lei', 'lui']]) {
+    const p = partita(guida, 1);
+    assert.equal(p.trattenuto(), preso);
+    for (const id of SCENE) {
+      const voci = p.conTrattenuto(id, BASE[id]), altre = voci.filter(Array.isArray), { dopo } = TENUTI[id];
+      assert.deepEqual(voci.filter(v => !Array.isArray(v)), BASE[id], 'le altre restano tutte, nello stesso ordine');
+      assert.equal(voci.findIndex(Array.isArray), dopo);
+      assert.ok(altre.some(([v]) => v === preso), `${id}: parla anche chi era stato preso`);
+      for (const l of lingue) {
+        assert.equal(FINALE(l).trattenuto[id][preso].length, altre.length, `${l} ${id} ${preso}`);
+        for (const [, chiave] of altre) { const f = chiave.split('.').reduce((t, k) => t?.[k], TESTI[l]); assert.equal(typeof f, 'string', chiave); assert.ok(f.length < 130, f); }
+      }
+    }
+    const pago = p.conTrattenuto('pagoIo', BASE.pagoIo).filter(Array.isArray).map(([v]) => v);
+    assert.deepEqual(pago, [preso, guida], 'chi resta risponde per ultimo');
+  }
+  const it = FINALE('it').trattenuto;
+  assert.match(it.portinaio.lui[4], /preso\. Ti ho tenuto/); assert.match(it.portinaio.lei[4], /presa\. Ti ho tenuta/);
+  assert.match(it.pianerottolo.lui.at(-1), /arrivata/); assert.match(it.pianerottolo.lei.at(-1), /arrivato/);
+}));
+test('il Portinaio lo riconosce una volta sola, solo in cima e solo se ci sono tutti e due', () => conSezione(true, () => {
+  const fatte = [], stato = { regione: 'cima', piano: 3, nemici: [{ id: 'n1', tipo: 'portinaio' }], eroi: [{ id: 'lui' }, { id: 'lei' }] }, p = partita('lui', 1, { stato, alPortinaio: () => fatte.push(1) });
+  assert.equal(p.daRaccontare('portinaio'), true);
+  for (const cambia of [{ regione: 'casa' }, { tomba: 'portinaio' }, { nemici: [{ id: 'n1', tipo: 'cappotto' }] }, { eroi: [{ id: 'lui' }] }]) { p.stato = { ...stato, ...cambia }; assert.equal(p.daRaccontare('portinaio'), false, JSON.stringify(cambia)); }
+  Object.assign(p, { stato, scene: ['portinaio'] });
+  assert.equal(p.daRaccontare('portinaio'), false);
+  assert.ok(ASPETTO.borgo.segnate.includes('portinaio'), 'resta segnata anche nel salvataggio');
+  assert.equal(fatte.length, 1);
+}));

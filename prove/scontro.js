@@ -287,6 +287,24 @@ test('il danno totale non tocca i bordi del suo riquadro, sta sotto ai pulsanti 
     for (const s of scritte) { assert.ok(s.x - box[0] >= 10 && s.y - box[1] >= 5 && box[1] + box[3] - s.y - s.a >= 5, `${lingua} ${n}: ${JSON.stringify([box, s])}`); assert.equal(box[0] + box[2] - s.x - s.l, 11); }
   }
 });
+test('il danno totale: in cima non copre nome e vita di chi è più alto, negli altri scontri non si muove', () => {
+  const F = { largo: 640, tasti: 4, inquadra: [0, 0] }, targa = [448, 34, 76, 31], fa = (stato, nomiAdesso, inquadra = [0, 0]) => Object.assign(Object.create(Totale.prototype), { scena: { formato: { ...F, inquadra } }, larga: t => t.length * 6, pannello: { nomiAdesso, partita: { stato, cifra: n => n.toLocaleString('it') } } }).posto(91, 49);
+  const solito = fa({}, [targa]);
+  assert.deepEqual(fa({ quote: {} }, []), solito);
+  assert.deepEqual(fa({ quote: {} }, [[300, 34, 76, 31]]), solito, 'lontano: resta dov\'è');
+  assert.deepEqual(fa({ quote: {} }, [targa]), [solito[0], 34 + 31 + 3, 91, 49]);
+  assert.deepEqual(fa({ quote: {} }, [targa], [0, -30])[1], 64 + 31 + 3, 'dove la stanza è più in basso');
+});
+test('in cima, anche in quattro, nessun nome copre la vita di un altro; negli altri scontri le targhe restano dove sono', () => {
+  for (const lingua of LINGUE) for (const [l, a] of MISURE.filter(([l, a]) => l > a)) for (const tipi of [['stivaliVuoti', 'cappotto', 'stivaliVuoti', 'stivaliVuoti'], ['stivaliVuoti', 'cappotto', 'valigia', 'stivaliVuoti'], ['stivaliVuoti', 'cappotto', 'cappotto', 'stivaliVuoti'], ['valigia', 'cappotto', 'valigia']]) {
+    const { P, F } = scontro({ lingua, l, a }), nomi = Object.fromEntries(tipi.map((t, i) => ['n' + i, TESTI[lingua].nemici[t].nome + (tipi.filter(x => x === t).length > 1 ? ' A' : '')]));
+    P.partita = { nome: id => nomi[id] };
+    const posti = tipi.map((t, i) => ({ n: { id: 'n' + i }, alta: ASPETTO.unita[t].piedi[1], attore: { casa: { x: F.posti.nemici[tipi.length - 1][i][0], y: F.posti.nemici[tipi.length - 1][i][1] } } }));
+    P.alzaTarghe(posti);
+    const r = posti.map(({ n, alta, alzata, attore: { casa } }) => { const l = Math.max(76, larga(nomi[n.id]) + 8); assert.ok(alzata >= 0); return [casa.x - l / 2, casa.y - alta - alzata, l]; });
+    for (let i = 0; i < r.length; i++) for (let k = i + 1; k < r.length; k++) { const [a, b] = [r[i], r[k]]; assert.ok(a[0] + a[2] <= b[0] + 1 || b[0] + b[2] <= a[0] + 1 || Math.abs(a[1] - b[1]) >= 24, `${lingua} ${tipi}: ${JSON.stringify([a, b])}`); }
+  }
+});
 test('lo scudo di un nemico ha una barra sua, piena, attaccata sotto alla vita e sopra alla sua testa', () => {
   const { P, p, stato } = scontro({ regione: 'osservatorio' }), n = stato.nemici.find(n => n.scudo), u = p.vista.get(n.id), alta = 40, C = ASPETTO.colori, pezzi = [];
   let colore; const g = { fillStyle: c => { colore = c; }, fillRect: (x, y, l, a) => pezzi.push({ x, y, l, a, colore }) };
@@ -551,7 +569,8 @@ test('la spiegazione di energia e ulti ci sta sullo schermo più piccolo', () =>
 });
 
 // La regola dei boss: ognuno, e in piccolo il suo guardiano, la mostra in una targa e la spiega. Un boss messo al posto del primo nemico di una run vera, con tanti errori quanti si vuole
-const CON_REGOLA = Object.keys(D.nemici).filter(tipo => D.nemici[tipo].regola).map(tipo => { const regione = Object.keys(D.regioni).find(z => D.regioni[z].capo === tipo) || Object.keys(D.regioni).find(z => JSON.stringify(R.pianiDi(z)).includes(`"${tipo}"`)), piani = R.pianiDi(regione); return [regione, tipo, 1 + piani.findIndex((x, i) => (D.regioni[regione].capo === tipo ? i === piani.length - 1 : JSON.stringify(x).includes(`"${tipo}"`)))]; });
+const CON_REGOLA = Object.keys(D.nemici).filter(tipo => D.nemici[tipo].regola).map(tipo => { if (tipo === R.BECCHINO) return ['cripta', tipo, 10];   // non ha un piano suo
+  const regione = Object.keys(D.regioni).find(z => D.regioni[z].capo === tipo) || Object.keys(D.regioni).find(z => JSON.stringify(R.pianiDi(z)).includes(`"${tipo}"`)), piani = R.pianiDi(regione); return [regione, tipo, 1 + piani.findIndex((x, i) => (D.regioni[regione].capo === tipo ? i === piani.length - 1 : JSON.stringify(x).includes(`"${tipo}"`)))]; });
 function colBoss([regione, tipo, piano], altro, segni = {}) {
   const x = scontro({ regione, ...altro }), { stato: s, p } = x, n = s.nemici[0];
   s.piano = piano;
@@ -563,13 +582,13 @@ function colBoss([regione, tipo, piano], altro, segni = {}) {
   p.previsioni = {};                        // quelle di chi c'era prima di lui
   return { ...x, n: p.vista.get(n.id) };
 }
-const CON_TARGA = ['corte', 'calore', 'vetro', 'luce', 'posa', 'presi', 'lati', 'quote'];
+const CON_TARGA = ['corte', 'calore', 'vetro', 'luce', 'posa', 'presi', 'lati', 'registro', 'quote'];
 test('ogni boss dice la sua regola: targa, legenda, foglio e spiegazione, in tutte le lingue e misure', () => {
-  assert.equal(CON_REGOLA.length, 24, String(CON_REGOLA.map(c => c.join(' '))));
+  assert.equal(CON_REGOLA.length, 25, String(CON_REGOLA.map(c => c.join(' '))));
   assert.deepEqual([...new Set(CON_REGOLA.map(([, t]) => D.nemici[t].regola.id))].sort(), Object.keys(TESTI.it.grafica.regole).filter(k => TESTI.it.grafica.regole[k].breve).sort());
   const voce = ETICHETTE.find(e => e.id === 'regola'), lunghe = new Set();
   for (const caso of CON_REGOLA) for (const lingua of LINGUE) for (const [l, a] of MISURE) for (const errori of [0, 2]) {
-    const { p, P, F, n } = colBoss(caso, { lingua, l, a }, { errori, radici: errori, calore: errori * 2, lastre: 3 }), dove = `${caso} ${lingua} ${l}x${a}`;
+    const { p, P, F, n } = colBoss(caso, { lingua, l, a }, { errori, radici: errori, calore: errori * 2, lastre: 3, scritti: ['lui'] }), dove = `${caso} ${lingua} ${l}x${a}`;
     assert.ok(n.regola, dove);
     assert.equal(voce.c(p), CON_TARGA.includes(n.regola.id), dove);
     if (voce.c(p)) {

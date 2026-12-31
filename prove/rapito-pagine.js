@@ -150,9 +150,9 @@ test('pannello: energia e Intesa di coppia solo se ci sono tutti e due', () => {
   assert.ok(R.rapisci(p)); assert.equal(quanti(R.nuovaRun(1, p, false, D.rapimento.zona)), 0);
 });
 test('borgo: le scene in due aspettano che torni chi manca', async () => {
-  const Borgo = new Function('Phaser', 'ASPETTO', 'DATI', 'R', 'D', fs.readFileSync(path.join(__dirname, '../grafica/borgo.js'), 'utf8') + '; return Borgo;')({ Scene: class {} }, ASPETTO, DATI, R, D);
-  const scene = [], p = { progressi: tutto(R.nuoviProgressi(), 'lei'), scene, salva() {}, attendeFinale: () => false }, b = Object.assign(Object.create(Borgo.prototype), { partita: p, gruppo: [{ id: 'lui' }], detto: [], battute(n) { this.detto.push(n); } });
-  for (const nome of ['quiete', 'risorti', 'custode']) await b.duetto(nome);
+  const Borgo = new Function('Phaser', 'ASPETTO', 'DATI', 'R', 'D', 'TESTI', fs.readFileSync(path.join(__dirname, '../grafica/borgo.js'), 'utf8') + '; return Borgo;')({ Scene: class {} }, ASPETTO, DATI, R, D, TESTI);
+  const scene = [], p = { lingua: 'it', progressi: tutto(R.nuoviProgressi(), 'lei'), scene, salva() {}, attendeFinale: () => false }, b = Object.assign(Object.create(Borgo.prototype), { partita: p, gruppo: [{ id: 'lui' }], detto: [], battute(n) { this.detto.push(n); } });
+  for (const nome of ['quiete', 'risorti', 'pista']) await b.duetto(nome);
   assert.deepEqual([b.detto, scene], [[], []]);
   assert.equal(b.vinto, null);
 });

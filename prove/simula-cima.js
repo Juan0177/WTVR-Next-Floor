@@ -4,10 +4,10 @@
 //   ignora: sempre il tank, se c'è ed è in piedi, se no chi ha più vita. acaso: uno qualunque. medio: come rispetta, ma metà delle mosse sono a caso.
 // Casi: tutto ha comprato tutto quello che c'è dopo aver finito Casa (livello massimo, gear, forgia, skill tree, tre tratti a testa).
 //   metà ha metà dei nodi piccoli, le armature di prima, due livelli in meno, niente sovratempra e un tratto a testa: come in simula-giardino.js.
-// Squadre: oltre a John e Jane, quattro lettere tra C (Clara), F (Fosca), R (Rocco), L (Livia), B (Brando), E (Elio).
-//   CRLB tank e cure; CLBE niente tank, Elio para; RLBE niente cure; FRBE Fosca e Brando, danni nel tempo.
-// Un piano perso si rigioca da capo com'era quando ci si è entrati, fino a cinque volte, così alla Torre arrivano anche le run che si sarebbero fermate prima. Nelle percentuali conta solo la prima prova di ogni piano.
-// Per ogni riga: prove vinte ai piani 1, 2, dal Portinaio e dalla Torre; run finite senza perdere mai; dove si cade contro i capi (piano/barra); round; errori, cioè round pagati da chi non doveva; premi.
+// Squadre: quassù si sale in quattro. Oltre a John e Jane due lettere tra C (Clara), F (Fosca), R (Rocco), L (Livia), B (Brando), E (Elio).
+//   CR cure e tank; CE cure e chi para; CL cure e spalla; RB tank e danni nel tempo, niente cure; EB chi para e danni nel tempo, niente cure; FR Fosca e tank.
+// Un piano perso si rigioca da capo com'era quando ci si è entrati, fino a cinque volte, e poi si passa lo stesso, con i nemici quasi senza vita e la squadra almeno a metà della sua: così alla Torre arrivano tutte le run, e una squadra debole pesa quanto le altre. Nelle percentuali conta solo la prima prova di ogni piano.
+// Per ogni riga: prove vinte ai piani 1, 2, dal Portinaio e dalla Torre; run finite senza perdere mai; dove si cade alla prima prova (piano, o piano/barra contro i capi); round; errori, cioè round pagati da chi non doveva; premi.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
 const { DATI, creaRegole } = require('./carica')({ animali: true });
 // Per tarare senza toccare i dati: MOLT='{"torre":[1.5,1.2,1]}' moltiplica vita, attacco e velocità di quei nemici, REGOLA='{"torre":{"cresce":0.5}}' cambia la loro regola, GENERALI='{"cresce":0.3}' i numeri dei nemici normali
@@ -42,14 +42,15 @@ function mossaACaso(s) {
   return { skill, bersaglio: scegli(R.bersagliValidi(s, skill)).id };
 }
 function gioca({ giocatore: chi, caso, squadra }, t) {
-  let s = R.iniziaRun(progressi(caso, squadra), Math.floor(r() * 1e9), false, REGIONE), entrata = null, volte = 0, pulita = true, round = 0;
+  let s = R.iniziaRun(progressi(caso, squadra), Math.floor(r() * 1e9), false, REGIONE), entrata = null, volte = 0, regalo = false, pulita = true, round = 0;
   const acaso = chi === 'medio' ? 0.5 : 0;
   for (let i = 0; R.inCorso(s); i++) {
     if (i > 50000) throw new Error('run infinita');
     const piano = s.piano;
-    if (LOTTA.includes(s.fase) && entrata?.piano !== piano) { entrata = { piano, s: structuredClone(s) }; volte = 0; round = s.roundPrecedenti; }
+    if (LOTTA.includes(s.fase) && entrata?.piano !== piano) { entrata = { piano, s: structuredClone(s) }; volte = 0; regalo = false; round = s.roundPrecedenti; }
     const lotta = LOTTA.includes(s.fase), u = ['avanza', 'azione'].includes(s.fase) && r() >= acaso && R.ultiAutomatica(s);
     let ev = [];
+    if (regalo) { for (const n of s.nemici) n.pv = Math.min(n.pv, Math.round(n.pvMax * 0.02)); for (const e of s.eroi) if (e.pv > 0) e.pv = Math.max(e.pv, Math.round(e.pvMax / 2)); }
     if (u) ev = R.lanciaUlti(s, u.ulti, u.bersaglio);
     else if (s.fase === 'paga') { ev = R.scegliPaga(s, paga(s, chi)); if (!ev) throw new Error('non può pagare'); t.paga[1]++; if (s.quote.avanzo) t.paga[0]++; }
     else if (s.fase === 'avanza') ev = R.avanza(s);
@@ -61,11 +62,13 @@ function gioca({ giocatore: chi, caso, squadra }, t) {
     if (!lotta || LOTTA.includes(s.fase)) continue;
     const vinto = s.fase !== 'sconfitta', x = t.piani[piano] ??= [0, 0];
     if (!volte) { x[1]++; if (vinto) x[0]++; }
+    if (vinto && regalo) continue;
     if (vinto) { const q = t.round[piano] ??= [0, 0]; q[0] += s.roundPrecedenti - round; q[1]++; continue; }
     pulita = false;
     const n = s.nemici.find(n => D.nemici[n.tipo].capo), k = n ? `${piano}/${n.barra}` : piano;
-    t.cade[k] = (t.cade[k] || 0) + 1;
-    if (piano < piani.length && ++volte < TENTATIVI) s = Object.assign(structuredClone(entrata.s), { seme: Math.floor(r() * 1e9) });
+    if (volte > 20) throw new Error(`fermi al piano ${piano}`);
+    if (!volte) t.cade[k] = (t.cade[k] || 0) + 1;
+    if (piano < piani.length) regalo = ++volte >= TENTATIVI, s = Object.assign(structuredClone(entrata.s), { seme: Math.floor(r() * 1e9) });
   }
   t.run[1]++; if (pulita && s.fase === 'vittoria') t.run[0]++;
 }
@@ -73,7 +76,7 @@ const nuovo = () => ({ run: [0, 0], piani: {}, round: {}, cade: {}, paga: [0, 0]
 function unisci(a, b) { for (const k in b) if (typeof b[k] === 'object') a[k] = unisci(a[k] || (Array.isArray(b[k]) ? [] : {}), b[k]); else a[k] = (a[k] || 0) + b[k]; return a; }
 if (!isMainThread) parentPort.postMessage(workerData.righe.map(x => { const t = nuovo(); for (let i = 0; i < workerData.quante; i++) gioca(x, t); return t; }));
 else if (require.main === module) {
-  const [quante = 200, giocatori = 'rispetta,ignora', casi = 'metà,tutto', squadre = 'CRLB,CLBE,RLBE,FRBE', quanti = 2] = process.argv.slice(2), righe = [];
+  const [quante = 200, giocatori = 'rispetta,ignora', casi = 'metà,tutto', squadre = 'CR,CE,CL,RB,EB,FR', quanti = 2] = process.argv.slice(2), righe = [];
   for (const caso of casi.split(',')) for (const giocatore of giocatori.split(',')) for (const squadra of squadre.split(',')) righe.push({ giocatore, caso, squadra });
   const pc = ([a, b] = [0, 0]) => (b ? Math.round(a / b * 100) + '%' : '-').padStart(4), somme = {};
   Promise.all(Array.from({ length: +quanti }, () => new Promise((ok, no) => new Worker(__filename, { workerData: { righe, quante: Math.ceil(quante / quanti) } }).on('message', ok).on('error', no)))).then(tutti => {
