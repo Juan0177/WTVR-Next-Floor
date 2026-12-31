@@ -89,13 +89,13 @@ test('nella Cripta nessuno si scalda', () => {
 });
 
 test('Freccia gelida raffredda; incandescente subisce di più, e il danno mostrato lo sa', () => {
-  const { s, n } = scontro();
+  const { s, n, lei } = scontro();
   n.calore = G.caloreMassimo; tocca(s, 'lei');
-  const danno = Math.round(20 * G.incandescente);
+  const danno = Math.round(lei.attacco * DATI.skill.frecciaGelida.molt * G.incandescente);
   assert.equal(R.dannoPrevisto(s, 'frecciaGelida', n), danno);
   R.esegui(s, 'frecciaGelida', n.id);
   assert.deepEqual([n.pvMax - n.pv, n.calore], [danno, G.caloreMassimo - DATI.skill.frecciaGelida.raffredda]);
-  n.calore = 1; tocca(s, 'lei');
+  n.calore = 1; s.punti = 3; tocca(s, 'lei');
   R.esegui(s, 'frecciaGelida', n.id);
   assert.equal(n.calore, 0);
 });
@@ -135,7 +135,7 @@ test('buff della Fucina: ognuno fa quello che dice, anche potenziato', () => {
     const con = id => scontro('automa', [id], potenziato ? [id] : []), v = id => ({ ...DATI.buff[id], ...(potenziato && DATI.buff[id].potenziato) });
     let x = con('chocTermico'); x.n.calore = 3; tocca(x.s, 'lei');
     R.esegui(x.s, 'frecciaGelida', x.n.id);
-    assert.equal(x.n.pvMax - x.n.pv, Math.round(20 * (1 + 2 * v('chocTermico').bonus)));
+    assert.equal(x.n.pvMax - x.n.pv, Math.round(x.lei.attacco * DATI.skill.frecciaGelida.molt * (1 + DATI.skill.frecciaGelida.raffredda * v('chocTermico').bonus)));
     x = con('fusione'); x.n.calore = 5; tocca(x.s, 'lui');
     R.esegui(x.s, 'fendente', x.n.id);
     assert.equal(x.n.pvMax - x.n.pv, Math.round(x.lui.attacco * v('fusione').subiti));

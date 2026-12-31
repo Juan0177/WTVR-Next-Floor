@@ -45,7 +45,7 @@ test('critico: vale solo per chi ha il nodo, e il danno critico si somma', () =>
 test('Cripta: Sfonda la folla, Passaparola, Uno di meno', () => {
   const { s, lui, n } = scontro(['spazzataFolla'], 3), prima = s.nemici.map(x => x.pv);
   fai(s, 'lui', 'spazzata');
-  s.nemici.forEach((x, i) => assert.equal(prima[i] - x.pv, Math.round(lui.attacco * 1.3), 'tre nemici: +30% su tutti'));
+  s.nemici.forEach((x, i) => assert.equal(prima[i] - x.pv, Math.round(lui.attacco * DATI.skill.spazzata.molt * 1.3), 'tre nemici: +30% su tutti'));
   assert.equal(danno(s, 'lui', 'fendente', n), lui.attacco);
   const { s: t, n: m } = scontro(['marchioEredita', 'uccisioneIntesa'], 3);
   Object.assign(m, { pv: 1, marchiato: 1 });
@@ -83,7 +83,7 @@ test('Fucina: Sangue caldo, Gelo profondo, Ignifughi, Incendio doloso', () => {
   const { s: t, n: m } = scontro(['geloProfondo']), { attesa } = m;
   m.calore = 5;
   fai(t, 'lei', 'frecciaGelida', m.id);
-  assert.deepEqual([m.attesa - attesa, m.calore], [60, 2]);
+  assert.deepEqual([m.attesa - attesa, m.calore], [DATI.skill.frecciaGelida.ritardo + N.geloProfondo.ritardo, 5 - DATI.skill.frecciaGelida.raffredda - N.geloProfondo.raffredda]);
   const { s: u, chierica } = scontro(['scudoIniziale']);
   assert.ok(chierica.scudo > 0 && u.eroi.every(e => e.scudo === Math.round(DATI.passive.grazia.massimo * N.scudoIniziale.parte)));
   const { s: v } = scontro(['ultiFuoco'], 3);
@@ -97,7 +97,7 @@ test('Arena: chi non ripete la mossa ha il suo premio, chi la ripete no', () => 
   const { s, lui, lei, chierica, pietra, n } = scontro(['varietaLui', 'varietaLei', 'varietaChierica', 'varietaPietra']);
   assert.equal(danno(s, 'lui', 'fendente', n), lui.attacco, 'la prima mossa non conta');
   assert.equal(danno(s, 'lui', 'fendente', n), lui.attacco);
-  assert.equal(danno(s, 'lui', 'spazzata', n), Math.round(lui.attacco * 1.12));
+  assert.equal(danno(s, 'lui', 'spazzata', n), Math.round(lui.attacco * DATI.skill.spazzata.molt * 1.12));
   const energia = skill => { s.energia = 0; n.sbilanciato = 0; fai(s, 'lei', skill, n.id); return s.energia; };
   assert.deepEqual(['freccia', 'freccia', 'marchio', 'marchio'].map(energia), [10, 10, 20, 15]);
   fai(s, 'chierica', 'benedizione', 'lui');
@@ -186,9 +186,11 @@ test('la descrizione segue l\'ultimo nodo della mossa', () => {
   for (const l of ['en', 'it']) assert.doesNotMatch(traduci(l, 'skill.benedizione.testoAnticipo', R.valoriSkill(s, 'chierica', 'benedizione')), /[{}]|undefined/);
 });
 
-test('Prima tu: la Benedizione passa da 1 a 2 punti abilità', () => {
-  for (const [nodi, costo] of [[[], 1], [['benedizioneDoppia'], 1], [['benedizioneDoppia', 'primaTu'], 2]]) {
+test('la Benedizione costa uguale con e senza i suoi nodi', () => {
+  const { costo } = DATI.skill.benedizione;
+  for (const nodi of [[], ['benedizioneDoppia'], ['benedizioneDoppia', 'primaTu']]) {
     const { s } = scontro(nodi);
+    assert.equal(R.costoDi(s, 'benedizione'), costo);
     Object.assign(s, { fase: 'azione', attore: 'chierica', punti: costo - 1 });
     assert.equal(R.blocco(s, 'benedizione'), 'punti');
     s.punti = 3;
