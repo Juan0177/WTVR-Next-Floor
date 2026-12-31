@@ -229,7 +229,7 @@ test('Taglio scelto cresce con la vita che manca, Affilare vale una mossa sola',
   n.pv = n.pvMax;
   const ev = usa(s, 'macellaio', 'trancio', n), colpo = ev.find(e => e.tipo === 'danno');
   assert.ok(colpo.critico, 'è un critico');
-  circa(colpo.valore, 100 * (1 + K.affilare.arrota) * (G.critMoltiplicatore + ivo.critDanno), 'affilato');
+  circa(colpo.valore, 100 * K.trancio.molt * (1 + K.affilare.arrota) * (G.critMoltiplicatore + ivo.critDanno), 'affilato');
   assert.equal(ivo.affilato, 0);
   assert.ok(!usa(s, 'macellaio', 'trancio', n).find(e => e.tipo === 'danno').critico);
 });

@@ -158,7 +158,7 @@ test('Nilo, All\'amo e Strappo: la corda tira alle mosse degli altri, uno alla v
 });
 test('Nilo, Pesca grossa: più danni finché la barra è sopra la metà; se cade la corda si molla', () => {
   const { s, n, nilo } = scontro(1), con = pv => { n.pv = pv; n.traccia = 'acqua'; tocca(s, 'nilo'); return R.dannoPrevisto(s, 'fiocina', n); };
-  vicino(con(1e6), 100 * (1 + P.pescaGrossa.grossa)); vicino(con(1e6 * P.pescaGrossa.sopra), 100);
+  vicino(con(1e6), 100 * DATI.gilda.skill.fiocina.molt * (1 + P.pescaGrossa.grossa)); vicino(con(1e6 * P.pescaGrossa.sopra), 100 * DATI.gilda.skill.fiocina.molt);
   usa(s, 'nilo', 'allAmo', n); nilo.pv = 0;
   assert.ok(!usa(s, 'zeno', 'petardo', n).some(e => e.risposta === 'corda'));
 });
