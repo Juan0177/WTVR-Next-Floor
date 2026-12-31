@@ -131,9 +131,9 @@ TESTI.en.grafica = {
   },
   copiati: 'Your progress from the previous version of the game is here too.',
   cambiaNome: 'Rename',
-  suono: { musica: 'Music', effetti: 'Sound effects', tasto: 'The M key turns all sound on and off.', livelli: ['Off', 'Low', 'Medium', 'High'] },
+  suono: { musica: 'Music', effetti: 'Sound effects', tasto: 'The 0 key turns all sound on and off.', livelli: ['Off', 'Low', 'Medium', 'High'] },
   scala: { titolo: 'Interface size', auto: 'Auto', testo: 'Auto picks the largest size that fits.', unica: 'Only one size fits this screen.' },
-  menu: 'Menu', pausa: 'Pause', pausaSalvata: 'The fight waits here. If you leave, it is saved and you can resume it later.', salta: 'Skip', schermoIntero: 'Full screen', personaggiTesto: 'Stats, gear and abilities of everyone.', nonOra: 'Not now',
+  menu: 'Menu', pausa: 'Pause', pausaSalvata: 'The fight waits here. If you leave, it is saved and you can resume it later.', salta: 'Skip', schermoIntero: 'Full screen', schermoLingua: 'Language and screen', nomeLingua: 'English', personaggiTesto: 'Stats, gear and abilities of everyone.', nonOra: 'Not now',
   aiutoTocco: 'Walk with the pad, or tap where you want to go. A talks to people and uses things. The tower is up north. You can\'t miss it.',
   aiutoTasti: 'Walk with the arrow keys, or click where you want to go. Space talks to people and uses things, Esc opens the menu, Q the quests. The tower is up north. You can\'t miss it.',
   viaggio: { guasto: 'The download stopped. Tap here or press Enter to try again.' },
@@ -145,7 +145,7 @@ TESTI.en.grafica = {
     premi: 'Press a button...', ripristina: 'Reset buttons', numero: 'Button {numero}',
     collegato: 'Controller connected. To change its buttons: open the menu ({menu}), then Controller.', scollegato: 'Controller disconnected.',
     serveTocco: 'Your browser only allows this with a click, a tap or a key.', chiudi: '{tasto} to close',
-    azioni: { conferma: 'Confirm, talk, parry', annulla: 'Back, cancel', ulti: 'Fight: next ultimate', spiega: 'Explain underlined words', prima: 'Previous tab', dopo: 'Next tab', veloce: 'Double speed, zone below, zoom out', auto: 'Auto, zone above, zoom in', legenda: 'Fight: legend. Village: quests. Levels: Max', menu: 'Menu, skip scene', buff: 'Fight: buffs taken', desiderio: 'Fight: coin in the well', su: 'Up', giu: 'Down', sinistra: 'Left', destra: 'Right' },
+    azioni: { conferma: 'Confirm, talk, parry', annulla: 'Back, cancel', ulti: 'Fight: next ultimate', spiega: 'Explain underlined words. Village: map', prima: 'Previous tab', dopo: 'Next tab', veloce: 'Double speed, zone below, zoom out', auto: 'Auto, zone above, zoom in', legenda: 'Fight: legend. Village: quests. Levels: Max', menu: 'Menu, skip scene', buff: 'Fight: buffs taken', desiderio: 'Fight: coin in the well', su: 'Up', giu: 'Down', sinistra: 'Left', destra: 'Right' },
     tasti: {
       croce: ['D-pad up', 'D-pad down', 'D-pad left', 'D-pad right'],
       xbox: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'Left stick click', 'Right stick click'],
@@ -707,6 +707,40 @@ TESTI.en.grafica = {
     ingressiSoli: { caporale: { 6: 'A number. I can count that far.' } },
   },
   // L'elenco delle quest (elenco-quest.js). voci: una per quest, "zona" vale per tutte le zone. passi: gli id di Quest.VOCI; il conto, quando c'è, lo scrive la pagina
+  // La mappa che si apre con M. luoghi: nome e che cosa ci si fa, uno per ogni voce di Luoghi.VOCI (luoghi.js); quelli del cimitero hanno la loro lista, e le tombe prendono il nome da chi c'è dentro
+  mappa: {
+    titolo: 'Map', siete: 'You are here', vai: 'Walk there', quest: 'Your quest leads here.', luoghi: 'Places', tombe: 'Open graves',
+    voci: {
+      borgo: {
+        torre: ['The tower', 'The way up, the lessons and the Undercroft. You leave from here. Coming back is up to you.'],
+        negozio: ['The shop', 'Weapons and armor for everyone. Paid in gold, no refunds, no questions.'],
+        casa: ['Home', 'The wardrobe for stats and gear, the diary for your saves. This is where you wake up when it goes badly.'],
+        albero: ['The big tree', 'The skill tree. It takes essence and gives back moves.'],
+        sala: ['The Training Hall', 'Ottavia: shared ultimates, their skill tree and the gear made for them.'],
+        fabbro: ['The blacksmith', 'He tempers weapons, so critical hits become a habit.'],
+        gilda: ['The Guild', 'People to hire, and a second team to fill.'], cantiere: ['The building site', 'The guild has no roof yet. It costs gold, like everything with a roof.'],
+        carro: ['The guild\'s cart', 'The delivery register. Eight people were supposed to be on it.'],
+        cimitero: ['The graveyard', 'Past the dead tree. The shades of everyone you beat up there.'],
+        miniera: ['The quarry', 'Out to the left. The way down to the mine, for whoever still goes down.'],
+      },
+      cimitero: {
+        borgo: ['Back to the village', 'The dead tree. On this side it looks almost alive.'],
+        strega: ['The witch\'s house', 'She wakes hidden traits. She\'s paid in tears, and she knows whose.'],
+        fossa: ['The pit', 'The Stampede. Everyone at once, and all of them know you.'],
+        becchino: ['The gravedigger', 'He dug a grave for everyone. He\'s still around it.'],
+        tomba: 'The grave is open. The shade inside gives essence, more the first time.',
+      },
+      miniera: {
+        borgo: ['Back to the village', 'The lights are still on. Somebody left them on for you, or for someone else.'],
+        vena: ['The mine', 'Down the rails: the dwarves, their shop and the Vein.'],
+      },
+      vena: {
+        miniera: ['Back up', 'The quarry, and air that has been breathed less.'],
+        nani: ['The dwarves\' shop', 'Betta recuts the substats on your gear. She\'s paid in runes.'],
+        filone: ['The Vein', 'Two quick fights and three runes. You go in from here.'],
+      },
+    },
+  },
   elencoQuest: {
     titolo: 'Quests', testo: 'What there is to do, and where to go.', attive: 'To do', finite: 'Done', storia: 'Story', secondarie: 'Side quests', nessunaFinita: 'Nothing finished yet. It won\'t take long.', nessunaAttiva: 'Nothing left to do. Rest a little.',
     segui: 'Follow', seguita: 'Following', smetti: 'Stop following', passi: 'Steps', premio: 'Reward', dovAndare: 'Where to go', altri: 'The rest you\'ll find out on the way.', fatti: '{numero} steps already done', gruppi: { storia: 'Story', secondarie: 'Side quest' }, nuova: 'New', completa: 'Done', ferma: 'On hold', e: ' and ',
@@ -1138,9 +1172,9 @@ TESTI.it.grafica = {
   },
   copiati: 'Qui ci sono anche i progressi della versione precedente del gioco.',
   cambiaNome: 'Cambia nome',
-  suono: { musica: 'Musica', effetti: 'Effetti sonori', tasto: 'Il tasto M spegne e riaccende tutto.', livelli: ['No', 'Basso', 'Medio', 'Alto'] },
+  suono: { musica: 'Musica', effetti: 'Effetti sonori', tasto: 'Il tasto 0 spegne e riaccende tutto.', livelli: ['No', 'Basso', 'Medio', 'Alto'] },
   scala: { titolo: 'Scala dell\'interfaccia', auto: 'Auto', testo: 'Auto sceglie la più grande che ci sta.', unica: 'Su questo schermo ci sta una misura sola.' },
-  menu: 'Menu', pausa: 'Pausa', pausaSalvata: 'Lo scontro resta fermo. Se esci è salvato, e puoi riprenderlo quando vuoi.', salta: 'Salta', schermoIntero: 'Schermo intero', personaggiTesto: 'Statistiche, gear e abilità di ognuno.', nonOra: 'Non ora',
+  menu: 'Menu', pausa: 'Pausa', pausaSalvata: 'Lo scontro resta fermo. Se esci è salvato, e puoi riprenderlo quando vuoi.', salta: 'Salta', schermoIntero: 'Schermo intero', schermoLingua: 'Lingua e schermo', nomeLingua: 'Italiano', personaggiTesto: 'Statistiche, gear e abilità di ognuno.', nonOra: 'Non ora',
   aiutoTocco: 'Cammina con la croce, oppure tocca il punto in cui vuoi andare. A serve a parlare e a usare le cose. La torre è a nord. Difficile non vederla.',
   aiutoTasti: 'Cammina con le frecce, oppure clicca il punto in cui vuoi andare. Spazio serve a parlare e a usare le cose, Esc apre il menu, Q le quest. La torre è a nord. Difficile non vederla.',
   viaggio: { guasto: 'Lo scaricamento si è fermato. Tocca qui o premi Invio per riprovare.' },
@@ -1152,7 +1186,7 @@ TESTI.it.grafica = {
     premi: 'Premi un tasto...', ripristina: 'Tasti di partenza', numero: 'Tasto {numero}',
     collegato: 'Controller collegato. Per cambiare i tasti: apri il menu ({menu}), poi Controller.', scollegato: 'Controller scollegato.',
     serveTocco: 'Il browser lo permette solo con un clic, un tocco o un tasto della tastiera.', chiudi: '{tasto} per chiudere',
-    azioni: { conferma: 'Conferma, parla, para', annulla: 'Indietro, annulla', ulti: 'Scontro: prossima ulti', spiega: 'Spiega le parole sottolineate', prima: 'Tab prima', dopo: 'Tab dopo', veloce: 'Velocità doppia, zona sotto, zoom meno', auto: 'Auto, zona sopra, zoom più', legenda: 'Scontro: legenda. Villaggio: quest. Livelli: Max', menu: 'Menu, salta scena', buff: 'Scontro: buff presi', desiderio: 'Scontro: moneta nel pozzo', su: 'Su', giu: 'Giù', sinistra: 'Sinistra', destra: 'Destra' },
+    azioni: { conferma: 'Conferma, parla, para', annulla: 'Indietro, annulla', ulti: 'Scontro: prossima ulti', spiega: 'Spiega le parole sottolineate. Villaggio: mappa', prima: 'Tab prima', dopo: 'Tab dopo', veloce: 'Velocità doppia, zona sotto, zoom meno', auto: 'Auto, zona sopra, zoom più', legenda: 'Scontro: legenda. Villaggio: quest. Livelli: Max', menu: 'Menu, salta scena', buff: 'Scontro: buff presi', desiderio: 'Scontro: moneta nel pozzo', su: 'Su', giu: 'Giù', sinistra: 'Sinistra', destra: 'Destra' },
     tasti: {
       croce: ['Freccia su', 'Freccia giù', 'Freccia sinistra', 'Freccia destra'],
       xbox: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'Visualizza', 'Menu', 'Clic levetta sinistra', 'Clic levetta destra'],
@@ -1705,6 +1739,40 @@ TESTI.it.grafica = {
       caporale: ['In sala d\'attesa c\'è gente. Da quanto siete qui? ...Non rispondono.', 'Avanti. Il numero lo scrivo io. A ogni round vi dico quante mosse voglio su di me. Quelle, esatte.', 'Esatte?', 'Chi fa di meno ruba. Chi fa di più, domani deve fare di più. È scritto in piccolo.', 'E il premio di produzione?', 'C\'è. Se il conto torna, lo pago di tasca mia. Il conto non torna mai.', 'Un numero, {lui}. Fin lì sai contare.'],
     },
     ingressiSoli: { caporale: { 6: 'Un numero. Fin lì so contare.' } },
+  },
+  // La mappa che si apre con M: vedi la versione inglese
+  mappa: {
+    titolo: 'Mappa', siete: 'Siete qui', vai: 'Andate lì', quest: 'La quest che seguite porta qui.', luoghi: 'Luoghi', tombe: 'Tombe aperte',
+    voci: {
+      borgo: {
+        torre: ['La torre', 'La salita, le lezioni e i Sotterranei. Si parte da qui. Tornare dipende da voi.'],
+        negozio: ['Il negozio', 'Armi e armature per tutti. Si paga in oro, niente resi e niente domande.'],
+        casa: ['Casa', 'L\'armadio per statistiche e gear, il diario per i salvataggi. Ci si risveglia qui quando va male.'],
+        albero: ['Il grande albero', 'Lo skill tree. Prende essenza e restituisce mosse.'],
+        sala: ['La sala d\'armi', 'Ottavia: le ulti condivise, il loro skill tree e il gear fatto apposta.'],
+        fabbro: ['Il fabbro', 'Tempra le armi, e i critici diventano un\'abitudine.'],
+        gilda: ['La Gilda', 'Gente da assumere, e una seconda squadra da riempire.'], cantiere: ['Il cantiere', 'La gilda non ha ancora un tetto. Costa oro, come tutto ciò che ha un tetto.'],
+        carro: ['Il carro della gilda', 'Il registro delle consegne. Dovevano esserci sopra otto persone.'],
+        cimitero: ['Il cimitero', 'Oltre l\'albero spento. Le ombre di tutti quelli che avete battuto lassù.'],
+        miniera: ['La cava', 'Fuori, a sinistra. Da qui si scende in miniera, per chi ci scende ancora.'],
+      },
+      cimitero: {
+        borgo: ['Ritorno al villaggio', 'L\'albero spento. Da questa parte sembra quasi vivo.'],
+        strega: ['La casa della strega', 'Sveglia i tratti nascosti. Si fa pagare in lacrime, e sa di chi sono.'],
+        fossa: ['La fossa', 'La Stampede. Tutti insieme, e vi conoscono tutti.'],
+        becchino: ['Il becchino', 'Ha scavato una tomba per tutti. Alla sua sta ancora intorno.'],
+        tomba: 'La tomba è aperta. L\'ombra che c\'è dentro dà essenza, di più la prima volta.',
+      },
+      miniera: {
+        borgo: ['Ritorno al villaggio', 'Le luci sono ancora accese. Qualcuno le ha lasciate per voi, o per qualcun altro.'],
+        vena: ['La miniera', 'Giù lungo i binari: i nani, la loro bottega e la Vena.'],
+      },
+      vena: {
+        miniera: ['Si risale', 'La cava, e un\'aria respirata da meno gente.'],
+        nani: ['La bottega dei nani', 'Betta rifà le substat del gear. Si fa pagare in rune.'],
+        filone: ['La Vena', 'Due scontri veloci e tre rune. Si entra da qui.'],
+      },
+    },
   },
   elencoQuest: {
     titolo: 'Quest', testo: 'Che cosa c\'è da fare, e dove andare.', attive: 'Da fare', finite: 'Finite', storia: 'Storia', secondarie: 'Secondarie', nessunaFinita: 'Ancora nessuna finita. Ci vuole poco.', nessunaAttiva: 'Non resta niente da fare. Riposatevi un po\'.',

@@ -17,7 +17,7 @@ const Suono = {
     const sveglia = () => this.sveglia();
     for (const e of ['pointerdown', 'pointerup', 'touchend', 'keydown']) addEventListener(e, sveglia, { capture: true, passive: true });
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.ctx?.suspend().catch(() => {}); else this.sveglia(); });
-    addEventListener('keydown', e => { if (['m', 'M'].includes(e.key) && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && e.target.tagName !== 'INPUT') { this.commuta(); this.cambiato?.(); } });
+    addEventListener('keydown', e => { if (e.key === '0' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && e.target.tagName !== 'INPUT') { this.commuta(); this.cambiato?.(); } });
   },
   get zitto() { return this.muto || !(this.livelli.musica || this.livelli.effetti); },
   livello(chi) { return this.muto ? 0 : this.livelli[chi]; },

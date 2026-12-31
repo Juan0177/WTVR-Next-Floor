@@ -667,6 +667,12 @@ const ASPETTO = {
   borgo: {
     zoom: 2, riempi: 'borgo',                 // l'ingrandimento cresce quando la finestra è più grande di questa mappa
     passo: 200, corsa: 125, giro: 90, lettera: 16, vuoto: 0x0d0e16,
+    // La mappa in piccolo nell'angolo (mappina.js). casella: quanto è grande una casella del villaggio, secondo lo schermo; largo e alto: quante ce ne stanno, il villaggio intero; terreno: i colori delle lettere di mappe.js; oggetti: quelli che si vedono, per tetto o per tipo
+    mappina: { casella: largo => (largo < 800 ? 2 : 3), largo: 28, alto: 27,
+      terreno: { '.': 0x33503c, ',': 0x33503c, f: 0x33503c, ':': 0x8a7458, '~': 0x3a6fa8, o: 0x5e4230, '#': 0x1b3029, b: 0x1b3029, '=': 0x6e5238,
+                 R: 0x2a2838, s: 0x5a5468, i: 0x7a5c40, v: 0x4a5a8c, w: 0x2c4c78 },
+      oggetti: { rosso: 0xb0432f, blu: 0x4656a8, verde: 0x4f9150, torre: 0xa9a6bd, locanda: 0x9a6a3c, rovina: 0x55506a, forgia: 0xd0702c, sedeGilda: 0xb08a4a, salaArmi: 0xb08a4a, carro: 0x9a6a3c, bancarella: 0x9a6a3c, grandeAlbero: 0x9a7be0, pozzo: 0x7a7894, fontana: 0x5a9ad0, alberoSecco: 0x7a7894, tomba: 0x7a7894, casaStrega: 0x6f9a48,
+                 frana: 0x7a7894, bocca: 0xd0a050, filone: 0x8fc8ff, armatura: 0x9a6a3c } },
     mappe: Object.fromEntries(['mappa-borgo', 'mappa-borgo-2', 'mappa-borgo-3', 'mappa-borgo-4', 'mappa-borgo-5', 'mappa-negozio', 'mappa-emporio', 'mappa-casa', 'mappa-casetta', 'mappa-cimitero', 'mappa-cimitero-4', 'mappa-casaStrega', 'mappa-gilda', 'mappa-miniera', 'mappa-vena'].map(m => [m, [`segnaposto/${m}.png`, `segnaposto/${m}-sopra.png`]])),
     grandi: { 'segnaposto/passo-juan.png': { largo: 32, alto: 32 } },   // i fogli dei passi con caselle diverse da 16x24
     passi: { lui: 'segnaposto/passo-john.png', lei: 'segnaposto/passo-jane.png', chierica: 'segnaposto/passo-chierica.png', pietra: 'segnaposto/passo-pietra.png', gladiatrice: 'segnaposto/passo-gladiatrice.png', fuochista: 'segnaposto/passo-fuochista.png', assassino: 'segnaposto/passo-assassino.png', prefica: 'segnaposto/passo-prefica.png', mercante: 'segnaposto/passo-mercante.png',
@@ -1026,7 +1032,8 @@ const ASPETTO = {
                   'rampone', 'doppiaFiocina', 'ramponeBalena', 'ramponeRete', 'cerata', 'cerataBurrasca', 'cerataPontile',
                   'mortaio', 'bengala', 'mortaioFinale', 'mortaioParata', 'giubba', 'giubbaSegnali', 'giubbaChiatta',
                   // gli otto da riprendere: la voce tra le quest, ogni capitolo con il suo id, la regola del Caporale e i suoi errori
-                  'cartellino', 'galera', 'banco', 'bucato', 'botti', 'caporale', 'cottimo', 'cottimoSbagliato'] },
+                  'cartellino', 'galera', 'banco', 'bucato', 'botti', 'caporale', 'cottimo', 'cottimoSbagliato',
+                  'mappa', 'ingranaggio'] },
 
   // In cima alle pagine e nel borgo. Quali si vedono, e dove, lo dice valute.js
   valute: { oro: { icona: 'oro', colore: 0xffd27a }, essenza: { icona: 'essenza', colore: 0xc4b4ff }, medaglie: { icona: 'medaglia', colore: 0xffa07a }, pergamene: { icona: 'pergamena', colore: 0xeadfc0 }, lacrime: { icona: 'lacrima', colore: 0x7fe0d0 }, rune: { icona: 'runa', colore: 0x8fc8ff } },
@@ -1136,13 +1143,17 @@ const ASPETTO = {
   // I pulsanti che alzano più livelli insieme. passo: tra l'icona della valuta e il numero; alta: altezza di quelli in due righe nella scheda di un personaggio; piede: di quello in fondo alla carta di una skill
   livelli: { passo: 16, alta: 36, piede: 28 },
 
+  // La mappa che si apre con M (pagina-mappa.js) e i suoi segni (quadro-mappa.js). bordo: quanti pixel dell'area si possono tagliare, tra un lato e l'altro, per vederla più grande; tinta: un po' più spenta, così i luoghi risaltano; nero: il contorno dei segni; lato: del segnaposto; tomba: il puntino di quelle aperte
+  // margine: attorno alla mappa; elenco: quanto spazio resta almeno all'elenco, in orizzontale e in verticale; riga: altezza di un luogo, e quanto dista dal prossimo; colonna: larghezza minima di una riga, dove ce ne stanno due; riquadro: altezza minima di quello del luogo scelto; tasto: del pulsante; aree: l'icona di ognuna
+  mappa: { bordo: 48, tinta: 0xb4b4cc, nero: 0x14111c, lato: 19, tomba: 0x7fe0d0, margine: 8, elenco: [252, 132], riga: [28, 4], colonna: 150, riquadro: 118, tasto: 34, aree: { borgo: 'casa', cimitero: 'candela', miniera: 'porta', vena: 'runa' } },
+
   // L'elenco delle quest. icone: una per ogni voce di Quest.VOCI, "zona" per le zone della torre
   // pagina: lato e sotto, quanto spazio prende il riquadro di quella scelta, in orizzontale e in verticale; riga: altezza di una quest nell'elenco, con lo spazio tra due (tra); tasto: del pulsante; icone: delle due parti, di dove si va e del premio
   quest: { icone: { zona: 'stendardo', stampede: 'osso', rapito: 'coperto', lezioni: 'legenda', albero: 'radici', negozio: 'oro', sala: 'mischia', vena: 'runa', fabbro: 'calore', gilda: 'raduno', ingaggi: 'cartellino', mancante: 'zoccolo', cimitero: 'candela', strega: 'lacrima', becchino: 'fossa', ritorni: 'casa', finali: 'moneta' },
     pagina: { lato: largo => Math.max(336, Math.min(640, Math.floor(largo * 0.5))), sotto: alto => Math.min(340, Math.round(alto * 0.46)), riga: { attiva: 38, finita: 28 }, tra: 4, tasto: 34, icone: { attive: 'legenda', finite: 'medaglia', dove: 'marchio', premio: 'dono' } },
-    // Nel villaggio (segui-quest.js). largo: le scritte del riquadro, secondo lo schermo; righe: di che cosa fare adesso; stretto: sotto a questa misura il pulsante ha solo il segno; margine: quanto la freccia sta lontana dal bordo; raggio: il posto che le serve;
+    // Nel villaggio (segui-quest.js). largo: le scritte del riquadro, secondo lo schermo; righe: di che cosa fare adesso; icona: lato di quella che resta se non se ne segue nessuna; margine: quanto la freccia sta lontana dal bordo; raggio: il posto che le serve;
     // quadretto: di quanti pixel sono fatti i suoi; scende: di quanto può abbassarsi il segno, nel mondo, per non finire sotto a un riquadro; apre: chi fa aprire il passaggio per una mappa ancora chiusa
-    segui: { largo: largo => Math.max(204, Math.min(250, Math.floor(largo * 0.3))), righe: 2, stretto: 480, margine: 22, raggio: 14, quadretto: 2, scende: 40, nero: 0x14111c, apre: { cimitero: 'becchino' } } },
+    segui: { largo: largo => Math.max(204, Math.min(250, Math.floor(largo * 0.3))), righe: 2, icona: 26, margine: 22, raggio: 14, quadretto: 2, scende: 40, nero: 0x14111c, apre: { cimitero: 'becchino' } } },
 
   // Il bestiario. lato: quanto è largo in orizzontale il riquadro di chi è scelto; casella e capo: larghezza minima e altezza della casella di un nemico comune, e di un guardiano o di un boss; sottoFigura: quanto sopra al bordo della casella poggia i piedi;
   // ranghi e icone: il colore e il segno di guardiani e boss; alte: quanto è alto davvero il disegno, per chi ha qualcosa che sporge sopra la testa; palco: altezza minima e massima del disegno in grande; terra e piedi: altezza del pavimento, e quanto sopra al bordo poggia
