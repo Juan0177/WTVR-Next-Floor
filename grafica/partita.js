@@ -210,7 +210,10 @@ class Partita {
       return this.schermate.vai('villaggio');
     }
     if (this.stato?.ingaggio) return this.esciIngaggio();
-    if (this.stato?.vena) { this.borgo.arriva('borgo', 'torre'); return this.schermate.apriSubstat(); }   // da lì si era entrati, e lì servono le rune
+    if (this.stato?.vena) {                   // si torna davanti al filone; la bottega si riapre solo se si veniva da lì
+      this.borgo.arriva('vena', 'filone');
+      return this.schermate.venaDa === 'nani' ? this.schermate.apriSubstat() : this.schermate.vai('villaggio');
+    }
     if (this.stato?.stampede && this.stato.fase !== 'sconfitta') this.borgo.arriva('cimitero', 'fossa');
     else if (this.stato?.tomba && !this.stato.stampede) this.stato.tomba === R.PROVA ? this.borgo.arriva('casaStrega', 'porta') : this.borgo.arriva('cimitero', this.stato.tomba);
     else if (this.stato?.fase === 'sconfitta') this.borgo.arriva('casa', 'letto'); else this.borgo.arriva('borgo', 'torre');

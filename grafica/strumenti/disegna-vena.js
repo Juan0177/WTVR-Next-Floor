@@ -7,7 +7,8 @@ module.exports = ({ Scena, salva, dado, NERO, LARGO, ALTO, FONDO, PAVIMENTO, SOP
   const segno = (t, x, y, n, c, s = 1) => SEGNI[n % SEGNI.length].forEach((r, j) => [...r].forEach((k, i) => { if (k === 'w') t.rett(x + i * s, y + j * s, s, s, c); }));
   // La roccia: massi irregolari, ognuno di un colore pieno, con la luce sul bordo in alto e l'ombra tra uno e l'altro. dentro: dove non c'è si salta
   const roccia = (t, da, su, a, giu, L, H, toni, luce, crepa, seme, dentro = () => true) => {
-    const punti = new Map(), centro = (i, j) => { const k = i + ',' + j; if (!punti.has(k)) punti.set(k, [(i + 0.15 + dado(i + 900, j * 3 + seme) / 145) * L, (j + 0.15 + dado(i * 5 + 77, j + 900 + seme) / 145) * H, dado(i * 3 + 500, j * 7 + 300 + seme) % toni.length]); return punti.get(k); };
+    const punti = new Map(), giro = (v, n) => (v % n + n) % n;      // i massi si ripetono ogni otto di lato e ogni sei in alto: non si nota, e il disegno pesa meno della metà
+    const centro = (i, j) => { const k = i + ',' + j, I = giro(i, 8), J = giro(j, 6); if (!punti.has(k)) punti.set(k, [(i + 0.15 + dado(I + 900, J * 3 + seme) / 145) * L, (j + 0.15 + dado(I * 5 + 77, J + 900 + seme) / 145) * H, dado(I * 3 + 500, J * 7 + 300 + seme) % toni.length]); return punti.get(k); };
     for (let y = su; y < giu; y++) for (let x = da; x < a; x++) {
       if (!dentro(x, y)) continue;
       const i = Math.floor(x / L), j = Math.floor(y / H); let uno = Infinity, due = Infinity, suo = null;

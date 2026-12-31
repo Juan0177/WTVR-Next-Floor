@@ -20,10 +20,10 @@ function regole() {
 }
 
 // Immagini e carattere scritti dentro a uno script: aperti da file, WebGL non li accetterebbe. Le immagini si riscrivono in WebP senza perdite (webp.js), con gli stessi
-// identici pixel; i livelli di un pezzo di gear, le tappe di una mappa e le barre della Torre si somigliano, quindi di quasi tutti basta il ritocco da disegnare sopra a un altro.
+// identici pixel; i livelli di un pezzo di gear, le tappe di una mappa, le due stanze della Vena e le barre della Torre si somigliano, quindi di quasi tutti basta il ritocco da disegnare sopra a un altro.
 // Una voce è l'immagine intera, oppure [nome di quella sotto, ritocco] (il ritocco manca se sono uguali): le rimette insieme disegni.js.
 // Vanno in due file. TORRE ha ciò che si vede solo nella stanza degli scontri, e si scarica quando il titolo c'è già; tutto il resto sta in PRIMI.
-const A_STRATI = /\/(gear\/|mappa-|finale-pagoIo|torre(?=[-.]))/, PRIMI = 'generati/immagini.js', TORRE = 'generati/immagini-torre.js', IMPRONTE = 'generati/impronte.json';
+const A_STRATI = /\/(gear\/|mappa-|finale-pagoIo|sfondo-medio-vena|torre(?=[-.]))/, PRIMI = 'generati/immagini.js', TORRE = 'generati/immagini-torre.js', IMPRONTE = 'generati/impronte.json';
 const impronta = (...cose) => { const h = crypto.createHash('sha256'); for (const c of cose.map(c => Buffer.from(c))) h.update(c.length + ' ').update(c); return h.digest('hex').slice(0, 16); };
 const testo = f => leggi(f).toString().replace(/\r\n/g, '\n');          // su Windows git può cambiare gli a capo
 const ASPETTO = require('../aspetto.js');

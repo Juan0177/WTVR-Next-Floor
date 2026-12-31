@@ -37,7 +37,7 @@ Valute.PAGINE = {
 };
 Valute.LUOGHI = {
   negozio: Valute.solo('oro'), emporio: Valute.solo('oro'), gilda: Valute.solo('oro'), casa: Valute.solo('medaglie', 'pergamene'), casetta: NESSUNA,
-  cimitero: Valute.solo('essenza', 'lacrime'), casaStrega: Valute.solo('lacrime'),
+  cimitero: Valute.solo('essenza', 'lacrime'), casaStrega: Valute.solo('lacrime'), miniera: Valute.solo('rune'), vena: Valute.solo('rune'),
 };
 
 // Icona e numero, una valuta dopo l'altra. In "largo" ci stanno quelle che ci stanno, le altre vanno a capo

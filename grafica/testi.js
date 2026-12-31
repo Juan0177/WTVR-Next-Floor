@@ -137,7 +137,7 @@ TESTI.en.grafica = {
   aiutoTocco: 'Walk with the pad, or tap where you want to go. A talks to people and uses things. The tower is up north. You can\'t miss it.',
   aiutoTasti: 'Walk with the arrow keys, or click where you want to go. Space talks to people and uses things, Esc opens the menu, Q the quests. The tower is up north. You can\'t miss it.',
   viaggio: { guasto: 'The download stopped. Tap here or press Enter to try again.' },
-  luoghi: { borgo: 'The village', negozio: 'Shop', casa: 'Home', casetta: 'Little house', emporio: 'Emporium', cimitero: 'The graveyard', casaStrega: 'The witch\'s house', gilda: 'The Guild' },
+  luoghi: { borgo: 'The village', negozio: 'Shop', casa: 'Home', casetta: 'Little house', emporio: 'Emporium', cimitero: 'The graveyard', casaStrega: 'The witch\'s house', gilda: 'The Guild', miniera: 'The quarry', vena: 'The mine' },
   aiutoController: 'Walk with the left stick or the d-pad. {conferma} talks to people and uses things, {menu} opens the menu, {quest} the quests. The tower is up north. You can\'t miss it.',
   controller: {
     titolo: 'Controller', pronto: 'Controller connected.', nessuno: 'No controller found. Connect it and press any of its buttons.',
@@ -605,8 +605,22 @@ TESTI.en.grafica = {
     bimbo: 'A kid in the front row', lapide: 'A gravestone', ordine: 'A sheet pinned to the wall', targa: 'A brass plate', suonatori: 'An empty stool', suonatoreSolo: 'An empty stool', fontana: 'The fountain', fontanaRotta: 'The fountain', sangue: 'The withered tree', reclami: 'Complaints box', manifesto: 'A poster', alberoSecco: 'A withered tree', cimitero: 'Sign', lapidi: 'Two small stones',
     solchi: 'Two furrows', vanga: 'The gravedigger\'s shovel', registro: 'A ledger', freccia: 'A new sign', lapidiVuote: 'Two small stones', tombaBecchino: 'A new stone', carro: 'The guild\'s cart', fontanaRiparata: 'The fountain',
     calderone: 'Cauldron', sfera: 'Crystal ball', gatto: 'A black cat', barattoli: 'Jars', libriStrega: 'Books', specchioStrega: 'A mirror', entita: 'Somebody', bacheca: 'Notice board', libriGilda: 'Books', armiGilda: 'Weapon rack', salaArmi: 'Sign', fantoccio: 'Straw dummy',
+    miniera: 'Sign', minieraChiusa: 'Sign', frana: 'A rockfall', cava: 'Sign', carrello: 'A minecart', carrelloPieno: 'A minecart', cumulo: 'A heap of stones', casseMiniera: 'Crates', botteNani: 'Barrel', ganci: 'Helmet hooks', picconi: 'Pickaxes', cristalli: 'Crystals', acquaVena: 'Black water',
   },
   cartelli: {
+    minieraChiusa: 'MINE ROAD. Closed. Underneath: "Back in five minutes". The ink has faded.',
+    miniera: 'MINE ROAD. Open. "Back in five minutes" has been crossed out, and nobody has apologised.',
+    frana: 'A rockfall. Somebody is knocking from the other side, without much conviction.',
+    cava: 'THE MINE. Dwarves at work. Please do not feed them during breaks. It is always a break.',
+    carrello: 'A cart full of blue stones. They hum if you put your ear to them. The dwarf hums too, but he does it better.',
+    carrelloPieno: 'The cart is full, and has been for a while. Nobody wants to be the one who pushes it.',
+    cumulo: 'Stones they dug out and did not like.',
+    casseMiniera: 'Crates of candles. The label says "For emergencies". They use one a day.',
+    botteNani: 'Beer. The dwarves call it water, so as not to feel guilty.',
+    ganci: 'Seven hooks, all worn the same. Six helmets.',
+    picconi: 'Pickaxes, sharpened this morning. They have not touched rock in weeks.',
+    cristalli: 'They grow on their own. Yesterday they were smaller, and further away.',
+    acquaVena: 'Black water, very still. The glow from the Vein does not reflect in it.',
     torre: 'THE TOWER. One wish at the top. Please wipe your feet on the way out.',
     borgo: 'WELCOME. Population: the number has been scratched out and rewritten a few times.',
     rovina: 'FOR SALE. Reason: the owner went up to make a wish. Price: make an offer.',
@@ -803,6 +817,14 @@ TESTI.en.grafica = {
       ['The closed graves are for the ones you haven\'t beaten yet. I dig them early. The two small ones, side by side, at the far end? I like to get ahead.', 'The shades are about as strong as you are. So train harder. Or don\'t, it comes to the same thing.', 'If you lose down there, you don\'t stay down there. I have enough work as it is.']] },
     strega: { nome: ['Witch'], frasi: [
       ['Come closer. Not that close. There. Who shall we wake up today?', 'I don\'t put anything in there. I only say it out loud, and then you can\'t un-know it.', 'You can put them back to sleep whenever you like. I keep the tears cool.', 'The cat doesn\'t bite. It only counts people. It always gets it wrong.']] },
+    minatrice: { nome: ['Betta'], frasi: [
+      ['Substats go up, substats go down. Not down, really. Sideways.', 'You bring the rune, I hit the gear. What comes out is between you and the hammer.', 'We used to sell coal. Coal never looked back at us.', 'The Vein is on the left. If you hear it breathing, it is the draught. We agreed that it is the draught.']] },
+    carrettiere: { nome: ['Carter'], frasi: [
+      ['Six of us, one cart. We take turns not pushing it.', 'The way down is there, between the braziers. Mind your head. Well, not yours. It is a thing we say.', 'Your village had forgotten this road. We had forgotten the village. We are even.']] },
+    scavatore: { nome: ['Digger'], frasi: [
+      ['I dig over here. That side digs back.', 'Three knocks means lunch. Last night I heard four, and I was the only one down here.', 'My wall has not given me anything in years. I like it. It keeps quiet.']] },
+    capocava: { nome: ['Foreman'], frasi: [
+      ['There have always been six of us. I count them every evening: one, two, three, four, five, six. Then I count again.', 'I carve the shifts on the wall. One line has no name next to it. Must be a scratch.', 'We opened the Vein on a Tuesday. It has been Tuesday down there ever since.']] },
     ottavia: { nome: ['Ottavia'], frasi: [
       ['Still on your feet. Good. I had started looking for other pupils.', 'Count to three, together. You strike on three. Not on "nearly three".', 'My best pupil always trained alone. For this subject it was a problem.', 'The farmer says the noise scares the turnips. I went to check. They hadn\'t moved.']] },
     passante: { nome: ['Stranger'], frasi: [['Heads or tails? No, forget it. Not yet.']] },
@@ -974,6 +996,8 @@ TESTI.en.grafica = {
     trovatiBotti: ['Eight fingers going in, eight coming out. In that place it\'s a record.', 'We fished at night, under the ice. The Gangmaster paid by the fish. There were no fish.', 'So what did you pull up?', 'Boots.', '...What size?', 'They wanted light, so I gave them light. Now there\'s a hole in the lake and a hole in the Gangmaster\'s ledger.', '{nilo} and {zeno} are at the guild. You can try them out and hire them.'],
     caporale: ['Excuse me. Eight hired, eight missing. In my trade we call that theft.', 'In ours we call it going to get people back.', 'They signed. Permanent contract. It means there is an end date, and only I know it.', 'And if we don\'t hand them over?', 'Then we hold an interview. In my office, with two witnesses of your choice. Be on time. In there, time is mine.', 'Don\'t sign anything. Not even the visitors\' book.', 'The Gangmaster\'s office can be reached from the cart. You choose which of the eight come along.'],
     fineRapporto: ['Six, seven, eight. It\'s the first time one of my lists adds up.', 'I locked his office. Two turns of the key. The second one was for me.', 'He\'s fine. I only took out one tooth. The gold one.', 'I sliced up the contract. Along the grain.', 'He drew the Fool. It means he\'s looking for a job.', 'I left him a sandwich. I\'m not an animal.', 'The ink from his stamp won\'t come off the skin. It takes patience. I have some.', 'His strongbox was trying to get away. I let it think it had.', 'And I lit up the ledger. Green, with a bit of gold. You should have seen it.', 'There were {premio} gold in the strongbox. That\'s enough for one of you.', 'And the other seven?', 'The other seven know how to wait. They were very well trained.'],
+    miniera: ['The rocks at the left edge of the village are gone. The dwarves dug them out from inside: their mine is open, and so is their shop.'],
+    minatrice: ['Customers! On their own feet! Wipe them. No, not there, that is gold.', 'Do you sell weapons?', 'No. I make yours worse at something and better at something else. Substats, they are called. One rune, one roll.', 'And the runes?', 'From the Vein, over there on the left. We cracked it open by mistake, and something came out to complain.', 'So we stopped digging. Two fights in a row and it calms down, for a bit. You keep the runes.', 'And you, what do you do in the meantime?', 'The shop. It is dangerous work: there is a stool.'],
     cantiere: ['By the big tree somebody has left planks, a crane and a plan. It says GUILD. All it needs is gold.'],
     permesso: ['The door lets you take three steps. On the fourth, something grabs you by the collar and throws you out.', 'Nobody goes in there without the guild\'s permission. The door knows.', 'And who gives permission?', 'I used to. Then the guild went bankrupt.', 'How does a guild go bankrupt?', 'With us, you pay when you come back.', '...And nobody came back.',
                'They leave their boots with me before they go up. I have forty pairs in the cupboard. I polish them on Sundays, so they\'ll be ready.', 'What if the guild opened again?', 'Then I\'d sign. The building site is by the big tree. It takes {costo} gold, and somebody to hire. A few of them still haven\'t said no.', 'That sounds like a terrible idea.', 'It is. What size boots do you wear?'],
@@ -1120,7 +1144,7 @@ TESTI.it.grafica = {
   aiutoTocco: 'Cammina con la croce, oppure tocca il punto in cui vuoi andare. A serve a parlare e a usare le cose. La torre è a nord. Difficile non vederla.',
   aiutoTasti: 'Cammina con le frecce, oppure clicca il punto in cui vuoi andare. Spazio serve a parlare e a usare le cose, Esc apre il menu, Q le quest. La torre è a nord. Difficile non vederla.',
   viaggio: { guasto: 'Lo scaricamento si è fermato. Tocca qui o premi Invio per riprovare.' },
-  luoghi: { borgo: 'Il villaggio', negozio: 'Negozio', casa: 'Casa', casetta: 'Casetta', emporio: 'Emporio', cimitero: 'Il cimitero', casaStrega: 'La casa della strega', gilda: 'La Gilda' },
+  luoghi: { borgo: 'Il villaggio', negozio: 'Negozio', casa: 'Casa', casetta: 'Casetta', emporio: 'Emporio', cimitero: 'Il cimitero', casaStrega: 'La casa della strega', gilda: 'La Gilda', miniera: 'La cava', vena: 'La miniera' },
   aiutoController: 'Cammina con la levetta sinistra o con le frecce. {conferma} serve a parlare e a usare le cose, {menu} apre il menu, {quest} le quest. La torre è a nord. Difficile non vederla.',
   controller: {
     titolo: 'Controller', pronto: 'Controller collegato.', nessuno: 'Nessun controller trovato. Collegalo e premi un suo tasto qualsiasi.',
@@ -1583,8 +1607,22 @@ TESTI.it.grafica = {
     bimbo: 'Un bambino in prima fila', lapide: 'Una lapide', ordine: 'Un foglio appeso al muro', targa: 'Una targa d\'ottone', suonatori: 'Uno sgabello vuoto', suonatoreSolo: 'Uno sgabello vuoto', fontana: 'La fontana', fontanaRotta: 'La fontana', sangue: 'L\'albero spento', reclami: 'Cassetta dei reclami', manifesto: 'Un manifesto', alberoSecco: 'Un albero spento', cimitero: 'Cartello', lapidi: 'Due pietre piccole',
     solchi: 'Due solchi', vanga: 'La vanga del becchino', registro: 'Un registro', freccia: 'Un cartello nuovo', lapidiVuote: 'Due pietre piccole', tombaBecchino: 'Una pietra nuova', carro: 'Il carro della gilda', fontanaRiparata: 'La fontana',
     calderone: 'Calderone', sfera: 'Sfera di cristallo', gatto: 'Un gatto nero', barattoli: 'Barattoli', libriStrega: 'Libri', specchioStrega: 'Uno specchio', entita: 'Qualcuno', bacheca: 'Bacheca', libriGilda: 'Libri', armiGilda: 'Rastrelliera', salaArmi: 'Cartello', fantoccio: 'Manichino di paglia',
+    miniera: 'Cartello', minieraChiusa: 'Cartello', frana: 'Una frana', cava: 'Cartello', carrello: 'Un carrello', carrelloPieno: 'Un carrello', cumulo: 'Un mucchio di pietre', casseMiniera: 'Casse', botteNani: 'Botte', ganci: 'I ganci degli elmetti', picconi: 'Picconi', cristalli: 'Cristalli', acquaVena: 'Acqua nera',
   },
   cartelli: {
+    minieraChiusa: 'STRADA DELLA MINIERA. Chiusa. Sotto: "Torniamo tra cinque minuti". L\'inchiostro è sbiadito.',
+    miniera: 'STRADA DELLA MINIERA. Aperta. "Torniamo tra cinque minuti" è stato cancellato, e nessuno ha chiesto scusa.',
+    frana: 'Una frana. Dall\'altra parte qualcuno bussa, senza troppa convinzione.',
+    cava: 'MINIERA. Nani al lavoro. Non date loro da mangiare durante la pausa. È sempre pausa.',
+    carrello: 'Un carrello pieno di pietre blu. Se ci si appoggia l\'orecchio canticchiano. Canticchia anche il nano, ma è più bravo.',
+    carrelloPieno: 'Il carrello è pieno, e da un pezzo. Nessuno vuole essere quello che lo spinge.',
+    cumulo: 'Pietre che hanno scavato e che non gli sono piaciute.',
+    casseMiniera: 'Casse di candele. L\'etichetta dice "Per le emergenze". Ne usano una al giorno.',
+    botteNani: 'Birra. I nani la chiamano acqua, per non sentirsi in colpa.',
+    ganci: 'Sette ganci, tutti consumati allo stesso modo. Sei elmetti.',
+    picconi: 'Picconi, affilati stamattina. Non toccano la roccia da settimane.',
+    cristalli: 'Crescono da soli. Ieri erano più piccoli, e più lontani.',
+    acquaVena: 'Acqua nera, immobile. La luce della Vena non ci si riflette.',
     torre: 'LA TORRE. In cima, un desiderio. Si prega di pulirsi i piedi all\'uscita.',
     borgo: 'BENVENUTI. Abitanti: il numero è stato cancellato e riscritto qualche volta.',
     rovina: 'IN VENDITA. Motivo: il proprietario è salito a chiedere un desiderio. Prezzo: fate voi.',
@@ -1778,6 +1816,14 @@ TESTI.it.grafica = {
       ['Le tombe chiuse sono per chi non avete ancora battuto. Le scavo prima. Le due piccole, vicine, là in fondo? Mi porto avanti.', 'Le ombre sono forti più o meno quanto voi. Quindi allenatevi. O non allenatevi, che è lo stesso.', 'Chi perde laggiù non resta laggiù. Ho già abbastanza lavoro così.']] },
     strega: { nome: ['Strega'], frasi: [
       ['Avvicinatevi. Non così tanto. Ecco. Chi svegliamo oggi?', 'Io non ci metto niente. Lo dico soltanto ad alta voce, e dopo non si può più non saperlo.', 'Potete farli riaddormentare quando volete. Le lacrime ve le tengo in fresco.', 'Il gatto non morde. Conta le persone, e basta. Sbaglia sempre.']] },
+    minatrice: { nome: ['Betta'], frasi: [
+      ['Le substat salgono, le substat scendono. Non proprio scendono. Vanno di lato.', 'Voi portate la runa, io do una martellata al gear. Quello che esce è tra voi e il martello.', 'Prima vendevamo carbone. Il carbone non ci ha mai guardati.', 'La Vena è a sinistra. Se la sentite respirare, è la corrente. Abbiamo deciso che è la corrente.']] },
+    carrettiere: { nome: ['Carrettiere'], frasi: [
+      ['Siamo in sei, con un carrello solo. Facciamo a turno a non spingerlo.', 'Si scende di lì, tra i bracieri. Attenti alla testa. Cioè, voi no. È un modo di dire nostro.', 'Il vostro villaggio si era scordato di questa strada. Noi ci eravamo scordati del villaggio. Siamo pari.']] },
+    scavatore: { nome: ['Scavatore'], frasi: [
+      ['Io scavo da questa parte. Da quella scavano loro.', 'Tre colpi vuol dire pranzo. Stanotte ne ho sentiti quattro, e qui sotto c\'ero solo io.', 'La mia parete non mi dà niente da anni. Mi piace. Sta zitta.']] },
+    capocava: { nome: ['Capocava'], frasi: [
+      ['Siamo sempre stati in sei. Li conto ogni sera: uno, due, tre, quattro, cinque, sei. Poi li riconto.', 'I turni li incido sul muro. Accanto a una riga non c\'è nessun nome. Sarà un graffio.', 'La Vena l\'abbiamo aperta di martedì. Lì dentro è ancora martedì.']] },
     ottavia: { nome: ['Ottavia'], frasi: [
       ['Ancora in piedi. Bene. Cominciavo a cercarmi altri allievi.', 'Contate fino a tre, insieme. Si colpisce al tre. Non al "quasi tre".', 'La mia allieva migliore si allenava sempre da sola. Per questa materia era un problema.', 'Il contadino dice che il rumore spaventa le rape. Sono andata a vedere. Non si erano mosse.']] },
     passante: { nome: ['Passante'], frasi: [['Testa o croce? No, lasciate stare. Non ancora.']] },
@@ -1948,6 +1994,8 @@ TESTI.it.grafica = {
     trovatiBotti: ['Otto dita all\'andata, otto al ritorno. In quel posto è un record.', 'Si pescava di notte, sotto il ghiaccio. Il Caporale pagava a pesce. Pesci non ce n\'erano.', 'E allora che cosa tiravate su?', 'Stivali.', '...Di che numero?', 'Volevano luce, e io ho fatto luce. Adesso c\'è un buco nel lago e uno nel registro del Caporale.', '{nilo} e {zeno} sono nella sede della gilda. Si possono provare e assumere.'],
     caporale: ['Permesso. Otto assunti, otto ammanchi. Nel mio mestiere si chiama furto.', 'Nel nostro si chiama andare a riprendere la gente.', 'Hanno firmato. Tempo indeterminato. Vuol dire che un termine c\'è, e lo so solo io.', 'E se non ve li ridiamo?', 'Allora si fa un colloquio. Nel mio ufficio, con due testimoni a vostra scelta. Siate puntuali. Là dentro il tempo è mio.', 'Non firmate niente. Nemmeno il libro degli ospiti.', 'All\'ufficio del Caporale si va dal carro. Chi viene, tra gli otto, lo scegliete voi.'],
     fineRapporto: ['Sei, sette, otto. È la prima volta che un mio elenco torna.', 'Il suo ufficio l\'ho chiuso a chiave. Due mandate. La seconda era per me.', 'Lui sta bene. Gli ho tolto solo un dente. Quello d\'oro.', 'Il contratto l\'ho fatto a fette. Seguendo il verso.', 'Gli è uscito il Matto. Vuol dire che sta cercando lavoro.', 'Gli ho lasciato un panino. Non sono una bestia.', 'L\'inchiostro del timbro non viene via dalla pelle. Ci vuole pazienza. Io ne ho.', 'La cassa cercava di scappare. Le ho lasciato credere di avercela fatta.', 'E al registro ho dato fuoco. Verde, con un po\' d\'oro. Dovevate vederlo.', 'Nella cassa c\'erano {premio} oro. Bastano per uno di voi.', 'E gli altri sette?', 'Gli altri sette sanno aspettare. Li hanno addestrati bene.'],
+    miniera: ['I massi al bordo sinistro del villaggio non ci sono più. Li hanno tolti i nani, da dentro: la loro miniera è aperta, e anche la bottega.'],
+    minatrice: ['Clienti! Con i loro piedi! Puliteveli. No, non lì, quello è oro.', 'Vendi armi?', 'No. Le vostre le peggioro in una cosa e le miglioro in un\'altra. Si chiamano substat. Una runa, un tiro.', 'E le rune?', 'Dalla Vena, lì a sinistra. L\'abbiamo aperta per sbaglio, ed è uscito qualcuno a lamentarsi.', 'Così abbiamo smesso di scavare. Due scontri di fila e si calma, per un po\'. Le rune le tenete voi.', 'E voi, intanto, che cosa fate?', 'La bottega. È un lavoro pericoloso: c\'è uno sgabello.'],
     cantiere: ['Vicino al grande albero qualcuno ha lasciato assi, una gru e un progetto. C\'è scritto GILDA. Manca solo l\'oro.'],
     permesso: ['La porta vi lascia fare tre passi. Al quarto, qualcosa vi prende per il colletto e vi butta fuori.', 'Lì non si entra senza il permesso della gilda. La porta lo sa.', 'E il permesso chi lo dà?', 'Lo davo io. Poi la gilda è andata in bancarotta.', 'Come fa una gilda ad andare in bancarotta?', 'Da noi si paga al ritorno.', '...E non è tornato nessuno.',
                'Prima di salire mi lasciano gli stivali. Nell\'armadio ne ho quaranta paia. La domenica li lucido, così li trovano pronti.', 'E se la gilda riaprisse?', 'Allora firmerei. Il cantiere è vicino al grande albero. Servono {costo} oro, e qualcuno da assumere. C\'è ancora chi non ha detto di no.', 'Sembra una pessima idea.', 'Lo è. Che numero di stivali portate?'],
