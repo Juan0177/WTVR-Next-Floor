@@ -3,11 +3,12 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, creaRegole } = require('./carica')({ animali: true });
 const R = creaRegole(DATI), D = R.dati, ids = Object.keys(DATI.regioni), lingue = Object.keys(TESTI), COMPAGNI = ['chierica', 'pietra', 'gladiatrice', 'fuochista', 'assassino'], Q = DATI.generali.quote, TORRE = DATI.nemici.torre.regola, vicini = (a, b, quanto = 1, dove) => assert.ok(Math.abs(a - b) <= quanto, `${dove || ''} ${a} invece di ${b}`);
 
-function progressi({ fuori = 'assassino', forte = true } = {}) {
+// Quassù si sale in quattro: John, Jane e altri due
+function progressi({ con = ['chierica', 'pietra'], forte = true } = {}) {
   const p = R.nuoviProgressi(), prima = ids.slice(0, ids.indexOf('cima'));
   for (const id of prima) p.completate[id] = 1;
   p.reclute = [...COMPAGNI];
-  for (const id of COMPAGNI) if (id !== fuori) assert.ok(R.scegliRecluta(p, id), id);
+  for (const id of con) assert.ok(R.scegliRecluta(p, id), id);
   if (forte) {
     for (const id of Object.keys(DATI.personaggi)) { p.livelli[id] = DATI.regioni.cima.livelloMassimo; for (const k of D.personaggi[id].skill) p.livelliSkill[k] = R.massimoSkill(p.livelli[id]); }
     for (const id in DATI.gear) if (D.gear[id].iniziale) p.gear[id] = R.livelloMassimo(p, id);
@@ -19,7 +20,7 @@ const nuova = (seme = 1, p = progressi()) => R.iniziaRun(p, seme, false, 'cima')
 const eroe = (s, id) => s.eroi.find(e => e.id === id), sana = s => { for (const e of s.eroi) if (e.pv > 0) e.pv = e.pvMax; };
 function passo(s, paga = R.pagaAutomatica) {
   if (s.fase === 'paga') return R.scegliPaga(s, paga(s));
-  if (s.fase === 'buff') { assert.ok(R.scegliBuff(s, s.offerta[0])); return []; }
+  if (s.fase === 'buff') { assert.ok(R.scegliBuff(s, s.offerta.find(id => DATI.buff[id].regione !== 'cima') || s.offerta[0])); return []; }   // quelli di qui cambiano i conti: si provano a parte
   if (s.fase === 'riposo') { R.riposa(s, 'cura'); return []; }
   if (s.fase === 'parata') return R.risolviParata(s, 'blocco');
   const u = R.ultiAutomatica(s);
@@ -70,8 +71,8 @@ test('ogni round ci si ferma finché la squadra non ha scelto chi paga', () => {
 });
 test('l\'avanzo è quante volte in più si è pagato rispetto a chi ha pagato meno', () => {
   const s = nuova(3); finoA(s, x => x.fase === 'paga');
-  Object.assign(s.quote.conti, { lui: 3, lei: 1, chierica: 2, pietra: 1, gladiatrice: 5, fuochista: 1 });
-  assert.deepEqual(Object.fromEntries(s.eroi.map(e => [e.id, R.avanzoDi(s, e.id)])), { lui: 2, lei: 0, chierica: 1, pietra: 0, gladiatrice: 4, fuochista: 0 });
+  Object.assign(s.quote.conti, { lui: 3, lei: 1, chierica: 2, pietra: 5 });
+  assert.deepEqual(Object.fromEntries(s.eroi.map(e => [e.id, R.avanzoDi(s, e.id)])), { lui: 2, lei: 0, chierica: 1, pietra: 4 });
   const [paga] = R.scegliPaga(s, ['chierica']);
   assert.equal(paga.avanzo, 1); assert.equal(paga.serie, 0);
 });
@@ -91,13 +92,13 @@ test('tutti i colpi a bersaglio singolo vanno a chi paga, anche se qualcuno prov
 
 // --- Quanto costa e quanto rende ---
 test('chi paga fuori turno prende colpi più pesanti, fino a un tetto, e i colpi su tutti non cambiano', () => {
-  const s = allaTorre(), danno = (n, avanzo) => { const x = structuredClone(s); for (const e of x.eroi) Object.assign(e, { guardia: 0, copertura: 0, granito: 0, provoca: 0, scudo: 0, pv: 1e7, pvMax: 1e7 }); x.quote.errori = 5; x.quote.conti.fuochista = avanzo; const [c] = R.previsioniPaga(x, ['fuochista'])[x.nemici[0].id].colpi; return c.danno; };
+  const s = allaTorre(), danno = (n, avanzo) => { const x = structuredClone(s); for (const e of x.eroi) Object.assign(e, { guardia: 0, copertura: 0, granito: 0, provoca: 0, scudo: 0, pv: 1e7, pvMax: 1e7 }); x.quote.errori = 5; x.quote.conti.chierica = avanzo; const [c] = R.previsioniPaga(x, ['chierica'])[x.nemici[0].id].colpi; return c.danno; };
   const solo = danno(0, 0);
   for (const k of [1, 2, 3, TORRE.tetto, TORRE.tetto + 4]) vicini(danno(0, k) / solo, 1 + TORRE.cresce * Math.min(TORRE.tetto, k), 0.001, `avanzo ${k}`);
   const tutti = structuredClone(s); tutti.nemici[0].turni = 1; tutti.quote.errori = 5;
-  const peso = k => { const x = structuredClone(tutti); x.quote.conti.fuochista = k; return R.previsioniPaga(x, ['fuochista'])[x.nemici[0].id].colpi.map(c => c.danno + c.assorbito); };
+  const peso = k => { const x = structuredClone(tutti); x.quote.conti.chierica = k; return R.previsioniPaga(x, ['chierica'])[x.nemici[0].id].colpi.map(c => c.danno + c.assorbito); };
   assert.deepEqual(peso(0), peso(4));
-  const piano = alPiano(1), n = piano.nemici[0], colpo = k => { const x = structuredClone(piano); for (const e of x.eroi) Object.assign(e, { guardia: 0, copertura: 0, scudo: 0, pv: 1e7, pvMax: 1e7 }); x.quote.errori = 5; x.quote.conti.fuochista = k; return R.previsioniPaga(x, ['fuochista'])[n.id].colpi[0].danno; };
+  const piano = alPiano(1), n = piano.nemici.find(n => n.tipo === 'stivaliVuoti'), colpo = k => { const x = structuredClone(piano); for (const e of x.eroi) Object.assign(e, { guardia: 0, copertura: 0, scudo: 0, pv: 1e7, pvMax: 1e7 }); x.quote.errori = 5; x.quote.conti.chierica = k; return R.previsioniPaga(x, ['chierica'])[n.id].colpi[0].danno; };
   vicini(colpo(2) / colpo(0), 1 + 2 * Q.cresce, 0.001); vicini(colpo(9) / colpo(0), 1 + Q.tetto * Q.cresce, 0.001);
 });
 test('la penalità ha un tetto ragionevole, e il Portinaio chiede meno della Torre', () => {
@@ -131,10 +132,10 @@ test('contro i nemici normali non c\'è premio', () => {
 });
 test('il primo errore di ogni scontro non fa cadere nessuno, il secondo sì', () => {
   const s = allaTorre();
-  Object.assign(s.quote, { errori: 0 }); s.quote.conti.fuochista = 5;
+  Object.assign(s.quote, { errori: 0 }); s.quote.conti.chierica = 5;
   for (const e of s.eroi) Object.assign(e, { guardia: 0, copertura: 0, granito: 0, provoca: 0, scudo: 0 });
-  s.eroi.find(e => e.id === 'fuochista').pv = 10; s.secondaVitaUsata = true;
-  const prova = errori => { const x = structuredClone(s); x.quote.errori = errori; x.nemici[0].attesa = 0; for (const e of x.eroi) e.attesa = 99; const previsto = R.previsioniPaga(x, ['fuochista'])[x.nemici[0].id].colpi[0]; R.scegliPaga(x, ['fuochista']); const grazia = x.quote.grazia; R.avanza(x); return { cade: previsto.cade, grazia, vivo: eroe(x, 'fuochista').pv > 0 }; };
+  s.eroi.find(e => e.id === 'chierica').pv = 10; s.secondaVitaUsata = true;
+  const prova = errori => { const x = structuredClone(s); x.quote.errori = errori; x.nemici[0].attesa = 0; for (const e of x.eroi) e.attesa = 99; const previsto = R.previsioniPaga(x, ['chierica'])[x.nemici[0].id].colpi[0]; R.scegliPaga(x, ['chierica']); const grazia = x.quote.grazia; R.avanza(x); return { cade: previsto.cade, grazia, vivo: eroe(x, 'chierica').pv > 0 }; };
   assert.deepEqual(prova(0), { cade: false, grazia: true, vivo: true });
   assert.deepEqual(prova(1), { cade: true, grazia: false, vivo: false });
 });
@@ -142,12 +143,12 @@ test('il primo errore di ogni scontro non fa cadere nessuno, il secondo sì', ()
 // --- Chi può pagare ---
 test('chi è caduto non paga e non conta', () => {
   const s = nuova(5); finoA(s, x => x.fase === 'paga');
-  Object.assign(s.quote.conti, { lui: 2, lei: 2, chierica: 2, pietra: 2, gladiatrice: 0, fuochista: 3 });
-  R.scegliPaga(s, ['lui']); eroe(s, 'gladiatrice').pv = 0;
+  Object.assign(s.quote.conti, { lui: 2, lei: 2, chierica: 3, pietra: 0 });
+  R.scegliPaga(s, ['lui']); eroe(s, 'pietra').pv = 0;
   finoA(s, x => x.fase === 'paga', { tieni: true });
-  assert.ok(!s.quote.possono.includes('gladiatrice'));
-  assert.equal(R.scegliPaga(s, ['gladiatrice']), null);
-  assert.equal(R.avanzoDi(s, 'lei'), 0); assert.equal(R.avanzoDi(s, 'fuochista'), 1);
+  assert.ok(!s.quote.possono.includes('pietra'));
+  assert.equal(R.scegliPaga(s, ['pietra']), null);
+  assert.equal(R.avanzoDi(s, 'lei'), 0); assert.equal(R.avanzoDi(s, 'chierica'), 1);
 });
 test('se può pagare uno solo la scelta è imposta: niente premio, niente aumento, e non conta', () => {
   const s = allaTorre(); R.scegliPaga(s, ['lui']);
@@ -163,13 +164,13 @@ test('alla seconda barra della Torre pagano in due, e ogni colpo ne prende due',
   const s = allaTorre(2), n = s.nemici[0];
   assert.equal(s.quote.quanti, 2); assert.equal(R.regolaAttiva(s, n).quanti, 2);
   assert.equal(R.scegliPaga(s, ['lui']), null);
-  Object.assign(s.quote.conti, { lui: 1, lei: 1, chierica: 0, pietra: 0, gladiatrice: 1, fuochista: 3 }); s.quote.errori = 3;
-  assert.equal(R.avanzoCon(s, ['chierica', 'pietra']), 0); assert.equal(R.avanzoCon(s, ['chierica', 'lui']), 1); assert.equal(R.avanzoCon(s, ['lui', 'fuochista']), 4);
+  Object.assign(s.quote.conti, { lui: 1, lei: 3, chierica: 0, pietra: 0 }); s.quote.errori = 3;
+  assert.equal(R.avanzoCon(s, ['chierica', 'pietra']), 0); assert.equal(R.avanzoCon(s, ['chierica', 'lui']), 1); assert.equal(R.avanzoCon(s, ['lui', 'lei']), 4);
   assert.equal(R.avanzoDi(s, 'lui'), 1, 'con chi ha pagato meno');
   Object.assign(n, { turni: 0, maledetto: 0, braci: 0 }); s.buff = []; for (const e of s.eroi) Object.assign(e, { agguato: 0, guardia: 0, copertura: 0, granito: 0, provoca: 0, scudo: 0, pv: 1e7, pvMax: 1e7 });
-  const { colpi } = R.previsioniPaga(s, ['chierica', 'gladiatrice'])[n.id];
-  assert.deepEqual(colpi.map(c => c.id).sort(), ['chierica', 'gladiatrice']);
-  const intero = 1e7 * TORRE.uguali * (1 + TORRE.cresce) * TORRE.barre[1].parti;
+  const { colpi } = R.previsioniPaga(s, ['chierica', 'pietra'])[n.id];
+  assert.deepEqual(colpi.map(c => c.id).sort(), ['chierica', 'pietra']);
+  const intero = 1e7 * TORRE.uguali * TORRE.barre[1].parti;
   for (const c of colpi) vicini(c.danno / intero, 1, 0.001, c.id);
 });
 test('all\'ultima barra possono pagare solo John e Jane, e se cadono tutti e due tocca agli altri', () => {
@@ -177,7 +178,8 @@ test('all\'ultima barra possono pagare solo John e Jane, e se cadono tutti e due
   assert.deepEqual(s.quote.possono, ['lui', 'lei']); assert.equal(s.quote.quanti, 1); assert.ok(R.regolaAttiva(s, s.nemici[0]).soli);
   assert.equal(R.scegliPaga(s, ['pietra']), null); assert.equal(R.avanzoDi(s, 'pietra'), 0);
   R.scegliPaga(s, ['lui']); eroe(s, 'lui').pv = 0; eroe(s, 'lei').pv = 0;
-  finoA(s, x => x.fase === 'paga', { tieni: true });
+  for (const e of s.eroi) e.attesa += 1000;   // Clara non fa in tempo a rialzarli
+  while (s.fase !== 'paga') { sana(s); if (s.fase === 'parata') R.risolviParata(s, 'blocco'); else R.avanza(s); }
   assert.ok(s.quote.possono.length > 1 && !s.quote.possono.some(id => ['lui', 'lei'].includes(id)));
 });
 
@@ -193,8 +195,8 @@ test('prima di scegliere non si sa dove cadono i colpi, e provando una scelta s�
 });
 test('le previsioni sono uguali a quello che poi succede', () => {
   let giusti = 0;
-  for (const seme of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) for (const fuori of ['assassino', 'pietra']) {
-    const s = nuova(seme, progressi({ fuori }));
+  for (const seme of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) for (const con of [['chierica', 'pietra'], ['fuochista', 'gladiatrice']]) {
+    const s = nuova(seme, progressi({ con }));
     for (let i = 0; i < 900 && R.inCorso(s); i++) {
       if (s.fase !== 'avanza') { passo(s); if (i % 3 === 0) sana(s); continue; }
       const previste = R.previsioni(s), ev = R.avanza(s), k = ev.findIndex(e => e.tipo === 'azioneNemico');
@@ -205,6 +207,26 @@ test('le previsioni sono uguali a quello che poi succede', () => {
     }
   }
   assert.ok(giusti > 100, giusti);
+});
+test('mentre si carica si vede già chi prenderà il colpo nello stesso round: tutti e due se si paga in due, e John al posto di Jane', () => {
+  const visti = { due: 0, guardia: 0, solo: 0 };
+  for (const seme of [1, 2, 3]) for (const parte of [alPiano(3, seme), allaTorre(1, seme), allaTorre(2, seme), allaTorre(3, seme)]) for (const giro of [0, 1, 2, 3, 4, 5, 6, 7, 8]) for (const guardia of [0, 1]) {
+    const s = structuredClone(parte), n = s.nemici[0], due = s.quote.quanti > 1;
+    n.turni = giro; s.quote.errori = 3;
+    R.scegliPaga(s, due ? ['lei', 'chierica'] : ['lei']);
+    for (const e of s.eroi) Object.assign(e, { attesa: 1000, protetto: 0, guardia: e.id === 'lui' ? guardia : 0, granito: 0, provoca: 0, scudo: 0, pv: 1e7, pvMax: 1e7 });
+    for (let i = 0; i < 6 && s.fase === 'avanza'; i++) {
+      const i1 = R.previsioni(s)[n.id], ora = R.avanza(s).find(e => e.tipo === 'azioneNemico');
+      if (i1.tipo !== 'carica' || i1.quota || ora?.azione !== 'carica' || i1.tutti) continue;
+      const para = eroe(s, 'lui').guardia > 0, ev = R.avanza(s); if (s.fase === 'parata') ev.push(...R.risolviParata(s, 'fallita'));
+      const presi = ev.filter(e => e.tipo === 'danno' && s.eroi.some(b => b.id === e.id));
+      assert.deepEqual(i1.colpi.map(c => [c.id, c.danno]).sort(), presi.map(e => [e.id, e.valore]).sort(), `piano ${s.piano} barra ${n.barra} guardia ${guardia}`);
+      assert.equal(i1.alPostoDi ?? null, para ? 'lei' : null);
+      visti[due ? 'due' : 'solo']++; if (para) visti.guardia++;
+      break;
+    }
+  }
+  assert.ok(visti.due > 2 && visti.solo > 5 && visti.guardia > 3, JSON.stringify(visti));
 });
 test('il conto di chi paga è quello che succede davvero in tutto il round, se gli eroi non fanno niente', () => {
   let conti = 0, pieni = 0, guardie = 0, cadute = 0;
@@ -279,6 +301,25 @@ test('il Resto giusto vale per un attacco solo', () => {
 });
 
 // --- La zona ---
+test('si sale in quattro, e nei primi due piani ci sono sempre tre o quattro nemici e uno che cura', () => {
+  const Z = DATI.regioni.cima; assert.equal(Z.posti, 4);
+  for (const x of Z.piani.slice(0, 2)) for (const { nemici } of x.gruppi) { assert.ok([3, 4].includes(nemici.length), nemici.join()); assert.ok(nemici.some(t => DATI.nemici[t].schema.some(a => DATI.azioniNemici[a].tipo === 'cura')), nemici.join()); }
+  const s = alPiano(1), c = s.nemici.find(n => n.tipo === 'cappotto'), altro = s.nemici.find(n => n !== c);
+  R.scegliPaga(s, ['lui']); c.turni = DATI.nemici.cappotto.schema.indexOf('rammenda'); for (const u of [...s.eroi, ...s.nemici]) u.attesa = 90; c.attesa = 1;
+  for (const n of s.nemici) n.pv = n.pvMax;
+  assert.equal(R.previsioni(s)[c.id].azione, DATI.azioniNemici.rammenda.riserva, 'se nessuno è ferito colpisce');
+  altro.pv = 1; const ev = R.avanza(s).find(e => e.tipo === 'azioneNemico'); assert.deepEqual([ev.azione, ev.curato], ['rammenda', altro.id]);
+  vicini(altro.pv, 1 + altro.pvMax * DATI.azioniNemici.rammenda.parte);
+});
+test('i colpi di chi non è un boss seguono il "danno" del gruppo, e il bestiario sa che parte della vita tolgono', () => {
+  const s = alPiano(1), n = s.nemici.find(n => n.tipo === 'stivaliVuoti'), { parteVita } = R.misureDi('stivaliVuoti'), { uguali, attacco } = DATI.nemici.stivaliVuoti;
+  const danni = DATI.regioni.cima.piani.flatMap(x => x.gruppi || []).filter(g => g.nemici.includes('stivaliVuoti')).map(g => g.danno);
+  vicini(parteVita[0], uguali * Math.min(...danni), 0.001); vicini(parteVita[1], uguali * Math.max(...danni), 0.001);
+  R.scegliPaga(s, ['chierica']); for (const e of s.eroi) Object.assign(e, { scudo: 0, pv: 1e7, pvMax: 1e7 });
+  const colpo = molt => { const x = structuredClone(s), m = x.nemici.find(y => y.id === n.id); m.attacco = attacco * molt; return R.previsioni(x)[n.id].colpi[0].danno; };
+  vicini(colpo(1.5) / colpo(1), 1.5, 0.001);
+  assert.deepEqual(R.misureDi('torre').parteVita, [TORRE.uguali, TORRE.uguali]); assert.ok(!('parteVita' in R.misureDi('scheletro')));
+});
 test('cinque piani: due scontri, il Portinaio, il riposo e la Torre, e dopo ogni scontro due buff', () => {
   const Z = DATI.regioni.cima, s = nuova(8), visti = [];
   assert.equal(Z.piani.length, 5); assert.ok(Z.piani[2].raro && Z.piani[3].riposo); assert.equal(Z.capo, 'torre'); assert.equal(Z.dopo, 'casa');

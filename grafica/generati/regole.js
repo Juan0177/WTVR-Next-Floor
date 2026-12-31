@@ -118,7 +118,7 @@ const DATI = {
     // Chi paga: solo nelle regioni con "quote". A ogni round la squadra sceglie chi si prende tutti i colpi a bersaglio singolo. Se ha già pagato più volte di chi ne ha di meno, quei colpi fanno "cresce" in più
     // per ogni volta di troppo, contandone al massimo "tetto". parti: quanto di ogni colpo prende ognuno quando si paga in due. Chi ha la regola "quote" usa i suoi numeri
     // spavento: quanto pesa per Auto un pagante che cadrebbe; fuori: quanto pesa pagare fuori turno
-    quote: { cresce: 0.2, tetto: 3, parti: 0.65, auto: { spavento: 2, fuori: 1 } },
+    quote: { cresce: 0.1, tetto: 3, parti: 0.65, auto: { spavento: 2, fuori: 1 } },
     // Quello che la squadra ha dimenticato aspetta al boss. vita e attacco: del compagno, in parti di quelli del boss. buff: danni in più per ogni buff lasciato
     ricordi: { vita: 0.1, attacco: 0.5, buff: 0.05 },
     // Carte coperte: chi ha "carte" gira e mescola le mosse di chi è di turno, e nasconde la vita del party. auto: quante volte Auto segue con gli occhi la carta giusta
@@ -505,16 +505,16 @@ const DATI = {
     stivaliVuoti: { vita: 4600000, attacco: 1500, uguali: 0.25, velocita: 145, mira: 'giro', colore: '#7a5a42',
                  schema: ['calcio', 'calcio', 'pestone'] },
     cappotto:  { indole: 'oscuro', vita: 3500000, attacco: 2400, uguali: 0.4, velocita: 105, difesa: 0.2, mira: 'giro', colore: '#4a4458', barre: 2,
-                 schema: ['manicaLunga', 'abbraccioVuoto'] },
+                 schema: ['manicaLunga', 'rammenda', 'abbraccioVuoto'] },
     valigia:   { vita: 3300000, attacco: 2400, uguali: 0.4, velocita: 85, difesa: 0.4, mira: 'giro', colore: '#8a6238', barre: 2,
                  schema: ['carica', 'valigiata', 'chiudeCerniera'] },
     portinaio: { vita: 36000000, attacco: 4500, velocita: 300, difesa: 0.3, mira: 'giro', colore: '#3f5f56', barre: 2, capo: true,
-                 regola: { id: 'quote', uguali: 0.75, cresce: 0.32, tetto: 6, premio: { parte: 0.08 }, massimo: 3, barre: [{ quanti: 1 }, { quanti: 1 }] },
+                 regola: { id: 'quote', uguali: 0.38, cresce: 0.12, tetto: 4, premio: { parte: 0.06 }, massimo: 3, barre: [{ quanti: 1 }, { quanti: 1 }] },
                  schema: ['mazzoChiavi', 'suonaCampanello', 'presentaConto'],
                  atti: [['mazzoChiavi', 'suonaCampanello', 'presentaConto', 'mazzoChiavi', 'carica', 'chiudePorta'],
                         ['presentaConto', 'mazzoChiavi', 'suonaCampanello', 'carica', 'chiudePorta', 'mazzoChiavi']] },
-    torre:     { indole: 'oscuro', vita: 40000000, attacco: 5200, velocita: 300, difesa: 0.3, resiste: { ritardo: 0.5 }, mira: 'giro', colore: '#6a5a6e', barre: 3, capo: true,
-                 regola: { id: 'quote', uguali: 0.87, cresce: 0.38, tetto: 7, premio: { parte: 0.1 }, massimo: 3, barre: [{ quanti: 1 }, { quanti: 2, parti: 0.65 }, { quanti: 1, soli: true }] },
+    torre:     { indole: 'oscuro', vita: 34000000, attacco: 5200, velocita: 300, difesa: 0.3, resiste: { ritardo: 0.5 }, mira: 'giro', colore: '#6a5a6e', barre: 3, capo: true,
+                 regola: { id: 'quote', uguali: 0.42, cresce: 0.15, tetto: 4, premio: { parte: 0.07 }, massimo: 3, barre: [{ quanti: 1 }, { quanti: 2, parti: 0.65 }, { quanti: 1, soli: true }] },
                  schema: ['scalino', 'crolloPietre', 'scalino'],
                  atti: [['scalino', 'crolloPietre', 'scalino', 'carica', 'ultimoPiano', 'scalino', 'scalino', 'finestraAccesa', 'scalino'],
                         ['scalino', 'crolloPietre', 'scalino', 'carica', 'ultimoPiano', 'scalino', 'finestraAccesa', 'scalino', 'scalino'],
@@ -657,6 +657,7 @@ const DATI = {
     pestone:       { tipo: 'colpo', molt: 0.8, ritarda: 30 },
     manicaLunga:   { tipo: 'colpo', molt: 1.0 },
     abbraccioVuoto: { tipo: 'colpo', molt: 1.2, ritarda: 20 },
+    rammenda:      { tipo: 'cura', parte: 0.15, riserva: 'manicaLunga' },
     valigiata:     { tipo: 'colpo', molt: 1.9 },
     chiudeCerniera: { tipo: 'colpo', molt: 0.35, tutti: true },
     mazzoChiavi:   { tipo: 'colpo', molt: 1.1 },
@@ -1287,10 +1288,10 @@ const DATI = {
     // Dopo Casa non ci sono altre scale. quote: a ogni round si sceglie chi paga (vedi "quote" in "generali"). scelte: quanti buff si prendono dopo ogni piano, uno alla volta: i piani sono la metà.
     // finale: chi batte il boss sceglie un desiderio tra quelli di "finali". Niente gilda, Sotterranei, clausole e animali
     cima: {
-      dopo: 'casa', capo: 'torre', quote: true, finale: true, scelte: 2, livelloMassimo: 35, materiali: { medaglie: 520, pergamene: 640 }, fissi: 240, colore: '#8a7a96', oroPiani: [900, 1000, 1900, 0, 4200],
+      dopo: 'casa', capo: 'torre', quote: true, finale: true, posti: 4, scelte: 2, livelloMassimo: 35, materiali: { medaglie: 520, pergamene: 640 }, fissi: 240, colore: '#8a7a96', oroPiani: [900, 1000, 1900, 0, 4200],
       piani: [
-        { gruppi: [{ nemici: ['stivaliVuoti', 'cappotto', 'stivaliVuoti'], vita: 1, danno: 1 }, { nemici: ['cappotto', 'valigia'], vita: 1.2, danno: 1.1 }, { nemici: ['stivaliVuoti', 'valigia', 'stivaliVuoti'], vita: 1, danno: 1 }] },
-        { gruppi: [{ nemici: ['cappotto', 'valigia', 'stivaliVuoti'], vita: 1.1, danno: 1.05 }, { nemici: ['stivaliVuoti', 'cappotto', 'cappotto'], vita: 1.1, danno: 1.05 }, { nemici: ['valigia', 'stivaliVuoti', 'valigia'], vita: 1.1, danno: 1.05 }] },
+        { gruppi: [{ nemici: ['stivaliVuoti', 'cappotto', 'stivaliVuoti'], vita: 1.05, danno: 1.15 }, { nemici: ['valigia', 'cappotto', 'stivaliVuoti'], vita: 1.05, danno: 1.15 }, { nemici: ['stivaliVuoti', 'cappotto', 'stivaliVuoti', 'stivaliVuoti'], vita: 0.95, danno: 1 }] },
+        { gruppi: [{ nemici: ['stivaliVuoti', 'cappotto', 'valigia', 'stivaliVuoti'], vita: 0.95, danno: 0.9 }, { nemici: ['valigia', 'cappotto', 'valigia'], vita: 1.05, danno: 1 }, { nemici: ['stivaliVuoti', 'cappotto', 'cappotto', 'stivaliVuoti'], vita: 0.95, danno: 0.9 }] },
         { raro: true, gruppi: [{ nemici: ['portinaio'], vita: 1, danno: 1 }] },
         { riposo: true },
         { gruppi: [{ nemici: ['torre'], vita: 1, danno: 1 }] },
@@ -2791,7 +2792,7 @@ const TESTI = {
                     spine: 'Thorns', canicola: 'Heatwave', pallaNeve: 'Snowball', grandine: 'Hailstorm', gelata: 'Frost', falciata: 'Scythe swing', potatura: 'Pruning', evocaVespa: 'Summons {chi}', semina: 'Plants {chi}', prende: 'Takes one of you', prendeDue: 'Takes two of you', leonesse: 'Calls 4 Lionesses', leonessePozzo: 'Calls 4 Lionesses', richiamaSpaventapasseri: 'Calls back {chi}', richiamaRiflesso: 'Calls back {chi}', richiamaVerricello: 'Calls back {chi}',
                     morso: 'Bite', beccata: 'Peck', testata: 'Headbutt', incornata: 'Full charge', saluto: 'Good evening', strettaMano: 'Firm handshake', tortaCalda: 'Pie, still hot', lampioneAcceso: 'Lights every lamp', spegneLuce: 'Puts out the light', paneFresco: 'Fresh bread for {chi}', palaForno: 'Oven peel', offreLui: 'It\'s on the house', contoSalato: 'The bill', brindisi: 'A toast to you', agoFilo: 'Needle and thread', prendeMisure: 'Takes your measurements',
                     raccomandata: 'Registered letter', cartoline: 'Postcards for everyone', avvisoMora: 'Final notice', pacco: 'Heavy parcel', letteraNera: 'Black-edged letter', mestolo: 'Ladle', zuppa: 'Soup, hot', sediaVuota: 'The empty chair', coltelloTorta: 'Cake knife', carezza: 'A caress', ultiRubata: 'Your own ultimate', siRiposa: 'Rests in your place',
-                    calcio: 'Kick', pestone: 'Stomp', abbraccioVuoto: 'Empty embrace', manicaLunga: 'Long sleeve', chiudeCerniera: 'Snaps shut', valigiata: 'Suitcase swing', mazzoChiavi: 'Ring of keys', chiudePorta: 'Slams the door', suonaCampanello: 'Rings the bell', presentaConto: 'Hands you the bill',
+                    calcio: 'Kick', pestone: 'Stomp', abbraccioVuoto: 'Empty embrace', manicaLunga: 'Long sleeve', rammenda: 'Mend', chiudeCerniera: 'Snaps shut', valigiata: 'Suitcase swing', mazzoChiavi: 'Ring of keys', chiudePorta: 'Slams the door', suonaCampanello: 'Rings the bell', presentaConto: 'Hands you the bill',
                     scalino: 'One more step', crolloPietre: 'Falling stones', finestraAccesa: 'Lights a window', ultimoPiano: 'The last floor', desiderio: 'Your wish',
                     bruca: 'Grazes', luccichio: 'Drops something shiny' },
     risposte: { contrattacco: 'Counterattack', copertura: 'Cover', schiena: 'Back to Back', fuoriTurno: 'Out of Turn', insieme: 'One-Two', raffica: 'My Turn', tuono: 'Thunderclap' },
@@ -3706,7 +3707,7 @@ const TESTI = {
                     spine: 'Spine', canicola: 'Canicola', pallaNeve: 'Palla di neve', grandine: 'Grandinata', gelata: 'Gelata', falciata: 'Falciata', potatura: 'Potatura', evocaVespa: 'Chiama {chi}', semina: 'Semina {chi}', prende: 'Prende uno di voi', prendeDue: 'Prende due di voi', leonesse: 'Chiama 4 Leonesse', leonessePozzo: 'Chiama 4 Leonesse', richiamaSpaventapasseri: 'Richiama {chi}', richiamaRiflesso: 'Richiama {chi}', richiamaVerricello: 'Richiama {chi}',
                     morso: 'Morso', beccata: 'Beccata', testata: 'Testatina', incornata: 'Carica a testa bassa', saluto: 'Buonasera', strettaMano: 'Stretta di mano', tortaCalda: 'Torta ancora calda', lampioneAcceso: 'Accende tutti i lampioni', spegneLuce: 'Spegne la luce', paneFresco: 'Pane fresco per {chi}', palaForno: 'Pala del forno', offreLui: 'Offre la casa', contoSalato: 'Conto salato', brindisi: 'Brindisi a voi', agoFilo: 'Ago e filo', prendeMisure: 'Prende le misure',
                     raccomandata: 'Raccomandata', cartoline: 'Cartoline per tutti', avvisoMora: 'Avviso di mora', pacco: 'Pacco pesante', letteraNera: 'Lettera listata a lutto', mestolo: 'Mestolo', zuppa: 'Zuppa bollente', sediaVuota: 'La sedia vuota', coltelloTorta: 'Coltello della torta', carezza: 'Carezza', ultiRubata: 'La vostra ulti', siRiposa: 'Riposa al posto vostro',
-                    calcio: 'Calcio', pestone: 'Pestone', abbraccioVuoto: 'Abbraccio vuoto', manicaLunga: 'Manica lunga', chiudeCerniera: 'Chiude la cerniera', valigiata: 'Valigiata', mazzoChiavi: 'Mazzo di chiavi', chiudePorta: 'Chiude la porta', suonaCampanello: 'Suona il campanello', presentaConto: 'Presenta il conto',
+                    calcio: 'Calcio', pestone: 'Pestone', abbraccioVuoto: 'Abbraccio vuoto', manicaLunga: 'Manica lunga', rammenda: 'Rammenda', chiudeCerniera: 'Chiude la cerniera', valigiata: 'Valigiata', mazzoChiavi: 'Mazzo di chiavi', chiudePorta: 'Chiude la porta', suonaCampanello: 'Suona il campanello', presentaConto: 'Presenta il conto',
                     scalino: 'Ancora uno scalino', crolloPietre: 'Crollo di pietre', finestraAccesa: 'Accende una finestra', ultimoPiano: 'L\'ultimo piano', desiderio: 'Il vostro desiderio',
                     bruca: 'Bruca', luccichio: 'Perde qualcosa' },
     risposte: { contrattacco: 'Contrattacco', copertura: 'Copertura', schiena: 'Schiena contro schiena', fuoriTurno: 'Fuori turno', insieme: 'Uno-due', raffica: 'Tocca a me', tuono: 'Tuono' },
@@ -6227,7 +6228,8 @@ function creaRegole(DATI) {
   const zoneBestiario = p => [...regioniAperte(p).map(id => ({ regione: id, nemici: nemiciDi(id) })), { regione: null, nemici: D.animali.tipi }];   // senza regione: gli animali, che stanno ovunque
   // Che cosa si sa di un nemico: null se non si è mai incontrato
   const conosciuto = (p, tipo) => (tipo in p.bestiario.volte ? { battuto: p.bestiario.volte[tipo] > 0, volte: p.bestiario.volte[tipo], almeno: p.bestiario.almeno.includes(tipo) } : null);
-  // Vita, scudo e attacco la prima volta che si finisce la sua zona, dal meno forte al più forte dei suoi piani. Gli animali non ne hanno di loro: li prendono da chi sostituiscono
+  // Vita, scudo e attacco la prima volta che si finisce la sua zona, dal meno forte al più forte dei suoi piani. Gli animali non ne hanno di loro: li prendono da chi sostituiscono.
+  // parteVita: chi colpisce per una parte della vita massima di chi viene colpito, quanto, dal meno al più forte (0.4 = 40%); gli altri non ce l'hanno. Lì "attacco" non conta
   function misureDi(tipo) {
     if (D.animali.tipi.includes(tipo)) return null;
     const { regione } = postoCapo(tipo), r = D.regioni[regione], forza = r.forza || { vita: 1, danno: 1 }, viste = [];
@@ -6237,7 +6239,8 @@ function creaRegole(DATI) {
       const suo = { ...g, vita: g.vita * forza.vita * torre.vita, danno: g.danno * forza.danno * torre.danno };
       viste.push(schedaNemico(tipo, suo, suo, due && normale && r.gusciMete?.includes(meta % 2) ? G.guscio.vita : 1));
     }
-    return Object.fromEntries(['pv', 'scudo', 'attacco'].map(k => [k, [Math.min(...viste.map(x => x[k])), Math.max(...viste.map(x => x[k]))]]));
+    const d = D.nemici[tipo], misure = Object.fromEntries(['pv', 'scudo', 'attacco'].map(k => [k, [Math.min(...viste.map(x => x[k])), Math.max(...viste.map(x => x[k]))]]));
+    return { ...misure, ...(d.regola?.uguali ? { parteVita: [d.regola.uguali, d.regola.uguali] } : d.uguali && { parteVita: misure.attacco.map(x => d.uguali * x / d.attacco) }) };
   }
   // Chi giocava prima del bestiario: i nemici dei piani superati si danno per battuti. Di guardiani e boss si sa anche quante volte, degli altri no
   function bestiarioPassato({ scalati, completate, vinti, ombre, stampede }) {
@@ -7778,7 +7781,7 @@ function creaRegole(DATI) {
     const { peso, uguali = D.nemici[n.tipo]?.uguali, pieno } = regolaDel(n), segue = s.adatta || s.ondata;
     if (s.misura || (segue && !pieno)) return n.attacco;
     if (segue) return n.attacco * pieno / D.nemici[n.tipo].attacco;
-    return uguali ? b.pvMax * uguali : n.attacco + b.pvMax * (peso || 0);
+    return uguali ? b.pvMax * uguali * (regolaDel(n).uguali ? 1 : n.attacco / D.nemici[n.tipo].attacco) : n.attacco + b.pvMax * (peso || 0);   // chi non è un boss segue il "danno" del suo gruppo
   }
   const dannoRegolare = (s, n, a, b, protegge, tempo) =>
     Math.round(forzaSu(s, n, b) * spinta(n) * conRicordi(s, n) * piuQuote(s, n, a) * (a.molt + (a.perStrato || 0) * b.cerone + (a.perReato || 0) * b.reati) * (1 + (a.rotte || 0) * (lastreMassime(n) - n.lastre)) * umore(s, a) * furia(s, tempo) * (1 - fiacca(s, n, a)) * (n.maledetto ? 1 - Math.max(tratto(s, 'malocchio', 'danno', 0), conPassiva(s, 'cordoglio')?.pv > 0 ? D.passive.cordoglio.fiacca : 0) : 1) * conPallore(b) * (b.nonMorto ? tratto(s, 'pelleFredda', 'subiti', 1) : 1) * (1 + n.calore * G.caloreDanno * (ha(s, 'tempra') ? valore(s, 'tempra').molt : 1)) * (protegge && ha(s, 'baluardo') ? valore(s, 'baluardo').molt : 1) *
@@ -8076,12 +8079,16 @@ function creaRegole(DATI) {
           esiti[n.id] = { ...riassumi([{ id: chi.id, danno: 0, assorbito: 0, cade: false }], { tipo: 'carica', azione: a.id, tutti: false, pubblico: false }), quota: true, dannoDopo: danno };
           continue;
         }
-        const colpi = (dopo.tutti ? tutti : [miraAttuale(finto, n, ancora ? provoca : null, dopo)]).map(b => {
-          const intero = Math.round(dannoNemico(finto, { ...n, calore: calore[n.id], braci: braciRestano(s, { braci: resta }), spore: Math.max(0, (n.spore || 0) - 2) }, dopo, b, false, quando) * difesaTra(s, n, n.attesa + intervallo(n)));
+        const mirato = miraAttuale(finto, n, ancora ? provoca : null, dopo);
+        // Chi paga può essere in due, e John può mettersi al posto di Jane: se prima del colpo ha un turno, la sua Guardia è di nuovo intera
+        const poi = s.quote && { ...finto, eroi: finto.eroi.map(e => { const { passiva } = D.personaggi[e.id]; return !iniziati.has(e.id) && n.attesa + intervallo(n) >= e.attesa - EPS && usiPassiva(s, passiva) ? { ...e, [passiva]: usiPassiva(s, passiva) } : e; }) };
+        const { protegge, colpiti, quota } = dopo.tutti ? { colpiti: tutti } : poi ? colpitiDa(poi, dopo, unita(poi, mirato.id)) : { colpiti: [mirato] };
+        const colpi = colpiti.map(b => {
+          const intero = Math.round(dannoNemico(finto, { ...n, calore: calore[n.id], braci: braciRestano(s, { braci: resta }), spore: Math.max(0, (n.spore || 0) - 2) }, dopo, b, !!protegge && alPosto(s, protegge, b), quando) * difesaTra(s, n, n.attesa + intervallo(n)) * (quota ? quota(b) : 1));
           const { danno } = coperto(finto, b) ? { danno: Math.round(intero * (b === parante(finto) ? PA.fallita.solo : PA.fallita.protetto) * tratto(finto, 'parolaData', 'resta', 1)) } : impatto(s, ancora ? b : { ...b, provoca: 0 }, intero);   // coperto: se la parata fallisce
-          return { id: b.id, danno, assorbito: 0, cade: !salvo() && danno >= b.pv + b.scudo };
+          return { id: b.id, danno, assorbito: 0, cade: !salvo() && !s.quote?.grazia && danno >= b.pv + b.scudo };
         });
-        const { danno: dannoDopo, ...resto } = riassumi(colpi, { tipo: 'carica', azione: a.id, tutti: !!dopo.tutti, pubblico: !!dopo.pubblico });
+        const { danno: dannoDopo, ...resto } = riassumi(colpi, { tipo: 'carica', azione: a.id, tutti: !!dopo.tutti, pubblico: !!dopo.pubblico, ...(protegge && { alPostoDi: 'lei' }) });
         esiti[n.id] = { ...resto, danno: 0, dannoDopo };
       } else {
         const { protegge, difeso, quota, ...presi } = colpitiDa(finto, a, mira), colpiti = a.tutti ? tutti : presi.colpiti, spalla = !bruciato && risponde(finto, colpiti) && conPassiva(finto, 'fuoriTurno'), meno = smorzato(finto, colpiti);
