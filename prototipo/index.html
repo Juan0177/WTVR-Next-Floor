@@ -3383,7 +3383,7 @@ const TESTI = {
       cauzione: { nome: 'Bail', testo: 'Maximum skill points −{punti}.' },
       senzaAppello: { nome: 'No Appeal', testo: 'No rest before the boss.' },
     },
-    stati: { reati: 'Offenses {reati}', assolto: 'Acquitted', sconforto: 'Low morale {turni}', lento: 'Slowed {turni}', scotta: 'Scorched {turni}', protetto: 'Protected', certo: 'Sure crit', cerone: 'Greasepaint {cerone}', posa: 'Posing', dirige: 'Runs the show', duro: 'At most {percento}% per hit', rende: 'Payback', ferita: 'Bleeding {ferita}', filo: 'Edge {filo}', cupola: 'Shield {scudo}', rinasce: 'Heals under {percento}%', barra: 'Health bar {barra}/{barre}', aTerra: 'Down', nonSiRialza: 'Cannot revive', nonSiRialzaBreve: 'Out', rialzato: 'Revive used', guardia: 'Guard', copertura: 'Cover', benedetto: 'Blessed', provoca: 'Taunting', vetro: 'Glass {lastre}', esposto: 'Exposed', maledetto: 'Cursed {turni}', granito: 'Granite', agguato: 'Ambush', raffica: 'My Turn', vigila: 'Holds the line {vigila}', cova: 'Embers stay {cova}', nonMorto: 'Undead', pallore: 'Pallor {pallore}', demoralizzato: 'Demoralized {demoralizzato}', radunato: 'Rounded up', oscuro: 'Dark', sacro: 'Holy', maleficio: 'Blood Curse {turni}', sangue: 'Cursed blood {sangue}', fuoriTurno: 'Out of Turn', schiena: 'Back to Back', promessa: 'Promise {promessa}', ancora: 'Acts again', rischio: 'May fall!', marchiato: 'Marked', sbilanciato: 'Staggered', fuoco: 'Burning {turni}', braci: 'Embers {braci}', calore: 'Heat {livello}', incandescente: 'White-hot', carico: 'Charged', fase2: 'Phase 2', tu: 'You', sfidato: 'Challenged',
+    stati: { dono: 'Lent shield {scudo}', scoppia: 'Blows up when it falls', ruolo: { healer: 'Healer', tank: 'Tank', scudi: 'Shields', spalla: 'Follow-up', dot: 'DoT', parata: 'Parry', controllo: 'Control' }, reati: 'Offenses {reati}', assolto: 'Acquitted', sconforto: 'Low morale {turni}', lento: 'Slowed {turni}', scotta: 'Scorched {turni}', protetto: 'Protected', certo: 'Sure crit', cerone: 'Greasepaint {cerone}', posa: 'Posing', dirige: 'Runs the show', duro: 'At most {percento}% per hit', rende: 'Payback', ferita: 'Bleeding {ferita}', filo: 'Edge {filo}', cupola: 'Shield {scudo}', rinasce: 'Heals under {percento}%', barra: 'Health bar {barra}/{barre}', aTerra: 'Down', nonSiRialza: 'Cannot revive', nonSiRialzaBreve: 'Out', rialzato: 'Revive used', guardia: 'Guard', copertura: 'Cover', benedetto: 'Blessed', provoca: 'Taunting', vetro: 'Glass {lastre}', esposto: 'Exposed', maledetto: 'Cursed {turni}', granito: 'Granite', agguato: 'Ambush', raffica: 'My Turn', vigila: 'Holds the line {vigila}', cova: 'Embers stay {cova}', nonMorto: 'Undead', pallore: 'Pallor {pallore}', demoralizzato: 'Demoralized {demoralizzato}', radunato: 'Rounded up', oscuro: 'Dark', sacro: 'Holy', maleficio: 'Blood Curse {turni}', sangue: 'Cursed blood {sangue}', fuoriTurno: 'Out of Turn', schiena: 'Back to Back', promessa: 'Promise {promessa}', ancora: 'Acts again', rischio: 'May fall!', marchiato: 'Marked', sbilanciato: 'Staggered', fuoco: 'Burning {turni}', braci: 'Embers {braci}', calore: 'Heat {livello}', incandescente: 'White-hot', carico: 'Charged', fase2: 'Phase 2', tu: 'You', sfidato: 'Challenged',
              riduzione: 'Damage taken x{molt}', difesa: 'Defense {percento}%', resisteFuoco: 'Fire -{percento}%', temeFuoco: 'Fire +{percento}%', tenace: 'Delays -{percento}%' },
     ui: {
       titolo: 'Combat prototype', gioco: 'Next Floor',
@@ -3400,6 +3400,8 @@ const TESTI = {
       azione: '{chi}: {mossa}.', azioneSu: '{chi}: {mossa} on {bersagli}.', ulti: '{lui} and {lei}: {mossa} on {bersagli}!', ultiInsieme: '{lui} and {lei}: {mossa}!', ultiInDue: '{uno} and {due}: {mossa}!',
       leggeAdesso: 'In force', leggeDopo: 'Next', nessunaLegge: 'None yet', legge: 'In force: {leggi}.', condanna: '{chi} breaks the law: {leggi}!', appello: 'Appeal granted: this one doesn\'t count.', assoluzione: 'Acquitted! The next attack of each of you deals +{percento}% damage.', vietata: 'Forbidden: {leggi}', vietataPrima: '{mossa} is forbidden ({leggi}): −{danno} health, −{energia} energy and 1 offense. Choose it again to do it anyway.', vietataAppello: '{mossa} is forbidden ({leggi}), but you still have an appeal. Choose it again to do it anyway.', pena: '−{danno}: forbidden', accusa: 'offense +{reati}', perReato: 'worse with offenses', riscrive: 'the next law starts now', puliti: 'Clean rounds {serie}/{massimo}',
       ritorno: 'returns {danno}', restituito: '{chi} throws part of the damage back!', carte: '{chi} turns your cards over and hides the health of {nomi}: turns left, {turni}.', mescola: 'Watch closely: the cards are being shuffled.', scegliCarta: '{chi}: pick a face-down card.',
+      traLoro: { provoca: 'only it can be hit', altri: '{chi} is taunting: single-target moves can\'t reach the others.', provocaOra: '{chi} taunts: single-target moves can only hit it.', segue: 'then {chi} strikes too', succhia: 'heals its own side', scoppia: 'then it falls', copre: 'face-down cards, turns: {turni}',
+        dono: '{chi} gets a shield.', donoRotto: '{chi}: the lent shield is gone.', seguito: '{chi} strikes right after!', ripreso: '{chi} heals its own side.', rialza: '{chi} is back up!' },
       cartaCara: '{mossa} can\'t be used now: pick another card.', carteFinite: 'The cards are face up again, and so is everyone\'s health.', vitaNascosta: '???',
       contro: '{chi} counterattacks {altro}!', controTesto: 'Defend yourself: stop on the green', controPerfetta: 'Perfect defense! No damage.', controBlocco: 'You hold: only part of the blow gets through.', controFallita: 'The counterattack lands in full.', contrattacca: 'counters: {danno}', simettePosa: 'counters the next hit', trucca: 'greasepaint +{strati}', controPrevisto: 'counter: −{danno}', perStrato: 'worse with greasepaint',
       camerino: 'Dressing room', camerinoTesto: 'The blacksmith is here: change critical effects for free, only for this run.', effettiTitolo: 'Critical effects', effettiTesto: 'What a critical hit does, one for each character. You can change it whenever you want, for free. It doesn\'t apply to {lui} and {lei}\'s joint hits.', effettoAdesso: 'In use', effettoScegli: 'Use this', effettiAperti: 'The blacksmith has something new: critical hits can now do more.',
@@ -4292,7 +4294,7 @@ const TESTI = {
       cauzione: { nome: 'Cauzione', testo: 'Punti abilità massimi −{punti}.' },
       senzaAppello: { nome: 'Senza appello', testo: 'Niente riposo prima del boss.' },
     },
-    stati: { reati: 'Reati {reati}', assolto: 'Assolto', sconforto: 'Morale basso {turni}', lento: 'Rallentato {turni}', scotta: 'Scottato {turni}', protetto: 'Protetto', certo: 'Critico sicuro', cerone: 'Cerone {cerone}', posa: 'In posa', dirige: 'Dirige lui', duro: 'Al massimo {percento}% a colpo', rende: 'Resto', ferita: 'Sanguina {ferita}', filo: 'Filo {filo}', cupola: 'Scudo {scudo}', rinasce: 'Si cura sotto il {percento}%', barra: 'Barra di vita {barra}/{barre}', aTerra: 'A terra', nonSiRialza: 'Non si rialza', nonSiRialzaBreve: 'Fuori', rialzato: 'Rialzo usato', guardia: 'Guardia', copertura: 'Copertura', benedetto: 'Benedizione', provoca: 'Provoca', vetro: 'Vetro {lastre}', esposto: 'Esposto', maledetto: 'Maledetto {turni}', granito: 'Granito', agguato: 'Agguato', raffica: 'Tocca a me', vigila: 'Nessuno passa {vigila}', cova: 'Braci tenute {cova}', nonMorto: 'Non morto', pallore: 'Pallore {pallore}', demoralizzato: 'Demoralizzato {demoralizzato}', radunato: 'Radunato', oscuro: 'Oscuro', sacro: 'Sacro', maleficio: 'Blood Curse {turni}', sangue: 'Sangue maledetto {sangue}', fuoriTurno: 'Fuori turno', schiena: 'Schiena', promessa: 'Promessa {promessa}', ancora: 'Agisce ancora', rischio: 'Può cadere!', marchiato: 'Marchiato', sbilanciato: 'Sbilanciato', fuoco: 'In fiamme {turni}', braci: 'Braci {braci}', calore: 'Calore {livello}', incandescente: 'Incandescente', carico: 'Carico', fase2: 'Fase 2', tu: 'Tu', sfidato: 'In sfida',
+    stati: { dono: 'Scudo in prestito {scudo}', scoppia: 'Scoppia quando cade', ruolo: { healer: 'Healer', tank: 'Tank', scudi: 'Scudi', spalla: 'Follow-up', dot: 'DoT', parata: 'Parata', controllo: 'Controllo' }, reati: 'Reati {reati}', assolto: 'Assolto', sconforto: 'Morale basso {turni}', lento: 'Rallentato {turni}', scotta: 'Scottato {turni}', protetto: 'Protetto', certo: 'Critico sicuro', cerone: 'Cerone {cerone}', posa: 'In posa', dirige: 'Dirige lui', duro: 'Al massimo {percento}% a colpo', rende: 'Resto', ferita: 'Sanguina {ferita}', filo: 'Filo {filo}', cupola: 'Scudo {scudo}', rinasce: 'Si cura sotto il {percento}%', barra: 'Barra di vita {barra}/{barre}', aTerra: 'A terra', nonSiRialza: 'Non si rialza', nonSiRialzaBreve: 'Fuori', rialzato: 'Rialzo usato', guardia: 'Guardia', copertura: 'Copertura', benedetto: 'Benedizione', provoca: 'Provoca', vetro: 'Vetro {lastre}', esposto: 'Esposto', maledetto: 'Maledetto {turni}', granito: 'Granito', agguato: 'Agguato', raffica: 'Tocca a me', vigila: 'Nessuno passa {vigila}', cova: 'Braci tenute {cova}', nonMorto: 'Non morto', pallore: 'Pallore {pallore}', demoralizzato: 'Demoralizzato {demoralizzato}', radunato: 'Radunato', oscuro: 'Oscuro', sacro: 'Sacro', maleficio: 'Blood Curse {turni}', sangue: 'Sangue maledetto {sangue}', fuoriTurno: 'Fuori turno', schiena: 'Schiena', promessa: 'Promessa {promessa}', ancora: 'Agisce ancora', rischio: 'Può cadere!', marchiato: 'Marchiato', sbilanciato: 'Sbilanciato', fuoco: 'In fiamme {turni}', braci: 'Braci {braci}', calore: 'Calore {livello}', incandescente: 'Incandescente', carico: 'Carico', fase2: 'Fase 2', tu: 'Tu', sfidato: 'In sfida',
              riduzione: 'Danni subiti x{molt}', difesa: 'Difesa {percento}%', resisteFuoco: 'Fuoco -{percento}%', temeFuoco: 'Fuoco +{percento}%', tenace: 'Ritardi -{percento}%' },
     ui: {
       titolo: 'Prototipo di combattimento', gioco: 'Next Floor',
@@ -4309,6 +4311,8 @@ const TESTI = {
       azione: '{chi}: {mossa}.', azioneSu: '{chi}: {mossa} su {bersagli}.', ulti: '{lui} e {lei}: {mossa} su {bersagli}!', ultiInsieme: '{lui} e {lei}: {mossa}!', ultiInDue: '{uno} e {due}: {mossa}!',
       leggeAdesso: 'In vigore', leggeDopo: 'Prossima', nessunaLegge: 'Ancora nessuna', legge: 'In vigore: {leggi}.', condanna: '{chi} infrange la legge: {leggi}!', appello: 'Appello accolto: questa volta non conta.', assoluzione: 'Assolti! Il prossimo attacco di ognuno fa +{percento}% danni.', vietata: 'Vietata: {leggi}', vietataPrima: '{mossa} è vietata ({leggi}): −{danno} vita, −{energia} energia e 1 reato. Sceglila di nuovo per farla lo stesso.', vietataAppello: '{mossa} è vietata ({leggi}), ma avete ancora un appello. Sceglila di nuovo per farla lo stesso.', pena: '−{danno}: vietata', accusa: 'reati +{reati}', perReato: 'peggio con i reati', riscrive: 'la prossima legge vale subito', puliti: 'Round puliti {serie}/{massimo}',
       ritorno: 'torna: {danno}', restituito: '{chi} restituisce una parte dei danni!', carte: '{chi} gira le vostre carte e nasconde la vita di {nomi}: turni rimasti, {turni}.', mescola: 'Occhio alle carte: si mescolano.', scegliCarta: 'Tocca a {chi}: scegli una carta coperta.',
+      traLoro: { provoca: 'si colpisce solo lì', altri: '{chi} sta provocando: le mosse su uno solo non arrivano agli altri.', provocaOra: '{chi} provoca: le mosse su uno solo vanno per forza lì.', segue: 'poi colpisce {chi}', succhia: 'cura i suoi', scoppia: 'poi cade', copre: 'carte coperte, turni: {turni}',
+        dono: '{chi} riceve uno scudo.', donoRotto: '{chi}: lo scudo in prestito è finito.', seguito: '{chi} colpisce subito dopo!', ripreso: '{chi} cura i suoi.', rialza: '{chi} si rialza!' },
       cartaCara: '{mossa} adesso non si può usare: scegli un\'altra carta.', carteFinite: 'Le carte tornano scoperte, e si rivede la vita di tutti.', vitaNascosta: '???',
       contro: '{chi} contrattacca {altro}!', controTesto: 'Difenditi: fermalo sul verde', controPerfetta: 'Difesa perfetta! Nessun danno.', controBlocco: 'Resisti: passa solo una parte del colpo.', controFallita: 'Il contrattacco arriva intero.', contrattacca: 'risponde: {danno}', simettePosa: 'risponderà a chi lo colpisce', trucca: 'cerone +{strati}', controPrevisto: 'risposta: −{danno}', perStrato: 'peggio con il cerone',
       camerino: 'Camerino', camerinoTesto: 'C\'è il fabbro: cambia gratis gli effetti dei critici, solo per questa run.', effettiTitolo: 'Effetti dei critici', effettiTesto: 'Cosa fa un critico, uno per personaggio. Si cambia quando si vuole, gratis. Non vale per i colpi che {lui} e {lei} fanno insieme.', effettoAdesso: 'In uso', effettoScegli: 'Usa questo', effettiAperti: 'Il fabbro ha una novità: ora i critici possono fare di più.',
@@ -9809,6 +9813,7 @@ const Regole = creaRegole(DATI);
   .tipo-arciere { --h: 120px; } .tipo-spettro { --h: 125px; } .tipo-negromante { --h: 145px; } .tipo-bruto { --h: 190px; }
   .tipo-automa { --h: 140px; } .tipo-scintilla { --h: 95px; } .tipo-mantice { --h: 125px; } .tipo-martello { --h: 185px; } .tipo-fornace { --h: 165px; }
   .tipo-gladiatore { --h: 160px; } .tipo-reziario, .tipo-paggio, .tipo-apprendista, .tipo-guardastelle, .tipo-lustralenti, .tipo-lanciere, .tipo-cometa, .tipo-comparsa, .tipo-maschera, .tipo-truccatrice, .tipo-macchinista, .tipo-schermidore, .tipo-giurato, .tipo-usciere, .tipo-testimone, .tipo-scrivano, .tipo-boia { --h: 145px; } .tipo-leonessa { --h: 110px; } .tipo-araldo, .tipo-specchiera, .tipo-vetraia { --h: 125px; } .tipo-mirmillone, .tipo-armatura, .tipo-astrolabio { --h: 175px; }
+  .tipo-oliatrice, .tipo-medica, .tipo-mangiafuoco, .tipo-scudiera, .tipo-coppiera, .tipo-damigella, .tipo-lunaria, .tipo-rammendatrice, .tipo-prestigiatore, .tipo-garante, .tipo-nutrice { --h: 140px; } .tipo-portabara, .tipo-incudine, .tipo-planetario, .tipo-buttafuori, .tipo-gendarme, .tipo-zucca { --h: 175px; } .tipo-polveriera, .tipo-civetta, .tipo-sanguisuga, .tipo-lanterna { --h: 110px; }
   .tipo-guardiano, .tipo-re, .tipo-capomastro, .tipo-colosso, .tipo-beniamino, .tipo-campionessa, .tipo-mastro, .tipo-regina, .tipo-orologiaio, .tipo-astronoma, .tipo-suggeritore, .tipo-impresario, .tipo-avvocato, .tipo-giudice { --h: 215px; width: 200px; }
   .intento { min-height: 44px; margin-bottom: 10px; font-size: .86rem; line-height: 1.25; display: flex; flex-direction: column; justify-content: flex-end; }
   .intento b { color: var(--danno); font-size: 1rem; }
@@ -9980,6 +9985,7 @@ const Regole = creaRegole(DATI);
     .unita { width: 106px; min-width: 0; }
     .tipo-lui, .tipo-lei, .tipo-chierica, .tipo-pietra, .tipo-gladiatrice, .tipo-fuochista, .tipo-assassino { --h: 56px; } .tipo-scheletro { --h: 76px; } .tipo-arciere, .tipo-spettro { --h: 66px; } .tipo-negromante { --h: 74px; } .tipo-bruto { --h: 92px; }
     .tipo-gladiatore, .tipo-reziario, .tipo-paggio, .tipo-apprendista, .tipo-guardastelle, .tipo-lustralenti, .tipo-lanciere, .tipo-cometa, .tipo-comparsa, .tipo-maschera, .tipo-truccatrice, .tipo-macchinista, .tipo-schermidore, .tipo-giurato, .tipo-usciere, .tipo-testimone, .tipo-scrivano, .tipo-boia { --h: 76px; } .tipo-leonessa, .tipo-araldo, .tipo-specchiera, .tipo-vetraia { --h: 62px; } .tipo-mirmillone, .tipo-armatura, .tipo-astrolabio { --h: 84px; }
+    .tipo-oliatrice, .tipo-medica, .tipo-mangiafuoco, .tipo-scudiera, .tipo-coppiera, .tipo-damigella, .tipo-lunaria, .tipo-rammendatrice, .tipo-prestigiatore, .tipo-garante, .tipo-nutrice { --h: 74px; } .tipo-portabara, .tipo-incudine, .tipo-planetario, .tipo-buttafuori, .tipo-gendarme, .tipo-zucca { --h: 84px; } .tipo-polveriera, .tipo-civetta, .tipo-sanguisuga, .tipo-lanterna { --h: 62px; }
     .tipo-guardiano, .tipo-re, .tipo-beniamino, .tipo-campionessa, .tipo-mastro, .tipo-regina, .tipo-orologiaio, .tipo-astronoma, .tipo-suggeritore, .tipo-impresario, .tipo-avvocato, .tipo-giudice { --h: 104px; width: 142px; }
     .favore { gap: 8px; padding: 0 10px 4px; font-size: .78rem; } .favore i { width: 16px; height: 10px; } .favore i.zero { width: 10px; }
     .figura { font-size: .9rem; }
@@ -10019,6 +10025,8 @@ const Regole = creaRegole(DATI);
     .turni { padding: 5px 10px; }
     .campo { padding-top: 2px; gap: 2px; }
     .tipo-lui, .tipo-lei, .tipo-chierica, .tipo-pietra, .tipo-gladiatrice, .tipo-fuochista, .tipo-assassino { --h: 38px; } .tipo-scheletro, .tipo-arciere, .tipo-spettro, .tipo-negromante { --h: 54px; } .tipo-bruto { --h: 62px; } .tipo-gladiatore, .tipo-reziario, .tipo-paggio, .tipo-apprendista, .tipo-guardastelle, .tipo-lustralenti, .tipo-lanciere, .tipo-cometa, .tipo-leonessa, .tipo-araldo, .tipo-specchiera, .tipo-vetraia, .tipo-mirmillone, .tipo-armatura, .tipo-astrolabio { --h: 54px; } .tipo-guardiano, .tipo-re, .tipo-beniamino, .tipo-campionessa, .tipo-mastro, .tipo-regina, .tipo-orologiaio, .tipo-astronoma { --h: 68px; }
+    .tipo-oliatrice, .tipo-medica, .tipo-mangiafuoco, .tipo-scudiera, .tipo-coppiera, .tipo-damigella, .tipo-lunaria, .tipo-rammendatrice, .tipo-prestigiatore, .tipo-garante, .tipo-nutrice { --h: 54px; } .tipo-portabara, .tipo-incudine, .tipo-planetario, .tipo-buttafuori, .tipo-gendarme, .tipo-zucca { --h: 62px; } .tipo-polveriera, .tipo-civetta, .tipo-sanguisuga, .tipo-lanterna { --h: 48px; }
+    .tipo-oliatrice, .tipo-medica, .tipo-mangiafuoco, .tipo-scudiera, .tipo-coppiera, .tipo-damigella, .tipo-lunaria, .tipo-rammendatrice, .tipo-prestigiatore, .tipo-garante, .tipo-nutrice { --h: 62px; } .tipo-portabara, .tipo-incudine, .tipo-planetario, .tipo-buttafuori, .tipo-gendarme, .tipo-zucca { --h: 78px; } .tipo-polveriera, .tipo-civetta, .tipo-sanguisuga, .tipo-lanterna { --h: 56px; }
     .figura { font-size: .8rem; }
     .previsto { bottom: 3px; font-size: .74rem; }
     #eroi .previsto { bottom: 1px; }
@@ -10056,6 +10064,7 @@ const Regole = creaRegole(DATI);
     .favore { grid-column: 1 / -1; padding: 0 12px 3px; font-size: .74rem; }
     .unita, .tipo-guardiano, .tipo-re, .tipo-beniamino, .tipo-campionessa, .tipo-mastro, .tipo-regina, .tipo-orologiaio, .tipo-astronoma, .tipo-suggeritore, .tipo-impresario, .tipo-avvocato, .tipo-giudice { width: auto; flex: 0 1 96px; min-width: 0; }
     .tipo-lui, .tipo-lei, .tipo-chierica, .tipo-pietra, .tipo-gladiatrice, .tipo-fuochista, .tipo-assassino, .tipo-scheletro, .tipo-arciere, .tipo-spettro, .tipo-negromante { --h: 62px; } .tipo-bruto, .tipo-mirmillone, .tipo-armatura, .tipo-astrolabio { --h: 78px; } .tipo-gladiatore, .tipo-reziario, .tipo-paggio, .tipo-apprendista, .tipo-guardastelle, .tipo-lustralenti, .tipo-lanciere, .tipo-cometa, .tipo-leonessa, .tipo-araldo, .tipo-specchiera, .tipo-vetraia { --h: 62px; } .tipo-guardiano, .tipo-re, .tipo-beniamino, .tipo-campionessa, .tipo-mastro, .tipo-regina, .tipo-orologiaio, .tipo-astronoma { --h: 90px; flex-basis: 112px; }
+    .tipo-oliatrice, .tipo-medica, .tipo-mangiafuoco, .tipo-scudiera, .tipo-coppiera, .tipo-damigella, .tipo-lunaria, .tipo-rammendatrice, .tipo-prestigiatore, .tipo-garante, .tipo-nutrice { --h: 62px; } .tipo-portabara, .tipo-incudine, .tipo-planetario, .tipo-buttafuori, .tipo-gendarme, .tipo-zucca { --h: 78px; } .tipo-polveriera, .tipo-civetta, .tipo-sanguisuga, .tipo-lanterna { --h: 56px; }
     .figura { font-size: .8rem; padding: 3px; }
     .previsto { font-size: .76rem; bottom: 3px; }
     .intento { min-height: 34px; margin-bottom: 6px; font-size: .72rem; }
@@ -10300,7 +10309,10 @@ const Interfaccia = (() => {
       if (u.braci) stati.push(['fuoco', t('stati.braci', { braci: u.braci })]);
       if (u.calore) stati.push(Regole.rovente(u) ? ['rovente', t('stati.incandescente')] : ['calore', t('stati.calore', { livello: u.calore })]);
       if (u.lastre) stati.push(['vetro', t('stati.vetro', { lastre: u.lastre })]);
-      if (u.scudo) stati.push(['cupola', t('stati.cupola', { scudo: u.scudo })]);
+      if (dati(u).ruolo) stati.push(['', t('stati.ruolo.' + dati(u).ruolo)]);
+      if (u.provoca) stati.push(['provoca', t('stati.provoca')]);
+      if (u.scudo) stati.push(['cupola', t(u.dono ? 'stati.dono' : 'stati.cupola', { scudo: u.scudo })]);
+      if (dati(u).scoppia) stati.push(['fuoco', t('stati.scoppia')]);
       if (u.esposto) stati.push(['esposto', t('stati.esposto')]);
       if (u.maledetto) stati.push(['maledetto', t('stati.maledetto', { turni: u.maledetto })]);
       if (dati(u).barre) stati.push(['', t('stati.barra', { barra: u.barra, barre: dati(u).barre })]);
@@ -10345,6 +10357,9 @@ const Interfaccia = (() => {
       if (i.rotte) righe.push(crea('div', 'vetro', t('ui.rotteDecidono')));
       if (i.alPostoDi) righe.push(crea('div', '', t('ui.protegge', { chi: nome(i.alPostoDi) })));
       if (i.para) righe.push(crea('div', '', t('ui.para', { chi: nome('assassino') })));
+      if (i.segue) righe.push(crea('div', '', t('ui.traLoro.segue', { chi: nome(i.segue) })));
+      if (i.succhia) righe.push(crea('div', 'cura', t('ui.traLoro.succhia')));
+      if (i.scoppia) righe.push(crea('div', 'calore', t('ui.traLoro.scoppia')));
     } else if (i.tipo === 'carica') {
       const r = crea('div', '', t('ui.poi') + ' ');
       r.append(crea('b', '', `−${i.dannoDopo}`), ' ' + chi);
@@ -10356,7 +10371,10 @@ const Interfaccia = (() => {
     else if (i.tipo === 'sfida') righe.push(crea('div', '', chi));
     else if (i.tipo === 'salda') righe.push(crea('div', 'vetro', i.cupola ? t(i.tutti ? 'ui.alzaTutti' : 'ui.alzaSe') : t(i.tutti ? 'ui.saldaTutti' : 'ui.saldaSe', { lastre: i.lastre })));
     else if (i.tipo === 'scalda') righe.push(crea('div', 'calore', t('ui.calorePiu', { livelli: i.scalda })));
-    else if (i.tipo === 'cura') righe.push(crea('b', 'cura', `+${i.cura}`));
+    else if (i.tipo === 'cura') righe.push(crea('b', 'cura', `+${i.cura}` + (i.tutti ? ' ' + chi : '')));
+    else if (i.tipo === 'scuda') righe.push(crea('div', 'vetro', t('ui.scudoPreso', { scudo: i.scudo }) + ' ' + chi));
+    else if (i.tipo === 'provoca') righe.push(crea('div', '', t('ui.traLoro.provoca')));
+    else if (i.tipo === 'mescola') righe.push(crea('div', '', t('ui.traLoro.copre', { turni: i.turni })));
     else if (i.tipo === 'ozia') righe.push(i.regala ? crea('div', '', t('ui.punto', { punti: i.regala })) : i.cura ? crea('b', 'cura', `+${i.cura}`) : crea('div', '', t('ui.innocuo')));
     box.replaceChildren(...righe);
   }
@@ -10610,6 +10628,7 @@ const Interfaccia = (() => {
     const provata = scelta;
     if (Regole.bersagliValidi(stato, scelta).some(n => n.id === id)) return void (confermata(scelta, id) && (conMira(scelta) ? lancia(id, scelta) : agisci(scelta, id)));
     else if (eroe && mossa(provata).bersaglio !== 'alleato') return;
+    else if (!eroe && Regole.chiProvoca(stato) && Regole.chiProvoca(stato).id !== id && mossa(provata).bersaglio !== 'alleato') dico('traLoro.altri', () => ({ chi: nome(Regole.chiProvoca(stato).id) }));
     else dico(eroe ? 'nonAlleato' : mossa(provata).bersaglio === 'alleato' ? 'nonNemico' : 'nonMarchiato', () => ({ mossa: nomeMossa(provata) }));
   }
 
@@ -10785,7 +10804,10 @@ const Interfaccia = (() => {
       return pausa(T.azione);
     },
     azioneNemico(ev) {
-      if (ev.sfidato) dico('siSfida', () => ({ chi: nome(ev.id), bersaglio: nome(ev.sfidato) }));
+      const tipo = DATI.azioniNemici[ev.azione]?.tipo;
+      if (ev.segue) dico('traLoro.seguito', () => ({ chi: nome(ev.id) }));
+      else if (tipo === 'provoca') dico('traLoro.provocaOra', () => ({ chi: nome(ev.id) }));
+      else if (ev.sfidato) dico('siSfida', () => ({ chi: nome(ev.id), bersaglio: nome(ev.sfidato) }));
       else if (ev.alPostoDi) dico('siMetteDavanti', () => ({ chi: nome(ev.bersagli[0]), altro: nome(ev.alPostoDi) }));
       else dico(ev.bersagli.length ? 'azioneSu' : 'azione',
         () => ({ chi: nome(ev.id), mossa: nomeAzione(ev.azione, ev.chi, ev.curato), bersagli: elencoNomi(ev.bersagli) }));
@@ -10826,8 +10848,9 @@ const Interfaccia = (() => {
     maledetto(ev) { dico('maledice', () => ({ chi: nome(ev.id), difesa: Regole.valoriTratto('pattoSangue').difesa, turni: ev.cambi.maledetto })); return pausa(T.stato); },
     vetroSaldato(ev) { dico('siSalda', () => ({ chi: nome(ev.id) })); return pausa(T.stato); },
     scudoRegge(ev) { dico('reggeScudo', () => ({ chi: nome(ev.id) })); return pausa(T.stato); },
-    scudoRotto(ev) { dico('rompeScudo', () => ({ chi: nome(ev.id) })); return pausa(T.azione); },
-    scudoRialzato(ev) { dico('rialzaScudo', () => ({ chi: nome(ev.id) })); return pausa(T.stato); },
+    scudoRotto(ev) { dico(ev.dono ? 'traLoro.donoRotto' : 'rompeScudo', () => ({ chi: nome(ev.id) })); return pausa(T.azione); },
+    scudoRialzato(ev) { dico(ev.dono ? 'traLoro.dono' : 'rialzaScudo', () => ({ chi: nome(ev.id) })); return pausa(T.stato); },
+    succhia(ev) { dico('traLoro.ripreso', () => ({ chi: nome(ev.id) })); return pausa(T.stato); },
     riverbero(ev) { dico('tornaLuce', () => ({ chi: elencoNomi(ev.bersagli) })); return pausa(T.azione); },
     rinasce(ev) { dico('rinasce', () => ({ chi: nome(ev.id) })); return pausa(T.azione * 2); },
     nuovaBarra(ev) { dico('nuovaBarra', () => ({ chi: nome(ev.id) })); return pausa(T.azione * 2); },
@@ -10858,7 +10881,14 @@ const Interfaccia = (() => {
     esitoParata(ev) { dico(ev.riparo ? ev.esito + 'Tutti' : { perfetta: 'perfetta', blocco: 'bloccoParata', fallita: 'fallita' }[ev.esito], () => ({ chi: nome(ev.id) })); return pausa(T.azione); },
     rabbia(ev) { dico('rabbia', () => ({ chi: nome(ev.id) })); return pausa(T.stato); },
     livello() { return pausa(T.azione); },
-    evocato(ev) { aggiungi(ev.unita); for (const id of vista.keys()) disegnaUnita(id); return pausa(T.azione); },
+    evocato(ev) {
+      const posto = ev.rialza && elemento(ev.rialza);
+      aggiungi(ev.unita);
+      if (posto) posto.replaceWith(elemento(ev.unita.id));   // chi si rialza torna dov'era
+      if (ev.rialza) dico('traLoro.rialza', () => ({ chi: nome(ev.unita.id) }));
+      for (const id of vista.keys()) disegnaUnita(id);
+      return pausa(T.azione);
+    },
     morte(ev) {
       const u = vista.get(ev.id);
       if (u.lato === 'nemici') elemento(ev.id)?.classList.add('morta');
