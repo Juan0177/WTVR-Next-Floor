@@ -48,7 +48,8 @@ test('critico: vale solo per chi ha il nodo, e il danno critico si somma', () =>
 test('Cripta: Sfonda la folla, Passaparola, Uno di meno', () => {
   const { s, lui, n } = scontro(['spazzataFolla'], 3), prima = s.nemici.map(x => x.pv);
   fai(s, 'lui', 'spazzata');
-  s.nemici.forEach((x, i) => assert.equal(prima[i] - x.pv, Math.round(lui.attacco * DATI.skill.spazzata.molt * 1.3), 'tre nemici: +30% su tutti'));
+  s.nemici.forEach((x, i) => assert.equal(prima[i] - x.pv, Math.round(lui.attacco * DATI.skill.spazzata.molt * (1 + 3 * N.spazzataFolla.ritocca.folla)), 'tre nemici: tre volte il +16%'));
+  assert.equal(N.spazzataFolla.ritocca.folla, DATI.skill.spazzata.folla * 2);
   assert.equal(danno(s, 'lui', 'fendente', n), lui.attacco);
   const { s: t, n: m } = scontro(['marchioEredita', 'uccisioneIntesa'], 3);
   Object.assign(m, { pv: 1, marchiato: 1 });
@@ -100,7 +101,7 @@ test('Arena: chi non ripete la mossa ha il suo premio, chi la ripete no', () => 
   const { s, lui, lei, chierica, pietra, n } = scontro(['varietaLui', 'varietaLei', 'varietaChierica', 'varietaPietra']);
   assert.equal(danno(s, 'lui', 'fendente', n), lui.attacco, 'la prima mossa non conta');
   assert.equal(danno(s, 'lui', 'fendente', n), lui.attacco);
-  assert.equal(danno(s, 'lui', 'spazzata', n), Math.round(lui.attacco * DATI.skill.spazzata.molt * 1.12));
+  assert.equal(danno(s, 'lui', 'spazzata', n), Math.round(lui.attacco * DATI.skill.spazzata.molt * (1 + DATI.skill.spazzata.folla) * 1.12));
   const energia = skill => { s.energia = 0; n.sbilanciato = 0; fai(s, 'lei', skill, n.id); return s.energia; };
   assert.deepEqual(['freccia', 'freccia', 'marchio', 'marchio'].map(energia), [10, 10, 20, 15]);
   fai(s, 'chierica', 'benedizione', 'lui');
