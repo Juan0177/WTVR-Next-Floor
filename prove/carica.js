@@ -41,5 +41,18 @@ module.exports.gildaCresciuta = (R, p, ids = p.gilda) => {
 module.exports.tutteLeUlti = (R, p) => Object.assign(p, { ultiComprate: [...R.ultiInVendita] });
 // Quelle in due che restano a chi arriva da un salvataggio di prima della sala d'armi: si aprivano da sole, finendo la loro zona o con la gilda
 module.exports.ultiDiPrima = (R, p) => R.ultiInDue.filter(id => !R.dati.personaggi[R.dati.ulti[id].di].dopo && (R.dati.ulti[id].dopo ? p.completate[R.dati.ulti[id].dopo] > 0 : !!p.gilda));
+// Nei simulatori, con la variabile LIBERATO davanti al comando, chi gioca ha già finito il Mezzanino: chi era stato rapito è tornato, si va in cinque e in quattro, e John e Jane hanno un turno in due.
+// LIBERATO=lui o lei: chi fa da guida. LIBERATO=dopo: una volta l'uno e una volta l'altra. LIBERATO=prima: gli stessi progressi, ma con i posti e i turni di prima: è il confronto
+module.exports.LIBERATO = process.env.LIBERATO || '';
+module.exports.liberati = (p, come = process.env.LIBERATO) => {
+  if (!come) return p;
+  if (!['prima', 'dopo', 'lui', 'lei'].includes(come)) throw new Error('LIBERATO: prima, dopo, lui o lei');
+  p.stampede.vinte ||= 1;
+  if (come === 'prima') return p;
+  p.completate.mezzanino ||= 1;
+  p.guida = come === 'dopo' ? (Math.random() < 0.5 ? 'lui' : 'lei') : come;
+  p.liberato = p.guida === 'lui' ? 'lei' : 'lui';
+  return p;
+};
 // I sei della gilda che ci sono dall'inizio: una squadra intera, con un ruolo a testa. Gli altri arrivano finito il Giardino d'inverno
 module.exports.seiGilda = DATI => Object.keys(DATI.gilda.personaggi).filter(id => !DATI.gilda.personaggi[id].dopo);

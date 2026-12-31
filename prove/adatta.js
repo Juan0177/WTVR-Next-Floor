@@ -133,3 +133,21 @@ test('si salva e si riprende; una misura rovinata no; una run della versione 43 
 test('i testi ci sono in tutte le lingue', () => {
   for (const t of Object.values(TESTI)) for (const k of ['adatta', 'adattaBreve', 'adattaPrima']) assert.ok(t.villaggio[k]);
 });
+
+test('i numeri di quando si va in cinque e in quattro valgono solo da quando è tornato chi era stato rapito', () => {
+  const senza = copia(DATI), uno = { vita: 1, danno: 1 };
+  senza.adatta.ritrovati = { storia: {}, gilda: {} }; senza.ondate.ritrovati = uno;
+  for (const x of [senza.cimitero, senza.stampede, senza.strega.prova, senza.cimitero.becchino, senza.cimitero.ombre.beniamino, senza.cimitero.ombre.giardiniera]) { delete x.inUno; delete x.inQuattro; }
+  const S = creaRegole(senza), quattro = ['juan', 'vera', 'selva', 'marina'];
+  const scontri = {
+    zona: (R, p) => R.iniziaRun(p, 3, false, 'castello'), zonaGilda: (R, p) => R.iniziaSeconda(p, 3, 'osservatorio', quattro), sotterranei: (R, p) => R.iniziaOndate(p, 3, 'pozzo'), sotterraneiGilda: (R, p) => R.iniziaOndate(p, 3, 'pozzo', quattro),
+    ombra: (R, p) => R.iniziaOmbra(p, 3, 're'), ombraGilda: (R, p) => R.iniziaOmbra(p, 3, 'beniamino', quattro), strega: (R, p) => R.iniziaOmbra(p, 3, R.PROVA), becchino: (R, p) => R.iniziaOmbra(p, 3, R.BECCHINO),
+    stampede: (R, p) => { const s = R.iniziaStampede(p, 3, R.squadreProposte(p)); R.entraOndata(s); R.scegliBuff(s, s.offerta[0]); return s; },
+  };
+  for (const libero of [false, true]) for (const [dove, entra] of Object.entries(scontri)) {
+    const p = progressi(libero ? 10 : 9); p.stampede.vinte = 1;
+    if (libero) p.liberato = 'lei';
+    const [con, prima] = [R, S].map(X => { const s = entra(X, copia(p)); return [vita(s), attacco(s)]; });
+    (libero ? assert.notDeepEqual : assert.deepEqual)(con, prima, `${dove}, ${libero ? 'dopo' : 'prima'}`);
+  }
+});

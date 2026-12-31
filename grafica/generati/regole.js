@@ -1764,20 +1764,21 @@ const DATI = {
     materialiCapi: { guardiano: 3, boss: 5 },
   },
   animali: { tipi: ['randagio', 'caprone', 'gazza'], probabilita: 0.2, vita: 1, danno: 1, cupola: 0.6, scudati: ['giardino', 'pozzo'] },
-  ondate: { dopo: 'guardiano', vita: 1.25, danno: 1.25, rilancio: { ondate: 2, miniboss: 3 }, miniboss: { ogni: 5, compagni: 2, vita: 2.5, danno: 1.2, evocati: 0.6 } },
+  ondate: { dopo: 'guardiano', vita: 1.25, danno: 1.25, rilancio: { ondate: 2, miniboss: 3 }, miniboss: { ogni: 5, compagni: 2, vita: 2.5, danno: 1.2, evocati: 0.6 }, ritrovati: { vita: 0.82, danno: 0.82 } },
   clausole: {
     dopo: 'tribunale',
     lista: { togaNera: { oro: 0.3, vita: 1.15, danno: 1.15 }, cauzione: { oro: 0.25, punti: 1 }, senzaAppello: { oro: 0.2, senzaRiposo: true } },
   },
   cimitero: {
     dopo: 'fucina', volte: 10, premio: { prima: 0.5, poi: 0.2 }, lascito: 350, quanta: 3000, pesi: { teatro: 0.25, tribunale: 0.25, giardino: 0.25, pozzo: 0.25 }, pochi: { vita: 0.3, danno: 0.5 }, quinto: 0.3,
+    inUno: { vita: 0.92, danno: 0.85 }, inQuattro: { vita: 1.1, danno: 1.2, forti: 0.6 },
     senza: ['postino', 'padrona', 'guardarobiera', 'entita', 'portinaio', 'torre'],
     ombre: {
       guardiano:   { vita: 6.04, danno: 0.642, nodi: { vita: 0.5, danno: 1.188 }, tratti: { vita: 0.2, danno: 0.45 }, gilda: { vita: 2.05, danno: 0.91, senza: { vita: 1.6, danno: 0.78 } } },
       re:          { vita: 18.2, danno: 0.23, nodi: { vita: 1.02, danno: 3.42 }, tratti: { vita: 0.15, danno: 0.5 }, gilda: { vita: 1.5, danno: 2.8, senza: { vita: 0.85, danno: 0.62 } } },
       capomastro:  { vita: 6.16, danno: 0.536, nodi: { vita: 0.625, danno: 1.5 }, tratti: { vita: 0.2, danno: 0.45 }, gilda: { vita: 2.5, danno: 0.7, senza: { vita: 1.6, danno: 0.65 } } },
       colosso:     { vita: 23.5, danno: 0.665, nodi: { vita: 0.813, danno: 1.813 }, tratti: { vita: 0.3, danno: 0.45 }, gilda: { vita: 1.14, danno: 0.89, senza: { vita: 0.98, danno: 0.57 } } },
-      beniamino:   { vita: 5.6, danno: 0.607, nodi: { vita: 1.375, danno: 2.188 }, tratti: { vita: 0.45, danno: 0.9 }, gilda: { vita: 2.19, danno: 1.45, senza: { vita: 1.15, danno: 0.36 } } },
+      beniamino:   { vita: 5.6, danno: 0.607, nodi: { vita: 1.375, danno: 2.188 }, tratti: { vita: 0.45, danno: 0.9 }, gilda: { vita: 2.19, danno: 1.45, senza: { vita: 1.15, danno: 0.36 } }, inQuattro: { vita: 0.8, danno: 0.55 } },
       campionessa: { vita: 48, danno: 0.33, nodi: { vita: 4, danno: 4.4 }, tratti: { vita: 0.25, danno: 0.75 }, gilda: { vita: 0.054, danno: 1.05, senza: { vita: 0.035, danno: 0.21 } } },
       mastro:      { vita: 7.12, danno: 0.893, nodi: { vita: 0.875, danno: 1.25 }, tratti: { vita: 0.3, danno: 0.45 }, gilda: { vita: 2.05, danno: 0.93, senza: { vita: 0.8, danno: 0.72 } } },
       regina:      { vita: 20.7, danno: 0.665, nodi: { vita: 1.063, danno: 1.75 }, tratti: { vita: 0.3, danno: 0.45 }, gilda: { vita: 1.42, danno: 0.77, senza: { vita: 1.06, danno: 0.7 } } },
@@ -1789,12 +1790,12 @@ const DATI = {
       giudice:     { vita: 2.2, danno: 0.38, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.55 }, gilda: { vita: 0.69, danno: 1.54, senza: { vita: 1.2, danno: 0.7 } } },
       spaventapasseri: { vita: 1.6, danno: 0.52, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.7 }, gilda: { vita: 1.56, danno: 1, senza: { vita: 1.63, danno: 0.73 } } },
       orso:        { vita: 1.4, danno: 0.41, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.7 }, gilda: { vita: 1.52, danno: 0.86, senza: { vita: 1.36, danno: 0.75 } } },
-      giardiniera: { vita: 5.4, danno: 0.2, nodi: { vita: 2.2, danno: 0.4 }, tratti: { vita: 0.4, danno: 0.2 }, gilda: { vita: 2.95, danno: 2.05, senza: { vita: 1.55, danno: 0.6 } } },
+      giardiniera: { vita: 5.4, danno: 0.2, nodi: { vita: 2.2, danno: 0.4 }, tratti: { vita: 0.4, danno: 0.2 }, gilda: { vita: 2.95, danno: 2.05, senza: { vita: 1.55, danno: 0.6 } }, inQuattro: { vita: 0.65, danno: 0.85 } },
       verricello:  { vita: 1.35, danno: 0.36, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.7 }, gilda: { vita: 2.52, danno: 0.97, senza: { vita: 1.63, danno: 0.75 } } },
       riflesso:    { vita: 1.5, danno: 0.39, nodi: { vita: 0.625, danno: 1.25 }, tratti: { vita: 0.4, danno: 0.7 }, gilda: { vita: 1.73, danno: 0.9, senza: { vita: 1.7, danno: 0.74 } } },
       custode:     { vita: 1.55, danno: 0.315, nodi: { vita: 0.8, danno: 1.6 }, tratti: { vita: 1.1, danno: 1.2 }, gilda: { vita: 2.68, danno: 1.27, senza: { vita: 1.72, danno: 0.74 } } },
     },
-    becchino: { vita: 26, danno: 0.74, nodi: { vita: 0.8, danno: 2.9 }, tratti: { vita: 0.4, danno: 0.4 } },
+    becchino: { vita: 26, danno: 0.74, nodi: { vita: 0.8, danno: 2.9 }, tratti: { vita: 0.4, danno: 0.4 }, inUno: { vita: 0.65, danno: 0.5 } },
   },
   adatta: {
     zone: {
@@ -1814,11 +1815,12 @@ const DATI = {
         tratti: { albaNera: 0.06, braceViva: 0.02, caldoBuono: 0.02, copreDuro: -0.08, eco: 0.03, filoTeso: 0.04, malocchio: 0.1, nessunoSolo: 0.14, occhioFalco: 0.05, parolaData: -0.07, pattoSangue: 0.02, primoPasso: 0.26, seteBattaglia: 0.05, spalleMuro: -0.08 } },
       gilda: { tanti: 0.62, nodi: 0.58, livello: -0.004, eroi: { juan: 0.49, vera: 0.18, nilo: 0.25, linda: 0.05 } },
     },
+    ritrovati: { storia: { arena: -0.12, castello: 0.2, osservatorio: 0.14, teatro: 0.06, giardino: 0.13 }, gilda: { osservatorio: 0.18, giardino: 0.13 } },
   },
   stampede: {
     dopo: 'giardino', chiude: 'pozzo', quanti: 4, buff: 3, restano: 4, recupero: 0.25, ritorno: 0.25, premio: { prima: 0.5, poi: 0.2 }, senza: ['solleone', 'lanaGrossa', 'cambioGuardia', 'innesto', 'equinozio'],
     conTre: ['campionessa', 'regina', 'impresario', 'giudice'], senzaRegole: ['suggeritore'], insieme: { 2: { vita: 0.33, danno: 0.4 }, 3: { vita: 0.23, danno: 0.315 } },
-    quanta: 3000, nodi: { vita: 0.8, danno: 1.4 }, tratti: { vita: 0.3, danno: 0.5 }, quinto: 0.3, gilda: { vita: 1.6, danno: 0.95 },
+    quanta: 3000, nodi: { vita: 0.8, danno: 1.4 }, tratti: { vita: 0.3, danno: 0.5 }, quinto: 0.3, gilda: { vita: 1.6, danno: 0.95 }, inUno: { vita: 1.03, danno: 1.03 },
     ombre: {
       guardiano: { vita: 5.8, danno: 0.63 }, re: { vita: 16.7, danno: 0.39 }, capomastro: { vita: 6.16, danno: 0.536 }, colosso: { vita: 21.5, danno: 0.69 }, beniamino: { vita: 3.7, danno: 0.52 }, campionessa: { vita: 8.4, danno: 0.33 },
       mastro: { vita: 7.12, danno: 0.813 }, regina: { vita: 19.2, danno: 0.585 }, orologiaio: { vita: 3.57, danno: 0.512 }, astronoma: { vita: 1.64, danno: 0.195 }, suggeritore: { vita: 3.4, danno: 0.59 }, impresario: { vita: 3.23, danno: 0.285 },
@@ -2200,7 +2202,7 @@ const DATI = {
     cartaDoppia:      { ramo: 'ultiStoria', costo: 40, ritocca: { mossa: 'cartaMacello', molt: 1.7 } },
     pesoSporco:       { ramo: 'ultiStoria', costo: 60, ritocca: { mossa: 'cartaMacello', mancante: 1.3 } },
   },
-  strega: { dopo: 'castello', coppia: 'regina', lacrime: 1, prezzi: [2, 4, 6], prova: { capi: ['re', 'colosso'], ombre: { re: { vita: 18, danno: 0.51 }, colosso: { vita: 20, danno: 0.55 } }, quanta: 600, nodi: { vita: 0, danno: 0.6 }, tratti: { vita: 0.35, danno: 0.45 }, quinto: 0.3, livelli: [
+  strega: { dopo: 'castello', coppia: 'regina', lacrime: 1, prezzi: [2, 4, 6], prova: { capi: ['re', 'colosso'], ombre: { re: { vita: 18, danno: 0.51 }, colosso: { vita: 20, danno: 0.55 } }, quanta: 600, nodi: { vita: 0, danno: 0.6 }, tratti: { vita: 0.35, danno: 0.45 }, quinto: 0.3, inUno: { vita: 0.92, danno: 0.85 }, livelli: [
     { regione: 4, vita: 0.48, danno: 0.46, nodi: { quanta: 1300, vita: 0.4, danno: 0.25 } },
     { regione: 7, vita: 0.45, danno: 0.475, nodi: { quanta: 1300, vita: 0.4, danno: 0.25 } },
     { regione: 9, vita: 0.42, danno: 0.56, nodi: { quanta: 1300, vita: 0.4, danno: 0.25 } },
@@ -4889,7 +4891,7 @@ function creaRegole(DATI) {
     if (s.tomba) return { ...g, ...s.misura };
     if (s.sfida) return { ...g, ...s.misura[tipo] };
     if (s.scuola) return g;
-    const { vita, danno } = conClausole(s), segue = s.adatta ? conBoss(s) : { vita: 1, danno: 1 }, piu = !s.ondata ? torre : giri > 0 && { vita: D.ondate.vita ** giri, danno: D.ondate.danno ** giri };
+    const { vita, danno } = conClausole(s), segue = s.adatta ? conBoss(s) : { vita: 1, danno: 1 }, meno = s.ondata && s.completate[D.rapimento.zona] > 0 ? D.ondate.ritrovati : { vita: 1, danno: 1 }, piu = !s.ondata ? torre : { vita: D.ondate.vita ** giri * meno.vita, danno: D.ondate.danno ** giri * meno.danno };
     const vena = s.vena ? D.vena : { vita: 1, danno: 1 }, qui = { ...g, vita: g.vita * vita * segue.vita * vena.vita * (piu ? piu.vita : 1), danno: g.danno * danno * segue.danno * vena.danno * (piu ? piu.danno : 1) };
     return s.ondata ? conMiniboss(s, qui, tipo) : qui;
   }
@@ -6088,7 +6090,8 @@ function creaRegole(DATI) {
     const { colpi, vita } = quantoVale(s, p, comuni.vetro);
     const o = { ...comuni, ...ombra }, d = D.nemici[tipo], suoi = s.eroi.flatMap(e => trattiDi(e.id)), tanti = s.eroi.length > G.partyMassimo ? 1 + o.quinto : 1, svegli = suoi.length && suoi.filter(id => s.tratti.includes(id)).length / suoi.length;
     const { quest: { chi }, massimo } = DATI.gilda, mista = s.tomba === STAMPEDE, sua = o.gilda && !mista && (s.eroi.some(e => e.id === chi) ? o.gilda : o.gilda.senza);
-    const perGilda = k => (mista ? o.gilda[k] ** (s.eroi.filter(e => dellaGilda(e.id)).length / s.eroi.length) : s.gilda ? sua[k] * (s.eroi.length / massimo) ** o.pochi[k] : 1), piu = k => o[k] * (1 + o.tratti[k] * svegli) * (1 + o.nodi[k] * parteNodi(s, o.quanta)) * perGilda(k);
+    const inUnTurno = inUno(s).length && o.inUno || { vita: 1, danno: 1 }, quattro = s.gilda && !mista && p.liberato && comuni.inQuattro ? { ...comuni.inQuattro, ...ombra.inQuattro } : { vita: 1, danno: 1, forti: 1 };
+    const perGilda = k => (mista ? o.gilda[k] ** (s.eroi.filter(e => dellaGilda(e.id)).length / s.eroi.length) : s.gilda ? (k === 'danno' && sua.danno > 1 ? sua.danno ** quattro.forti : sua[k]) * quattro[k] * (s.eroi.length / massimo) ** o.pochi[k] : 1), piu = k => o[k] * inUnTurno[k] * (1 + o.tratti[k] * svegli) * (1 + o.nodi[k] * parteNodi(s, o.quanta)) * perGilda(k);
     return { vita: piu('vita') * colpi / d.vita * passaInMedia(tipo), danno: piu('danno') * tanti * vita / d.attacco };
   }
   const metroZona = s => { const zona = D.adatta.zone[s.regione]; return (s.gilda && zona?.gilda) || zona; };
@@ -6101,7 +6104,7 @@ function creaRegole(DATI) {
     const { colpi, vita } = quantoVale(s, p, D.adatta.vetro), zona = D.adatta.zone[s.regione], metro = metroZona(s), pesi = D.adatta.pesi[s.gilda ? 'gilda' : 'storia'];
     const somma = (pesi, ids) => ids.reduce((t, id) => t + (pesi?.[id] || 0), 0), chi = s.eroi.map(e => e.id);
     const piu = Math.exp(pesi.tanti * Math.log(chi.length / G.partyMassimo) + pesi.nodi * parteNodi(s) + pesi.livello * s.eroi.reduce((t, e) => t + e.livello, 0) / chi.length
-      + somma(pesi.eroi, chi) + somma(zona.eroi, chi) + somma(pesi.tratti, s.tratti.filter(id => chi.includes(D.tratti[id].per))) + zona.sale * Math.log(colpi / metro.vita) + (zona.piu || 0));
+      + somma(pesi.eroi, chi) + somma(zona.eroi, chi) + somma(pesi.tratti, s.tratti.filter(id => chi.includes(D.tratti[id].per))) + zona.sale * Math.log(colpi / metro.vita) + (zona.piu || 0) + (p.liberato && D.adatta.ritrovati[s.gilda ? 'gilda' : 'storia'][s.regione] || 0));
     return { vita: colpi / metro.vita * piu, danno: vita / metro.danno * piu };
   }
   function misuraProva(s, p) {

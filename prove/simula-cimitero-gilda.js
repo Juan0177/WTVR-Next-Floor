@@ -1,10 +1,12 @@
 // Le ombre del cimitero contro la squadra della gilda: node prove/simula-cimitero-gilda.js [sfide per caso, predefinito 100] [solo queste ombre, separate da virgole]
 // Il giocatore è quello attento: segue Auto e una volta su quattro sbaglia. Obiettivi: guardiani circa 97% in 5 round, boss circa 60%, come per la squadra della storia.
 // Ogni colonna è una tappa: regione appena finita, parte dello skill tree comprata, quanti della gilda. Con tutto lo skill tree ci sono anche tutte le ulti condivise e i loro nodi, se no solo le ulti delle zone prima. In ogni casella: vinte e round.
+// Con LIBERATO=dopo davanti: finito il Pozzo con tutto comprato, solo squadre da quattro, come si va dopo la liberazione; con LIBERATO=prima in sei, per confronto. Vedi prove/carica.js
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
-const { gildaCresciuta } = require('./carica'), { compraSala } = require('./simula-sala'), { DATI, creaRegole } = require('./carica')({ animali: true });
+const { gildaCresciuta } = require('./carica'), { compraSala } = require('./simula-sala'), { LIBERATO, liberati } = require('./carica'), { DATI, creaRegole } = require('./carica')({ animali: true });
 const REGIONI = Object.keys(DATI.regioni), SEI = require('./carica').seiGilda(DATI), seme = () => Math.floor(Math.random() * 2 ** 31), scegli = l => l[Math.floor(Math.random() * l.length)];
-const TAPPE = [['tribunale', 0, 6], ['tribunale', 0.5, 6], ['tribunale', 1, 6], ['giardino', 1, 6], ['pozzo', 1, 6], ['tribunale', 0, 5], ['tribunale', 1, 5], ['tribunale', 1, 4], ['tribunale', 0, 3], ['tribunale', 1, 2], ['pozzo', 1, 5]], SBAGLIA = 0.25;
+const QUATTRO = [['juan', 'vera', 'selva', 'marina'], ['juan', 'tullio', 'selva', 'nerina'], ['juan', 'vera', 'nerina', 'marina'], ['vera', 'tullio', 'selva', 'marina']];   // con chi: gli altri numeri dicono solo quanti
+const TAPPE = LIBERATO === 'prima' ? [['pozzo', 0.5, 6], ['pozzo', 1, 6]] : LIBERATO ? [['pozzo', 0.5, QUATTRO[0]], ...QUATTRO.map(l => ['pozzo', 1, l])] : [['tribunale', 0, 6], ['tribunale', 0.5, 6], ['tribunale', 1, 6], ['giardino', 1, 6], ['pozzo', 1, 6], ['tribunale', 0, 5], ['tribunale', 1, 5], ['tribunale', 1, 4], ['tribunale', 0, 3], ['tribunale', 1, 2], ['pozzo', 1, 5]], SBAGLIA = 0.25;
 
 function progressi(R, [regione, nodi, quanti]) {
   const p = R.nuoviProgressi(), fatte = REGIONI.slice(0, REGIONI.indexOf(regione) + 1);
@@ -19,7 +21,8 @@ function progressi(R, [regione, nodi, quanti]) {
   const elenco = SEI.map(id => Object.keys(DATI.gilda.nodi).filter(n => DATI.gilda.nodi[n].ramo === id));
   p.nodi = elenco.flatMap(l => l.slice(0, Math.round(l.length * nodi)));
   compraSala(R, p, nodi === 1 ? 'tutto' : 'metà');
-  return { p, ids: quanti === 6 ? SEI : Array.from({ length: quanti }, (_, i) => ['vera', 'selva', 'tullio', 'marina', 'nerina'][i]) };
+  liberati(p);
+  return { p, ids: Array.isArray(quanti) ? quanti : quanti === 6 ? SEI : Array.from({ length: quanti }, (_, i) => ['vera', 'selva', 'tullio', 'marina', 'nerina'][i]) };
 }
 function mossa(R, s) {
   if (Math.random() >= SBAGLIA) return R.sceltaAutomatica(s);
@@ -51,7 +54,7 @@ else if (isMainThread && require.main === module) {
   const n = Number(process.argv[2]) || 100, ombre = process.argv[3]?.split(',') || Object.keys(DATI.cimitero.ombre), lavori = ombre.flatMap(tipo => TAPPE.map(tappa => ({ tipo, tappa, n })));
   let prossimo = 0, finiti = 0;
   const scrivi = () => {
-    console.log(' '.repeat(16) + TAPPE.map(([r, nodi, q]) => `${r.slice(0, 3)} ${nodi * 100}% ${q}`.padStart(12)).join(''));
+    console.log(' '.repeat(16) + TAPPE.map(([r, nodi, q]) => `${r.slice(0, 3)} ${nodi * 100}% ${Array.isArray(q) ? q.map(x => x[0]).join('') : q}`.padStart(12)).join(''));
     for (const tipo of ombre) console.log(tipo.padEnd(16) + lavori.filter(l => l.tipo === tipo).map(({ esito: e }) => `${Math.round(e.vinte * 100)}% ${e.round.toFixed(1)}`.padStart(12)).join(''));
   };
   for (let i = 0; i < Math.min(require('node:os').availableParallelism(), lavori.length); i++) {
