@@ -109,7 +109,7 @@ Object.assign(Schermate.prototype, {
 
   // --- Le armi: qui dentro ognuno ha tutto, e sceglie che cosa portare ---
   corredo(f, p) {
-    const zona = this.regioneScelta, C = ASPETTO.colori, t = (k, v) => this.inCasa('corredo.' + k, v), chi = R.squadra(p.progressi), eroe = chi.includes(this.eroeCorredo) ? this.eroeCorredo : chi[0], addosso = R.corredoDi(p.progressi, zona, eroe), livelli = R.allaPari(p.progressi, zona).gear;
+    const zona = this.regioneScelta, C = ASPETTO.colori, t = (k, v) => this.inCasa('corredo.' + k, v), chi = R.squadra(p.progressi, zona), eroe = chi.includes(this.eroeCorredo) ? this.eroeCorredo : chi[0], addosso = R.corredoDi(p.progressi, zona, eroe), livelli = R.allaPari(p.progressi, zona).gear;
     this.pagina(t('titolo'), () => {
       f.paragrafo(t('testo'));
       f.fila(chi.map(id => ({ testo: p.nomeEroe(id), vivo: id === eroe, azione: () => { this.eroeCorredo = id; this.rifai(); } })), 30);

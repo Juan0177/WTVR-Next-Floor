@@ -8,6 +8,7 @@ function progressi(fuori = 'assassino', p = R.nuoviProgressi()) {
   for (const id of ids.slice(0, ids.indexOf('casa'))) p.completate[id] = 1;
   p.reclute = [...COMPAGNI];
   for (const id of COMPAGNI) if (id !== fuori) assert.ok(R.scegliRecluta(p, id), id);
+  p.scelte.storia[Z.posti] = ['pietra', 'fuochista'];   // qui si entra in quattro
   return p;
 }
 const nuova = (seme = 1, fuori, p = progressi(fuori)) => R.iniziaRun(p, seme, false, 'casa');

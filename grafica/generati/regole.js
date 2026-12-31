@@ -14,9 +14,10 @@ const DATI = {
     scontoSuperati: 0.5,                      // parte di prezzo tolta ai livelli di gear superati: finita un'altra zona ce n'è già uno più forte
     regioniPerVillaggio: 2,                   // ogni quante regioni finite il villaggio cresce di un livello
     puntiPerPersonaggio: 1,
-    partyMassimo: 4,           // John e Jane più i compagni scelti prima della run
+    partyMassimo: 4,           // John e Jane più i compagni scelti prima della run. Una regione con "posti" ne ha i suoi
     squadraGrande: { dopo: 'castello', massimo: 5 },   // finita quella regione si entra in tanti così, in ogni regione
     squadraPiena: { dopo: 'tribunale', massimo: 6 },   // e finita quest'altra in tanti così
+    primiRuoli: ['healer', 'tank', 'capitano', 'assalto'],   // dove i posti sono meno di chi c'è, finché non si sceglie si propone uno per ognuno di questi ruoli, in quest'ordine, e poi gli altri
     energiaBase: 10,           // John e Jane hanno un'energia in due, che resta tra un piano e l'altro e arriva al costo della loro ulti. Guadagno per ogni attacco base di John e Jane
     energiaSkill: 15,          // guadagno per ogni skill di John e Jane
     energiaColpoSubito: 5,     // guadagno per ogni colpo subito da John o da Jane
@@ -777,6 +778,7 @@ const DATI = {
   // oroPiani: oro a fine piano, dal piano 1 al 10. oroOndata: oro della prima ondata nei Sotterranei.
   // A ogni piano esce a caso uno dei gruppi: da 2 a 4 nemici, 5 dalla regione in cui si entra in cinque. Quasi sempre ci sono chi cura e chi provoca.
   // forza: di quanto moltiplicare vita e danni di tutti i nemici di qui, sopra a quelli del loro gruppo.
+  // posti: in quanti si entra al massimo salendo la torre, per ogni squadra; senza, quanti ne danno le zone finite (partyMassimo). Chi viene lì si ricorda a parte ("scelte" nei progressi). torre: come quello di un piano, ma per tutta la regione, e si moltiplica con il suo: rimette alla pari le zone tarate quando si andava in sei.
   // livelloMassimo: fin dove si sale di livello, con le medaglie da quando è aperta e sconfiggendo i nemici di qui. materiali: quanti ne dà ogni piano la prima volta che lo si supera, e la prima ondata dei Sotterranei ogni volta. fissi: quanto valgono in più qui il fuoco, i danni e le cure dei buff, che le armi non rinforzano.
   // vita e danno moltiplicano i valori base di tutti i nemici del gruppo. torre: quanto in più valgono in quel piano salendo la torre, non nei Sotterranei. pubblico: c'è il favore, e un gruppo può dire da quanto parte
   regioni: {
@@ -1266,7 +1268,7 @@ const DATI = {
     // danno: quanto fa più male chi si affronta nella propria metà, per ogni debito, dove chi si affronta non ha i suoi conti (la "regola" dei due guardiani e della Custode). massimo: di debiti a testa.
     // barra: contro il boss ogni metà è una sua barra di vita, e le squadre si alternano
     pozzo: {
-      dopo: 'giardino', capo: 'custode', stagioni: ['orlo', 'fondo'], regoleMete: ['immuni', 'link'], gusciMete: [0], livelloMassimo: 35, materiali: { medaglie: 420, pergamene: 520 }, fissi: 180, colore: '#4a7a9a', oroOndata: 40, oroPiani: [330, 350, 375, 420, 830, 460, 505, 560, 0, 1650],
+      dopo: 'giardino', posti: 4, torre: { vita: 0.5, danno: 0.75 }, capo: 'custode', stagioni: ['orlo', 'fondo'], regoleMete: ['immuni', 'link'], gusciMete: [0], livelloMassimo: 35, materiali: { medaglie: 420, pergamene: 520 }, fissi: 180, colore: '#4a7a9a', oroOndata: 40, oroPiani: [330, 350, 375, 420, 830, 460, 505, 560, 0, 1650],
       moneta: { desideri: { punti: 2, cura: 0.25, energia: 30 }, danno: 0.1, massimo: 4, auto: 0.45 },   // auto: sotto quale vita media Auto chiede una cura
       piani: [
         { mete: [[
@@ -1350,7 +1352,7 @@ const DATI = {
             { nemici: ['annegato', 'anguilla', 'anguilla', 'lanterna'], vita: 1.07, danno: 1.01 },
           ]] },
         { riposo: true },
-        { mete: [
+        { torre: { vita: 0.85, danno: 0.85 }, mete: [
             [{ nemici: ['custode'], vita: 1.26, danno: 1.49, barra: 1 }],
             [{ nemici: ['custode'], vita: 1.12, danno: 0.95, barra: 2 }],
             [{ nemici: ['custode'], vita: 1.32, danno: 1.34, barra: 3 }],
@@ -1362,19 +1364,19 @@ const DATI = {
     // porte: due per piano, sempre le stesse, ognuna con i suoi nemici e il buff che dà. rari: dopo il guardiano se ne sceglie uno. dimentica: dopo quei piani si lascia lì qualcosa, che torna al boss.
     // riportabili: chi si può riportare nel borgo, uno per ogni vittoria. Niente gilda, Sotterranei, clausole e animali
     casa: {
-      dopo: 'pozzo', capo: 'padrona', bravura: true, livelloMassimo: 35, materiali: { medaglie: 460, pergamene: 560 }, fissi: 180, colore: '#6a5a86', oroPiani: [420, 440, 470, 520, 1050, 580, 630, 700, 0, 2100],
+      dopo: 'pozzo', posti: 4, torre: { vita: 0.5, danno: 0.65 }, capo: 'padrona', bravura: true, livelloMassimo: 35, materiali: { medaglie: 460, pergamene: 560 }, fissi: 180, colore: '#6a5a86', oroPiani: [420, 440, 470, 520, 1050, 580, 630, 700, 0, 2100],
       dimentica: [3, 5, 8], rari: ['secondaVita', 'intesaAlta', 'vetro'], riportabili: ['fratello', 'tamburo', 'stivali'],
       piani: [
         { porte: ['puntoMarchiato', 'sassolini'], gruppi: [{ nemici: ['vicino', 'lampionaio'], vita: 0.9, danno: 0.9 }, { nemici: ['oste', 'sarta'], vita: 0.9, danno: 0.9 }] },
         { porte: ['curaCombinata', 'criticoEnergia'], gruppi: [{ nemici: ['fornaia', 'vicino'], vita: 0.95, danno: 0.95 }, { nemici: ['sarta', 'lampionaio'], vita: 0.95, danno: 0.95 }] },
         { porte: ['manoSicura', 'piuPunti'], gruppi: [{ nemici: ['vicino', 'oste', 'lampionaio'], vita: 0.8, danno: 0.85 }, { nemici: ['fornaia', 'sarta', 'oste'], vita: 0.8, danno: 0.85 }] },
         { porte: ['chiavePesante', 'contrattacco'], gruppi: [{ nemici: ['sarta', 'vicino', 'fornaia'], vita: 0.85, danno: 0.9 }, { nemici: ['lampionaio', 'oste', 'vicino'], vita: 0.85, danno: 0.9 }] },
-        { raro: true, gruppi: [{ nemici: ['postino'], vita: 1, danno: 1 }] },
+        { raro: true, torre: { vita: 0.55, danno: 0.45 }, gruppi: [{ nemici: ['postino'], vita: 1, danno: 1 }] },
         { porte: ['baseTotale', 'innesto'], gruppi: [{ nemici: ['oste', 'fornaia', 'lampionaio'], vita: 0.95, danno: 1 }, { nemici: ['vicino', 'sarta', 'vicino'], vita: 0.95, danno: 1 }] },
         { porte: ['primoColpo', 'comboCura'], gruppi: [{ nemici: ['sarta', 'oste', 'sarta'], vita: 1, danno: 1.05 }, { nemici: ['lampionaio', 'fornaia', 'vicino'], vita: 1, danno: 1.05 }] },
         { porte: ['applausoPunto', 'doppioMarchio'], gruppi: [{ nemici: ['vicino', 'lampionaio', 'fornaia', 'sarta'], vita: 0.85, danno: 0.85 }, { nemici: ['oste', 'vicino', 'oste', 'lampionaio'], vita: 0.85, danno: 0.85 }] },
         { riposo: true },
-        { gruppi: [{ nemici: ['padrona'], vita: 1, danno: 1 }] },
+        { torre: { vita: 0.45, danno: 0.35 }, gruppi: [{ nemici: ['padrona'], vita: 1, danno: 1 }] },
       ],
     },
   },
@@ -1912,10 +1914,10 @@ const DATI = {
   // senzaRegole: i guardiani che da soli non fanno ciò che è tipico della loro regione, il cerone: con loro non escono i suoi buff.
   // chiude: la regione che resta chiusa finché non si vince. Vale per chi finisce "dopo" da qui in avanti: chi l'aveva già aperta la tiene. Se cade una delle due squadre bisogna ribattere il boss di "dopo", ripartendo dal suo guardiano con "restano" buff a squadra.
   // recupero e ritorno: parte della vita massima che riprende dopo ogni scontro chi è in piedi e chi è caduto.
-  // I numeri di ogni nemico si leggono come nel cimitero, ma sono solo di qui. insieme: per quanto si moltiplicano quando sono in due o in tre. gilda: quanto cambiano contro sei della gilda; con meno, in proporzione
+  // I numeri di ogni nemico si leggono come nel cimitero, ma sono solo di qui. insieme: per quanto si moltiplicano quando sono in due o in tre. gilda: quanto cambiano contro una squadra tutta della gilda; con meno, in proporzione
   stampede: {
-    dopo: 'giardino', chiude: 'pozzo', quanti: 6, buff: 3, restano: 4, recupero: 0.25, ritorno: 0.25, premio: { prima: 0.5, poi: 0.2 }, senza: ['solleone', 'lanaGrossa', 'cambioGuardia', 'innesto', 'equinozio'],
-    conTre: ['campionessa', 'regina', 'impresario', 'giudice'], senzaRegole: ['suggeritore'], insieme: { 2: { vita: 0.41, danno: 0.49 }, 3: { vita: 0.29, danno: 0.38 } },
+    dopo: 'giardino', chiude: 'pozzo', quanti: 4, buff: 3, restano: 4, recupero: 0.25, ritorno: 0.25, premio: { prima: 0.5, poi: 0.2 }, senza: ['solleone', 'lanaGrossa', 'cambioGuardia', 'innesto', 'equinozio'],
+    conTre: ['campionessa', 'regina', 'impresario', 'giudice'], senzaRegole: ['suggeritore'], insieme: { 2: { vita: 0.34, danno: 0.42 }, 3: { vita: 0.24, danno: 0.33 } },
     quanta: 3000, nodi: { vita: 0.8, danno: 1.4 }, tratti: { vita: 0.3, danno: 0.5 }, quinto: 0.3, gilda: { vita: 1.6, danno: 0.95 },
     ombre: {
       guardiano: { vita: 5.8, danno: 0.63 }, re: { vita: 16.7, danno: 0.39 }, capomastro: { vita: 6.16, danno: 0.536 }, colosso: { vita: 21.5, danno: 0.69 }, beniamino: { vita: 3.7, danno: 0.52 }, campionessa: { vita: 8.4, danno: 0.33 },
@@ -2694,7 +2696,7 @@ const TESTI = {
       costruisci: 'Build for {costo} gold', manca: 'You need {manca} more gold.', costruita: 'The guild is open!',
       assumi: 'Hire for {prezzo} gold', assunto: 'Hired', arrivo: 'Joins at level {livello}, with level 1 skills and starting gear: everything else you buy and level up.', elemento: 'Element: {elemento}',
       prova: 'Try one fight', provaTesto: 'One fight at level 1 with {chi}, {primo} and {secondo}. You win nothing and lose nothing.', vinta: 'Fight won', persa: 'Fight lost', torna: 'Back to the guild',
-      dove: 'The guild team plays in the zones you have finished, in the Undercroft and in the graveyard, even before there are six of them. The Winter Garden and the Well need all six, alongside the story team.',
+      dove: 'The guild team plays in the zones you have finished, in the Undercroft and in the graveyard, even before there are six of them. The Winter Garden needs six of them, alongside the story team. The Well takes four.',
       scegli: 'Choose the team', chi: 'Who from the guild comes along? At least one.', almenoUno: 'Somebody has to come.', allaTorre: 'To the tower', alCimitero: 'To the graveyard', squadra: 'Guild team', storia: 'Story team',
       sospesa: 'Finish or abandon the run in progress first.', reazioni: 'Reactions', 
     },
@@ -3179,9 +3181,9 @@ const TESTI = {
     prossime: { stato: 'In progress', testo: 'This zone is still being built. The door opens when it is ready.' },
     regioni: {                                // maiuscola e articolo: il nome apre sempre una frase o un titolo
       casa: { nome: 'Home', breve: 'Home', capo: 'The Lady of the House', vittoria: 'Somebody comes home',
-              testo: 'Behind the door is your village: every window lit, nobody missing, nobody real. Only skill counts here. Levels, gear and skill tree are the same for everyone, as if you had bought everything up to the Well. Crits are not random: the chance adds up hit after hit, and at 100 it is a crit. There is no Auto. Every enemy shows two moves, left and right: at the start of each round you choose one side for all of them. The side you leave behind gets stronger each time, until you choose it. With the Postman and the Lady it does not wait: left behind too many times in a row it comes by itself, on everyone. Strong hits are stopped by hand with the bar, even without {assassino}; with him, hits on everyone too. Every floor has two doors: you see who is behind them and which buff they give, and the other stays closed. After floors 3, 5 and 8 the house asks you to forget something: a companion, your ultimates, your buffs or the rest. Whatever you forget will be waiting for you at the Lady\'s table.' },
+              testo: 'Behind the door is your village: every window lit, nobody missing, nobody real. The door lets four of you in, and only skill counts here. Levels, gear and skill tree are the same for everyone, as if you had bought everything up to the Well. Crits are not random: the chance adds up hit after hit, and at 100 it is a crit. There is no Auto. Every enemy shows two moves, left and right: at the start of each round you choose one side for all of them. The side you leave behind gets stronger each time, until you choose it. With the Postman and the Lady it does not wait: left behind too many times in a row it comes by itself, on everyone. Strong hits are stopped by hand with the bar, even without {assassino}; with him, hits on everyone too. Every floor has two doors: you see who is behind them and which buff they give, and the other stays closed. After floors 3, 5 and 8 the house asks you to forget something: a companion, your ultimates, your buffs or the rest. Whatever you forget will be waiting for you at the Lady\'s table.' },
       pozzo: { nome: 'The Well', breve: 'Well', capo: 'The Well Keeper', vittoria: 'The Well goes quiet',
-               testo: 'The bottom of a wishing well. Every floor has two halves and you need two teams of six, as in the Winter Garden. Once a round you can drop a coin and make a wish: skill points, healing or energy. The debt goes to the other team, which will face stronger enemies in its next half, one step for each debt. Shields, immunities and husks in the first half and links in the second work as in the Garden: what a linked enemy loses makes the others stronger. Some enemies strike through a whole line, front to back, getting weaker each time, and a parry by {assassino} stops the blow right there. Others slow you down or scorch whoever attacks, and any healing takes it all away. The Well Keeper has four health bars, and the teams swap at each one. At the last there is nobody left to pay: a wish weighs on whoever makes it. She hits softer when you owe nothing, and drains your health every turn when you do. Her two guardians do the same, on a smaller scale.' },
+               testo: 'The bottom of a wishing well. Every floor has two halves and you need two teams, as in the Winter Garden, but only four per team. Once a round you can drop a coin and make a wish: skill points, healing or energy. The debt goes to the other team, which will face stronger enemies in its next half, one step for each debt. Shields, immunities and husks in the first half and links in the second work as in the Garden: what a linked enemy loses makes the others stronger. Some enemies strike through a whole line, front to back, getting weaker each time, and a parry by {assassino} stops the blow right there. Others slow you down or scorch whoever attacks, and any healing takes it all away. The Well Keeper has four health bars, and the teams swap at each one. At the last there is nobody left to pay: a wish weighs on whoever makes it. She hits softer when you owe nothing, and drains your health every turn when you do. Her two guardians do the same, on a smaller scale.' },
       cripta:   { nome: 'The Crypt', breve: 'Crypt', capo: 'The Crypt King', testo: 'Bones, blades and a King who does not stay down. His own first, then him.', vittoria: 'The Crypt is cleared' },
       fucina:   { nome: 'The Forge', breve: 'Forge', capo: 'The Iron Colossus', vittoria: 'The Forge is cleared',
                   testo: 'Machines heat up every turn and hit harder and harder. Take them down fast, or cool them with {lei}\'s Frost Arrow. At full heat they also take more damage. Fire hurts them less. Don\'t let the Colossus heat up: every blow of his costs you more, and the cold cracks him.' },
@@ -3702,7 +3704,7 @@ const TESTI = {
       costruisci: 'Costruisci per {costo} oro', manca: 'Mancano {manca} oro.', costruita: 'La gilda è aperta!',
       assumi: 'Assumi per {prezzo} oro', assunto: 'Nella gilda', arrivo: 'Arriva al livello {livello}, con le skill al livello 1 e il gear di partenza: il resto si compra e si livella.', elemento: 'Elemento: {elemento}',
       prova: 'Prova uno scontro', provaTesto: 'Uno scontro al livello 1 con {chi}, {primo} e {secondo}. Non si vince e non si perde niente.', vinta: 'Scontro vinto', persa: 'Scontro perso', torna: 'Torna alla gilda',
-      dove: 'La squadra della gilda gioca nelle zone già finite, nei Sotterranei e nel cimitero, anche prima di essere in sei. Il Giardino d\'inverno e il Pozzo li vogliono tutti e sei, insieme alla squadra della storia.',
+      dove: 'La squadra della gilda gioca nelle zone già finite, nei Sotterranei e nel cimitero, anche prima di essere in sei. Il Giardino d\'inverno ne vuole sei, insieme alla squadra della storia. Al Pozzo ne vanno quattro.',
       scegli: 'Scegli la squadra', chi: 'Chi della gilda viene? Almeno uno.', almenoUno: 'Qualcuno deve venire.', allaTorre: 'Alla torre', alCimitero: 'Al cimitero', squadra: 'Squadra della gilda', storia: 'Squadra della storia',
       sospesa: 'Prima finisci o abbandona la run in corso.', reazioni: 'Reazioni', 
     },
@@ -4186,9 +4188,9 @@ const TESTI = {
     prossime: { stato: 'In lavorazione', testo: 'Questa zona è ancora in lavorazione. La porta si apre quando è pronta.' },
     regioni: {
       casa: { nome: 'Casa', breve: 'Casa', capo: 'La Padrona di casa', vittoria: 'Qualcuno torna a casa',
-              testo: 'Dietro la porta c\'è il vostro villaggio: tutte le finestre accese, non manca nessuno, non c\'è nessuno. Qui conta solo la bravura. Livelli, gear e skill tree sono uguali per tutti, come se aveste comprato tutto fino al Pozzo. I critici non sono a caso: la probabilità si somma colpo dopo colpo, e a 100 è critico. Non c\'è Auto. Ogni nemico mostra due mosse, a sinistra e a destra: all\'inizio di ogni round scegliete un lato, che vale per tutti. Il lato lasciato indietro diventa ogni volta più forte, finché non lo scegliete. Con il Postino e con la Padrona non aspetta: lasciato indietro troppe volte di fila arriva da solo, su tutti. I colpi forti si fermano a mano con la barra, anche senza {assassino}; con lui anche quelli su tutti. Ogni piano ha due porte: si vede chi c\'è dietro e quale buff danno, e l\'altra resta chiusa. Dopo i piani 3, 5 e 8 la casa vi chiede di dimenticare qualcosa: un compagno, le ulti, i buff o il riposo. Quello che dimenticate vi aspetta alla tavola della Padrona.' },
+              testo: 'Dietro la porta c\'è il vostro villaggio: tutte le finestre accese, non manca nessuno, non c\'è nessuno. La porta ne lascia entrare quattro, e dentro conta solo la bravura. Livelli, gear e skill tree sono uguali per tutti, come se aveste comprato tutto fino al Pozzo. I critici non sono a caso: la probabilità si somma colpo dopo colpo, e a 100 è critico. Non c\'è Auto. Ogni nemico mostra due mosse, a sinistra e a destra: all\'inizio di ogni round scegliete un lato, che vale per tutti. Il lato lasciato indietro diventa ogni volta più forte, finché non lo scegliete. Con il Postino e con la Padrona non aspetta: lasciato indietro troppe volte di fila arriva da solo, su tutti. I colpi forti si fermano a mano con la barra, anche senza {assassino}; con lui anche quelli su tutti. Ogni piano ha due porte: si vede chi c\'è dietro e quale buff danno, e l\'altra resta chiusa. Dopo i piani 3, 5 e 8 la casa vi chiede di dimenticare qualcosa: un compagno, le ulti, i buff o il riposo. Quello che dimenticate vi aspetta alla tavola della Padrona.' },
       pozzo: { nome: 'Il Pozzo', breve: 'Pozzo', capo: 'La Custode del Pozzo', vittoria: 'Il Pozzo torna in silenzio',
-               testo: 'Il fondo di un pozzo dei desideri. Ogni piano ha due metà e servono due squadre da sei, come nel Giardino d\'inverno. Una volta a round potete lanciare una moneta ed esprimere un desiderio: punti abilità, cure o energia. Il debito lo paga l\'altra squadra, che nella sua prossima metà troverà nemici più forti, uno scatto per ogni debito. Scudi, immunità e gusci nella prima metà e link nella seconda sono quelli del Giardino: quello che perde un nemico legato rinforza gli altri. Certi nemici attraversano tutta la fila, da davanti a dietro, con un colpo sempre più debole, e una parata di {assassino} lo ferma in quel punto. Altri rallentano, o scottano chi attacca, e qualsiasi cura toglie tutto. La Custode ha quattro barre di vita, e a ognuna le squadre si danno il cambio. All\'ultima non resta più nessuno che paghi: il desiderio pesa su chi lo esprime. Chi non ha debiti lei lo colpisce più piano, a chi ne ha toglie vita a ogni suo turno. I due guardiani fanno lo stesso, in piccolo.' },
+               testo: 'Il fondo di un pozzo dei desideri. Ogni piano ha due metà e servono due squadre, come nel Giardino d\'inverno, ma solo da quattro. Una volta a round potete lanciare una moneta ed esprimere un desiderio: punti abilità, cure o energia. Il debito lo paga l\'altra squadra, che nella sua prossima metà troverà nemici più forti, uno scatto per ogni debito. Scudi, immunità e gusci nella prima metà e link nella seconda sono quelli del Giardino: quello che perde un nemico legato rinforza gli altri. Certi nemici attraversano tutta la fila, da davanti a dietro, con un colpo sempre più debole, e una parata di {assassino} lo ferma in quel punto. Altri rallentano, o scottano chi attacca, e qualsiasi cura toglie tutto. La Custode ha quattro barre di vita, e a ognuna le squadre si danno il cambio. All\'ultima non resta più nessuno che paghi: il desiderio pesa su chi lo esprime. Chi non ha debiti lei lo colpisce più piano, a chi ne ha toglie vita a ogni suo turno. I due guardiani fanno lo stesso, in piccolo.' },
       cripta:   { nome: 'La Cripta', breve: 'Cripta', capo: 'Il Re della Cripta', testo: 'Ossa, lame e un Re che non resta a terra. Prima i suoi, poi lui.', vittoria: 'La Cripta è superata' },
       fucina:   { nome: 'La Fucina', breve: 'Fucina', capo: 'Il Colosso di ferro', vittoria: 'La Fucina è superata',
                   testo: 'Le macchine si scaldano a ogni turno e colpiscono sempre più forte. Abbattile in fretta o raffreddale con la Freccia gelida di {lei}. Al massimo del calore subiscono anche più danni. Il fuoco gli fa meno. Il Colosso non va lasciato scaldare: ogni suo colpo vi costa di più, e il freddo lo incrina.' },
@@ -4849,7 +4851,8 @@ function creaRegole(DATI) {
   const moltCritico = (s, eroe, b, sicuro = false) => G.critMoltiplicatore + delCritico(s, eroe, 'critDanno') + Math.max(0, probCritico(s, eroe, b) + (sicuro ? G.critCerto : 0) - 1) * delCritico(s, eroe, 'eccesso');
   const idRegioni = Object.keys(D.regioni);
   // Dove i piani hanno due metà i gruppi sono quelli di tutte e due, prima i primi: così un numero solo dice quale gruppo è
-  const pianiTutti = Object.fromEntries(Object.entries(D.regioni).map(([id, r]) => [id, r.piani.map(x => (x.mete ? { ...x, gruppi: x.mete.flat() } : x))]));
+  const insiemeTorre = (a, b) => (a ? { vita: a.vita * b.vita, danno: a.danno * b.danno } : b);   // il rinforzo di un piano e quello di tutta la regione
+  const pianiTutti = Object.fromEntries(Object.entries(D.regioni).map(([id, r]) => [id, r.piani.map(x => (x.mete || r.torre ? { ...x, ...(x.mete && { gruppi: x.mete.flat() }), ...(r.torre && { torre: insiemeTorre(x.torre, r.torre) }) } : x))]));
   const pianiDi = regione => pianiTutti[regione];
   const conBravura = regione => !!D.regioni[regione].bravura;
   const conMete = regione => pianiDi(regione).some(x => x.mete);
@@ -5528,7 +5531,8 @@ function creaRegole(DATI) {
     if (gilda?.some(dellaGilda)) Object.assign(s, { gilda: true, risonanza: 0, ultimaReazione: '', ripartenza: p.ripartenza && copia(p.ripartenza) });   // la ripartenza è di John e Jane: torna com'era
     const riparte = daGuardiano && p.ripartenza;
     s.schiera = null;
-    const ids = gilda || (riparte ? [...idProtagonisti, ...compagniRipartenza(p)] : squadra(p));
+    const { inCampo = {} } = p, qui = ondata || tomba ? undefined : regione;   // inCampo: chi c'è in una run già cominciata, qualunque cosa si sia scelto dopo. qui: i posti di una regione si contano solo salendo la torre
+    const ids = gilda || inCampo.storia || (riparte ? [...protagonistiIn(p, qui), ...compagniRipartenza(p)] : squadra(p, qui));
     if (ids.some(comprabile)) s.mercenari = true;
     s.eroi = ids.map(id => creaEroe(s, p, q, id, riparte, ids));
     if (pari) s.conti = {};
@@ -5539,7 +5543,7 @@ function creaRegole(DATI) {
     if (tomba) s.misura = tomba === PROVA ? misuraProva(s, p) : tomba === BECCHINO ? misuraOmbra(s, tomba, p, { ...D.cimitero, ombre: { [BECCHINO]: D.cimitero.becchino } }) : misuraOmbra(s, tomba, p);
     if (!tomba && !ondata && siAdatta(p, regione)) s.adatta = misuraZona(s, p);
     if (conMete(regione) && !ondata && !tomba && !gilda) {   // la seconda squadra aspetta il suo turno
-      const altra = nuovaRun(s.seme ^ 0x5bd1e995, { ...p, proprie: { ...p.proprie, ...(riparte && p.ripartenza.proprie) }, ripartenza: null }, false, regione, 0, null, p.gilda);
+      const altra = nuovaRun(s.seme ^ 0x5bd1e995, { ...p, proprie: { ...p.proprie, ...(riparte && p.ripartenza.proprie) }, ripartenza: null }, false, regione, 0, null, inCampo.gilda || (riparte ? gildaRipartenza(p) : squadraGilda(p, regione)));
       s.schiera = { meta: 0, gruppi: [0, 0], prima: 'storia', altra: Object.fromEntries(SUOI.filter(k => k in altra).map(k => [k, altra[k]])), ...(D.regioni[regione].moneta && { debiti: { storia: 0, gilda: 0 }, pagati: 0, lancio: 0, espressi: 0 }) };
     }
     if (!riparte && pianiDi(regione)[0].porte) {   // si comincia davanti alle prime due porte
@@ -5552,7 +5556,7 @@ function creaRegole(DATI) {
       iniziaPiano(s, tomba ? postoCapo(tomba).piano : 1);
       return s;
     }
-    const { piano, offerta, energie, compagni: _, proprie: _proprie, buffGilda, ...salvati } = copia(p.ripartenza);
+    const { piano, offerta, energie, compagni: _, chiGilda: _gilda, proprie: _proprie, buffGilda, ...salvati } = copia(p.ripartenza);
     if (s.schiera) s.schiera.altra.buff = buffGilda || [];
     for (const e of tutti(s)) e.energia = energie[e.id] ?? 0;
     Object.assign(s, salvati, { ripartenza: copia(p.ripartenza), daGuardiano: true });   // daGuardiano: per ripetere la run dallo stesso punto
@@ -5846,20 +5850,21 @@ function creaRegole(DATI) {
   // C'è, anche se dopo una sconfitta va riaperta
   const stampedeArrivata = p => p.completate[D.stampede.dopo] > 0;
   const stampedeAperta = p => stampedeArrivata(p) && !p.stampede.persa && perStampede(p).length >= D.stampede.quanti * 2;
-  const squadreValide = (p, squadre) => Array.isArray(squadre) && squadre.length === 2 && squadre.every(l => Array.isArray(l) && l.length === D.stampede.quanti) && new Set(squadre.flat()).size === D.stampede.quanti * 2 && squadre.flat().every(id => perStampede(p).includes(id));
+  const squadreValide = (p, squadre, quanti = D.stampede.quanti) => Array.isArray(squadre) && squadre.length === 2 && squadre.every(l => Array.isArray(l) && l.length === quanti) && new Set(squadre.flat()).size === quanti * 2 && squadre.flat().every(id => perStampede(p).includes(id));
   // Quelle dell'ultima volta, o per cominciare chi c'è di solito nella squadra della storia e la gilda
   function squadreProposte(p) {
     if (squadreValide(p, p.stampede.squadre)) return copia(p.stampede.squadre);
     const tutti = perStampede(p), prime = [...squadra(p), ...tutti].reduce((l, id) => (l.length === D.stampede.quanti || l.includes(id) || rivali([...l, id]) ? l : [...l, id]), []);
-    return [prime, tutti.filter(id => !prime.includes(id)).slice(-D.stampede.quanti)].map(l => tutti.filter(id => l.includes(id)));
+    const altri = tutti.filter(id => !prime.includes(id));   // nella seconda prima quelli della gilda
+    return [prime, primiPosti([...altri.filter(dellaGilda), ...altri.filter(id => !dellaGilda(id)).reverse()], D.stampede.quanti)].map(l => tutti.filter(id => l.includes(id)));
   }
   function estraiCoppie(s) {
     const boss = mescola(s, bossStampede), guardiani = mescola(s, guardianiStampede), coppie = boss.map((b, i) => [b, guardiani[i]]), { conTre } = D.stampede, posti = coppie.filter(([b]) => conTre.includes(b));
     posti[Math.floor(casuale(s) * posti.length)].push(guardiani.at(-1));
     return coppie;
   }
-  function iniziaStampede(p, seme, squadre) {
-    if (!stampedeAperta(p) || !squadreValide(p, squadre)) return null;
+  function iniziaStampede(p, seme, squadre, quanti = D.stampede.quanti) {   // quanti: solo per rileggere quelle cominciate quando erano da sei
+    if (!stampedeAperta(p) || !squadreValide(p, squadre, quanti)) return null;
     p.stampede.squadre = squadre.map(l => idTutti.filter(id => l.includes(id)));
     const [s, altra] = p.stampede.squadre.map(ids => nuovaRun(seme, p, false, D.stampede.dopo, 0, STAMPEDE, ids));
     s.stampede = { ondata: 0, meta: 0, coppie: estraiCoppie(s), prima: 0, squadra: 0, vinte: p.stampede.vinte, altra: Object.fromEntries(SUOI_STAMPEDE.filter(k => k in altra).map(k => [k, altra[k]])) };
@@ -5945,7 +5950,7 @@ function creaRegole(DATI) {
       }));
     })();
     p.stampede.buff = buff;                   // chi riparte da capo ritrova gli stessi
-    return { regione: dopo, piano: pianoMiniboss, ulti: p.ulti, compagni: compagni(p), buff: [...buff.storia], buffGilda: [...buff.gilda], energia: 0, energie: {}, proprie: {}, roundPrecedenti: 0 };
+    return { regione: dopo, piano: pianoMiniboss, ulti: p.ulti, compagni: compagni(p, dopo), buff: [...buff.storia], buffGilda: [...buff.gilda], energia: 0, energie: {}, proprie: {}, roundPrecedenti: 0 };
   }
   // Andarsene a metà è come perdere
   function lasciaStampede(p) {
@@ -5994,7 +5999,7 @@ function creaRegole(DATI) {
     const { colpi, vita } = quantoVale(s, p, comuni.vetro);
     const o = { ...comuni, ...ombra }, d = D.nemici[tipo], suoi = s.eroi.flatMap(e => trattiDi(e.id)), tanti = s.eroi.length > G.partyMassimo ? 1 + o.quinto : 1, svegli = suoi.length && suoi.filter(id => s.tratti.includes(id)).length / suoi.length;   // chi è della gilda non ne ha
     const { quest: { chi }, massimo } = DATI.gilda, mista = s.tomba === STAMPEDE, sua = o.gilda && !mista && (s.eroi.some(e => e.id === chi) ? o.gilda : o.gilda.senza);
-    const perGilda = k => (mista ? o.gilda[k] ** (s.eroi.filter(e => dellaGilda(e.id)).length / massimo) : s.gilda ? sua[k] * (s.eroi.length / massimo) ** o.pochi[k] : 1), piu = k => o[k] * (1 + o.tratti[k] * svegli) * (1 + o.nodi[k] * parteNodi(s, o.quanta)) * perGilda(k);
+    const perGilda = k => (mista ? o.gilda[k] ** (s.eroi.filter(e => dellaGilda(e.id)).length / s.eroi.length) : s.gilda ? sua[k] * (s.eroi.length / massimo) ** o.pochi[k] : 1), piu = k => o[k] * (1 + o.tratti[k] * svegli) * (1 + o.nodi[k] * parteNodi(s, o.quanta)) * perGilda(k);
     return { vita: piu('vita') * colpi / d.vita * passaInMedia(tipo), danno: piu('danno') * tanti * vita / d.attacco };
   }
   // Una zona già finita segue la squadra: di quanto moltiplicare vita e danno dei suoi nemici
@@ -6511,7 +6516,7 @@ function creaRegole(DATI) {
     const adesso = tocca(s);
     chiama(s, 'storia');
     const { altra } = s.schiera;
-    s.ripartenza = { regione: s.regione, piano: s.piano + 1, ulti: ultiPortata(s), compagni: s.eroi.filter(e => !protagonista(e)).map(e => e.id), buff: [...s.buff], buffGilda: [...altra.buff], energia: s.energia,
+    s.ripartenza = { regione: s.regione, piano: s.piano + 1, ulti: ultiPortata(s), compagni: s.eroi.filter(e => !protagonista(e)).map(e => e.id), buff: [...s.buff], chiGilda: altra.eroi.map(e => e.id), buffGilda: [...altra.buff], energia: s.energia,
                      energie: Object.fromEntries(tutti(s).filter(e => ultiScelta(e)).map(e => [e.id, e.energia])), proprie: ultiPortate(tutti(s)), roundPrecedenti: s.roundPrecedenti };
     chiama(s, adesso);
   }
@@ -9394,6 +9399,7 @@ function creaRegole(DATI) {
       // vinte: quante volte si è superata la Stampede. blocca: tiene chiusa la regione dopo finché non la si vince. persa: prima va ribattuto il boss. buff: quelli che le due squadre avevano al piano del suo guardiano. squadre: le ultime due formate
       stampede: { vinte: 0, blocca: false, persa: false, buff: null, squadre: null },
       salvate: { storia: [], gilda: [], [STAMPEDE]: [] },   // le squadre tenute pronte: { numero, nome, gruppi, ulti, proprie }, vedi "Squadre salvate"
+      scelte: { storia: {}, gilda: {} },   // chi viene dove i posti sono contati, per quanti sono i posti: { 4: [id] }. storia: solo i compagni. Chi manca non si è ancora scelto. La squadra di tutte le altre zone è healer, tank...
       gilda: null,   // null finché la sede non c'è, poi chi si è comprato. Livelli, gear, tempra ed equip dei suoi si aggiungono agli altri comprandoli, e partono da zero
       equip: Object.fromEntries(idStoria.map(e => [e, { arma: gearIniziale(e, 'arma'), armatura: gearIniziale(e, 'armatura') }])),
     };
@@ -9405,19 +9411,49 @@ function creaRegole(DATI) {
   const idProtagonisti = idStoria.filter(id => D.personaggi[id].ruolo === 'protagonista');
   const RUOLI = ['healer', 'tank', 'spalla', 'dot', 'parata', 'assalto', 'supporto'];   // nell'ordine in cui stanno nel party, dopo i protagonisti
   const idReclute = idStoria.filter(id => RUOLI.includes(D.personaggi[id].ruolo));
-  const compagni = p => RUOLI.map(ruolo => p[ruolo]).filter(Boolean);
-  const partyMassimo = p => [G.squadraPiena, G.squadraGrande].find(x => p.completate[x.dopo] > 0)?.massimo ?? G.partyMassimo;
-  const postiCompagni = p => partyMassimo(p) - idProtagonisti.length;
-  const squadra = p => [...idProtagonisti, ...compagni(p)];
-  const squadraPiena = p => compagni(p).length >= postiCompagni(p);
+  // In quanti si entra. regione: dove, se conta; una che ha "posti" ne ha i suoi, senza valgono quelli delle zone finite
+  const partyMassimo = (p, regione) => D.regioni[regione]?.posti ?? [G.squadraPiena, G.squadraGrande].find(x => p.completate[x.dopo] > 0)?.massimo ?? G.partyMassimo;
+  const protagonistiIn = (p, regione) => idProtagonisti;   // chi dei due c'è, in quella regione: gli altri posti sono dei compagni
+  const postiCompagni = (p, regione) => partyMassimo(p, regione) - protagonistiIn(p, regione).length;
+  const stessoRuolo = (a, b) => D.personaggi[a].ruolo === D.personaggi[b].ruolo;
+  // Una proposta finché non si sceglie: uno per ogni ruolo che conta di più, se c'è, poi gli altri nell'ordine in cui arrivano
+  const primiPosti = (ids, posti) => G.primiRuoli.map(ruolo => ids.find(id => D.personaggi[id].ruolo === ruolo)).concat(ids).filter((id, i, l) => id && l.indexOf(id) === i).slice(0, posti);
+  const inOrdine = ids => [...ids].sort((a, b) => RUOLI.indexOf(D.personaggi[a].ruolo) - RUOLI.indexOf(D.personaggi[b].ruolo));
+  // I compagni che vengono: quelli di sempre o, dove i posti sono contati, quelli scelti per lì
+  function compagni(p, regione) {
+    const { posti } = D.regioni[regione] || {}, soliti = RUOLI.map(ruolo => p[ruolo]).filter(Boolean);
+    if (!posti) return soliti;
+    const scelti = p.scelte.storia[posti]?.filter(id => p.reclute.includes(id)) || soliti;
+    return inOrdine(primiPosti(scelti, postiCompagni(p, regione)));
+  }
+  const squadra = (p, regione) => [...protagonistiIn(p, regione), ...compagni(p, regione)];
+  const squadraPiena = (p, regione) => compagni(p, regione).length >= postiCompagni(p, regione);
   // C'è un posto libero e qualcuno al villaggio che lo può prendere
-  const postoLibero = p => !squadraPiena(p) && p.reclute.some(id => !p[D.personaggi[id].ruolo]);
-  // Chi riparte dal guardiano: i compagni di quella run e, se da allora si è aperto un posto, chi è nella squadra di adesso
+  const postoLibero = (p, regione) => !squadraPiena(p, regione) && p.reclute.some(id => !compagni(p, regione).some(x => stessoRuolo(x, id)));
+  // La gilda dove servono due squadre: viene sempre al completo, e se sono più dei posti si sceglie chi
+  const postiGilda = regione => D.regioni[regione]?.posti ?? DATI.gilda.massimo;
+  function squadraGilda(p, regione) {
+    const tutti = p.gilda || [], posti = postiGilda(regione), scelti = (p.scelte.gilda[posti] || []).filter(id => tutti.includes(id));
+    const chi = scelti.length === posti ? scelti : primiPosti([...scelti, ...tutti], posti);
+    return tutti.filter(id => chi.includes(id));
+  }
+  function scambiaGilda(p, via, id, regione) {   // id viene al posto di via
+    const adesso = squadraGilda(p, regione);
+    if (!adesso.includes(via) || adesso.includes(id) || !p.gilda.includes(id)) return false;
+    p.scelte.gilda[postiGilda(regione)] = adesso.map(x => (x === via ? id : x));
+    return true;
+  }
+  // Chi riparte dal guardiano: i compagni di quella run e, se da allora si è aperto un posto, chi è nella squadra di adesso. Se erano più dei posti, quelli scelti per quella regione
   function compagniRipartenza(p) {
-    const suoi = [...p.ripartenza.compagni];
-    if (conBravura(p.ripartenza.regione)) return suoi;   // chi è stato dimenticato non lo sostituisce nessuno
-    for (const id of compagni(p)) if (suoi.length < postiCompagni(p) && !suoi.some(x => D.personaggi[x].ruolo === D.personaggi[id].ruolo)) suoi.push(id);
-    return suoi.sort((a, b) => RUOLI.indexOf(D.personaggi[a].ruolo) - RUOLI.indexOf(D.personaggi[b].ruolo));
+    const { regione, compagni: allora, dimenticati = [] } = p.ripartenza, posti = postiCompagni(p, regione), adesso = compagni(p, regione), via = dimenticati.find(x => x.chi)?.chi;
+    const suoi = allora.length + !!via > posti ? adesso.filter(id => !via || !stessoRuolo(id, via)).slice(0, posti - !!via) : [...allora];   // chi è stato dimenticato torna contro il boss, e il suo posto resta suo
+    if (conBravura(regione)) return suoi;     // chi è stato dimenticato non lo sostituisce nessuno
+    for (const id of adesso) if (suoi.length < posti && !suoi.some(x => stessoRuolo(x, id))) suoi.push(id);
+    return inOrdine(suoi);
+  }
+  function gildaRipartenza(p) {
+    const { regione, chiGilda: allora } = p.ripartenza;
+    return allora?.length === postiGilda(regione) && allora.every(id => p.gilda.includes(id)) ? p.gilda.filter(id => allora.includes(id)) : squadraGilda(p, regione);
   }
   // Vale per un personaggio e per un ramo dello skill tree
   const disponibile = (p, id) => (dellaGilda(id) ? !!p.gilda?.includes(id) : !idReclute.includes(id) || p.reclute.includes(id));
@@ -9430,21 +9466,23 @@ function creaRegole(DATI) {
     p.livelli[id] = livelloEroe(p, id);
     p.reclute.push(id);
     scegliRecluta(p, id, false);
-    const { compagni: suoi } = p.ripartenza || {}, { ruolo } = D.personaggi[id];   // e anche nella run salvata al guardiano, se lì c'è posto
-    if (suoi && suoi.length < postiCompagni(p) && !suoi.some(x => D.personaggi[x].ruolo === ruolo)) suoi.push(id);
+    const { compagni: suoi, regione } = p.ripartenza || {};   // e anche nella run salvata al guardiano, se lì c'è posto
+    if (suoi && !conBravura(regione) && suoi.length < postiCompagni(p, regione) && !suoi.some(x => stessoRuolo(x, id))) suoi.push(id);
     return true;
   }
-  // La mette nel party: prende il posto di chi ha il suo ruolo, se cambia, altrimenti serve un posto libero
-  function scegliRecluta(p, id, cambia = true) {
-    const { ruolo } = D.personaggi[id];
-    if (!p.reclute.includes(id) || (p[ruolo] ? !cambia : squadraPiena(p))) return false;
-    p[ruolo] = id;
+  // La mette nel party: prende il posto di chi ha il suo ruolo, se cambia, altrimenti serve un posto libero. regione: dove i posti sono contati si sceglie solo per lì
+  function scegliRecluta(p, id, cambia = true, regione) {
+    const suoi = compagni(p, regione), prima = suoi.find(x => stessoRuolo(x, id));
+    if (!p.reclute.includes(id) || (prima ? !cambia : squadraPiena(p, regione))) return false;
+    if (D.regioni[regione]?.posti) p.scelte.storia[D.regioni[regione].posti] = inOrdine([...suoi.filter(x => x !== prima), id]);
+    else p[D.personaggi[id].ruolo] = id;
     return true;
   }
-  function lasciaRecluta(p, id) {             // resta al villaggio
-    const { ruolo } = D.personaggi[id];
-    if (p[ruolo] !== id) return false;
-    p[ruolo] = null;
+  function lasciaRecluta(p, id, regione) {    // resta al villaggio
+    const suoi = compagni(p, regione);
+    if (!suoi.includes(id)) return false;
+    if (D.regioni[regione]?.posti) p.scelte.storia[D.regioni[regione].posti] = suoi.filter(x => x !== id);
+    else p[D.personaggi[id].ruolo] = null;
     return true;
   }
   // Una run che non si gioca, con dentro una recluta per ruolo anche se non ci starebbero tutte: serve a leggere i numeri dei kit.
@@ -9463,19 +9501,19 @@ function creaRegole(DATI) {
 
   // --- Squadre salvate ---
   // p.salvate: per ogni elenco, { numero: per il nome che ha da sola, nome: quello scelto o '', gruppi: chi c'è (due gruppi per la Stampede), ulti: di John e Jane, null se non sono nello stesso gruppo, proprie: quella di ognuno degli altri }.
-  // Il gear non c'è: è addosso alle persone. seconda: chi della gilda viene, che lo sa chi disegna
+  // Il gear non c'è: è addosso alle persone. seconda: chi della gilda viene, che lo sa chi disegna. regione: dove si va, se lì i posti sono contati. Gli elenchi sono gli stessi per tutte
   const inCoppia = gruppi => gruppi.some(l => idProtagonisti.every(id => l.includes(id)));
-  function squadraAdesso(p, quale, seconda = p.gilda || []) {
-    const gruppi = quale === STAMPEDE ? squadreProposte(p) : [quale === 'gilda' ? [...seconda] : squadra(p)];
+  function squadraAdesso(p, quale, seconda = p.gilda || [], regione) {
+    const gruppi = quale === STAMPEDE ? squadreProposte(p) : [quale === 'gilda' ? [...seconda] : squadra(p, regione)];
     return { gruppi, ulti: inCoppia(gruppi) ? p.ulti : null, proprie: Object.fromEntries(gruppi.flatMap(l => l.map(id => [id, portataDi(p, id, l)])).filter(([, u]) => u)) };
   }
   // Quale delle salvate è uguale a quella di adesso, o -1. L'ordine in cui stanno non conta
   const formazione = ({ gruppi, ulti, proprie }) => JSON.stringify([gruppi.map(l => [...l].sort()), ulti, Object.entries(proprie).sort()]);
-  const salvataInCampo = (p, quale, seconda) => p.salvate[quale].map(formazione).indexOf(formazione(squadraAdesso(p, quale, seconda)));
+  const salvataInCampo = (p, quale, seconda, regione) => p.salvate[quale].map(formazione).indexOf(formazione(squadraAdesso(p, quale, seconda, regione)));
   // posto: quale sovrascrivere, che tiene il suo nome; senza, una nuova. Due uguali non servono
-  function salvaSquadra(p, quale, seconda, posto = null) {
-    const elenco = p.salvate[quale], adesso = copia(squadraAdesso(p, quale, seconda)), nuova = posto === null;
-    if (salvataInCampo(p, quale, seconda) >= 0 || (nuova ? elenco.length >= D.squadreSalvate.massimo : !elenco[posto])) return false;
+  function salvaSquadra(p, quale, seconda, posto = null, regione) {
+    const elenco = p.salvate[quale], adesso = copia(squadraAdesso(p, quale, seconda, regione)), nuova = posto === null;
+    if (salvataInCampo(p, quale, seconda, regione) >= 0 || (nuova ? elenco.length >= D.squadreSalvate.massimo : !elenco[posto])) return false;
     if (nuova) elenco.push({ numero: numeroLibero(elenco), nome: '', ...adesso }); else Object.assign(elenco[posto], adesso);
     return true;
   }
@@ -9487,28 +9525,29 @@ function creaRegole(DATI) {
     return true;
   }
   // Perché una salvata non può andare in campo: una voce per motivo, nessuna se può
-  function mancaSalvata(p, quale, { gruppi, ulti, proprie }) {
+  function mancaSalvata(p, quale, { gruppi, ulti, proprie }, regione) {
     const tutti = gruppi.flat(), chi = [...new Set(tutti)], assenti = chi.filter(id => !disponibile(p, id)), doppi = chi.filter(id => tutti.indexOf(id) !== tutti.lastIndexOf(id)), motivi = [];
     if (assenti.length) motivi.push({ tipo: 'assenti', chi: assenti });
     if (doppi.length) motivi.push({ tipo: 'doppi', chi: doppi });
     if (quale === 'storia') {
-      const suoi = chi.filter(id => !idProtagonisti.includes(id)), ruolo = id => D.personaggi[id].ruolo, stessi = suoi.filter(id => suoi.some(x => x !== id && ruolo(x) === ruolo(id)));
+      const suoi = chi.filter(id => !idProtagonisti.includes(id)), ruolo = id => D.personaggi[id].ruolo, stessi = suoi.filter(id => suoi.some(x => x !== id && ruolo(x) === ruolo(id))), posti = postiCompagni(p, regione);
       if (stessi.length) motivi.push({ tipo: 'ruoli', chi: stessi });
-      if (suoi.length > postiCompagni(p)) motivi.push({ tipo: 'posti', serve: suoi.length, posti: postiCompagni(p) });
+      if (suoi.length > posti) motivi.push({ tipo: 'posti', serve: suoi.length, posti });
     }
+    if (quale === STAMPEDE && Math.max(...gruppi.map(l => l.length)) > D.stampede.quanti) motivi.push({ tipo: 'postiSquadra', serve: Math.max(...gruppi.map(l => l.length)), posti: D.stampede.quanti });   // salvate quando erano da sei
     if (!motivi.length && (quale === STAMPEDE ? !squadreValide(p, gruppi) : !chi.length)) motivi.push({ tipo: 'incompleta' });
     if (ulti && !ultiAperte(p).includes(ulti)) motivi.push({ tipo: 'ulti', chi: [...idProtagonisti], ulti });
     for (const [id, u] of Object.entries(proprie)) if (!ultiAperteDi(p, id).includes(u)) motivi.push({ tipo: 'ulti', chi: [id], ulti: u });
     return motivi;
   }
   // O va in campo tutta o non cambia niente. Restituisce chi c'è: per la gilda, chi resta nella sede lo tiene chi disegna
-  function richiamaSquadra(p, quale, posto) {
+  function richiamaSquadra(p, quale, posto, regione) {
     const salvata = p.salvate[quale][posto];
-    if (!salvata || mancaSalvata(p, quale, salvata).length) return null;
+    if (!salvata || mancaSalvata(p, quale, salvata, regione).length) return null;
     const { gruppi, ulti, proprie } = copia(salvata);
     if (quale === 'storia') {
-      for (const id of compagni(p)) lasciaRecluta(p, id);
-      for (const id of gruppi[0]) if (!idProtagonisti.includes(id)) scegliRecluta(p, id);
+      for (const id of compagni(p, regione)) lasciaRecluta(p, id, regione);
+      for (const id of gruppi[0]) if (!idProtagonisti.includes(id)) scegliRecluta(p, id, true, regione);
     }
     if (quale === STAMPEDE) p.stampede.squadre = gruppi.map(l => idTutti.filter(id => l.includes(id)));
     if (ulti) scegliUlti(p, ulti);
@@ -9524,6 +9563,17 @@ function creaRegole(DATI) {
       if (elenco.length >= massimo || !Array.isArray(gruppi) || gruppi.length !== (quale === STAMPEDE ? 2 : 1) || !gruppi.every(gruppo) || (quale === 'storia' && !inCoppia(gruppi))) continue;
       elenco.push({ numero: Number.isInteger(numero) && numero > 0 && numero <= massimo && !elenco.some(x => x.numero === numero) ? numero : numeroLibero(elenco), nome: typeof nome === 'string' ? nome.trim().slice(0, lettere) : '', gruppi: copia(gruppi),
         ulti: inCoppia(gruppi) ? (ultiCondivise.includes(ulti) ? ulti : ultiCondivise[0]) : null, proprie: Object.fromEntries(gruppi.flatMap(l => l.map(id => [id, daSoloIn(l, id) ? (ultiSole(id).includes(sue[id]) ? sue[id] : '') : ultiPer(id).includes(sue[id]) ? sue[id] : ultiDi(id)])).filter(([, u]) => u)) });
+    }
+    return lette;
+  }
+
+  // Anche le scelte per i posti contati: una lista che non va più bene si butta, e si torna alla proposta
+  function leggiScelte(p, v) {
+    const lette = nuoviProgressi().scelte, misure = [...new Set([...Object.values(D.regioni).map(r => r.posti).filter(Boolean), DATI.gilda.massimo])];
+    for (const n of misure) {
+      const storia = v?.storia?.[n], gilda = v?.gilda?.[n], buona = (l, dove) => Array.isArray(l) && l.every((id, i) => dove?.includes(id) && l.indexOf(id) === i);
+      if (buona(storia, p.reclute) && storia.length < n && storia.every((id, i) => storia.findIndex(x => stessoRuolo(x, id)) === i)) lette.storia[n] = inOrdine(storia);
+      if (buona(gilda, p.gilda) && gilda.length === n) lette.gilda[n] = [...gilda];
     }
     return lette;
   }
@@ -9967,8 +10017,8 @@ function creaRegole(DATI) {
   }
 
   // Ripartire dal piano 1 cancella i buff salvati
-  // Dove servono due squadre la gilda dev'essere al completo: quanti ne mancano
-  const mancaGilda = (p, regione) => (conMete(regione) ? DATI.gilda.massimo - (p.gilda?.length || 0) : 0);
+  // Dove servono due squadre la gilda deve riempire i suoi posti: quanti ne mancano. Nel Giardino sono tutti e sei, dove i posti sono contati bastano quelli
+  const mancaGilda = (p, regione) => (conMete(regione) ? Math.max(0, postiGilda(regione) - (p.gilda?.length || 0)) : 0);
   function iniziaRun(p, seme, daGuardiano = false, regione = idRegioni[0]) {
     if (daGuardiano && p.ripartenza) return nuovaRun(seme, p, true, p.ripartenza.regione);
     if (!regioneAperta(p, regione) || mancaGilda(p, regione)) return null;
@@ -9993,8 +10043,8 @@ function creaRegole(DATI) {
     if (!(p.completate[regione] > 0) || conMete(regione) || conBravura(regione) || !ids.length || ids.length > massimo || new Set(ids).size !== ids.length || !ids.every(id => Object.hasOwn(personaggi, id))) return null;
     return nuovaRun(seme, p, false, regione, 0, null, ids);
   }
-  // Almeno uno, senza doppioni, e tutti già comprati
-  const assunti = (p, ids) => ids.length > 0 && new Set(ids).size === ids.length && ids.every(id => !!p.gilda?.includes(id));
+  // Almeno uno, non più dei posti, senza doppioni, e tutti già comprati
+  const assunti = (p, ids) => ids.length > 0 && ids.length <= DATI.gilda.massimo && new Set(ids).size === ids.length && ids.every(id => !!p.gilda?.includes(id));
   // Con chi si è comprato: tutti, o solo quelli scelti
   const iniziaSeconda = (p, seme, regione, ids = p.gilda || []) => (assunti(p, ids) ? iniziaGilda(p, seme, regione, ids) : null);
   // Uno scontro solo, per conoscere un personaggio prima di comprarlo, con due che fanno reazione con lui. Sono tutti com'è chi arriva, anche se si hanno già. Non dà niente
@@ -10169,7 +10219,7 @@ function creaRegole(DATI) {
   }
   // La Stampede com'era appena cominciata, con le stesse squadre e gli stessi nemici, e la stessa che gioca
   function modelloStampede({ eroi, stampede: { squadra, altra, ondata, meta, coppie, prima } }, p) {
-    const squadre = [eroi, altra.eroi].map(l => l.map(e => e.id)), m = iniziaStampede({ ...p, stampede: { ...p.stampede } }, 0, squadra ? squadre.reverse() : squadre);
+    const squadre = [eroi, altra.eroi].map(l => l.map(e => e.id)), m = iniziaStampede({ ...p, stampede: { ...p.stampede } }, 0, squadra ? squadre.reverse() : squadre, Math.min(eroi.length, G.squadraPiena.massimo));
     Object.assign(m.stampede, { ondata, meta, coppie: copia(coppie), prima });
     chiamaOndata(m, squadra);
     vaOndata(m);
@@ -10191,12 +10241,14 @@ function creaRegole(DATI) {
       const s = { volte: 1, ...copia(r) }, mista = s.tomba === STAMPEDE, due = !!s.schiera, storia = due && s.gilda ? s.schiera.altra : s;
       if (due !== (!!conMete(s.regione) && !s.ondata && !s.tomba) || (due && mancaGilda(p, s.regione))) return null;
       const compagni = Object.fromEntries(RUOLI.map(ruolo => [ruolo, (!mista && (due || !s.gilda) && diRuolo(storia, ruolo)?.id) || null]));
-      if (Object.values(compagni).some(id => id && !p.reclute.includes(id)) || s.eroi.length > partyMassimo(p)) return null;
+      if (Object.values(compagni).some(id => id && !p.reclute.includes(id)) || s.eroi.length > partyMassimo(p)) return null;   // nessuna regione: una cominciata prima che lì i posti fossero contati si finisce com'è
       const ids = s.gilda && !due && !mista ? s.eroi.map(e => e.id) : null;   // la seconda squadra
       if (ids && !ids.every(id => dellaGilda(id) && p.gilda?.includes(id))) return null;
+      const seconda = due ? (s.gilda ? s : s.schiera.altra).eroi.map(e => e.id) : null, inCampo = { storia: [...protagonistiIn(p, s.regione), ...Object.values(compagni).filter(Boolean)], ...(due && { gilda: seconda }) };
+      if (due && (!assunti(p, seconda) || seconda.length < postiGilda(s.regione))) return null;
       if (!idRegioni.includes(s.regione) || !regioneAperta(p, s.regione)) return null;
       s.bestiario = leggiBestiario(s.bestiario);
-      const modello = mista ? modelloStampede(s, p) : nuovaRun(0, { ...p, ...compagni }, false, s.regione, !due && conMete(s.regione) ? 1 : 0, null, ids), piano = pianiDi(s.regione)[casa0(s) ? 0 : s.piano - 1];
+      const modello = mista ? modelloStampede(s, p) : nuovaRun(0, { ...p, ...compagni, inCampo }, false, s.regione, !due && conMete(s.regione) ? 1 : 0, null, ids), piano = pianiDi(s.regione)[casa0(s) ? 0 : s.piano - 1];
       const casa = conBravura(s.regione);
       if (casa) scegliStrada(modello, 0);     // si comincia dalle porte: dietro ci sono i nemici
       let uno = modello.nemici[0];            // un nemico qualunque, per la forma
@@ -10342,8 +10394,8 @@ function creaRegole(DATI) {
     52: v => ({ ...v, nodi: senzaApre(v.nodi), ultiComprate: [...ultiCondivise.slice(1).filter(id => v.nodi.includes(APRIVANO[id]?.nodo)), ...ultiInDue.filter(id => zonaUlti(v, id) && !comprabile(D.ulti[id].di) && (D.ulti[id].dopo || v.gilda !== null))] }),
     53: v => v,                               // la 54 cambia solo la run: i nemici che provocano e quelli che regalano scudi
     54: v => ({ ...v, rune: 0, substat: {}, tiro: null }),   // la 55 aggiunge le substat e la Vena
-    55: v => v,                               // la 56 conta i posti
-    56: v => v,                               // la 57 è della cima della torre
+    55: v => ({ ...v, scelte: nuoviProgressi().scelte }),   // la 56 sceglie a parte chi viene dove i posti sono contati. Una ripartenza con più persone dei posti riparte con quelli scelti (compagniRipartenza)
+    56: v => v,                               // la 57 è della cima della torre: qui non cambia niente
     57: conComprabili,
   };
   // Con i costi della 41: chi aveva più energia di quella che serve adesso tiene quella che serve
@@ -10502,7 +10554,7 @@ function creaRegole(DATI) {
       const eroi = l => l.map(e => ({ ricarica: 0, avanzo: 0, ...e, basi: { ricarica: 0, ...e.basi } })), altra = x => x && { ...x, altra: { avanzo: 0, ...x.altra, eroi: eroi(x.altra.eroi) } };
       return { avanzo: 0, ...s, vena: false, guadagni: { rune: 0, ...s.guadagni }, incassato: { rune: 0, ...s.incassato }, eroi: eroi(s.eroi), ...(s.schiera && { schiera: altra(s.schiera) }), stampede: altra(s.stampede), dimenticati: s.dimenticati.map(x => (x.eroe ? { ...x, eroe: eroi([x.eroe])[0] } : x)) };
     },
-    55: s => s,
+    55: s => s,                               // chi è già dentro in sei finisce in sei
     56: s => s,
     57: runConComprabili,
   };
@@ -10587,19 +10639,20 @@ function creaRegole(DATI) {
       if (v.stampede.buff) p.stampede.buff = Object.fromEntries(['storia', 'gilda'].map(k => [k, noti(v.stampede.buff[k], D.buff)]));
       if (squadreValide(p, v.stampede.squadre)) p.stampede.squadre = copia(v.stampede.squadre);
       p.salvate = leggiSalvate(v.salvate);
+      p.scelte = leggiScelte(p, v.scelte);
       const troppi = lista => lista.length > postiCompagni(p) || new Set(lista.map(id => D.personaggi[id].ruolo)).size !== lista.length;
       if (troppi(compagni(p))) throw new Error('squadra troppo grande');
       if (v.ripartenza && idRegioni.includes(v.ripartenza.regione)) {   // di una regione che non c'è più si perde solo la ripartenza
         const suoi = noti(v.ripartenza.compagni, Object.fromEntries(p.reclute.map(id => [id, true])));
         if (troppi(suoi)) throw new Error('squadra troppo grande');
-        const { regione, piano, ulti, proprie, buff, buffGilda, energia, energie, roundPrecedenti, offerta, dimenticati } = v.ripartenza, sua = id => ([...ultiPer(id), ...ultiSole(id)].includes(proprie?.[id]) ? proprie[id] : ultiDi(id) ?? ''), conSue = [...idProtagonisti.filter(id => proprie?.[id]), ...p.reclute], due = conMete(regione);
+        const { regione, piano, ulti, proprie, chiGilda, buff, buffGilda, energia, energie, roundPrecedenti, offerta, dimenticati } = v.ripartenza, sua = id => ([...ultiPer(id), ...ultiSole(id)].includes(proprie?.[id]) ? proprie[id] : ultiDi(id) ?? ''), conSue = [...idProtagonisti.filter(id => proprie?.[id]), ...p.reclute], due = conMete(regione);
         if (!regioneAperta(p, regione) || !(pianiDi(regione)[piano - 2]?.raro || (regione === D.stampede.dopo && piano === pianoMiniboss)) || mancaGilda(p, regione)) throw new Error('piano non valido');
         if (!ultiCondivise.includes(ulti)) throw new Error('ulti sconosciuta');
         const via = conBravura(regione) && dimenticati.map(({ cosa, chi, buff }) => ({ cosa, ...(cosa === 'compagno' && { chi }), ...(cosa === 'buff' && { buff: noti(buff, D.buff) }) }));
         if (via && (new Set(via.map(x => x.cosa)).size !== via.length || !via.every(x => COSE.includes(x.cosa) && (!x.chi || (p.reclute.includes(x.chi) && !suoi.includes(x.chi)))))) throw new Error('ricordo sconosciuto');
         p.ripartenza = { regione, piano, ulti, compagni: suoi, ...(via && { dimenticati: via }), buff: noti(buff, D.buff), energia: intero(energia, D.ulti[ulti].energia),
                          energie: Object.fromEntries([...conSue, ...(due ? p.gilda : [])].filter(id => id in energie).map(id => [id, intero(energie[id], energiaPropriaMassima(p.nodi, sua(id)))])), proprie: Object.fromEntries([...conSue, ...(due ? p.gilda : [])].filter(id => id in energie).map(id => [id, sua(id)])), roundPrecedenti: intero(roundPrecedenti),
-                         ...(due && { buffGilda: noti(buffGilda, D.buff) }), ...(offerta && { offerta: noti(offerta, D.buff) }) };
+                         ...(due && { ...(chiGilda && { chiGilda: noti(chiGilda, Object.fromEntries(p.gilda.map(id => [id, true]))) }), buffGilda: noti(buffGilda, D.buff) }), ...(offerta && { offerta: noti(offerta, D.buff) }) };
       }
       return { progressi: p, altro, run: run ? leggiRun(run, p) : null, ...(convertito && { convertito }) };
     } catch {
@@ -10612,7 +10665,7 @@ function creaRegole(DATI) {
            ferisci: infliggi, dannoNemico, rinasceAncora, spinta, infrante, vietata, leggiProssime, condannaPrevista, valoriLeggi, serieAssolta, clausoleAperte, clausoleRun, cambiaClausola, valoriClausola, oroClausole,
            versoLivello, MATERIALI, numeroProva, provaAperta, livelloEroe, livelloSkill, massimoEroi, massimoSkill, prossimoLivelloEroe, prossimoLivelloSkill, alzaEroe, alzaSkill, finoEroe, finoSkill, finoGear, alzaEroeMax, alzaSkillMax, compraMax, materialiPiano, piuSkill, piuMosse,
            inNegozio, bloccoSovratempra, sovratempra, valoriSovratempra, bloccoVotiva, votiva, valoriVotiva, bloccoInRosso, inRosso, valoriInRosso, temprePersonali, ricarica, ricaricaCoppia,
-           resiste, resisteFuoco, resisteRitardo, ritardabile, ladro, chiProvoca, effettiAperti, effettoDi, scegliEffetto, camerinoAperto, cambiaEffetto, valoriEffetto, dannoCerone, toglieCura, dannoContro, controPrevisto, sinergieDi, valoriSinergia, combinazioni, valoriCombinazione, nuoviProgressi, squadra, squadraPiena, postiCompagni, postoLibero, compagniRipartenza, disponibile, reclutaInArrivo, accogli, scegliRecluta, lasciaRecluta, runDiProva, compagno, coppia, previsioni, inPericolo, costoDi, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, portaGear, lastreMassime, scudoMassimo, barreDi, esitoColpo, dannoIntero, passaSotto, livelloMassimo, livelloInVendita, prossimoLivello, forgiaAperta, criticoDi, prossimaTempra, tempra, compra, equipaggia, rami, ramo, nodiVisibili, nodoPrecedente, nodoAperto, sbloccabile, sblocca, sbloccabili, sbloccaRamo, costoNodi, valoreNodi, rimborsa, haTratto, stregaAperta, trattiDi, prezzoTratto, prossimoTratto, bloccoTratto, svegliaTratto, valoreTratti, rimborsaTratti, fonte, lacrimePer, lacrimeOmbra, donoStrega, valoriTratto, daMaledire, costoVita,
+           resiste, resisteFuoco, resisteRitardo, ritardabile, ladro, chiProvoca, effettiAperti, effettoDi, scegliEffetto, camerinoAperto, cambiaEffetto, valoriEffetto, dannoCerone, toglieCura, dannoContro, controPrevisto, sinergieDi, valoriSinergia, combinazioni, valoriCombinazione, nuoviProgressi, squadra, squadraPiena, partyMassimo, protagonistiIn, postiCompagni, postoLibero, compagniRipartenza, postiGilda, squadraGilda, scambiaGilda, gildaRipartenza, disponibile, reclutaInArrivo, accogli, scegliRecluta, lasciaRecluta, runDiProva, compagno, coppia, previsioni, inPericolo, costoDi, previstoAlleati, gearIniziale, possiede, statistiche, effettiGear, livelloVillaggio, portaGear, lastreMassime, scudoMassimo, barreDi, esitoColpo, dannoIntero, passaSotto, livelloMassimo, livelloInVendita, prossimoLivello, forgiaAperta, criticoDi, prossimaTempra, tempra, compra, equipaggia, rami, ramo, nodiVisibili, nodoPrecedente, nodoAperto, sbloccabile, sblocca, sbloccabili, sbloccaRamo, costoNodi, valoreNodi, rimborsa, haTratto, stregaAperta, trattiDi, prezzoTratto, prossimoTratto, bloccoTratto, svegliaTratto, valoreTratti, rimborsaTratti, fonte, lacrimePer, lacrimeOmbra, donoStrega, valoriTratto, daMaledire, costoVita,
            squadraAdesso, salvataInCampo, salvaSquadra, eliminaSquadra, nominaSquadra, mancaSalvata, richiamaSquadra,
            rivali, guadagno, indole, STAMPEDE, stampedeArrivata, stampedeAperta, perStampede, squadreValide, squadreProposte, iniziaStampede, ondataStampede, ondateStampede, scambiaOndata, entraOndata, lasciaStampede, premioStampede, daMiniboss, pianoMiniboss, buffMiniboss, capiStampede, nemiciOndata: s => coppiaDi(s),
            nemiciDi, zoneBestiario, conosciuto, rango, misureDi,
