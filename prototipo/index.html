@@ -56,7 +56,7 @@ const DATI = {
     critMoltiplicatore: 1.5,
     critCerto: 1,              // probabilità in più di un colpo che fa critico di sicuro: quella oltre il 100% diventa danno critico, per chi ha la Sovratempra o Super critico
     recuperoTraPiani: 0.25,    // parte della vita massima che recupera dopo ogni scontro chi è in piedi. Una regione può avere la sua: "recupero"
-    ritornoCaduti: 0.25,       // vita con cui torna chi era caduto. Si rialza solo dopo un guardiano e al piano di riposo, qualunque cosa si scelga lì; anche qui vale il "recupero" della regione
+    ritornoCaduti: 0.25,       // vita con cui torna chi era caduto. Si rialza solo dopo un guardiano e al piano di riposo, qualunque cosa si scelga lì, e dove la regione ha "siRialza" dopo ogni scontro; anche qui vale il "recupero" della regione
     buffOfferti: 3,
     // Prima del guardiano, se qualcuno è a terra, al posto di un buff si possono rialzare tutti. vita: con quanta della loro vita massima. colpi: quante mosse nemiche non gli fanno niente, solo in quello scontro
     rialzo: { vita: 0.1, colpi: 1 },
@@ -940,6 +940,7 @@ const DATI = {
   // vita e danno moltiplicano i valori base di tutti i nemici del gruppo. torre: quanto in più valgono in quel piano salendo la torre, non nei Sotterranei. pubblico: c'è il favore, e un gruppo può dire da quanto parte
   regioni: {
     cripta: {
+      siRialza: true,          // solo nella torre: chi cade torna in piedi già allo scontro dopo
       capo: 're', colore: '#3f629c', oroOndata: 12, oroPiani: [4, 5, 6, 7, 12, 8, 9, 10, 0, 25],
       piani: [
         { gruppi: [
@@ -2205,7 +2206,7 @@ const DATI = {
   adatta: {
     // boss: quanto cambia ancora chi c'è all'ultimo piano, dove la regola del boss pesa di più o di meno a seconda di chi la affronta; saleBoss: quanto cresce in più con squadre molto più forti della zona. guardiano: come boss, al piano del guardiano. gilda: gli stessi numeri per la squadra della gilda. sale: quanto cresce ancora con squadre molto più forti della zona. eroi: quanto conta qui ognuno che c'è, oltre a quello che conta ovunque
     zone: {
-      cripta: { vita: 47.1, danno: 62.9, guardiano: -0.2, boss: -0.26, gilda: { vita: 41.4, danno: 55.1, guardiano: -0.2, boss: -0.11 }, sale: -0.012, eroi: { chierica: -0.02, pietra: 0.03, gladiatrice: -0.02, fuochista: -0.08, assassino: -0.07 } },
+      cripta: { vita: 43.8, danno: 58.5, guardiano: -0.2, boss: -0.26, gilda: { vita: 37.3, danno: 49.6, guardiano: -0.2, boss: -0.11 }, sale: -0.012, eroi: { chierica: -0.02, pietra: 0.03, gladiatrice: -0.02, fuochista: -0.08, assassino: -0.07 } },
       fucina: { vita: 320, danno: 286, guardiano: -0.34, boss: -0.11, saleBoss: 0.024, gilda: { vita: 236, danno: 211, guardiano: -0.34, boss: -0.22 }, sale: -0.02, eroi: { chierica: -0.03, pietra: -0.02, gladiatrice: 0.04, assassino: -0.07 } },
       arena: { vita: 2750, danno: 1460, guardiano: -0.12, boss: -0.68, saleBoss: 0.138, gilda: { vita: 1470, danno: 775, guardiano: -0.12, boss: -1.61 }, sale: -0.009, eroi: { chierica: 0.07, pietra: 0.26, gladiatrice: 0.13, fuochista: 0.07 } },
       castello: { vita: 8180, danno: 2160, guardiano: -0.12, boss: -0.44, gilda: { vita: 2940, danno: 779, guardiano: -0.12, boss: -0.5 }, sale: -0.003, eroi: { chierica: 0.13, pietra: 0.39, gladiatrice: 0.28, fuochista: 0.29, assassino: 0.14, carceriere: 0.35, macellaio: 0.2, cartomante: 0.22 } },
@@ -7576,6 +7577,7 @@ function creaRegole(DATI) {
     s.fase = 'avanza';
   }
 
+  const nellaTorre = s => !s.ondata && !s.sfida && !s.ingaggio && !s.vena;
   function fineScontro(s, ev) {
     ev.push({ tipo: 'scontroVinto' });
     libera(s, ev);
@@ -7617,7 +7619,7 @@ function creaRegole(DATI) {
       s.fase = 'uscita';
       return;
     }
-    if (!s.ondata && !s.sfida && !s.ingaggio && !s.vena) {
+    if (nellaTorre(s)) {
       s.guadagni.oroPiani += D.regioni[s.regione].oroPiani[s.piano - 1];
       trovaMateriali(s);
       sali(s, ev);
@@ -7627,7 +7629,7 @@ function creaRegole(DATI) {
       s.fase = 'vittoria';
       return;
     }
-    const { recupero = (s.ingaggio ? D.ingaggi : D.regioni[s.regione]).recupero, raro } = pianoAttuale(s), rialza = !!raro || !!minibossOndata(s.ondata);   // chi è caduto si rialza solo dopo un guardiano, se no resta a terra anche nel prossimo scontro
+    const { recupero = (s.ingaggio ? D.ingaggi : D.regioni[s.regione]).recupero, raro } = pianoAttuale(s), rialza = !!raro || !!minibossOndata(s.ondata) || (nellaTorre(s) && !!D.regioni[s.regione].siRialza);   // chi è caduto si rialza solo dopo un guardiano, se no resta a terra anche nel prossimo scontro. Nella prima zona si rialza sempre
     const riprende = () => {
       for (const e of s.eroi) {
         const parte = e.pv > 0 || rialza ? (recupero ?? (e.pv > 0 ? G.recuperoTraPiani : G.ritornoCaduti)) + (ha(s, 'innesto') ? valore(s, 'innesto').parte : 0) : 0;
