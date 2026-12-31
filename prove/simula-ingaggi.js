@@ -40,7 +40,7 @@ function misura({ id, tappa, scelti, giocatore, solo, n }) {
   for (let i = 0; i < n; i++) gioca(R, p, id, scelti, giocatore, conta);
   return conta;
 }
-module.exports = { gioca, COPPIE, TRII };
+module.exports = { DATI, misura, COPPIE, TRII };
 if (!isMainThread && workerData?.ingaggi) parentPort.on('message', l => parentPort.postMessage(misura(l)));
 else if (require.main === module) {
   const R = creaRegole(DATI), [n, capitoli, tappe, giocatori] = [Number(process.argv[2]) || 200, ...['', 'metà,tutto', 'rispetta,ignora'].map((d, i) => (process.argv[3 + i] || d).split(',').filter(Boolean))], solo = process.argv.includes('solo');

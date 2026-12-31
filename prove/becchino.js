@@ -328,7 +328,7 @@ test('ogni cosa della quest ha il suo disegno, e il file c\'è', () => {
 function pagina(lingua, l, a) {
   const S = schermata(lingua, l, a, S => S.tomba(S.corpo, S.partita)), pr = S.partita.progressi;
   for (const m of [pr.completate, pr.vinti]) for (const id in m) m[id] = 1;
-  pr.stampede.vinte = 1; pr.quest = 3; R.costruisciGilda(pr); for (const id of Object.keys(DATI.gilda.personaggi)) R.arruola(pr, id);
+  pr.stampede.vinte = 1; pr.quest = 3; pr.ingaggi = [...R.capitoli]; R.costruisciGilda(pr); for (const id of Object.keys(DATI.gilda.personaggi)) R.arruola(pr, id);
   Object.assign(S, { tombaScelta: R.BECCHINO, luogo: 'tomba', conGilda: true });
   S.partita.borgo = { arriva() {}, tocca: true };
   S.rifai();

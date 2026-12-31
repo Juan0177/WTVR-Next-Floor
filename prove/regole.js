@@ -200,7 +200,7 @@ test('skill tree: ordine nel ramo e rimborso completo', () => {
   assert.ok(R.accogli(p, 'prefica'));
   for (const id of Object.keys(DATI.nodi)) if (DATI.nodi[id].regione) assert.equal(R.sblocca(p, id), false, 'i nodi di una regione si aprono finendola');
   for (const r of Object.keys(p.completate)) p.completate[r] = 1;
-  Object.assign(p, { gilda: [], oro: 1e6 });
+  Object.assign(p, { gilda: [], oro: 1e6, ingaggi: [...R.capitoli] });
   for (const id of Object.keys(DATI.personaggi)) if (DATI.personaggi[id].comprabile) assert.ok(R.arruola(p, id));
   p.gilda = null;                             // le ulti della gilda hanno nodi loro, fuori da qui
   for (const r of R.rami(p)) for (const id of R.ramo(r)) sale(p, id);

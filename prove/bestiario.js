@@ -85,7 +85,7 @@ test('un\'ombra affrontata più volte insieme conta tutte le volte; nei Sotterra
 test('un boss diviso tra due squadre conta quando cade nell\'ultima metà', () => {
   const p = progressi(ZONE.length);
   p.quest = 3; p.oro = 1e9;
-  R.costruisciGilda(p); for (const id of Object.keys(DATI.gilda.personaggi)) R.arruola(p, id);
+  p.ingaggi = [...R.capitoli]; R.costruisciGilda(p); for (const id of Object.keys(DATI.gilda.personaggi)) R.arruola(p, id);
   const s = R.iniziaRun(p, 2, false, 'giardino'), piani = R.pianiDi('giardino'), ultimo = piani.at(-1);
   assert.ok(ultimo.gruppi.every(g => g.nemici.includes('giardiniera')));
   s.piano = piani.length;

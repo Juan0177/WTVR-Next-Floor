@@ -19,7 +19,7 @@ function partita({ finite = prima('pozzo'), vinte = 1, guida = 'lui', forte = tr
 }
 function riempi(p) { for (const id of p.reclute) R.scegliRecluta(p, id, false); return p; }
 function rapita(come = {}) { const p = partita(come); assert.equal(R.rapisci(p), altro(p.guida)); return p; }
-const conGilda = p => { p.gilda = null; p.oro = 1e8; p.quest = 3; assert.ok(R.costruisciGilda(p)); for (const id of Object.keys(DATI.gilda.personaggi)) R.arruola(p, id); return require('./carica').gildaCresciuta(R, p); };
+const conGilda = p => { p.gilda = null; p.oro = 1e8; p.quest = 3; p.ingaggi = [...R.capitoli]; assert.ok(R.costruisciGilda(p)); for (const id of Object.keys(DATI.gilda.personaggi)) R.arruola(p, id); return require('./carica').gildaCresciuta(R, p); };
 const rilegge = (p, run = null) => { const x = R.leggiSalvataggio(R.scriviSalvataggio(p, {}, run)); assert.ok(x, 'il salvataggio non si legge'); return x; };
 const aperte = p => Object.fromEntries(['pozzo', ZONA, 'casa', 'cima'].map(id => [id, R.regioneAperta(p, id)]));
 function passo(s) {
@@ -288,7 +288,7 @@ test('dalla versione 57: i salvataggi di prima si leggono, con la run che avevan
     for (const x of [testo.progressi, testo.run]) for (const k of ['completate', 'scalati']) delete x[k][ZONA];
     const x = R.leggiSalvataggio(JSON.stringify(testo));
     assert.ok(x?.convertito, zona);
-    assert.deepEqual(x.progressi, p);
+    assert.deepEqual(x.progressi, { ...p, ingaggi: ['galera', 'banco'] }, 'chi li aveva già comprati li ha già liberati');
     assert.equal(x.run?.regione, zona, 'nessuna run in corso si perde');
   }
 });

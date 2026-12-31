@@ -685,9 +685,9 @@ const DATI = {
     becchino:  { vita: 1000000, attacco: 20000, velocita: 112, difesa: 0.3, mira: 'caso', colore: '#5d6b58', barre: 2, capo: true, regola: { id: 'registro', premio: { parte: 0.12 }, pena: { parte: 0.5, tutti: 0.4, massimo: 3 } },
                  schema: ['scrive', 'palata', 'badilata'], atti: [['scrive', 'palata', 'badilata'], ['scriveDue', 'palata', 'badilata', 'palata']] },
     // Gli ingaggi (vedi "ingaggi"): il caporale, chi comanda le sue squadre e chi viene assunto sul momento. Vita e attacco arrivano da lì: qui contano velocità, difesa e mosse
-    caporale:  { vita: 1000, attacco: 100, velocita: 104, difesa: 0.3, mira: 'caso', colore: '#6b5138', barre: 2, capo: true, regola: { id: 'cottimo', premio: { parte: 0.12 }, punti: 1, pena: { parte: 0.3, tutti: 0.2, massimo: 3 }, quote: [[2, 3], [1, 3, 2]], annuncia: 2, aiuto: 'avventizio' },
+    caporale:  { vita: 1000, attacco: 100, velocita: 104, difesa: 0.3, mira: 'caso', colore: '#6b5138', barre: 2, capo: true, regola: { id: 'cottimo', premio: { parte: 0.07 }, punti: 1, pena: { parte: 0.09, tutti: 0.065, massimo: 3 }, quote: [[2, 3], [1, 3, 2]], annuncia: 2, aiuto: 'avventizio' },
                  schema: ['timbro', 'trattenuta', 'straordinari'], atti: [['timbro', 'trattenuta', 'straordinari'], ['penale', 'timbro', 'straordinari', 'strigliata']] },
-    caposquadra: { vita: 1000, attacco: 100, velocita: 100, difesa: 0.2, mira: 'caso', colore: '#8a6a3c', capo: true, regola: { id: 'cottimo', premio: { parte: 0.12 }, punti: 1, pena: { parte: 0.2, tutti: 0.14, massimo: 3 }, quote: [[2]], aiuto: 'avventizio' },
+    caposquadra: { vita: 1000, attacco: 100, velocita: 100, difesa: 0.2, mira: 'caso', colore: '#8a6a3c', capo: true, regola: { id: 'cottimo', premio: { parte: 0.12 }, punti: 1, pena: { parte: 0.13, tutti: 0.09, massimo: 3 }, quote: [[2]], aiuto: 'avventizio' },
                  schema: ['timbro', 'strigliata', 'straordinari'] },
     avventizio: { vita: 1000, attacco: 100, velocita: 92, mira: 'caso', colore: '#9a8f78',
                  schema: ['primoGiorno', 'inciampo'] },
@@ -2937,34 +2937,36 @@ const DATI = {
   // regione: dove si combatte. ambiente: lo sfondo, dove non è quello della regione. premio: l'oro alla prima vittoria dell'ultimo
   // piani: i nemici si adeguano alla squadra come nella sfida del passante. vita: quante volte l'attacco di tutti messo insieme, per ogni nemico e in tutte le sue barre. danno: quanto toglie un suo colpo normale, in parti della vita media
   // capo: gli stessi numeri per chi comanda. aiuto: per gli avventizi. misura: quanto contano in più lo skill tree e i tratti svegli, vedi "quest" nella gilda
+  // pesi: quanto sono più forti i nemici per ognuno che c'è, come in "adatta": chi cura e chi attira i colpi rende più di quanto dica il suo attacco. solo: lo stesso, in quel capitolo, quando John o Jane sono da soli
   ingaggi: {
     dopo: 'giardino', premio: 10000,
-    misura: { quanta: 3000, nodi: { vita: 0.8, danno: 1 }, tratti: { vita: 0.2, danno: 0.2 }, vetro: 0.35, quinto: 0.3 },
-    aiuto: { vita: 0.8, danno: 0.1 },
+    misura: { quanta: 3000, nodi: { vita: 0, danno: 0 }, tratti: { vita: 0, danno: 0 }, vetro: 0.35, quinto: 0.3 },
+    aiuto: { vita: 1.2, danno: 0.14 },
+    pesi: { carceriere: 0.3, cerusico: 0.22, macellaio: -0.07, cesira: 0.02, linda: 0.12, nilo: -0.07, zeno: -0.12 },
     capitoli: {
-      galera: { chi: ['carceriere', 'cerusico'], regione: 'tribunale', piani: [
-        { gruppi: [{ nemici: ['giurato', 'usciere', 'giurato'], vita: 1.6, danno: 0.2 }] },
-        { gruppi: [{ nemici: ['boia', 'giurato', 'garante'], vita: 1.7, danno: 0.21 }] },
-        { gruppi: [{ nemici: ['caposquadra', 'usciere', 'giurato'], vita: 1.5, danno: 0.16, capo: { vita: 5, danno: 0.3 } }] },
+      galera: { chi: ['carceriere', 'cerusico'], regione: 'tribunale', solo: 0.06, piani: [
+        { gruppi: [{ nemici: ['giurato', 'usciere', 'giurato'], vita: 2.6, danno: 0.25 }] },
+        { gruppi: [{ nemici: ['boia', 'giurato', 'garante'], vita: 2.8, danno: 0.27 }] },
+        { gruppi: [{ nemici: ['caposquadra', 'usciere', 'giurato'], vita: 2, danno: 0.2, capo: { vita: 12.5, danno: 0.47 } }] },
       ] },
-      banco: { chi: ['macellaio', 'cartomante'], regione: 'teatro', piani: [
-        { gruppi: [{ nemici: ['comparsa', 'macchinista', 'comparsa'], vita: 1.6, danno: 0.2 }] },
-        { gruppi: [{ nemici: ['schermidore', 'maschera', 'rammendatrice'], vita: 1.7, danno: 0.21 }] },
-        { gruppi: [{ nemici: ['caposquadra', 'macchinista', 'comparsa'], vita: 1.5, danno: 0.16, capo: { vita: 5, danno: 0.3 } }] },
+      banco: { chi: ['macellaio', 'cartomante'], regione: 'teatro', solo: 0.15, piani: [
+        { gruppi: [{ nemici: ['comparsa', 'macchinista', 'comparsa'], vita: 3.4, danno: 0.34 }] },
+        { gruppi: [{ nemici: ['schermidore', 'maschera', 'rammendatrice'], vita: 3.6, danno: 0.36 }] },
+        { gruppi: [{ nemici: ['caposquadra', 'macchinista', 'comparsa'], vita: 2.4, danno: 0.24, capo: { vita: 15, danno: 0.61 } }] },
       ] },
-      bucato: { chi: ['cesira', 'linda'], regione: 'fucina', piani: [
-        { gruppi: [{ nemici: ['scintilla', 'truccatrice', 'mantice'], vita: 1.6, danno: 0.2 }] },
-        { gruppi: [{ nemici: ['fornace', 'truccatrice', 'oliatrice'], vita: 1.7, danno: 0.21 }] },
-        { gruppi: [{ nemici: ['caposquadra', 'truccatrice', 'automa'], vita: 1.5, danno: 0.16, capo: { vita: 5, danno: 0.3 } }] },
+      bucato: { chi: ['cesira', 'linda'], regione: 'fucina', solo: -0.38, piani: [
+        { gruppi: [{ nemici: ['scintilla', 'truccatrice', 'mantice'], vita: 2.8, danno: 0.28 }] },
+        { gruppi: [{ nemici: ['fornace', 'truccatrice', 'oliatrice'], vita: 2.9, danno: 0.27 }] },
+        { gruppi: [{ nemici: ['caposquadra', 'truccatrice', 'automa'], vita: 2, danno: 0.2, capo: { vita: 10.5, danno: 0.43 } }] },
       ] },
-      botti: { chi: ['nilo', 'zeno'], regione: 'giardino', piani: [
-        { gruppi: [{ nemici: ['vespa', 'rovo', 'vespa'], vita: 1.6, danno: 0.2 }] },
-        { gruppi: [{ nemici: ['girasole', 'vespa', 'nutrice'], vita: 1.7, danno: 0.21 }] },
-        { gruppi: [{ nemici: ['caposquadra', 'vespa', 'rovo'], vita: 1.5, danno: 0.16, capo: { vita: 5, danno: 0.3 } }] },
+      botti: { chi: ['nilo', 'zeno'], regione: 'giardino', solo: 0.13, piani: [
+        { gruppi: [{ nemici: ['vespa', 'rovo', 'vespa'], vita: 2.7, danno: 0.27 }] },
+        { gruppi: [{ nemici: ['girasole', 'vespa', 'nutrice'], vita: 3, danno: 0.29 }] },
+        { gruppi: [{ nemici: ['caposquadra', 'vespa', 'rovo'], vita: 2.2, danno: 0.22, capo: { vita: 14.5, danno: 0.47 } }] },
       ] },
-      caporale: { regione: 'tribunale', ambiente: 'ufficio', scelti: 2, piani: [
-        { gruppi: [{ nemici: ['usciere', 'avventizio', 'garante', 'avventizio'], vita: 1.7, danno: 0.2 }] },
-        { gruppi: [{ nemici: ['caporale', 'avventizio'], vita: 1.5, danno: 0.16, capo: { vita: 11, danno: 0.32 } }] },
+      caporale: { regione: 'tribunale', ambiente: 'ufficio', scelti: 2, solo: -0.05, piani: [
+        { gruppi: [{ nemici: ['usciere', 'avventizio', 'garante', 'avventizio'], vita: 3.2, danno: 0.32 }] },
+        { gruppi: [{ nemici: ['caporale', 'avventizio'], vita: 1.5, danno: 0.16, capo: { vita: 19, danno: 0.58 } }] },
       ] },
     },
   },
@@ -6940,10 +6942,10 @@ function creaRegole(DATI) {
   }
   // Gli ingaggi: lo stesso, piano per piano. Chi comanda e chi viene assunto hanno numeri loro
   function misuraIngaggio(s, p) {
-    const { misura, aiuto, capitoli } = D.ingaggi;
+    const { misura, aiuto, capitoli, pesi } = D.ingaggi, piu = Math.exp(s.eroi.reduce((t, e) => t + (pesi[e.id] || 0), coppia(s).length === 1 ? capitoli[s.ingaggio].solo : 0));
     return capitoli[s.ingaggio].piani.map(({ gruppi: [g] }) => Object.fromEntries([...new Set([...g.nemici, 'avventizio'])].map(tipo => {
       const { vita, danno } = tipo === 'avventizio' ? aiuto : (D.nemici[tipo].capo && g.capo) || g;
-      return [tipo, misuraOmbra(s, tipo, p, { ...misura, ombre: { [tipo]: { vita: vita / (D.nemici[tipo].barre || 1), danno } } })];
+      return [tipo, misuraOmbra(s, tipo, p, { ...misura, ombre: { [tipo]: { vita: vita * piu / (D.nemici[tipo].barre || 1), danno: danno * piu } } })];
     })));
   }
   const curaNemico = (s, a, b) => Math.round(a.parte && !(a.cura && D.nemici[b.tipo].capo) ? unaVita(b) * a.parte * (s.bivio ? piuLato(s) : 1) : a.cura * ((s.misura || s.adatta)?.vita ?? 1));

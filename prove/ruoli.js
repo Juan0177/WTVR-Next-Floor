@@ -14,7 +14,7 @@ function progressi(nodi = []) {                // tutte le zone finite, tutti i 
   p.quest = 3; p.stampede.vinte = 1; p.oro = 1e7;
   for (const r in DATI.regioni) for (const g of R.uniciDi(r)) p.gear[g] = 1;
   for (let id; (id = R.reclutaInArrivo(p));) R.accogli(p, id);
-  R.costruisciGilda(p); for (const id of Object.keys(DATI.gilda.personaggi)) R.arruola(p, id);
+  p.ingaggi = [...R.capitoli]; R.costruisciGilda(p); for (const id of Object.keys(DATI.gilda.personaggi)) R.arruola(p, id);
   return Object.assign(p, { nodi });
 }
 // Uno scontro con questi nemici, tutti uguali nei numeri, senza vetro né scudi e all'ultima barra, e il turno di chi serve

@@ -10,6 +10,7 @@ function tutto(p, vinta = true) {
   for (const id of Object.keys(D.gear)) if (id in p.gear) p.gear[id] = D.gear[id].livelli.length;
   Object.assign(p, { oro: 1e7, quest: 3, nodi: Object.keys(D.nodi), ultiComprate: [...R.ultiInVendita], reclute: Object.keys(D.personaggi).filter(id => !DUE.includes(id) && !R.dellaGilda(id)) });
   R.costruisciGilda(p);
+  p.ingaggi = [...R.capitoli];
   for (const id of Object.keys(R.dati.gilda.personaggi)) R.arruola(p, id);
   p.stampede.vinte = vinta ? 1 : 0;
 }
