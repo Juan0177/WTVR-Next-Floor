@@ -19,10 +19,23 @@ function scontro(p, chi, piano = 1, seme = 1) {
 const turno = (s, chi) => { s.fase = 'azione'; s.attore = chi; };
 const unNemico = s => s.nemici[0];
 
-test('i costi: l\'attacco base dà 1 punto, la seconda skill di ognuno ne costa 2', () => {
+test('i costi: l\'attacco base dà 1 punto, la seconda skill di ognuno ne costa 2, tranne Freccia gelida che ne costa 1', () => {
   for (const [D, chi] of [[DATI, 'storia'], [DATI.gilda, 'gilda']]) for (const [id, { skill: [base, , seconda] }] of Object.entries(D.personaggi)) {
     const { costo, guadagno } = D.skill[base];
-    assert.deepEqual([costo, guadagno, D.skill[seconda].costo], [0, 1, 2], `${chi}, ${id}: ${base} e ${seconda}`);
+    assert.deepEqual([costo, guadagno, D.skill[seconda].costo], [0, 1, seconda === 'frecciaGelida' ? 1 : 2], `${chi}, ${id}: ${base} e ${seconda}`);
+  }
+});
+
+test('Spazzata: più danno per ogni nemico colpito, e la descrizione lo dice', () => {
+  const { molt, folla } = DATI.skill.spazzata;
+  for (const quanti of [1, 2, 3]) {
+    const s = scontro(con(), 'lui'), lui = s.eroi[0], [n] = s.nemici;
+    s.nemici = Array.from({ length: quanti }, (_, i) => ({ ...n, id: `n${i + 1}` }));
+    turno(s, 'lui');
+    const atteso = Math.round(lui.attacco * molt * (1 + folla * quanti)), v = R.valoriSkill(s, 'lui', 'spazzata');
+    assert.deepEqual([v.danno, v.percentoFolla, R.dannoPrevisto(s, 'spazzata', s.nemici[0])], [atteso, Math.round(folla * 100), atteso]);
+    R.esegui(s, 'spazzata');
+    assert.deepEqual(s.nemici.map(x => 5000 - x.pv), Array(quanti).fill(atteso));
   }
 });
 
