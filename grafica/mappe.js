@@ -3,13 +3,14 @@
 
    terreno:  . erba  , erba alta  : sentiero  f fiori  ~ acqua  o orto  # abete  b cespuglio  = staccionata
              _ assi di legno  T tappeto  M parete  (spazio) vuoto
+             R roccia  s pietra scavata  i binari  v filone che affiora  w acqua sotterranea
    oggetti:  x, y sono la casella in basso a sinistra; l, a quante caselle occupano a terra. Ciò che sporge più in alto
              sta sopra a chi ci passa dietro. "aperto" non ferma chi cammina
    gente:    chi si incontra. vaga: quante caselle si allontana dal suo posto
    chiuse:   altre caselle su cui non si cammina
    azioni:   che cosa succede guardando quella casella e premendo A. dico: una chiave di TESTI.grafica.cartelli
              verso e arrivo: porta altrove, come una porta. se: solo dopo quella scena di ASPETTO.borgo, prima vale "dico". tomba: di quale boss
-   porte:    caselle che portano altrove appena ci si sale
+   porte:    caselle che portano altrove appena ci si sale. varco: è un passaggio, non c'è un'anta che si apre
    cambia:   l'oggetto non è disegnato nella mappa ma sta per conto suo, perché durante la partita diventa un altro (foglio in ASPETTO.borgo.cose)
    lastricato: il sentiero è di pietra invece che di terra
    livelli:  quante volte cambia la mappa mentre il villaggio cresce. Con "da" una cosa c'è solo da quella tappa in poi,
@@ -40,9 +41,9 @@ const MAPPE = {
       '#..........:::::...........#',
       '#...........:::.........,..#',
       '#.,.........:::............#',
-      '#...........:::.........f..#',
-      '#....:::::::::::::::::.....#',
-      '#..f.:::::::::::::::::...,.#',
+      '............:::.........f..#',
+      '::::::::::::::::::::::.....#',
+      '::::::::::::::::::::::...,.#',
       '#........:::::::::::.......#',
       '##.......:::::::::::....b..#',
       '##....,....:::::......======',
@@ -69,6 +70,7 @@ const MAPPE = {
       { tipo: 'alberoSecco', x: 25, y: 11, l: 1, a: 1, cambia: true },
       { tipo: 'cartello', x: 9, y: 9, l: 1, a: 1 },
       { tipo: 'cartello', x: 11, y: 23, l: 1, a: 1 },
+      { tipo: 'frana', x: 0, y: 14, l: 2, a: 2, fino: 1 }, { tipo: 'cartello', x: 1, y: 15, l: 1, a: 1 }, { tipo: 'lampione', x: 0, y: 12, l: 1, a: 1 },   // il passaggio per la miniera: si libera quando le substat si aprono (DATI.substat.dopo)
       { tipo: 'cartello', x: 19, y: 7, l: 1, a: 1 },
       { tipo: 'braciere', x: 11, y: 7, l: 1, a: 1 }, { tipo: 'braciere', x: 15, y: 7, l: 1, a: 1 },
       { tipo: 'lampione', x: 11, y: 12, l: 1, a: 1 }, { tipo: 'lampione', x: 18, y: 16, l: 1, a: 1 }, { tipo: 'lampione', x: 8, y: 21, l: 1, a: 1 },
@@ -109,6 +111,7 @@ const MAPPE = {
       ...[21, 22].flatMap(x => [{ x, y: 6, dico: 'sbarrata', fino: 1 }, { x, y: 6, dico: 'completo', da: 2 }]),
       ...[15, 16, 17].map(x => ({ x, y: 12, dico: 'bancarella', da: 2 })), ...[16, 17].map(x => ({ x, y: 18, dico: 'panchina', da: 2 })),
       { x: 8, y: 12, dico: 'botte' }, { x: 2, y: 12, dico: 'cassa' },
+      { x: 1, y: 15, dico: 'minieraChiusa', fino: 1 }, { x: 1, y: 15, dico: 'miniera', da: 2 }, ...[0, 1].flatMap(x => [13, 14].map(y => ({ x, y, dico: 'frana', fino: 1 }))),
       ...[23, 24].map(x => ({ x, y: 22, parla: 'fabbro', da: 3 })),
       ...[6, 7, 8, 9, 10].map(x => ({ x, y: 23, apri: 'gilda', sede: [1] })),
       ...[15, 16, 17, 18].map(x => ({ x, y: 24, apri: 'ingaggi', carro: true })),
@@ -120,9 +123,10 @@ const MAPPE = {
       { x: 21, y: 12, verso: 'casa', arrivo: 'porta' },
       { x: 5, y: 7, verso: 'casetta', arrivo: 'porta' },
       { x: 8, y: 23, verso: 'gilda', arrivo: 'porta', sede: [2] },
+      ...[13, 14].map(y => ({ x: 0, y, verso: 'miniera', arrivo: 'porta', varco: true, da: 2 })),
       { x: 12, y: 26, dico: 'strada' }, { x: 13, y: 26, dico: 'strada' }, { x: 14, y: 26, dico: 'strada' },
     ],
-    arrivi: { inizio: [13, 14, 'giu'], torre: [13, 8, 'giu'], negozio: [5, 13, 'giu'], emporio: [5, 13, 'giu'], casa: [21, 13, 'giu'], casetta: [5, 8, 'giu'], cimitero: [25, 12, 'giu'], gilda: [8, 24, 'giu'], carro: [14, 24, 'destra'], strada: [13, 21, 'giu'], passante: [9, 8, 'destra'] },
+    arrivi: { inizio: [13, 14, 'giu'], torre: [13, 8, 'giu'], negozio: [5, 13, 'giu'], emporio: [5, 13, 'giu'], casa: [21, 13, 'giu'], casetta: [5, 8, 'giu'], cimitero: [25, 12, 'giu'], gilda: [8, 24, 'giu'], carro: [14, 24, 'destra'], strada: [13, 21, 'giu'], miniera: [2, 14, 'destra'], passante: [9, 8, 'destra'] },
     passante: [10, 8, 'sinistra'],            // chi propone la sfida per il sesto della gilda, e la strada che fa Juan, alle spalle di chi gioca
     entraJuan: [[1, 9], [7, 9], [7, 8]],
     // Le scene del carro (carro.js), sulla strada davanti a chi è arrivato in "strada". di: accanto a chi gioca; capogilda e caporale: da dove vengono e dove si fermano; otto: i posti di chi è stato trovato, i primi due per la coppia
@@ -140,6 +144,7 @@ const MAPPE = {
       { x: 19, y: 17.6, raggi: [50, 34, 0], bottega: true },
       { x: 16, y: 23, raggi: [44, 28, 0], trema: true, carro: true },
       ...[[10, 8.7], [16, 8.7], [22, 12.7], [26, 12.7], [16, 19.7]].map(([x, y]) => ({ x, y, raggi: [48, 28, 0], da: 4 })),
+      { x: 0, y: 10.7, raggi: [48, 28, 0] },
       { x: 4.5, y: 17.6, raggi: [58, 40, 0], tinta: 'incanto' },
     ],
     buio: '#646c9c', lucciole: 14,
@@ -380,6 +385,88 @@ MAPPE.casaStrega = {
   buio: '#786c9e',
 };
 
+// La cava a sinistra del borgo: dal passaggio alla bocca della miniera sono pochi passi
+MAPPE.miniera = {
+  terreno: [
+    'RRRRRRRRRRRRRR####',
+    'RRRRRRRRRRRRRRR###',
+    'RRRRRRRRRRRRRRR.##',
+    'RRRRRRRRRRRRRR..,#',
+    'RRssssissssR..,.##',
+    'RRssssisssssss..f#',
+    'RRssssissssss:::::',
+    'RRssssiiiiiis:::::',
+    'RRsssssssssss...,#',
+    'RRRssssssss......#',
+    '#RRRssss....b..,##',
+    '####,.......f..###',
+    '##################',
+  ],
+  oggetti: [
+    { tipo: 'bocca', x: 5, y: 3, l: 3, a: 2 },
+    { tipo: 'braciere', x: 4, y: 4, l: 1, a: 1 }, { tipo: 'braciere', x: 8, y: 4, l: 1, a: 1 },
+    { tipo: 'carrello', x: 11, y: 7, l: 2, a: 1 }, { tipo: 'cumulo', x: 2, y: 8, l: 2, a: 1 }, { tipo: 'cartello', x: 13, y: 5, l: 1, a: 1 },
+    { tipo: 'cassa', x: 2, y: 4, l: 1, a: 1 }, { tipo: 'cassa', x: 3, y: 4, l: 1, a: 1 }, { tipo: 'botte', x: 10, y: 4, l: 1, a: 1 }, { tipo: 'lampione', x: 14, y: 8, l: 1, a: 1 },
+    { tipo: 'sasso', x: 5, y: 10, l: 1, a: 1 }, { tipo: 'sasso', x: 15, y: 3, l: 1, a: 1 },
+  ],
+  gente: [{ id: 'carrettiere', x: 10, y: 8, verso: 'destra' }],
+  azioni: [
+    ...[11, 12].map(x => ({ x, y: 7, dico: 'carrello' })), ...[2, 3].flatMap(x => [{ x, y: 8, dico: 'cumulo' }, { x, y: 4, dico: 'casseMiniera' }]),
+    { x: 13, y: 5, dico: 'cava' }, { x: 10, y: 4, dico: 'botteNani' },
+  ],
+  porte: [{ x: 6, y: 3, verso: 'vena', arrivo: 'porta' }, ...[6, 7].map(y => ({ x: 17, y, verso: 'borgo', arrivo: 'miniera', varco: true }))],
+  arrivi: { porta: [16, 6, 'sinistra'], vena: [6, 4, 'giu'] },
+  luci: [
+    { x: 4, y: 3, raggi: [46, 30, 0], trema: true }, { x: 8, y: 3, raggi: [46, 30, 0], trema: true }, { x: 6, y: 2.4, raggi: [30, 18, 0], tinta: 'ombre' },
+    { x: 14, y: 6.7, raggi: [48, 28, 0] }, { x: 2.6, y: 7.4, raggi: [30, 18, 0], tinta: 'ombre' },
+  ],
+  buio: '#646c9c', lucciole: 8,
+};
+
+// Lì sotto: a destra i nani con la loro bottega, a sinistra il filone, da cui si entra nella Vena
+MAPPE.vena = {
+  terreno: [
+    'RRRRRRRRRRRRRRRRRR',
+    'RRRRRRRRRRRRRRRRRR',
+    'RRRRRRRRRRRRRRRRRR',
+    'RRRRRRRRRRRRRRRRRR',
+    'RRRRRRRRRRRRRRRRRR',
+    'RRssssRRRRssssssRR',
+    'RssvvssssssssssssR',
+    'RssvsssssssssssssR',
+    'RssvssssiiiiiiiisR',
+    'RwwsssssissssssssR',
+    'RwwwssssissssssssR',
+    'RwwwwsssisssssssRR',
+    'RRwwssssisssssRRRR',
+    'RRRRRRRRiRRRRRRRRR',
+  ],
+  oggetti: [
+    { tipo: 'filone', x: 2, y: 5, l: 4, a: 1 },
+    { tipo: 'ganci', x: 7, y: 5, l: 3, a: 1 }, { tipo: 'armatura', x: 6, y: 6, l: 5, a: 1, aperto: true },
+    { tipo: 'scaffaleRune', x: 11, y: 5, l: 3, a: 1 }, { tipo: 'picconi', x: 14, y: 5, l: 2, a: 1 },
+    { tipo: 'bancone', x: 11, y: 7, l: 3, a: 1 },
+    { tipo: 'carrello', x: 14, y: 8, l: 2, a: 1 },
+    { tipo: 'braciere', x: 13, y: 11, l: 1, a: 1 }, { tipo: 'cassa', x: 15, y: 11, l: 1, a: 1 }, { tipo: 'botte', x: 11, y: 12, l: 1, a: 1 },
+    { tipo: 'cumulo', x: 5, y: 12, l: 2, a: 1 }, { tipo: 'cristalli', x: 1, y: 8, l: 1, a: 1 },
+  ],
+  chiuse: [[6, 6], [10, 6], [11, 6], [13, 6]],     // i due pali dell'armatura, e il posto di Betta dietro al bancone
+  gente: [{ id: 'minatrice', x: 12, y: 6, verso: 'giu' }, { id: 'capocava', x: 12, y: 11, verso: 'destra' }, { id: 'scavatore', x: 16, y: 10, verso: 'destra' }],
+  azioni: [
+    ...[2, 3, 4, 5].map(x => ({ x, y: 5, apri: 'vena' })), { x: 1, y: 8, dico: 'cristalli' },
+    ...[11, 12, 13].map(x => ({ x, y: 7, parla: 'minatrice' })),
+    ...[7, 8, 9].map(x => ({ x, y: 5, dico: 'ganci' })), ...[14, 15].map(x => ({ x, y: 8, dico: 'carrelloPieno' })), ...[14, 15].map(x => ({ x, y: 5, dico: 'picconi' })),
+    ...[5, 6].map(x => ({ x, y: 12, dico: 'cumulo' })), { x: 15, y: 11, dico: 'casseMiniera' }, { x: 11, y: 12, dico: 'botteNani' }, { x: 2, y: 9, dico: 'acquaVena' },
+  ],
+  porte: [{ x: 8, y: 13, verso: 'miniera', arrivo: 'vena', varco: true }],
+  arrivi: { porta: [8, 12, 'su'], filone: [4, 6, 'su'] },
+  luci: [
+    { x: 3.5, y: 4.6, raggi: [84, 58, 32], tinta: 'ombre' }, { x: 2.8, y: 7.4, raggi: [44, 26, 0], tinta: 'ombre' },
+    { x: 8, y: 4.6, raggi: [70, 46, 0], trema: true }, { x: 12, y: 5.4, raggi: [72, 50, 24] }, { x: 13, y: 10, raggi: [56, 36, 0], trema: true }, { x: 8, y: 12.6, raggi: [44, 28, 0] },
+  ],
+  buio: '#5c5a80',
+};
+
 // La sede della gilda. posti: dove stanno quelli che si sono assunti, in ordine
 MAPPE.gilda = {
   terreno: [
@@ -414,7 +501,7 @@ MAPPE.gilda = {
 const FRUTTI = [[-32, -46], [-14, -52], [5, -58], [22, -46], [-6, -74], [18, -70], [33, -56], [-24, -62], [2, -84]];
 const CASELLA = 16;
 // Di quante caselle il disegno esce dalla sua base, di lato e in alto: serve a capire che cosa si è toccato
-const SPORGE = { torre: [0, 0], casa: [0, 1], rovina: [0, 1], locanda: [0, 1], forgia: [0, 1], sedeGilda: [0, 1], salaArmi: [0, 1], carro: [0, 1], bancarella: [0, 1], manichino: [0, 1], grandeAlbero: [1, 4], pozzo: [0, 1], fontana: [0, 2], fossaComune: [0, 1], vanga: [0, 1], registro: [0, 1], freccia: [0, 1], tombaBecchino: [0, 1], scaffale: [0, 1], rastrelliera: [0, 1], camino: [0, 1], armadio: [0, 1], specchio: [0, 1], alberoSecco: [1, 3], tomba: [0, 1], lapidi: [0, 0], casaStrega: [0, 2], calderone: [0, 1], sfera: [0, 1], gatto: [0, 0] };
+const SPORGE = { bocca: [0, 1], filone: [0, 1], ganci: [0, 1], scaffaleRune: [0, 1], picconi: [0, 1], cristalli: [0, 0], torre: [0, 0], casa: [0, 1], rovina: [0, 1], locanda: [0, 1], forgia: [0, 1], sedeGilda: [0, 1], salaArmi: [0, 1], carro: [0, 1], bancarella: [0, 1], manichino: [0, 1], grandeAlbero: [1, 4], pozzo: [0, 1], fontana: [0, 2], fossaComune: [0, 1], vanga: [0, 1], registro: [0, 1], freccia: [0, 1], tombaBecchino: [0, 1], scaffale: [0, 1], rastrelliera: [0, 1], camino: [0, 1], armadio: [0, 1], specchio: [0, 1], alberoSecco: [1, 3], tomba: [0, 1], lapidi: [0, 0], casaStrega: [0, 2], calderone: [0, 1], sfera: [0, 1], gatto: [0, 0] };
 // La mappa com'è quando il villaggio è a quel livello. livelli: cambia a ognuno, fino a quello. tappe: cambia solo a quelli elencati
 // indagine: a che punto è la quest del becchino, e quali indizi si sono già trovati
 // tornati: chi si è riportato a casa. torna: c'è solo con quella persona; senza: c'è finché non torna
@@ -429,7 +516,7 @@ const tappeDi = nome => MAPPE[nome].tappe || Array.from({ length: MAPPE[nome].li
 // Le caselle su cui non si cammina: terreno, base degli oggetti; porte e oggetti aperti restano libere
 function caselleChiuse(mappa) {
   const chiuse = new Set();
-  mappa.terreno.forEach((r, y) => [...r].forEach((c, x) => { if ('#~=bMo '.includes(c)) chiuse.add(x + ',' + y); }));
+  mappa.terreno.forEach((r, y) => [...r].forEach((c, x) => { if ('#~=bMo Rw'.includes(c)) chiuse.add(x + ',' + y); }));
   for (const o of mappa.oggetti) if (!o.aperto) for (let j = 0; j < o.a; j++) for (let i = 0; i < o.l; i++) chiuse.add(o.x + i + ',' + (o.y - j));
   for (const [x, y] of mappa.chiuse || []) chiuse.add(x + ',' + y);
   for (const p of mappa.porte) chiuse.delete(p.x + ',' + p.y);

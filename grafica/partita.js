@@ -210,7 +210,10 @@ class Partita {
       return this.schermate.vai('villaggio');
     }
     if (this.stato?.ingaggio) return this.esciIngaggio();
-    if (this.stato?.vena) { this.borgo.arriva('borgo', 'torre'); return this.schermate.apriSubstat(); }   // da lì si era entrati, e lì servono le rune
+    if (this.stato?.vena) {                   // si torna davanti al filone; la bottega si riapre solo se si veniva da lì
+      this.borgo.arriva('vena', 'filone');
+      return this.schermate.venaDa === 'nani' ? this.schermate.apriSubstat() : this.schermate.vai('villaggio');
+    }
     if (this.stato?.stampede && this.stato.fase !== 'sconfitta') this.borgo.arriva('cimitero', 'fossa');
     else if (this.stato?.tomba && !this.stato.stampede) this.stato.tomba === R.PROVA ? this.borgo.arriva('casaStrega', 'porta') : this.borgo.arriva('cimitero', this.stato.tomba);
     else if (this.stato?.fase === 'sconfitta') this.borgo.arriva('casa', 'letto'); else this.borgo.arriva('borgo', 'torre');
@@ -236,6 +239,7 @@ class Partita {
     const { stato } = this;
     if (stato.stampede) return this.stanza.ambiente('cimitero', stato.piano);   // non sono ombre: sono proprio loro
     if (stato.tomba === R.BECCHINO) return this.stanza.ambiente('cimitero', 'becchino');   // lui sì, e non ha mai lasciato il suo posto
+    if (stato.vena) return this.stanza.ambiente('vena', stato.piano);   // i nemici vengono da una zona, ma il posto è uno solo
     if (stato.ingaggio) return this.stanza.ambiente(DATI.ingaggi.capitoli[stato.ingaggio].ambiente || ASPETTO.stanzeIngaggi[stato.ingaggio] || stato.regione, stato.piano);
     const altra = ASPETTO.stagioni[R.stagioneDi(stato)]?.stanza?.[stato.regione];
     // Se dimenticando si spengono le case, lo sfondo è quello con quante cose si sono già dimenticate
@@ -609,9 +613,10 @@ class Partita {
     this.dettagli = null;
     this.dico(this.invito(id));
   }
-  cambiaLingua() {
+  // Senza dire quale, la prossima
+  cambiaLingua(lingua) {
     const lingue = Object.keys(TESTI);
-    this.lingua = lingue[(lingue.indexOf(this.lingua) + 1) % lingue.length];
+    this.lingua = lingua || lingue[(lingue.indexOf(this.lingua) + 1) % lingue.length];
     this.salva();
     this.pannello.disegna();
     this.schermate.rifai();

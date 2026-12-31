@@ -10,12 +10,13 @@ class Vita {
     this.battito = this.prossimo = 0;
     const C = ASPETTO.borgo.vita, prati = [];
     mappa.terreno.forEach((r, y) => [...r].forEach((c, x) => {
-      if (c === '~') for (const k of [4, 11]) this.fissi.push({ o: this.quadretto(x * CASELLA + 2 + (x * 5 + k + y * 3) % 5, y * CASELLA + k, 5, 1, C.acqua, 0), ogni: 4 + (x + k) % 3, fase: x * 3 + y * 5 + k, sposta: true });
+      if (c === '~' || c === 'w') for (const k of [4, 11]) this.fissi.push({ o: this.quadretto(x * CASELLA + 2 + (x * 5 + k + y * 3) % 5, y * CASELLA + k, 5, 1, C.acqua, 0), ogni: 4 + (x + k) % 3, fase: x * 3 + y * 5 + k, sposta: true });
       if (c === '.' || c === ',') prati.push([x, y]);
     }));
     for (const o of mappa.oggetti) {
       const X = o.x * CASELLA, Y = (o.y + 1) * CASELLA;
       if (o.tipo === 'grandeAlbero') FRUTTI.forEach(([dx, dy], i) => this.fissi.push({ o: this.quadretto(X + 14 + dx, Y + dy - 1, 3, 3, C.frutto, 6001), ogni: 9, fase: i * 4, breve: true }));
+      if (o.tipo === 'filone') [[-22, -14], [23, -18], [-15, -24], [0, -40], [5, -12], [-5, -22], [29, -8]].forEach(([dx, dy], i) => this.fissi.push({ o: this.quadretto(X + o.l * CASELLA / 2 + dx, Y + dy, 2, 2, C.frutto, 1), ogni: 9, fase: i * 5, breve: true }));
       if (o.tipo === 'locanda') this.camini.push([X + o.l * CASELLA - 16, Y - 58]);
       if (o.tipo === 'forgia') this.camini.push([X + 13, Y - 56]);
       if (o.tipo === 'casaStrega') this.camini.push([X + 13, Y - 60]);
@@ -34,7 +35,7 @@ class Vita {
   passo(chi, terreno, corre) {
     const C = ASPETTO.borgo.vita, dx = () => (Math.random() - 0.5) * 3;
     if (terreno === ',') for (let i = 0; i < 5; i++) this.lancia(chi.px - 6 + i * 3, chi.py - 3, 2, C.foglie[i % 2], { vx: dx(), vy: -2 - Math.random() * 2, giu: 1, scatti: 5 });
-    else if (corre && (terreno === ':' || terreno === '.')) for (const s of [-3, 2]) this.lancia(chi.px + s, chi.py - 2, 2, C.polvere, { vx: dx() / 2, vy: -1, scatti: 3, profondita: chi.py - 1 });
+    else if (corre && ':.s'.includes(terreno)) for (const s of [-3, 2]) this.lancia(chi.px + s, chi.py - 2, 2, C.polvere, { vx: dx() / 2, vy: -1, scatti: 3, profondita: chi.py - 1 });
   }
   avanza(ora) {
     if (ora < this.prossimo) return;

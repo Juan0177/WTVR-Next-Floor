@@ -255,10 +255,11 @@ const Controller = {
 
   // --- Borgo -------------------------------------------------------------------
   nelBorgo(azione, b) {
-    if (azione === 'conferma') { b.strada = null; b.premiA(); }
-    else if (azione === 'annulla') b.strada = null;
+    if (azione === 'conferma') { b.strada = b.destinazione = null; b.premiA(); }
+    else if (azione === 'annulla') b.strada = b.destinazione = null;
     else if (azione === 'menu' && !b.bloccato) b.partita.schermate.vai('menu');
     else if (azione === 'legenda') b.alleQuest();
+    else if (azione === 'spiega') b.allaMappa();
   },
   nelDialogo(azione, b) {
     const d = b.dialogo;

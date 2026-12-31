@@ -7,7 +7,7 @@ const leggi = f => fs.readFileSync(path.join(__dirname, '../grafica', f), 'utf8'
 const sprite = foglio => { const o = { foglio, visible: true, active: true, setVisible(v) { o.visible = v; return io; } }, io = new Proxy(o, { get: (q, k) => (k in q ? q[k] : () => io), set: (q, k, v) => { q[k] = v; return true; } }); return io; };
 const finto = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : finto), set: () => true, apply: () => finto, construct: () => finto });
 const nomi = ['ASPETTO', 'DATI', 'D', 'R', 'TESTI', 'Quest', 'Valute', 'PASSO_VALUTE', 'Phaser', 'Effetti', 'Controller', 'Luci', 'Vita', 'document', 'schermoIntero'];
-const { Borgo, MAPPE, siToccano } = new Function(...nomi, ['mappe.js', 'borgo.js', 'quest.js', 'becchino.js', 'carro.js', 'segui-quest.js'].map(leggi).join('\n') + '; return { Borgo, MAPPE, siToccano };')(ASPETTO, DATI, D, R, TESTI, Quest, Valute, PASSO_VALUTE, { Scene: class {} }, { fai() {}, passo() {} }, { verso: null }, finto, finto, { fullscreenEnabled: true }, () => {});
+const { Borgo, MAPPE, siToccano, Mappina } = new Function(...nomi, ['mappe.js', 'borgo.js', 'quest.js', 'becchino.js', 'carro.js', 'segui-quest.js', 'luoghi.js', 'mappina.js'].map(leggi).join('\n') + '; return { Borgo, MAPPE, siToccano, Mappina };')(ASPETTO, DATI, D, R, TESTI, Quest, Valute, PASSO_VALUTE, { Scene: class {} }, { fai() {}, passo() {} }, { verso: null }, finto, finto, { fullscreenEnabled: true }, () => {});
 
 const INDIZI = Object.keys(ASPETTO.borgo.indizi), GILDA = Object.keys(DATI.gilda.personaggi), DOPO = ['pista', 'sepolti', 'ombra', 'battuto', 'riposo', 'pietra', ...INDIZI];
 const TUTTE_SCENE = [...Object.keys(ASPETTO.borgo.scene), ...ASPETTO.borgo.segnate].filter(s => !DOPO.includes(s));
@@ -28,6 +28,7 @@ function* momenti() {
     yield [nome + ', a metà zona', () => partita(p => { base(p); p.essenza = 50; const id = ZONE[n]; if (id) { p.vinti[Quest.capiDi(id)[0]] = 1; } }, scene)];
     if (R.gildaAperta(nuova)) for (const quest of [0, 1, 2, 3]) for (const gilda of [[], R.primiGilda, GILDA]) yield [`${nome}, gilda di ${gilda.length}, quest ${quest}`, () => partita(p => { base(p); Object.assign(p, { gilda: [...gilda], quest }); }, [...scene, ...(quest ? ['indizio'] : [])])];
     if (R.cimiteroAperto(nuova)) for (const vinte of [1, 4]) yield [`${nome}, ${vinte} ombre`, () => partita(p => { base(p); for (const id of R.tombe.slice(0, vinte)) p.ombre[id] = 1; }, scene)];
+    if (R.substatAperte(nuova)) for (const rune of [0, 1]) yield [`${nome}, conosciuta Betta, ${rune} rune`, () => partita(p => { base(p); p.rune = rune; }, [...scene, 'minatrice'])];
     if (R.stregaAperta(nuova)) yield [`${nome}, prova vinta`, () => partita(p => { base(p); p.prove = 1; }, [...scene, 'incontro'])];
     if (n === ZONE.length) yield [`${nome}, un finale visto`, () => partita(p => { base(p); p.finali = ['tetto']; }, scene)];
     if (!R.stampedeArrivata(nuova)) continue;
@@ -97,6 +98,18 @@ test('se manca ancora il cimitero, il segno è sul becchino che lo apre; una que
   assert.equal(villaggio(partita()).versoLa({ chi: 'mercante' }).passaggio, 'negozio');
 });
 
+test('la quest della Vena porta fuori dal borgo, giù nella miniera, prima da Betta, poi al filone, poi di nuovo da Betta', () => {
+  const p = partita(finite(ZONE.indexOf(DATI.substat.dopo) + 1)), meta = () => Quest.tutte(p).find(q => q.id === 'vena').meta;
+  assert.equal(villaggio(p).versoLa(meta()).passaggio, 'miniera');
+  assert.equal(villaggio(p, 'miniera').versoLa(meta()).passaggio, 'vena');
+  const dentro = () => villaggio(p, 'vena').versoLa(meta());
+  assert.equal(dentro().persona.id, 'minatrice');
+  p.scene.push('minatrice');
+  assert.deepEqual(dentro().caselle, MAPPE.vena.azioni.filter(a => a.apri === 'vena').map(a => [a.x, a.y]));
+  p.progressi.rune = 1;
+  assert.equal(dentro().persona.id, 'minatrice');
+});
+
 // --- Ciò che si vede -----------------------------------------------------------
 const MISURE = [[640, 360], [851, 424], [1440, 760], [360, 640], [390, 844], [412, 747], [1080, 1080]];
 function visto(p, l, a, tocca, come = {}, nome = 'borgo') {
@@ -140,7 +153,7 @@ for (const [l, a] of MISURE) for (const lingua of LINGUE) test(`il riquadro sta 
     assert.ok(b.siVede(mx, my, 2)); assert.ok(!b.siVede(suo.x + suo.l / 2, suo.y + suo.a + 10, 2), 'il segno non sta sotto al riquadro'); assert.ok(!b.siVede(vx - 20, my, 2));
   }
 });
-test('durante un dialogo o una scena, e se non si segue niente, il riquadro non c\'è', () => {
+test('durante un dialogo o una scena il riquadro non c\'è; se non si segue niente al suo posto resta l\'icona, che apre l\'elenco', () => {
   const senza = b => !b.comandi.tocchi.some(t => !t.bottone);
   for (const [l, a] of MISURE) {
     assert.ok(!senza(visto(partita(), l, a, true)));
@@ -148,13 +161,18 @@ test('durante un dialogo o una scena, e se non si segue niente, il riquadro non 
     const p = partita(); p.quest.segue = false;
     const b = visto(p, l, a, true);
     assert.ok(senza(b)); assert.equal(b.obiettivo.meta, null);
+    const icona = b.comandi.tocchi.find(t => t.tasto === 'quest'), lato = ASPETTO.quest.segui.icona;
+    assert.deepEqual([icona.x, icona.l, icona.a], [4, lato, lato]);
+    for (const q of b.comandi.schede) assert.ok((q.x === icona.x && q.y === icona.y) || !siToccano(q, icona));
+    icona.azione(); assert.deepEqual(p.aperte, [[false, null]]);
+    for (const come of [{ dialogo: {} }, { bloccato: 1 }]) assert.ok(!visto(p, l, a, true, come).comandi.tocchi.some(t => t.tasto === 'quest'));
   }
 });
-test('il pulsante ha il quadretto finché c\'è una quest nuova, apre l\'elenco e durante una scena no', () => {
+test('il quadretto c\'è finché c\'è una quest nuova, e durante una scena non si apre niente', () => {
   for (const [l, a] of MISURE) {
     const p = partita(), b = visto(p, l, a, false), apre = b => b.comandi.tocchi.find(t => t.tasto === 'quest').azione();
     assert.ok(b.obiettivo.nuove);
-    apre(b); assert.deepEqual(p.aperte.pop(), [false, null]);
+    apre(b); assert.deepEqual(p.aperte.pop(), [false, b.obiettivo.seguita.id]);
     b.bloccato = 1; apre(b); b.bloccato = 0; b.dialogo = {}; apre(b); assert.deepEqual(p.aperte, []);
     Quest.leggiTutte(p);
     assert.ok(!visto(p, l, a, false).obiettivo.nuove);
@@ -176,4 +194,29 @@ test('il segno non copre il fumetto di chi si ha davanti, e non si ridisegna se 
   const [m] = b.gente; assert.deepEqual(b.disegni, [[m.px, m.py - 25]]);
   fatti.length = 0; b.segnaMeta(10); assert.deepEqual(fatti, []);
   b.indicato = { x: m.px, y: m.py - 38 }; b.segnaMeta(20); assert.deepEqual(fatti, ['faro', 'freccia']); assert.equal(b.disegni.length, 1, 'tolto e non ridisegnato');
+});
+
+// --- In alto a destra: menu e mappa in piccolo (mappina.js) ----------------------
+test('nell\'angolo c\'è la mappa, prima il menu con il solo ingranaggio; lingua e schermo intero non ci sono', () => {
+  for (const [l, a] of MISURE) {
+    const p = partita(), b = visto(p, l, a, false), alto = b.comandi.tocchi.filter(t => t.x > l / 2 && t.y < 40).sort((q, r) => r.x - q.x), [mappa, menu] = alto;
+    assert.deepEqual(alto.map(t => t.tasto), ['mappa', 'menu']);
+    assert.equal(mappa.x + mappa.l, l - 4); assert.equal(mappa.y, 4); assert.equal(menu.x + menu.l + 4, mappa.x);
+    assert.ok(!b.comandi.scritte.some(q => ['Menu', 'IT', 'EN'].includes(q.t)));
+    mappa.azione(); menu.azione(); assert.deepEqual(p.aperte.splice(0), ['mappa', 'menu']);
+    b.bloccato = 1; mappa.azione(); menu.azione(); assert.deepEqual(p.aperte, []);
+  }
+});
+test('la mappa in piccolo resta nel riquadro, con chi gioca e la meta, da ogni mappa e da ogni casella; e ogni lettera del terreno all\'aperto ha un colore', () => {
+  const rett = [], g = { colore: null, clear() { rett.length = 0; return g; }, fillStyle(c) { assert.equal(typeof c, 'number'); g.colore = c; return g; }, fillRect(x, y, l, a) { rett.push({ x, y, l, a, colore: g.colore }); return g; } };
+  for (const nuova of [TAPPE[0], TAPPE[2], TAPPE[5]]) for (const nome of aperte(nuova())) for (const [l, a] of [[360, 640], [1440, 760]]) {
+    const b = visto(nuova(), l, a, false, { mappina: g }, nome), q = b.postoMappina(), { testo, oro } = ASPETTO.colori;
+    for (const [x, y] of [[0, 0], [b.capo.x, b.capo.y], [b.mappa.terreno[0].length - 1, b.mappa.terreno.length - 1]]) {
+      Object.assign(b.capo, { x, y }); b.vistaMappina = null; b.segnaMappina();
+      assert.ok(rett.length > 10, nome);
+      for (const r of rett) assert.ok(r.l > 0 && r.a > 0 && Number.isInteger(r.x) && Number.isInteger(r.y) && dentro(r, { x: q.x + 2, y: q.y + 2, l: q.l - 4, a: q.a - 4 }), `${nome} ${l}: ${JSON.stringify(r)}`);
+      assert.equal(rett.at(-1).colore, testo); assert.equal(rett.filter(r => r.colore === oro).length, 1, `${nome}: la meta`);
+      const prima = rett.length; b.segnaMappina(); assert.equal(rett.length, prima, 'non si ridisegna da ferma');
+    }
+  }
 });

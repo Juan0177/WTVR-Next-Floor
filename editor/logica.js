@@ -1,0 +1,205 @@
+/* LOGICA DELL'EDITOR DEI SALVATAGGI: apre un salvataggio, lo cambia e lo riporta a prima di una zona. Non tocca la pagina e non contiene testi.
+   Non ha regole sue: ogni salvataggio che esce di qui è passato da leggiSalvataggio, e per tornare indietro si ricomincia da zero e si ricompra,
+   con le REGOLE del gioco, solo ciò che in quel momento si poteva già avere. Così una zona, un personaggio o un pezzo nuovo non chiedono niente a questo file.
+   Uno stato è { progressi, altro, run }, come lo restituisce leggiSalvataggio. Le funzioni non cambiano quello che ricevono. */
+function creaEditor({ DATI, R }) {
+  const D = R.dati, zone = Object.keys(D.regioni), copia = x => (x === undefined ? x : JSON.parse(JSON.stringify(x))), uguali = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const eroi = Object.keys(D.personaggi), reclute = eroi.filter(id => D.personaggi[id].ruolo !== 'protagonista' && !R.dellaGilda(id)), RUOLI = [...new Set(reclute.map(id => D.personaggi[id].ruolo))];
+  const protagonisti = eroi.filter(id => D.personaggi[id].ruolo === 'protagonista'), TANTO = 1e12;
+
+  const scrivi = ({ progressi, altro, run }) => R.scriviSalvataggio(progressi, altro, run);
+  function apri(testo) {
+    const letto = R.leggiSalvataggio(testo);
+    return letto && { progressi: letto.progressi, altro: letto.altro, run: letto.run };
+  }
+  const partenza = (altro = {}) => apri(scrivi({ progressi: R.nuoviProgressi(), altro, run: null }));
+
+  // --- Cambiare qualcosa a mano ----------------------------------------
+  const conAntenati = id => { const prima = R.nodoPrecedente(id); return [...(prima ? conAntenati(prima) : []), id]; };
+  // Ciò che dipende da quello che non c'è più se ne va con lui, invece di rendere illeggibile il salvataggio
+  function sistema(p) {
+    for (let n = -1; n !== p.nodi.length;) { n = p.nodi.length; p.nodi = p.nodi.filter(id => !R.nodoPrecedente(id) || p.nodi.includes(R.nodoPrecedente(id))); }
+    p.tratti = p.tratti.filter(id => { const suoi = R.trattiDi(D.tratti[id].per); return suoi.slice(0, suoi.indexOf(id)).every(x => p.tratti.includes(x)); });
+    if (p.gilda) p.gilda = p.gilda.filter(id => R.nellaGilda(p, id));
+    if (!p.gilda || !p.completate[D.ingaggi.dopo]) p.ingaggi = [];
+    p.sovratempra = p.sovratempra.filter(id => !R.dellaGilda(id) || p.gilda?.includes(id));
+    for (const [id, { righe }] of Object.entries(p.substat)) while (p.gear[id] > 0 && R.upgradePresi(righe) > R.upgradeA(p.gear[id])) righe.reduce((a, b) => (b.length > a.length ? b : a)).pop();
+    for (const id of eroi) for (const k of D.personaggi[id].skill || []) if (p.livelliSkill[k]) p.livelliSkill[k] = Math.min(p.livelliSkill[k], R.massimoSkill(p.livelli[id] || 1));
+    if (!R.ultiAperte(p).includes(p.ulti)) p.ulti = R.ultiAperte(p)[0];
+    for (const ruolo of RUOLI) if (p[ruolo] && !p.reclute.includes(p[ruolo])) p[ruolo] = null;
+    for (const ruolo of [...RUOLI].reverse()) if (RUOLI.filter(x => p[x]).length > R.postiCompagni(p)) p[ruolo] = null;
+    if (p.rapito && p.completate[D.rapimento.zona] > 0) Object.assign(p, { rapito: null, liberato: p.rapito });
+    if (p.finale && !p.finali.includes(p.finale)) p.finale = null;
+    p.tornati = p.tornati.slice(0, zone.reduce((t, id) => t + (D.regioni[id].riportabili ? p.completate[id] : 0), 0));
+  }
+  // Una run in corso si porta dietro queste cose, e finendo le riscriverebbe com'erano: cambiandole la run si chiude
+  const DELLA_RUN = ['vinti', 'completate', 'ombre', 'scalati', 'quest', 'prove', 'bestiario', 'ripartenza', 'stampede', 'rapito', 'liberato', 'guida', 'gilda', 'reclute'];
+  // fai(progressi, altro) li cambia. Restituisce { stato, runChiusa, ripartenzaPersa }, o null se il gioco non lo leggerebbe
+  function cambia(stato, fai) {
+    const { progressi: p, altro, run } = copia(stato);
+    if (fai(p, altro) === false) return null;
+    try { sistema(p); } catch { return null; }
+    const tocca = run && DELLA_RUN.some(k => !uguali(p[k], stato.progressi[k])), prova = (p, run) => apri(scrivi({ progressi: p, altro, run }));
+    let nuovo = prova(p, tocca ? null : run);
+    const ripartenzaPersa = !nuovo && !!p.ripartenza;
+    if (ripartenzaPersa) nuovo = prova({ ...p, ripartenza: null }, null);
+    return nuovo && { stato: nuovo, runChiusa: !!run && !nuovo.run, ripartenzaPersa };
+  }
+  const chiudiRun = stato => apri(scrivi({ ...stato, run: null }));
+
+  // --- A che punto è ---------------------------------------------------
+  const finite = p => zone.filter(id => p.completate[id] > 0);
+  const puntoDi = ({ progressi: p }) => zone.find(id => !p.completate[id]) ?? null;   // la prima zona da finire, o null se lo sono tutte
+
+  // --- Tornare indietro, o andare avanti -------------------------------
+  // Quanto lascia in tasca una run della zona appena finita: ciò che si era messo da parte dopo non c'era ancora
+  function tasche(p, ultima) {
+    if (!ultima) return { oro: 0, essenza: 0, rune: 0, lacrime: 0, medaglie: 0, pergamene: 0 };
+    const { oroPiani = [] } = D.regioni[ultima], { oroNemici, essenzaCapi, essenzaBuff } = D.guadagni, piani = R.pianiDi(ultima), materiali = piani.map((_, i) => R.materialiPiano(ultima, i + 1)), somma = l => l.reduce((t, n) => t + n, 0);
+    const diNemici = ({ gruppi = [], mete }) => (gruppi.length ? somma(gruppi.map(g => somma(g.nemici.map(n => oroNemici[n] || 0)))) / gruppi.length * (mete ? mete.length : 1) : 0);
+    return {
+      oro: Math.round(somma(oroPiani) + somma(piani.map(diNemici))),
+      essenza: somma(R.nemiciDi(ultima).map(id => essenzaCapi[id] || 0)) + piani.filter(x => x.gruppi).length * essenzaBuff.normale,
+      rune: R.substatAperte(p) ? D.vena.rune : 0,
+      lacrime: R.stregaAperta(p) ? D.strega.prezzi[Math.max(0, p.prove - 1)] : 0,
+      medaglie: somma(materiali.map(m => m.medaglie)), pergamene: somma(materiali.map(m => m.pergamene)),
+    };
+  }
+  // Le scene già viste che restano: a ognuna la zona da aver finito, o una condizione. Chi non è qui si rivede, tornando indietro
+  const VISTE = {
+    inizio: () => true, strada: () => true, autografo: () => true, ottavia: R.bottegaAperta, cimitero: R.cimiteroAperto, forgia: R.forgiaAperta, strega: R.stregaAperta, incontro: R.stregaAperta, promossi: p => p.prove > 0,
+    guardiano: 'cripta', re: 'cripta', colosso: 'fucina', campionessa: 'arena', bimbo: 'arena', regina: 'castello', astronoma: 'osservatorio', impresario: 'teatro', giudice: 'tribunale', giardiniera: 'giardino', custode: 'pozzo', padrona: 'casa', torre: 'cima', pianerottolo: 'cima', portinaio: 'cima',
+    cresciuto: p => R.livelloVillaggio(p) > 1, ricco: p => R.livelloVillaggio(p) > 3, squadra: D.generali.squadraGrande.dopo, sesto: D.generali.squadraPiena.dopo,
+    cantiere: R.gildaAperta, permesso: R.gildaAperta, sede: p => !!p.gilda, indizio: p => !!p.gilda, carro: R.ingaggiAperti, caporale: p => R.capitoloAperto(p, 'caporale'), fineRapporto: p => p.ingaggi.includes('caporale'), passante: p => !!p.gilda && p.quest >= 2, sfidaVinta: p => p.quest >= 3, moneta: p => p.quest >= 3, arrivi: D.stampede.dopo,
+    risorti: R.stampedeArrivata, sangue: R.stampedeArrivata, solo: p => !!p.rapito || !!p.liberato, ritorno: p => !!p.liberato,
+    ...Object.fromEntries(['pista', 'solchi', 'vanga', 'registro', 'freccia', 'sepolti', 'ombra', 'battuto', 'riposo', 'pietra'].map(id => [id, p => R.sfidabile(p, R.BECCHINO) && !R.daRapire(p)])),
+    miniera: R.substatAperte, minatrice: R.substatAperte,
+    quiete: p => !!p.rapito || !!p.liberato,
+    ...Object.fromEntries(R.capitoli.flatMap(id => ['trovati', 'ingaggio'].map(k => [k + id[0].toUpperCase() + id.slice(1), p => p.ingaggi.includes(id)]))),
+    ...Object.fromEntries(Object.keys(D.bottega.sezioni).map(id => ['sala' + id[0].toUpperCase() + id.slice(1), p => R.sezioneAperta(p, id)])),
+  };
+  const vista = (p, id) => { const serve = VISTE[id] ?? (zone.includes(id) ? id : () => false); return typeof serve === 'string' ? p.completate[serve] > 0 : !!serve(p); };
+
+  // Lo stato di chi sta per entrare per la prima volta in quella zona, o ha finito tutto se zona è null.
+  // Resta solo ciò che si aveva, e mai più di quanto il gioco dava fin lì. massimo: invece, tutto quello che si poteva comprare
+  function riporta(stato, zona, { massimo = false } = {}) {
+    const v = copia(stato.progressi), altro = copia(stato.altro), p = R.nuoviProgressi(), fin = zona === null ? zone.length : zone.indexOf(zona), fatte = zone.slice(0, fin), gia = finite(v);
+    if (fin < 0) return null;
+    const punto = puntoDi(stato), qui = punto === null ? zone.length : zone.indexOf(punto), avanti = fin > qui, indietro = fin < qui || (fin === qui && (v.scalati[zona] > 0 || stato.run?.regione === zona || v.ripartenza?.regione === zona));   // indietro: c'è qualcosa da disfare
+    const ricco = () => Object.assign(p, { oro: TANTO, essenza: TANTO, rune: TANTO, materiali: { medaglie: TANTO, pergamene: TANTO }, lacrime: Object.fromEntries(Object.keys(p.lacrime).map(id => [id, TANTO])) });
+    const fino = (quanto, adesso, sale) => { while ((massimo || adesso() < quanto) && sale()); };
+
+    // La storia
+    p.guida = v.guida;
+    for (const id of fatte) { p.completate[id] = Math.max(1, v.completate[id]); p.scalati[id] = R.pianiDi(id).length; }
+    for (const id of Object.keys(p.vinti)) if (fatte.includes(R.postoCapo(id).regione)) p.vinti[id] = Math.max(1, v.vinti[id]);
+    for (const id of Object.keys(p.ombre)) if (R.tombaAperta(p, id)) p.ombre[id] = v.ombre[id];
+    const dopoStampede = fatte.includes(D.stampede.dopo), oltreStampede = fatte.includes(D.stampede.chiude);
+    if (dopoStampede) Object.assign(p.stampede, v.stampede, (oltreStampede || massimo || avanti) && { vinte: Math.max(1, v.stampede.vinte) });
+    if (p.stampede.vinte) Object.assign(p.stampede, { blocca: false, persa: false });
+    p.prove = D.strega.prova.livelli.filter((_, i) => R.provaAperta(p, i) && (massimo || i < v.prove)).length;
+    p.dono = R.stregaAperta(p) && v.dono;
+    const daAssumere = massimo || v.gilda, { prima } = DATI.gilda.quest;
+    p.quest = !p.completate[prima] ? 0 : massimo && R.gildaAperta(p) ? 3 : Math.min(v.quest, R.gildaAperta(p) && v.gilda ? 3 : 2);
+    p.ingaggi = !p.completate[D.ingaggi.dopo] || !daAssumere ? [] : massimo ? [...R.capitoli] : v.ingaggi;
+    if (fatte.some(id => D.regioni[id].riportabili)) Object.assign(p, { tornati: v.tornati, corredo: v.corredo });
+    if (zona === null) Object.assign(p, { finali: v.finali, finale: v.finale, finaleAperto: v.finaleAperto || !v.finali.length });
+
+    // I pezzi dei boss, e chi si unisce. In una zona che non si era ancora finita se ne trova uno, come succede vincendola
+    for (const id of fatte) for (const [i, pezzo] of R.uniciDi(id).entries()) if (massimo || v.gear[pezzo] || (!gia.includes(id) && !i)) p.gear[pezzo] = 1;
+    ricco();
+    for (let id; (id = R.reclutaInArrivo(p));) if (!R.accogli(p, id)) break;
+    if (daAssumere && R.costruisciGilda(p)) for (const id of eroi) if (massimo || v.gilda?.includes(id) || v.reclute.includes(id)) R.arruola(p, id);
+    // Chi manca si decide dopo aver comprato: chi è rapito non può più niente, ma tiene quello che aveva
+
+    // Nessuna regola dice da quando si possono pagare i refine e Conto in rosso, solo quanto costano: tornando indietro resta ciò che una run di allora bastava a pagare
+    const guadagno = indietro ? tasche(p, fatte.at(-1)).oro : Infinity, refineAllora = D.crescitaGear.refine.prezzi.filter(x => x <= guadagno).length;
+
+    // Tutto ciò che si compra, con i soldi che non finiscono e i limiti di quel momento
+    const presenti = eroi.filter(id => R.disponibile(p, id));
+    for (const id of presenti) {
+      ricco();
+      const nuovo = reclute.includes(id) && !R.comprabile(id) && !v.reclute.includes(id);
+      fino(nuovo ? Math.max(v.livelli[id], Math.min(...protagonisti.map(x => p.livelli[x]))) : v.livelli[id] ?? 1, () => p.livelli[id], () => R.alzaEroe(p, id));
+      p.esperienza[id] = p.livelli[id] === v.livelli[id] && R.versoLivello(p, id) ? v.esperienza[id] ?? 0 : 0;
+      for (const k of D.personaggi[id].skill) fino(v.livelliSkill[k] ?? 1, () => R.livelloSkill(p, id, k), () => R.alzaSkill(p, id, k));
+      fino(v.tempra[id] ?? 0, () => p.tempra[id], () => R.tempra(p, id));
+      if (massimo || v.sovratempra.includes(id)) R.sovratempra(p, id);
+      const vende = new Set([...R.inNegozio(p, id), ...R.inBottega(p, id)]);
+      for (const pezzo of vende) {
+        ricco();
+        fino(v.gear[pezzo] ?? 0, () => p.gear[pezzo] || 0, () => R.compra(p, pezzo));
+        while (R.refineDi(p, pezzo) < Math.min(v.refine[pezzo] ?? 0, refineAllora) && R.compraRefine(p, pezzo));
+        const speso = Math.min(p.spesa[pezzo] || 0, massimo ? Infinity : v.spesa[pezzo] || 0);
+        if (!massimo && v.spesa[pezzo] && p.gear[pezzo]) p.spesa[pezzo] = v.spesa[pezzo]; else if (speso) p.spesa[pezzo] = speso; else delete p.spesa[pezzo];
+        const sue = v.substat[pezzo];
+        if (sue && p.gear[pezzo] && (!massimo || R.upgradePresi(sue.righe) >= R.upgradeA(p.gear[pezzo]))) {      // le stat trovate restano, gli upgrade solo quelli che il livello permette
+          const base = R.substatDi({ gear: { [pezzo]: 1 }, substat: {} }, pezzo), righe = R.substatAperte(p) ? copia(sue.righe) : sue.righe.map(([, , ...su], i) => [...base[i], ...su]);
+          while (R.upgradePresi(righe) > R.upgradeA(p.gear[pezzo])) righe.reduce((a, b) => (b.length > a.length ? b : a)).pop();
+          p.substat[pezzo] = { righe, mancati: sue.mancati };
+        }
+      }
+      for (const pezzo of Object.values(v.equip[id] || {})) if (D.gear[pezzo] && R.possiede(p, pezzo)) R.equipaggia(p, pezzo);
+    }
+    ricco();
+    if (massimo || v.votiva) R.votiva(p);
+    if (massimo && zona === null || v.inRosso && D.forgia.inRosso.prezzo <= guadagno) R.inRosso(p);
+    for (const id of R.ultiInVendita) if (massimo || v.ultiComprate.includes(id)) R.compraUlti(p, id);
+    const nodi = massimo ? Object.keys(D.nodi) : v.nodi;
+    for (let n = -1; n !== p.nodi.length;) { n = p.nodi.length; ricco(); for (const id of nodi) R.sblocca(p, id); }
+    ricco();
+    for (const id of massimo ? Object.keys(D.tratti) : v.tratti) R.svegliaTratto(p, id);
+    for (const id of v.clausole) R.cambiaClausola(p, id);
+    if (R.effettiAperti(p)) p.effetti = v.effetti;
+
+    // Chi va in campo: chi c'era già, e se qualcuno non c'è più un altro al suo posto
+    for (const id of p.reclute) R.lasciaRecluta(p, id);
+    const erano = RUOLI.map(r => v[r]).filter(Boolean), restano = erano.filter(id => p.reclute.includes(id));
+    for (const id of restano) R.scegliRecluta(p, id, false);
+    if (!erano.length || restano.length < erano.length) for (const id of p.reclute) R.scegliRecluta(p, id, false);
+    p.scelte = v.scelte;
+    // Il rapimento: nella zona chiusa dalla Stampede lo si rivede, in quella dopo è già successo
+    const salva = fatte.includes(D.rapimento.zona);
+    if (salva) p.liberato = v.liberato ?? protagonisti.find(id => id !== p.guida);
+    else if (oltreStampede) R.rapisci(p);
+    R.scegliUlti(p, v.ulti);
+    const ce = id => p.rapito === id || R.disponibile(p, id);
+    for (const [id, u] of Object.entries(v.proprie)) if (ce(id)) R.scegliPropria(p, id, u);
+    p.salvate = Object.fromEntries(Object.entries(v.salvate).map(([k, l]) => [k, l.filter(s => s.gruppi.flat().every(ce) && (k !== R.STAMPEDE || dopoStampede))]));
+    const noti = new Set([...fatte.flatMap(R.nemiciDi), ...D.animali.tipi]), { volte, almeno } = v.bestiario;
+    p.bestiario = { volte: Object.fromEntries(Object.entries(volte).filter(([t]) => noti.has(t))), almeno: almeno.filter(t => noti.has(t)) };
+
+    // In tasca
+    const cap = tasche(p, fatte.at(-1)), quanto = (n, k) => (indietro ? (massimo ? cap[k] : Math.min(n, cap[k])) : massimo || avanti ? Math.max(n, cap[k]) : n);
+    Object.assign(p, { oro: quanto(v.oro, 'oro'), essenza: quanto(v.essenza, 'essenza'), rune: quanto(v.rune, 'rune'), rimborso: indietro ? 0 : v.rimborso, tiro: null, ripartenza: null,
+                       materiali: Object.fromEntries(R.MATERIALI.map(k => [k, quanto(v.materiali[k], k)])),
+                       lacrime: Object.fromEntries(Object.keys(p.lacrime).map(id => [id, R.tombaAperta(p, id) ? quanto(v.lacrime[id], 'lacrime') : 0])) });
+
+    // Ciò che ricorda la pagina del gioco
+    const scoperte = [...fatte];
+    if (Array.isArray(altro.scene)) altro.scene = altro.scene.filter(id => vista(p, id));
+    if (Array.isArray(altro.lezioni)) altro.lezioni = altro.lezioni.filter(id => R.lezioni.includes(id) && R.lezioneAperta(p, id));
+    if (Array.isArray(altro.riserve)) altro.riserve = altro.riserve.filter(id => p.gilda?.includes(id));
+    Object.assign(altro, { scoperte, quest: { segue: null, lette: {} } });
+    return apri(scrivi({ progressi: p, altro, run: null }));
+  }
+
+  // --- Che cosa cambia tra due stati -----------------------------------
+  // [{ gruppo, id, prima, dopo }], solo ciò che cambia. gruppo 'personaggi': prima e dopo sono { livello, skill, tempra }, con skill la più alta, o null se non c'è. Tutto il resto sono numeri
+  function differenze(a, b) {
+    const uno = ({ progressi: p, run }) => ({
+      zone: { finite: finite(p).length, ombre: Object.values(p.ombre).reduce((t, n) => t + n, 0), stampede: p.stampede.vinte, prove: p.prove, ingaggi: p.ingaggi.length, finali: p.finali.length },
+      valute: { oro: p.oro, essenza: p.essenza, medaglie: p.materiali.medaglie, pergamene: p.materiali.pergamene, rune: p.rune, lacrime: Object.values(p.lacrime).reduce((t, n) => t + n, 0) },
+      personaggi: Object.fromEntries(eroi.map(id => [id, protagonisti.includes(id) || R.disponibile(p, id) ? { livello: p.livelli[id], skill: Math.max(...D.personaggi[id].skill.map(k => R.livelloSkill(p, id, k))), tempra: p.tempra[id] || 0 } : null])),
+      gear: { pezzi: Object.values(p.gear).filter(n => n > 0).length, livello: Math.max(0, ...Object.values(p.gear)), refine: Object.values(p.refine).reduce((t, n) => t + n, 0), upgrade: Object.values(p.substat).reduce((t, s) => t + R.upgradePresi(s.righe), 0) },
+      altro: { nodi: p.nodi.length, tratti: p.tratti.length, ulti: p.ultiComprate.length, sovratempra: p.sovratempra.length, votiva: +p.votiva, inRosso: +p.inRosso, bestiario: Object.keys(p.bestiario.volte).length, ripartenza: +!!p.ripartenza, run: +!!run },
+    });
+    const x = uno(a), y = uno(b);
+    return Object.keys(x).flatMap(gruppo => Object.keys(x[gruppo]).filter(id => !uguali(x[gruppo][id], y[gruppo][id])).map(id => ({ gruppo, id, prima: x[gruppo][id], dopo: y[gruppo][id] })));
+  }
+
+  // Fin dove si può scrivere a mano: quello che il gioco sa leggere, anche se a quel punto non si potrebbe ancora avere
+  const limiti = { livello: DATI.generali.livelli.costi.length + 1, skill: R.massimoSkill, tempra: D.forgia.livelli.length, refine: D.crescitaGear.refine.prezzi.length, gear: id => D.gear[id].livelli.length, prove: D.strega.prova.livelli.length, gradi: D.substat.gradi.length };
+  return { zone, eroi, reclute, protagonisti, ruoli: RUOLI, limiti, apri, scrivi, partenza, cambia, chiudiRun, conAntenati, finite, puntoDi, riporta, differenze };
+}
+if (typeof module !== 'undefined') module.exports = creaEditor;
