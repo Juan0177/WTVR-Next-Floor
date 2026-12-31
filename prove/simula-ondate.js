@@ -42,10 +42,9 @@ function caso(regione, nomeCaso, squadra, nome, n) {
   const discese = Array.from({ length: n }, () => scende(R, p, nome, nemici, gilda ? R.squadraGilda(p) : null));
   const arrivati = k => discese.filter(d => d.vinte.length >= k).length;
   const ondate = Array.from({ length: ULTIMA }, (_, i) => (i ? arrivati(i) : n) >= 20 && !(i % DATI.ondate.miniboss.ogni === DATI.ondate.miniboss.ogni - 1 && !p.vinti[R.minibossOndata(i + 1)]) ? arrivati(i + 1) / (i ? arrivati(i) : n) : NaN);
-  const { oroOndata, materiali = { medaglie: 0, pergamene: 0 } } = DATI.regioni[nemici], volte = Array.from({ length: ULTIMA }, (_, i) => R.bottino({ regione: 'cripta' }, i + 1).oro / DATI.regioni.cripta.oroOndata);
   const rese = ondate.map((_, i) => {
-    const k = i + 1, round = discese.reduce((t, d) => t + (d.vinte[i] ?? d.morto), 0) / n, parte = arrivati(k) / n * volte[i];
-    return { k, oro: parte * oroOndata, medaglie: parte * materiali.medaglie, pergamene: parte * materiali.pergamene, round };
+    const k = i + 1, round = discese.reduce((t, d) => t + (d.vinte[i] ?? d.morto), 0) / n, parte = arrivati(k) / n, { oro, medaglie, pergamene } = R.bottino({ regione: nemici, completate: p.completate }, k);
+    return { k, oro: parte * oro, medaglie: parte * medaglie, pergamene: parte * pergamene, round };
   }), migliore = rese.reduce((a, b) => (b.oro > a.oro ? b : a));
   let oro = 0, round = 0;            // la stessa squadra nella torre, dove basta quella
   for (let i = 0; i < n / 4 && !R.conMete(regione); i++) {

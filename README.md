@@ -116,7 +116,7 @@ Sono tutti nell'oggetto `DATI`, all'inizio di `prototipo/index.html`:
 | Morale: quanto danno fa in meno chi resta quando un compagno cade, per quanti turni e il massimo | `morale` in `generali` |
 | Effetti dei critici: Ferita, Eco e Struccante, e prima di quali piani c'è il camerino | `effettiCritici`; `camerino` in `regioni` |
 | Valori dei buff, dei buff rari e dei potenziamenti | `buff` |
-| Sotterranei: da quando aprono, di quanto crescono i nemici a ogni ondata, ogni quante c'è un miniboss e quanto è forte rispetto a loro, bottino | `ondate`; l'oro della prima ondata è `oroOndata` in `regioni` |
+| Sotterranei: da quando aprono, di quanto crescono i nemici a ogni ondata, ogni quante c'è un miniboss e quanto è forte rispetto a loro, bottino | `ondate`; oro, medaglie e pergamene della prima ondata sono `bottino` in `regioni` |
 | Zone già finite: quanto sono forti rispetto alla squadra, quanto lo sono in più o in meno il boss e il guardiano, e quanto conta ogni cosa che porta | `adatta` |
 | Cimitero: da quando apre, quanto dà ogni ombra, quanto è forte rispetto alla squadra, quanto cambia contro quella della gilda, e l'essenza per chi batte l'ombra del becchino | `cimitero` (`lascito` per il becchino, `becchino` per la sua forza); `gilda` in ogni ombra, `senza` se non c'è Juan, `pochi` se non sono in sei |
 | Combinazioni tra le mosse di due o più personaggi, mostrate nella pagina della squadra | `combinazioni` |
@@ -133,7 +133,7 @@ Sono tutti nell'oggetto `DATI`, all'inizio di `prototipo/index.html`:
 | Vena: quante rune dà, da quante delle ultime zone e da quali piani vengono i nemici, quanto sono più forti o più deboli | `vena` |
 | Livelli dei personaggi: quanto fanno crescere, medaglie per salire, esperienza che danno i nemici della torre e quanta ne serve | `livelli` in `generali`; `livelloMassimo` e `fissi` (quanto valgono in più fuoco e buff) in `regioni` |
 | Livelli delle skill: quanto fanno crescere, pergamene per salire, ogni quanti livelli del personaggio | `livelliSkill` in `generali` |
-| Medaglie e pergamene: quante ne dà un piano la prima volta e la prima ondata dei Sotterranei, quanto valgono guardiano e boss | `materiali` in `regioni`, `materialiCapi` in `guadagni` |
+| Medaglie e pergamene: quante ne dà un piano la prima volta, quanto valgono guardiano e boss | `materiali` in `regioni`, `materialiCapi` in `guadagni` |
 | Squadre salvate: quante per elenco e quanto può essere lungo il nome | `squadreSalvate` |
 | Tempra del fabbro: dopo quale regione riapre, prezzi, critico e danno dei critici; Sovratempra: prezzo e quanto danno critico dà ogni 1% di critico oltre il 100%; Tempra votiva della Sacerdotessa: prezzo ed energia in più in base alla vita che manca alla squadra; Conto in rosso dell'Assassino (`inRosso`): prezzo, quanto vale la vita persa e difesa sotto zero dei nemici quando li colpisce Il conto | `forgia` |
 | Costi ed effetti dello skill tree | `nodi` |

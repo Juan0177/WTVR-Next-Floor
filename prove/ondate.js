@@ -71,18 +71,18 @@ for (const id of ids) test(`${id}: la prima ondata è il piano 1, poi i nemici c
 });
 
 test('uscendo si incassa il bottino, raddoppiato a ogni ondata e triplicato da quelle con un miniboss, e niente essenza', () => {
-  const p = progressi('fucina'), s = R.iniziaOndate(p, 3, 'fucina'), { oroOndata, materiali: M } = DATI.regioni.fucina;
+  const p = progressi('fucina'), s = R.iniziaOndate(p, 3, 'fucina'), M = DATI.regioni.fucina.bottino;
   assert.equal(R.esciOndate(s), null);
   for (const volte of [1, 2, 4, 8, 24, 48]) {
     if (volte > 1) R.rilancia(s);
     vinci(s);
     R.incassa(p, s);
     assert.deepEqual([p.oro, p.essenza, p.materiali], [0, 0, { medaglie: 0, pergamene: 0 }], 'finché non si esce è solo in palio');
-    assert.deepEqual(R.bottino(s), { oro: oroOndata * volte, medaglie: M.medaglie * volte, pergamene: M.pergamene * volte });
+    assert.deepEqual(R.bottino(s), { oro: M.oro * volte, medaglie: M.medaglie * volte, pergamene: M.pergamene * volte });
   }
   assert.ok(R.esciOndate(s));
   R.incassa(p, s); R.incassa(p, s);
-  assert.deepEqual([s.fase, p.oro, p.essenza, p.materiali], ['uscita', oroOndata * 48, 0, { medaglie: M.medaglie * 48, pergamene: M.pergamene * 48 }]);
+  assert.deepEqual([s.fase, p.oro, p.essenza, p.materiali], ['uscita', M.oro * 48, 0, { medaglie: M.medaglie * 48, pergamene: M.pergamene * 48 }]);
   assert.equal(R.inCorso(s), false);
   assert.equal(R.rilancia(s), false);
 });
@@ -95,12 +95,15 @@ test('chi cade perde tutto il bottino, e nient\'altro', () => {
   perdi(s);
   R.incassa(p, s);
   assert.deepEqual(p, { ...prima, bestiario: p.bestiario });                 // anche la ripartenza dal guardiano resta
-  assert.equal(R.bottino(s).oro, DATI.regioni.fucina.oroOndata);   // quello perso, da mostrare
+  assert.equal(R.bottino(s).oro, DATI.regioni.fucina.bottino.oro);   // quello perso, da mostrare
 });
 
-test('i Sotterranei danno medaglie e pergamene ogni volta, tranne che nella Cripta', () => {
-  assert.deepEqual(R.bottino({ regione: 'cripta', ondata: 3, fase: 'bivio' }), { oro: DATI.regioni.cripta.oroOndata * 4, medaglie: 0, pergamene: 0 });
-  const p = progressi('fucina'), { medaglie } = DATI.regioni.fucina.materiali;
+test('i Sotterranei danno medaglie e pergamene ogni volta, ma nella Cripta solo dopo averla finita', () => {
+  const C = DATI.regioni.cripta.bottino, terza = { regione: 'cripta', ondata: 3, fase: 'bivio' };
+  for (const completate of [undefined, { cripta: 0 }]) assert.deepEqual(R.bottino({ ...terza, completate }), { oro: C.oro * 4, medaglie: 0, pergamene: 0 });
+  assert.deepEqual(R.bottino({ ...terza, completate: { cripta: 1 } }), { oro: C.oro * 4, medaglie: C.medaglie * 4, pergamene: C.pergamene * 4 });
+  for (const id of ids) for (const [k, n] of Object.entries(DATI.regioni[id].bottino)) assert.ok(Number.isInteger(n) && n > 0, `${id}: ${k}`);
+  const p = progressi('fucina'), { medaglie } = DATI.regioni.fucina.bottino;
   for (let volta = 1; volta <= 3; volta++) {
     const s = R.iniziaOndate(p, volta, 'fucina');
     vinci(s); R.esciOndate(s); R.incassa(p, s);
@@ -210,7 +213,7 @@ test('se il prossimo miniboss non è caduto nella torre si può solo uscire, con
   assert.deepEqual([s.fase, s.ondata], ['bivio', ultima]);
   assert.ok(R.leggiSalvataggio(R.scriviSalvataggio(p, {}, s)).run);
   R.esciOndate(s); R.incassa(p, s);
-  assert.equal(p.oro, DATI.regioni.arena.oroOndata * 3 * 2 ** (ultima - 2));
+  assert.equal(p.oro, DATI.regioni.arena.bottino.oro * 3 * 2 ** (ultima - 2));
 });
 
 test('ogni miniboss si combatte in ogni regione, e la run si riprende a metà', () => {
