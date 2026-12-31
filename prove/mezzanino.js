@@ -5,14 +5,14 @@ const R = creaRegole(DATI), D = R.dati, ids = Object.keys(DATI.regioni), lingue 
 const altra = id => GUIDE.find(x => x !== id), tipoDi = id => (id === 'lui' ? 'corrottoLui' : 'corrottoLei'), capoDi = piano => (piano === 3 ? 'guardarobiera' : 'entita'), copia = x => JSON.parse(JSON.stringify(x));
 const vicini = (a, b, quanto = 1, dove = '') => assert.ok(Math.abs(a - b) <= quanto, `${dove} ${a} e ${b}`);
 
-// Si entra in sei: la guida e cinque compagni, perché l'altro è stato portato via. libero: dopo averlo ripreso, e allora vengono tutti e due
-function progressi(guida = 'lui', { libero = false } = {}) {
+// Si entra in quattro: la guida e tre compagni, perché l'altro è stato portato via. libero: dopo averlo ripreso, e allora vengono tutti e due
+function progressi(guida = 'lui', { libero = false, con = ['chierica', 'pietra', 'gladiatrice'] } = {}) {
   const p = R.nuoviProgressi(), prima = ids.slice(0, ids.indexOf(ZONA));
   for (const id of prima) p.completate[id] = 1;
   p.stampede.vinte = 1; p.guida = guida;
   p.reclute = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo);
   if (libero) p.completate[ZONA] = 1; else assert.equal(R.rapisci(p), altra(guida));
-  for (const id of ['chierica', 'pietra', 'gladiatrice', 'fuochista', 'assassino']) R.scegliRecluta(p, id);
+  for (const id of libero ? con.slice(0, 2) : con) assert.ok(R.scegliRecluta(p, id), id);
   for (const id of Object.keys(DATI.personaggi)) { p.livelli[id] = Z.livelloMassimo; for (const k of D.personaggi[id].skill) p.livelliSkill[k] = R.massimoSkill(p.livelli[id]); }
   for (const id in DATI.gear) if (D.gear[id].iniziale) p.gear[id] = R.livelloMassimo(p, id);
   return p;
@@ -74,10 +74,11 @@ test('cinque piani tra il Pozzo e Casa, che non fanno crescere né il villaggio 
   const unici = Object.keys(DATI.gear).filter(id => DATI.gear[id].regione === ZONA);
   assert.deepEqual(unici, []);
 });
-test('chi manca non è in squadra, e i suoi sei posti sono pieni; con l\'Entità c\'è lui', () => {
+test('chi manca non è in squadra, e i quattro posti sono pieni; con l\'Entità c\'è lui', () => {
+  assert.equal(Z.posti, 4);
   for (const guida of GUIDE) {
     const s = davanti(guida);
-    assert.equal(s.eroi.length, 6); assert.ok(eroe(s, guida) && !eroe(s, altra(guida)));
+    assert.equal(s.eroi.length, Z.posti); assert.ok(eroe(s, guida) && !eroe(s, altra(guida)));
     assert.equal(s.corrotto, altra(guida));
     assert.deepEqual(s.nemici.map(n => n.tipo), ['entita', tipoDi(altra(guida))]);
   }
@@ -132,14 +133,36 @@ test('a ogni round se ne apre una, detta con un evento, su un nemico in piedi ch
     }
   }
 });
-test('nella prima barra dell\'Entità Jane marchia e John sbilancia; dalla seconda si alternano e può toccare a chiunque', () => {
+test('davanti all\'Entità comincia la mossa che facevate in due, poi si alternano sempre; dalla seconda barra può toccare a chiunque', () => {
   for (const guida of GUIDE) {
-    const s = davanti(guida), n = capo(s), sua = guida === 'lui' ? 'forte' : 'leggera', visti = new Set(), modi = [];
-    for (let i = 0; i < 5; i++) { roundDopo(s); assert.deepEqual([s.apertura.come, s.apertura.bersaglio], [sua, n.id]); }
+    const s = davanti(guida), n = capo(s), visti = new Set(), modi = [s.apertura.come];
+    assert.equal(modi[0], guida === 'lui' ? 'forte' : 'leggera', 'Jane marchia per John, John sbilancia per Jane');
+    for (let i = 0; i < 5; i++) { roundDopo(s); assert.equal(s.apertura.bersaglio, n.id); modi.push(s.apertura.come); }
     n.barra = 2;
-    for (let i = 0; i < 12; i++) { roundDopo(s); visti.add(s.apertura.bersaglio); modi.push(s.apertura.come); }
+    for (let i = 0; i < 12; i++) { roundDopo(s); visti.add(s.apertura.bersaglio); if (i) modi.push(s.apertura.come); else modi.splice(0, modi.length, s.apertura.come); }
     assert.equal(visti.size, 2);
     for (let i = 1; i < modi.length; i++) assert.notEqual(modi[i], modi[i - 1]);
+  }
+});
+test('una mossa forte ogni due: per John e per Jane la regola costa gli stessi punti', () => {
+  for (const guida of GUIDE) { const s = davanti(guida); let forti = s.apertura.come === 'forte' ? 1 : 0; for (let i = 0; i < 9; i++) { roundDopo(s); if (s.apertura.come === 'forte') forti++; } assert.equal(forti, 5, guida); }
+});
+test('chi è rimasto solo porta una delle sue ulti in solitaria, e nessuna finisce la mossa al posto suo', () => {
+  for (const guida of GUIDE) for (const id of R.ultiSole(guida)) {
+    const p = progressi(guida);
+    assert.ok(R.scegliPropria(p, guida, id), id);
+    const s = R.iniziaRun(p, 1, false, ZONA);
+    assert.equal(eroe(s, guida).ulti, id);
+    const x = davanti(guida);
+    eroe(x, guida).ulti = id; apri(x, capo(x), 'forte'); tocca(x, guida); eroe(x, guida).energia = 999; x.fase = 'azione';
+    if (R.bloccoUlti(x, id)) continue;
+    const ev = R.lanciaUlti(x, id, capo(x).id);
+    assert.ok(ev, id); assert.equal(di(ev, 'chiusa').length, 0, id);
+  }
+});
+test('due round finiti di fila tolgono più di uno, ma mai una barra intera da soli; il primo errore e il tetto valgono per tutti e due i capi', () => {
+  for (const { regola: k, barre, forze = k.forze } of [GUARDIANA, ENTITA]) {
+    assert.ok(k.massimo >= 2 && k.premio.parte * k.massimo < 1 && k.cresce * k.tetto <= 0.6 && k.barre.length === barre && forze.length === barre);
   }
 });
 test('la finisce la guida, su quel nemico, con la mossa di quel genere: nient\'altro la finisce', () => {

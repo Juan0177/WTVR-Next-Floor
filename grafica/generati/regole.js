@@ -538,7 +538,7 @@ const DATI = {
                         ['scalino', 'scalino', 'crolloPietre', 'scalino', 'carica', 'desiderio']] },
     // Il Mezzanino: quello che la torre tiene da parte. uguali: come nella cima. corrotto: chi dei due è. ginocchio: a zero vita resta in ginocchio per tanti inizi di round, poi si rialza con "torna" della sua vita
     // Lucchetto: finché non c'è un'azione "provoca" per i nemici è un tank solo perché è duro e si richiude (Serratura gli rialza lo scudo). Quando arriva, basta cambiare l'azione "serratura" in { tipo: 'provoca' }
-    lucchetto: { vita: 3400000, attacco: 1900, uguali: 0.26, velocita: 80, difesa: 0.5, mira: 'giro', colore: '#8f7a3c', cupola: 260000,
+    lucchetto: { vita: 3400000, attacco: 1900, uguali: 0.26, velocita: 80, difesa: 0.5, mira: 'giro', colore: '#8f7a3c', cupola: 180000,
                  schema: ['serratura', 'scattoSecco', 'scattoSecco'] },
     spazzola:  { vita: 2300000, attacco: 1500, uguali: 0.18, velocita: 105, difesa: 0.1, mira: 'giro', colore: '#a8744a',
                  schema: ['spolvera', 'contropelo', 'spolvera'] },
@@ -550,19 +550,19 @@ const DATI = {
                  schema: ['carica', 'bracciataLegno', 'spallata'] },
     tagliando: { vita: 1900000, attacco: 1300, uguali: 0.18, velocita: 125, mira: 'giro', colore: '#c8b89a',
                  schema: ['strappaNumero', 'indietroFila', 'tagliaCarta'] },
-    guardarobiera: { indole: 'sacro', vita: 23500000, attacco: 4200, velocita: 200, difesa: 0.3, mira: 'giro', colore: '#7a5668', barre: 2, capo: true,
-                 regola: { id: 'aperture', uguali: 0.66, colpo: 0.25, premio: { parte: 0.09 }, massimo: 2, cresce: 0.1, tetto: 3, forze: [1, 1.1], barre: [{ come: 'leggera', gira: true, tutti: true }, { come: 'forte', gira: true, tutti: true }] },
+    guardarobiera: { indole: 'sacro', vita: 11500000, attacco: 4200, velocita: 300, difesa: 0.3, mira: 'giro', colore: '#7a5668', barre: 2, capo: true,
+                 regola: { id: 'aperture', uguali: 0.86, colpo: 0.25, premio: { parte: 0.18 }, massimo: 2, cresce: 0.12, tetto: 3, forze: [1, 1.1], barre: [{ come: 'leggera', gira: true, tutti: true }, { come: 'forte', gira: true, tutti: true }] },
                  schema: ['numeroSbagliato', 'grucciata', 'chiamaTagliando'],
                  atti: [['chiamaTagliando', 'grucciata', 'numeroSbagliato', 'grucciata'], ['chiamaTagliando', 'grucciata', 'carica', 'sportello', 'numeroSbagliato', 'grucciata']] },
-    entita:    { indole: 'oscuro', vita: 38000000, attacco: 4800, velocita: 300, difesa: 0.3, resiste: { ritardo: 0.5 }, mira: 'giro', colore: '#1c1a22', barre: 3, capo: true,
-                 regola: { id: 'aperture', uguali: 1, colpo: 0.25, premio: { parte: 0.15 }, massimo: 2, cresce: 0.15, tetto: 4, forze: [1, 1.05, 1.15], aiuto: { parte: 0.1, piu: 0.5 }, barre: [{}, { gira: true, tutti: true }, { gira: true, tutti: true }] },
+    entita:    { indole: 'oscuro', vita: 13100000, attacco: 4800, velocita: 300, difesa: 0.3, resiste: { ritardo: 0.5 }, mira: 'giro', colore: '#6c6694', barre: 3, capo: true,
+                 regola: { id: 'aperture', uguali: 0.94, colpo: 0.3, premio: { parte: 0.28 }, massimo: 2, cresce: 0.15, tetto: 4, forze: [1, 1.05, 1.1], aiuto: { parte: 0.2, piu: 0.5 }, barre: [{ gira: true }, { gira: true, tutti: true }, { gira: true, tutti: true }] },
                  schema: ['tieneDaParte', 'giroChiavi', 'segnaRegistro'],
                  atti: [['tieneDaParte', 'giroChiavi', 'tieneDaParte', 'segnaRegistro'],
                         ['portaTagliando', 'tieneDaParte', 'giroChiavi', 'carica', 'ultimoGancio', 'segnaRegistro'],
                         ['tieneDaParte', 'giroChiavi', 'tieneDaParte', 'carica', 'ultimoGancio', 'giroChiavi']] },
-    corrottoLui: { corrotto: 'lui', ginocchio: 2, torna: 0.5, vita: 11000000, attacco: 2600, uguali: 0.26, velocita: 100, difesa: 0.25, mira: 'giro', colore: '#6e3a34',
+    corrottoLui: { corrotto: 'lui', ginocchio: 2, torna: 0.5, vita: 8000000, attacco: 2600, uguali: 0.22, velocita: 100, difesa: 0.25, mira: 'giro', colore: '#6e3a34',
                  schema: ['fendenteStorto', 'spazzataVuota', 'fendenteStorto', 'carica', 'affondoCieco'] },
-    corrottoLei: { corrotto: 'lei', ginocchio: 2, torna: 0.5, vita: 9500000, attacco: 2400, uguali: 0.23, velocita: 120, difesa: 0.15, mira: 'giro', colore: '#6a5230',
+    corrottoLei: { corrotto: 'lei', ginocchio: 2, torna: 0.5, vita: 7000000, attacco: 2400, uguali: 0.17, velocita: 120, difesa: 0.15, mira: 'giro', colore: '#6a5230',
                  schema: ['frecciaStorta', 'marchioSuDiVoi', 'frecciaStorta', 'geloAddosso'] },
     // L'ombra del becchino, che si affronta una volta sola davanti alle due pietre piccole: vedi "becchino" in cimitero. Nella prima barra scrive un nome per volta, nella seconda due
     becchino:  { vita: 1000000, attacco: 20000, velocita: 112, difesa: 0.3, mira: 'caso', colore: '#5d6b58', barre: 2, capo: true, regola: { id: 'registro', premio: { parte: 0.12 }, pena: { parte: 0.5, tutti: 0.4, massimo: 3 } },
@@ -740,7 +740,7 @@ const DATI = {
     chiamaTagliando: { tipo: 'evoca', chi: 'tagliando', massimo: 1, riserva: 'grucciata' },
     grucciata:     { tipo: 'colpo', molt: 1.0 },
     numeroSbagliato: { tipo: 'colpo', molt: 0.35, tutti: true },
-    sportello:     { tipo: 'colpo', molt: 1.7 },
+    sportello:     { tipo: 'colpo', molt: 1.3 },
     portaTagliando: { tipo: 'evoca', chi: 'tagliando', quanti: 1, massimo: 2, unaVolta: true, riserva: 'tieneDaParte' },
     tieneDaParte:  { tipo: 'colpo', molt: 1.0 },
     giroChiavi:    { tipo: 'colpo', molt: 0.35, tutti: true },
@@ -1353,10 +1353,10 @@ const DATI = {
     // Il piano che manca dalla scala: un guardaroba. aperture: davanti a guardiana e boss qualcuno apre una mossa a ogni round (vedi "aperture" nelle regole dei boss). Cinque piani e due buff a piano come la cima.
     // traLeScale: non ha un anello nello skill tree e non fa crescere il villaggio. L'ultimo piano ha un gruppo per ognuno dei due corrotti: quale tocca lo dice "corrotto" della run. cupola: lo scudo di chi sta sotto un ombrello aperto
     mezzanino: {
-      dopo: 'pozzo', capo: 'entita', aperture: true, traLeScale: true, scelte: 2, livelloMassimo: 35, materiali: { medaglie: 440, pergamene: 540 }, fissi: 210, colore: '#5a4a5e', oroPiani: [600, 660, 1300, 0, 2600],
+      dopo: 'pozzo', capo: 'entita', aperture: true, traLeScale: true, posti: 4, scelte: 2, livelloMassimo: 35, materiali: { medaglie: 440, pergamene: 540 }, fissi: 210, colore: '#5a4a5e', oroPiani: [600, 660, 1300, 0, 2600],
       piani: [
-        { gruppi: [{ nemici: ['lucchetto', 'spazzola', 'chiaveSmarrita'], vita: 1, danno: 1 }, { nemici: ['ombrello', 'tagliando', 'spazzola'], vita: 1, danno: 1, cupola: 260000 }, { nemici: ['lucchetto', 'manichino', 'spazzola'], vita: 0.95, danno: 1 }] },
-        { gruppi: [{ nemici: ['lucchetto', 'spazzola', 'tagliando', 'chiaveSmarrita'], vita: 1, danno: 1 }, { nemici: ['ombrello', 'manichino', 'spazzola', 'lucchetto'], vita: 0.9, danno: 0.95, cupola: 260000 }, { nemici: ['lucchetto', 'chiaveSmarrita', 'spazzola', 'chiaveSmarrita', 'tagliando'], vita: 0.85, danno: 0.85 }] },
+        { gruppi: [{ nemici: ['lucchetto', 'spazzola', 'chiaveSmarrita'], vita: 0.8, danno: 1.2 }, { nemici: ['ombrello', 'tagliando', 'spazzola'], vita: 0.8, danno: 1.2, cupola: 180000 }, { nemici: ['lucchetto', 'manichino', 'spazzola'], vita: 0.75, danno: 1.2 }] },
+        { gruppi: [{ nemici: ['lucchetto', 'spazzola', 'tagliando', 'chiaveSmarrita'], vita: 0.85, danno: 1.2 }, { nemici: ['ombrello', 'manichino', 'spazzola', 'lucchetto'], vita: 0.75, danno: 1.15, cupola: 180000 }, { nemici: ['lucchetto', 'chiaveSmarrita', 'spazzola', 'chiaveSmarrita', 'tagliando'], vita: 0.75, danno: 1 }] },
         { raro: true, gruppi: [{ nemici: ['guardarobiera'], vita: 1, danno: 1 }] },
         { riposo: true },
         { gruppi: [{ nemici: ['entita', 'corrottoLei'], vita: 1, danno: 1 }, { nemici: ['entita', 'corrottoLui'], vita: 1, danno: 1 }] },
