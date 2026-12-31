@@ -1,4 +1,4 @@
-// Bilanciamento del Mezzanino: node prove/simula-mezzanino.js [run per riga, predefinito 60] [giocatori] [casi] [squadre] [lavoratori, predefinito 2]
+// Bilanciamento del Mezzanino: node prove/simula-mezzanino.js [run per riga, predefinito 10, circa un minuto e mezzo] [giocatori] [casi] [squadre] [lavoratori, predefinito 2]
 // In squadra c'è un protagonista solo, l'altro è con l'Entità. Giocano tutti con le mosse di Auto e fermano la barra come il bravo di simula-giardino.js; cambia se finiscono le mosse aperte.
 //   rispetta: le finisce come Auto. medio: come rispetta, ma metà delle mosse sono a caso. ignora: gioca come se la regola non ci fosse, e ne finisce qualcuna per caso.
 // Casi: come in simula-cima.js, ma con quello che c'è dopo aver finito il Pozzo.
@@ -8,9 +8,10 @@
 // Per ogni riga: prove vinte ai piani 1, 2, dalla Guardarobiera e dall'Entità; dove si cade contro i capi (piano/barra); round; mosse finite su quelle che contano; quante volte il corrotto è andato in ginocchio, per run.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
 const { DATI, creaRegole } = require('./carica')({ animali: true });
-// Per tarare senza toccare i dati: MOLT='{"entita":[1.5,1.2,1]}' moltiplica vita, attacco e velocità di quei nemici, REGOLA='{"entita":{"cresce":0.5}}' cambia la loro regola
+// Per tarare senza toccare i dati: MOLT='{"entita":[1.5,1.2,1]}' moltiplica vita, attacco e velocità di quei nemici, REGOLA='{"entita":{"cresce":0.5}}' cambia la loro regola, AZIONI='{"ultimoGancio":{"molt":2}}' le loro mosse
 for (const [id, [vita, attacco, velocita = 1]] of Object.entries(JSON.parse(process.env.MOLT || '{}'))) { const n = DATI.nemici[id], k = n.regola || n; n.vita *= vita; n.attacco *= attacco; n.velocita *= velocita; k.uguali *= attacco; }
 for (const [id, regola] of Object.entries(JSON.parse(process.env.REGOLA || '{}'))) Object.assign(DATI.nemici[id].regola, regola);
+for (const [id, azione] of Object.entries(JSON.parse(process.env.AZIONI || '{}'))) Object.assign(DATI.azioniNemici[id], azione);
 const R = creaRegole(DATI), D = R.dati, r = Math.random, scegli = l => l[Math.floor(r() * l.length)], idRegioni = Object.keys(DATI.regioni), REGIONE = 'mezzanino', piani = DATI.regioni[REGIONE].piani;
 const LETTERE = { J: 'lui', N: 'lei', C: 'chierica', F: 'prefica', R: 'pietra', L: 'gladiatrice', B: 'fuochista', E: 'assassino' }, LOTTA = ['avanza', 'azione', 'parata'], DAVVERO = (process.env.PIANI || '1,2,3,5').split(',').map(Number);
 
@@ -26,15 +27,10 @@ function progressi(caso, squadra) {
   p.reclute = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo);
   p.guida = LETTERE[squadra[0]];
   for (const x of squadra.slice(1)) p[D.personaggi[LETTERE[x]].ruolo] = LETTERE[x];
+  if (!R.rapisci(p)) throw new Error('nessuno da rapire');   // l'altro è con l'Entità
   return p;
 }
-// La run senza chi è stato rapito: la squadra è quella di una run di sole reclute e un protagonista, il resto è quello di una run vera
-function comincia(p, seme, squadra) {
-  const s = R.iniziaRun(p, seme, false, REGIONE), ids = [...squadra].map(x => LETTERE[x]).sort((a, b) => Object.keys(DATI.personaggi).indexOf(a) - Object.keys(DATI.personaggi).indexOf(b));
-  s.eroi = R.nuovaRun(seme, p, false, REGIONE, 0, null, ids).eroi;
-  for (const n of s.nemici) if (!ids.includes(n.mira)) n.mira = ids[0];
-  return s;
-}
+const comincia = (p, seme) => R.iniziaRun(p, seme, false, REGIONE);
 const difende = () => { const x = r(); return x < 0.28 ? 'perfetta' : x < 0.97 ? 'blocco' : 'fallita'; };
 function mossaACaso(s) {
   const skill = scegli(R.mosseEroe(s.eroi.find(e => e.id === s.attore)).filter(k => !R.blocco(s, k)));
@@ -43,7 +39,7 @@ function mossaACaso(s) {
 const sfinisce = s => { for (const n of s.nemici) Object.assign(n, { pv: 1, pvMax: 1, scudo: 0, attesa: 1e4 }); return s; };
 const finta = s => (s.apertura ? { ...s, apertura: { ...s.apertura, fatta: true } } : s);   // chi la ignora non la vede
 function gioca({ giocatore: chi, caso, squadra }, t) {
-  let s = comincia(progressi(caso, squadra), Math.floor(r() * 1e9), squadra), entrata = null, volte = 0, pulita = true, round = 0;
+  let s = comincia(progressi(caso, squadra), Math.floor(r() * 1e9)), entrata = null, volte = 0, pulita = true, round = 0;
   const acaso = chi === 'medio' ? 0.5 : 0, vede = x => (chi === 'ignora' ? finta(x) : x);
   for (let i = 0; R.inCorso(s); i++) {
     if (i > 50000) throw new Error('run infinita');
@@ -75,7 +71,7 @@ const nuovo = () => ({ run: [0, 0], piani: {}, round: {}, cade: {}, mosse: [0, 0
 function unisci(a, b) { for (const k in b) if (typeof b[k] === 'object') a[k] = unisci(a[k] || (Array.isArray(b[k]) ? [] : {}), b[k]); else a[k] = (a[k] || 0) + b[k]; return a; }
 if (!isMainThread) parentPort.postMessage(workerData.righe.map(x => { const t = nuovo(); for (let i = 0; i < workerData.quante; i++) gioca(x, t); return t; }));
 else if (require.main === module) {
-  const [quante = 60, giocatori = 'rispetta,ignora', casi = 'metà,tutto', squadre = 'JCRLBE,JFRLBE,NCRLBE,NFRLBE', quanti = 2] = process.argv.slice(2), righe = [];
+  const [quante = 10, giocatori = 'rispetta,ignora', casi = 'metà,tutto', squadre = 'JCRLBE,JFRLBE,NCRLBE,NFRLBE', quanti = 2] = process.argv.slice(2), righe = [];
   for (const caso of casi.split(',')) for (const giocatore of giocatori.split(',')) for (const squadra of squadre.split(',')) righe.push({ giocatore, caso, squadra });
   const pc = ([a, b] = [0, 0]) => (b ? Math.round(a / b * 100) + '%' : '-').padStart(4), somme = {};
   Promise.all(Array.from({ length: +quanti }, () => new Promise((ok, no) => new Worker(__filename, { workerData: { righe, quante: Math.ceil(quante / quanti) } }).on('message', ok).on('error', no)))).then(tutti => {
