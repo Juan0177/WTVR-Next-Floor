@@ -135,14 +135,14 @@ test('il messaggio dice quanto crescono i nemici rispetto all\'ondata appena vin
   }
 });
 
-test('i piani dopo il guardiano sono rinforzati nella torre, non nei Sotterranei', () => {
+test('i piani sono rinforzati nella torre, non nei Sotterranei', () => {
   for (const regione of ids) for (const [i, { torre, gruppi, raro }] of DATI.regioni[regione].piani.entries()) {
     if (!torre) continue;
-    assert.ok(DATI.regioni[regione].piani[i - 1].raro || i > 5, `${regione}: solo dopo il guardiano`);
     assert.ok(!raro && torre.vita >= 1 && torre.danno >= 1);
     const p = progressi(regione);
-    p.ripartenza = { regione, piano: i + 1, ulti: 'fuocoIncrociato', compagni: [], buff: [], energia: 0, energie: {}, proprie: {}, roundPrecedenti: 0 };
-    const s = R.nuovaRun(4, p, true, regione), g = gruppi[s.gruppo], forza = DATI.regioni[regione].forza || { vita: 1, danno: 1 };
+    if (i > 4) p.ripartenza = { regione, piano: i + 1, ulti: 'fuocoIncrociato', compagni: [], buff: [], energia: 0, energie: {}, proprie: {}, roundPrecedenti: 0 };
+    const s = R.nuovaRun(4, p, i > 4, regione), g = gruppi[s.gruppo], forza = DATI.regioni[regione].forza || { vita: 1, danno: 1 };
+    if ((i > 0 && i < 5) || s.fase === 'percorso') continue;   // si comincia solo dal primo piano o da dopo il guardiano, e nell'Osservatorio lì c'è prima la scelta della strada
     assert.equal(s.piano, i + 1);
     for (const n of s.nemici) {
       assert.equal(n.pvMax, Math.round(DATI.nemici[n.tipo].vita * (g.vita * forza.vita * torre.vita)));

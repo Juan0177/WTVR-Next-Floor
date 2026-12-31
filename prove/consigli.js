@@ -32,7 +32,7 @@ const SITUAZIONI = {
   puntiPersi: ['cripta', [], 'lui', s => { s.punti = R.puntiMassimi(s); }],
   carica: ['cripta', [], 'lui', (s, D) => { const n = s.nemici[0]; n.tipo = 'bruto'; n.turni = D.nemici.bruto.schema.indexOf('carica') + 1; n.inCarica = true; }],
   inDue: ['castello', ['pietra', 'chierica'], 'lui', s => s.eroi.forEach(e => { e.energia = 999; })],
-  ultiSola: ['cripta', ['chierica'], 'lui', s => { s.eroi = s.eroi.filter(e => e.id !== 'lei'); Object.assign(s.eroi[0], { ulti: 'chiResta', energiaMassima: 90 }); }],
+  ultiSola: ['cripta', ['chierica'], 'lui', s => { s.eroi = s.eroi.filter(e => e.id !== 'lei'); for (const n of s.nemici) n.mira = 'lui'; Object.assign(s.eroi[0], { ulti: 'chiResta', energiaMassima: 90 }); }],
   ultiPropria: ['fucina', ['chierica'], 'lui', s => { s.eroi.find(e => e.id === 'chierica').energia = 999; }],
   parata: ['teatro', ['assassino'], 'lui', s => s.eroi.forEach(e => { e.protetto = 1; })],
   provoca: ['cripta', [], 'lui', s => { s.nemici[0].provoca = 1; }],

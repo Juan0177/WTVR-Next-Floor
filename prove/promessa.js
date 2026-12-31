@@ -512,7 +512,7 @@ test('Auto la usa e arriva in fondo a uno scontro senza mosse non valide', () =>
     Object.assign(p, { reclute: ['chierica', 'pietra'], ultiComprate: ['promessa'], ulti: 'promessa' });
     const s = vero.iniziaRun(p, seme);
     Object.assign(s, { energia: K.energia, punti: vero.puntiMassimi(s) });
-    for (const n of s.nemici) n.pv = n.pvMax *= 4;
+    for (const n of s.nemici) n.pv = n.pvMax *= 8;
     for (let i = 0; i < 400 && ['avanza', 'azione'].includes(s.fase); i++) {
       const u = vero.ultiAutomatica(s);
       if (u) { assert.ok(vero.lanciaUlti(s, u.ulti, u.bersaglio)); lanci += u.ulti === 'promessa'; nuke += u.ulti === 'mantenuta'; continue; }

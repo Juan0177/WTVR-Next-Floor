@@ -124,7 +124,7 @@ test('Astronoma: finita la prima barra si siede, torna l\'Orologiaio, poi si ria
   n.pv = 1; n.marchiato = 1;
   const seduta = agisci(s, 'lui', 'affondo');
   assert.ok(cè(seduta, 'siSiede') && cè(seduta, 'evocato') && s.fase !== 'buff');
-  const [g] = s.nemici, { piani, forza } = DATI.regioni.osservatorio, vita = piani[0].gruppi[s.gruppo].vita * forza.vita;
+  const [g] = s.nemici, { piani, forza } = DATI.regioni.osservatorio, vita = piani[0].gruppi[s.gruppo].vita * forza.vita * piani[0].torre.vita;
   assert.deepEqual([s.nemici.length, g.tipo, s.trono], [1, trono.chi, n]);
   assert.equal(g.pv, Math.round(Math.round(DATI.nemici[trono.chi].vita * vita) * trono.vita));
   assert.deepEqual([g.scudo, R.scudoMassimo(s, g), R.regolaAttiva(s, g)], [0, 0, null], 'sul trono non ha né lo scudo né la regola');
