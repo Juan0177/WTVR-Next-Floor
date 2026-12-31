@@ -510,3 +510,42 @@ for (let n = 0; n < 2; n++) {
     const t = new Tela(8, righe.length); t.scritta(0, 0, righe, colori); salva(nome, t);
   }
 }
+
+/* --- Sottoterra: la strada per la Vena (viaggio.js) --------------------------- */
+// Le strisce si ripetono come i monti e il bosco. dado: un numero fisso da 0 a 99, così non cambia ciò che è disegnato qui sopra
+{
+  const dado = (a, b) => { let h = Math.imul(a, 374761393) + Math.imul(b, 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) % 100; };
+  const denti = (t, passo, alto, colore, luce, seme, su) => {    // punte di roccia, dal basso o (su) dall'alto
+    for (let i = 0; i * passo < t.l; i++) for (const k of [-t.l, 0, t.l]) {
+      const x = i * passo + dado(i, seme) % 9 + k, h = Math.round(alto * (0.45 + dado(i, seme + 1) / 180)), m = Math.round(passo * (0.6 + dado(i, seme + 2) / 250)), Y = y => (su ? y : t.a - 1 - y);
+      t.poligono([[x - m, Y(-1)], [x - m * 0.4, Y(h * 0.55)], [x - 2, Y(h)], [x + 2, Y(h)], [x + m * 0.5, Y(h * 0.45)], [x + m, Y(-1)]], colore); t.linea(x - m * 0.4 + 1, Y(h * 0.55), x - 1, Y(h - 2), luce);
+    }
+  };
+  const lontana = new Tela(320, 78);
+  denti(lontana, 32, 78, '#2c293c', '#3c384e', 3); lontana.rett(0, 66, 320, 12, '#2c293c');
+  for (const [x, y] of [[40, 60], [150, 52], [236, 62]]) { lontana.linea(x, y + 14, x + 6, y + 6, '#36548a', 2); lontana.linea(x + 6, y + 6, x + 14, y + 9, '#36548a', 2); }
+  salva('grotta-lontana', lontana);
+  const volta = new Tela(320, 62);
+  volta.rett(0, 0, 320, 12, '#3a3548'); denti(volta, 27, 56, '#3a3548', '#4e485e', 7, true);
+  salva('grotta-volta', volta);
+  const LEGNI = ['#6e5040', '#8c684e', '#48342c'], puntelli = new Tela(320, 74);
+  for (const x of [34, 194]) puntelli.pezzo(NERO, q => {
+    for (const d of [0, 70]) { q.rett(x + d, 12, 8, 62, LEGNI[0]); q.rett(x + d, 12, 2, 62, LEGNI[1]); q.rett(x + d + 6, 12, 2, 62, LEGNI[2]); }
+    q.linea(x + 8, 32, x + 22, 14, LEGNI[2], 4); q.linea(x + 69, 32, x + 55, 14, LEGNI[2], 4); q.rett(x - 6, 5, 90, 9, LEGNI[0]); q.rett(x - 6, 5, 90, 2, LEGNI[1]); q.rett(x - 6, 12, 90, 2, LEGNI[2]);
+  });
+  for (const x of [73, 233]) { puntelli.rett(x, 14, 1, 7, NERO); puntelli.pezzo(NERO, q => { q.rett(x - 3, 21, 7, 2, LEGNI[2]); q.rett(x - 2, 23, 5, 7, '#ffb040'); q.rett(x - 3, 30, 7, 2, LEGNI[2]); }); }
+  for (const [x, m] of [[12, 7], [140, 9], [156, 5], [296, 8]]) puntelli.pezzo(NERO, q => q.poligono([[x - m, 74], [x - m + 3, 74 - m], [x + 2, 72 - m], [x + m, 70], [x + m, 74]], '#565068'));
+  salva('grotta-puntelli', puntelli);
+  // In fondo alla barra: la parete con il filone acceso
+  const RUNE = ['#3a78c8', '#8fc8ff', '#eaf6ff'], fil = new Tela(92, 124), parete = [[4, 124], [0, 104], [7, 84], [3, 62], [14, 44], [18, 22], [32, 12], [46, 0], [66, 5], [92, 0], [92, 124]];
+  fil.pezzo(NERO, q => q.poligono(parete, '#4a445a')); fil.poligono([[16, 124], [22, 96], [14, 70], [26, 48], [30, 26], [48, 12], [92, 14], [92, 124]], '#3c374a');
+  for (const [a, b] of [[[4, 62], [14, 45]], [[18, 23], [32, 13]], [[1, 103], [7, 85]]]) fil.linea(...a, ...b, '#6c6680', 2);
+  const corso = [[91, 24], [70, 34], [60, 26], [44, 46], [50, 62], [32, 76], [40, 94], [26, 112], [30, 123]], ramo = [[44, 46], [30, 44], [22, 56]], basso = [[50, 62], [68, 72], [74, 90], [91, 98]];
+  const vene = [[corso, 5], [ramo, 3], [basso, 4]], largo = (i, m) => m + dado(i, m) % 4;
+  // Il filone si allarga e si stringe: prima tutti i bordi, poi tutto il colore, così i rami si uniscono
+  for (const [c, piu] of [[NERO, 5], [RUNE[0], 3], [RUNE[1], 0]]) for (const [v, m] of vene) v.forEach(([x, y], i) => { const r = largo(i, m) + piu; fil.ellisse(x, y, r / 2 + 1, r / 2 + 1, c); if (i) fil.linea(...v[i - 1], x, y, c, r - (i % 2)); });
+  for (const [x, y] of [[82, 26], [66, 31], [52, 34], [45, 48], [48, 58], [38, 70], [35, 82], [38, 96], [29, 108], [60, 68], [72, 82], [82, 94]]) fil.linea(x, y, x + 3, y - 2 + dado(x, y) % 4, RUNE[2], 2);
+  for (const [x, y, r] of [[56, 100, 'w.w.w/w.w.w/.www./..w../..w../..w../..w..'], [70, 48, '..w../.www./w.w.w/..w../..w../..w../..w..'], [14, 84, 'w..../ww.../w.w../w..w./w.w../ww.../w....']]) r.split('/').forEach((q, j) => [...q].forEach((k, i) => { if (k === 'w') fil.rett(x + i * 2, y + j * 2, 2, 2, RUNE[1]); }));
+  for (const [x, h] of [[8, 14], [15, 20], [22, 12]]) fil.pezzo(NERO, q => { q.poligono([[x - 4, 124], [x - 4, 124 - h + 5], [x, 124 - h], [x + 4, 124 - h + 6], [x + 4, 124]], RUNE[1]); q.rett(x + 1, 124 - h + 5, 3, h - 5, RUNE[0]); });
+  salva('filone-accesa', fil);
+}

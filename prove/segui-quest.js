@@ -28,6 +28,7 @@ function* momenti() {
     yield [nome + ', a metà zona', () => partita(p => { base(p); p.essenza = 50; const id = ZONE[n]; if (id) { p.vinti[Quest.capiDi(id)[0]] = 1; } }, scene)];
     if (R.gildaAperta(nuova)) for (const quest of [0, 1, 2, 3]) for (const gilda of [[], R.primiGilda, GILDA]) yield [`${nome}, gilda di ${gilda.length}, quest ${quest}`, () => partita(p => { base(p); Object.assign(p, { gilda: [...gilda], quest }); }, [...scene, ...(quest ? ['indizio'] : [])])];
     if (R.cimiteroAperto(nuova)) for (const vinte of [1, 4]) yield [`${nome}, ${vinte} ombre`, () => partita(p => { base(p); for (const id of R.tombe.slice(0, vinte)) p.ombre[id] = 1; }, scene)];
+    if (R.substatAperte(nuova)) for (const rune of [0, 1]) yield [`${nome}, conosciuta Betta, ${rune} rune`, () => partita(p => { base(p); p.rune = rune; }, [...scene, 'minatrice'])];
     if (R.stregaAperta(nuova)) yield [`${nome}, prova vinta`, () => partita(p => { base(p); p.prove = 1; }, [...scene, 'incontro'])];
     if (n === ZONE.length) yield [`${nome}, un finale visto`, () => partita(p => { base(p); p.finali = ['tetto']; }, scene)];
     if (!R.stampedeArrivata(nuova)) continue;
@@ -95,6 +96,18 @@ test('se manca ancora il cimitero, il segno è sul becchino che lo apre; una que
   assert.equal(villaggio(p, 'casa').versoLa({ chi: 'strega' }).passaggio, 'borgo');
   assert.equal(b.versoLa({ chi: 'mercante' }).passaggio, 'emporio');
   assert.equal(villaggio(partita()).versoLa({ chi: 'mercante' }).passaggio, 'negozio');
+});
+
+test('la quest della Vena porta fuori dal borgo, giù nella miniera, prima da Betta, poi al filone, poi di nuovo da Betta', () => {
+  const p = partita(finite(ZONE.indexOf(DATI.substat.dopo) + 1)), meta = () => Quest.tutte(p).find(q => q.id === 'vena').meta;
+  assert.equal(villaggio(p).versoLa(meta()).passaggio, 'miniera');
+  assert.equal(villaggio(p, 'miniera').versoLa(meta()).passaggio, 'vena');
+  const dentro = () => villaggio(p, 'vena').versoLa(meta());
+  assert.equal(dentro().persona.id, 'minatrice');
+  p.scene.push('minatrice');
+  assert.deepEqual(dentro().caselle, MAPPE.vena.azioni.filter(a => a.apri === 'vena').map(a => [a.x, a.y]));
+  p.progressi.rune = 1;
+  assert.equal(dentro().persona.id, 'minatrice');
 });
 
 // --- Ciò che si vede -----------------------------------------------------------

@@ -35,6 +35,8 @@ test('la musica giusta al posto giusto', () => {
   assert.equal(dove('fabbro'), 'fabbro');
   assert.equal(dove('albero'), 'albero');
   assert.equal(dove('torre'), 'porta');
+  assert.equal(dove('villaggio', { borgo: { nome: 'vena' } }), 'vena');
+  assert.equal(dove('vena', { borgo: { nome: 'borgo' } }), 'vena');
   const stato = { regione: 'fucina', piano: 1, fase: 'azione' };
   assert.equal(dove(null, { stato }), 'fucina');
   assert.equal(dove('buff'), 'fucina attutita');
@@ -54,11 +56,20 @@ test('la musica giusta al posto giusto', () => {
   assert.equal(dove('riepilogo'), 'vittoria');
   stato.fase = 'sconfitta';
   assert.equal(dove('riepilogo'), 'sconfitta');
+  Object.assign(stato, { vena: true, piano: DATI.vena.piani[0], fase: 'azione' });
+  assert.equal(dove(null), 'ondate', 'negli scontri della Vena la musica è un\'altra');
+  delete stato.vena;
   Object.assign(stato, { ondata: 2, piano: 1, fase: 'azione' });
   assert.equal(dove(null), 'ondate');
   assert.equal(dove('bivio'), 'ondate attutita');
   stato.fase = 'uscita';
   assert.equal(dove('riepilogo'), 'vittoria');
+});
+test('nella miniera i passi suonano sulla pietra, binari e filone compresi', () => {
+  const vero = Effetti.fai, sentiti = [];
+  Effetti.fai = nome => sentiti.push(nome);
+  try { for (const terreno of ['s', 'i', 'v', ':', '_', '.']) Effetti.passo(terreno); } finally { Effetti.fai = vero; }
+  assert.deepEqual(sentiti, ['pietra', 'pietra', 'pietra', 'pietra', 'legno', 'erba']);
 });
 test('il borgo perde uno strumento ogni due regioni', () => {
   const quanti = v => { const { note, colpi } = Partitura.leggi('borgo', v); return new Set([...note.map(n => n.suono), ...colpi.map(c => c.tipo)]).size; };
