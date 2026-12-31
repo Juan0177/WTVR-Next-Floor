@@ -185,7 +185,7 @@ test('la Padrona ripete nell\'ultima barra, nello stesso ordine, i lati scartati
   assert.deepEqual(storia, scelti.slice(0, storia.length).map(l => 1 - l), 'si segna gli scartati');
   let ripetuti = 0;
   for (let i = 0; i < 3000 && lei(s).giro <= storia.length + 2; i++) {
-    lei(s).pv = lei(s).pvMax; sana(s);
+    lei(s).pv = lei(s).pvMax = 1e9; for (const e of s.eroi) if (e.pv > 0) e.pvMax = 1e7; sana(s);   // qui conta l'ordine dei lati, non chi vince
     for (const e of passo(s) || []) if (e.tipo === 'bivio' && e.imposto !== null) { assert.equal(e.imposto, storia[(lei(s).giro - 1) % storia.length], `giro ${lei(s).giro}`); ripetuti++; }
   }
   assert.ok(ripetuti > storia.length, ripetuti);

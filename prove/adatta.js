@@ -140,7 +140,7 @@ test('i numeri di quando si va in cinque e in quattro valgono solo da quando è 
   for (const x of [senza.cimitero, senza.stampede, senza.strega.prova, senza.cimitero.becchino, senza.cimitero.ombre.beniamino, senza.cimitero.ombre.giardiniera]) { delete x.inUno; delete x.inQuattro; }
   const S = creaRegole(senza), quattro = ['juan', 'vera', 'selva', 'marina'];
   const scontri = {
-    zona: (R, p) => R.iniziaRun(p, 3, false, 'castello'), zonaGilda: (R, p) => R.iniziaSeconda(p, 3, 'osservatorio', quattro), sotterranei: (R, p) => R.iniziaOndate(p, 3, 'pozzo'), sotterraneiGilda: (R, p) => R.iniziaOndate(p, 3, 'pozzo', quattro),
+    zona: (R, p) => R.iniziaRun(p, 3, false, 'cripta'), zonaGilda: (R, p) => R.iniziaSeconda(p, 3, 'cripta', quattro), sotterranei: (R, p) => R.iniziaOndate(p, 3, 'pozzo'), sotterraneiGilda: (R, p) => R.iniziaOndate(p, 3, 'pozzo', quattro),
     ombra: (R, p) => R.iniziaOmbra(p, 3, 're'), ombraGilda: (R, p) => R.iniziaOmbra(p, 3, 'beniamino', quattro), strega: (R, p) => R.iniziaOmbra(p, 3, R.PROVA), becchino: (R, p) => R.iniziaOmbra(p, 3, R.BECCHINO),
     stampede: (R, p) => { const s = R.iniziaStampede(p, 3, R.squadreProposte(p)); R.entraOndata(s); R.scegliBuff(s, s.offerta[0]); return s; },
   };
