@@ -6,7 +6,7 @@ const ASPETTO = require('../grafica/aspetto.js'), larghe = Object.fromEntries(JS
 const memoria = new Map(), localStorage = { getItem: k => memoria.get(k) ?? null, setItem: (k, v) => memoria.set(k, v) };
 const finto = () => new Proxy({ input: {} }, { get: (o, k, io) => o[k] ?? (() => io) });
 const { Partita, Guida, VOCI_CONSIGLI, Consigli, Controller, R } = new Function('ASPETTO', 'DATI', 'TESTI', 'traduci', 'creaRegole', 'Phaser', 'Effetti', 'PIANI', 'location', 'Vestiti', 'Salvataggio', 'localStorage', 'Schermate', 'Pannello', 'ETICHETTE', 'SEGNI_SCHEDA',
-  ['mattoni.js', 'glossario.js'].map(leggi).join('\n') + leggi('schermate.js').match(/^class Foglio[\s\S]*?^}/m)[0] + ['partita.js', 'scontro/insieme.js', 'scuola.js', 'consigli.js', 'casa.js', 'cima.js', 'finale.js', 'mezzanino.js', 'controller.js'].map(leggi).join('\n') + '; return { Partita, Guida, VOCI_CONSIGLI, Consigli, Controller, R };')(
+  ['mattoni.js', 'glossario.js'].map(leggi).join('\n') + leggi('schermate.js').match(/^class Foglio[\s\S]*?^}/m)[0] + ['elenco-quest.js', 'partita.js', 'scontro/insieme.js', 'scuola.js', 'consigli.js', 'casa.js', 'cima.js', 'finale.js', 'mezzanino.js', 'controller.js'].map(leggi).join('\n') + '; return { Partita, Guida, VOCI_CONSIGLI, Consigli, Controller, R };')(
   ASPETTO, DATI, TESTI, traduci, creaRegole, { Scene: class {} }, { fai() {}, tocco: f => f() }, { pannello: 0 }, { search: '' }, { aggiorna() {} }, { salva: () => true }, localStorage, class {}, class {}, [], []);
 const D = R.dati, ZONE = Object.keys(DATI.regioni);
 

@@ -88,7 +88,7 @@ test('comprando gli upgrade i passi si riempiono', () => {
   assert.match(sala.passi.at(-1).chiuso, /Castello/);
 });
 test('il capitano resta un segreto: né come trovarlo né come si chiama, finché non lo dicono loro', () => {
-  const altri = Quest.noti(), testi = p => { const q = una(p, 'mancante'); return [q.nome, q.testo, ...q.passi.map(x => x.testo)].join('\n'); };
+  const altri = R.primiGilda, testi = p => { const q = una(p, 'mancante'); return [q.nome, q.testo, ...q.passi.map(x => x.testo)].join('\n'); };
   const p = partita(q => { finite('tribunale')(q); q.gilda = []; q.quest = 1; });
   assert.doesNotMatch(testi(p), /Juan|Campionessa|Colosso|scommessa dello/);
   assert.equal(una(p, 'mancante').altri, true);
@@ -160,4 +160,16 @@ test('si salva quale si segue, e un salvataggio di prima o rovinato non dà erro
   const letto = R.leggiSalvataggio(p.testoSalvataggio());
   assert.deepEqual(Quest.letto(letto.altro.quest), p.quest);
   for (const x of [undefined, null, 3, 'x', [], { segue: 4, lette: 'a' }, { lette: { a: -1, b: 'x' } }]) assert.deepEqual(Quest.letto(x), Quest.nuovo());
+});
+
+test('chi si assume alla sede: prima i primi, dopo il Giardino anche i nuovi delle due squadre', () => {
+  const p = partita(q => { finite('tribunale')(q); q.gilda = [...R.primiGilda]; }), nuovi = Object.keys(DATI.personaggi).filter(R.comprabile), q = () => una(p, 'gilda');
+  assert.equal(q().stato, 'ferma');
+  assert.ok(q().passi[2].chiuso);
+  finite('giardino')(p.progressi);
+  const tutti = Quest.daAssumere(p);
+  assert.ok(nuovi.length && nuovi.every(id => tutti.includes(id)) && !tutti.includes(DATI.gilda.quest.chi));
+  assert.deepEqual([q().stato, q().passi[1].conta], ['attiva', [R.primiGilda.length, tutti.length]]);
+  p.progressi.reclute.push(...nuovi); p.progressi.gilda = tutti.filter(id => R.dellaGilda(id));
+  assert.equal(q().stato, 'finita');
 });

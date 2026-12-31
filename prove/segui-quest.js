@@ -26,7 +26,7 @@ function* momenti() {
     base(nuova);
     yield [nome, () => partita(base, scene)];
     yield [nome + ', a metà zona', () => partita(p => { base(p); p.essenza = 50; const id = ZONE[n]; if (id) { p.vinti[Quest.capiDi(id)[0]] = 1; } }, scene)];
-    if (R.gildaAperta(nuova)) for (const quest of [0, 1, 2, 3]) for (const gilda of [[], Quest.noti(), GILDA]) yield [`${nome}, gilda di ${gilda.length}, quest ${quest}`, () => partita(p => { base(p); Object.assign(p, { gilda: [...gilda], quest }); }, [...scene, ...(quest ? ['indizio'] : [])])];
+    if (R.gildaAperta(nuova)) for (const quest of [0, 1, 2, 3]) for (const gilda of [[], R.primiGilda, GILDA]) yield [`${nome}, gilda di ${gilda.length}, quest ${quest}`, () => partita(p => { base(p); Object.assign(p, { gilda: [...gilda], quest }); }, [...scene, ...(quest ? ['indizio'] : [])])];
     if (R.cimiteroAperto(nuova)) for (const vinte of [1, 4]) yield [`${nome}, ${vinte} ombre`, () => partita(p => { base(p); for (const id of R.tombe.slice(0, vinte)) p.ombre[id] = 1; }, scene)];
     if (R.stregaAperta(nuova)) yield [`${nome}, prova vinta`, () => partita(p => { base(p); p.prove = 1; }, [...scene, 'incontro'])];
     if (n === ZONE.length) yield [`${nome}, un finale visto`, () => partita(p => { base(p); p.finali = ['tetto']; }, scene)];
@@ -107,7 +107,7 @@ function visto(p, l, a, tocca, come = {}, nome = 'borgo') {
   return b;
 }
 const RICCO = p => { Object.assign(p, { rune: 5555, oro: 999999, essenza: 88888, materiali: { medaglie: 77777, pergamene: 66666 } }); for (const id of Object.keys(p.lacrime)) p.lacrime[id] = 7; };
-const TAPPE = [() => partita(), l => partita(p => { finite(1)(p); p.essenza = 1; RICCO(p); }, [], l), l => partita(p => { finite(5)(p); RICCO(p); }, [], l), l => partita(p => { finite(8)(p); RICCO(p); p.gilda = Quest.noti(); p.quest = 1; }, ['indizio'], l), l => partita(p => { finite(8)(p); RICCO(p); p.gilda = Quest.noti(); p.quest = 2; }, ['indizio'], l),
+const TAPPE = [() => partita(), l => partita(p => { finite(1)(p); p.essenza = 1; RICCO(p); }, [], l), l => partita(p => { finite(5)(p); RICCO(p); }, [], l), l => partita(p => { finite(8)(p); RICCO(p); p.gilda = R.primiGilda; p.quest = 1; }, ['indizio'], l), l => partita(p => { finite(8)(p); RICCO(p); p.gilda = R.primiGilda; p.quest = 2; }, ['indizio'], l),
   l => partita(p => { finite(ZONE.length)(p); RICCO(p); p.stampede.vinte = 1; p.gilda = [...GILDA]; p.liberato = 'lui'; p.finali = ['tetto']; }, ['pista'], l)];
 for (const [l, a] of MISURE) for (const lingua of LINGUE) test(`il riquadro sta al suo posto, ${l}x${a} ${lingua}`, () => {
   for (const nuova of TAPPE) for (const { id } of Quest.tutte(Object.assign(nuova(lingua), { lingua })).filter(q => q.stato === 'attiva')) for (const tocca of [true, false]) for (const [come, nome] of [[{}], [{ cartello: {} }], [{ cartello: {} }, 'casa'], [{ lapide: 'suggeritore' }, 'cimitero']]) {
