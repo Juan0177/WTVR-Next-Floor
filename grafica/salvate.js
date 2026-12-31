@@ -12,10 +12,10 @@ Object.assign(Schermate.prototype, {
   },
 
   parteSalvate(f, M, posto) {
-    const { partita: p } = this, pr = p.progressi, quale = M.elenco, lista = pr.salvate[quale], { massimo } = D.squadreSalvate, qui = R.salvataInCampo(pr, quale, p.squadraGilda), pieno = lista.length >= massimo;
+    const { partita: p } = this, pr = p.progressi, quale = M.elenco, { regione } = M, lista = pr.salvate[quale], { massimo } = D.squadreSalvate, qui = R.salvataInCampo(pr, quale, p.squadraGilda, regione), pieno = lista.length >= massimo;
     const tinte = M.gruppi.length > 1 && quale === R.STAMPEDE ? M.gruppi.map(g => g.tinta) : [];
-    const voci = lista.map((s, i) => ({ s, id: s.numero, nome: this.nomeSalvata(quale, s), manca: R.mancaSalvata(pr, quale, s), dentro: i === qui, fai: () => this.richiama(quale, i) }));
-    const adesso = qui < 0 && { s: R.squadraAdesso(pr, quale, p.squadraGilda), id: 'adesso', nome: this.sv('nuova'), manca: [], nuova: true, pieno, fai: () => this.salvaAdesso(quale) }, tutte = [...(adesso ? [adesso] : []), ...voci];
+    const voci = lista.map((s, i) => ({ s, id: s.numero, nome: this.nomeSalvata(quale, s), manca: R.mancaSalvata(pr, quale, s, regione), dentro: i === qui, fai: () => this.richiama(quale, i, regione) }));
+    const adesso = qui < 0 && { s: R.squadraAdesso(pr, quale, p.squadraGilda, regione), id: 'adesso', nome: this.sv('nuova'), manca: [], nuova: true, pieno, fai: () => this.salvaAdesso(quale, regione) }, tutte = [...(adesso ? [adesso] : []), ...voci];
     if (!tutte.some(v => v.id === this.salvataVista)) this.salvataVista = qui < 0 ? 'adesso' : lista[qui].numero;
     const vista = tutte.find(v => v.id === this.salvataVista), i = voci.indexOf(vista);
     if (this.daConfermare?.id !== vista.id) this.daConfermare = null;   // si guarda altro: la domanda non vale più
@@ -26,18 +26,18 @@ Object.assign(Schermate.prototype, {
     this.sezione(f, this.sv('elenco'), `${lista.length}/${massimo}`);
     if (lista.length) mostra(voci); else f.paragrafo(this.sv('vuoto'));
     // Sovrascrivere serve solo se quella di adesso non è già salvata; tutti e due chiedono un secondo tocco
-    this.tastiSalvate = i < 0 ? null : { n: campo => this.rinominaSalvata(quale, i, campo), ...(adesso && { r: () => this.chiedeSalvata(vista.id, 'sovrascrivi', () => { R.salvaSquadra(pr, quale, p.squadraGilda, i); this.cambiata(); }) }),
+    this.tastiSalvate = i < 0 ? null : { n: campo => this.rinominaSalvata(quale, i, campo), ...(adesso && { r: () => this.chiedeSalvata(vista.id, 'sovrascrivi', () => { R.salvaSquadra(pr, quale, p.squadraGilda, i, regione); this.cambiata(); }) }),
       x: () => this.chiedeSalvata(vista.id, 'elimina', () => { R.eliminaSquadra(pr, quale, i); this.salvataVista = null; this.cambiata(); }) };
     this.dettaglioSalvata(this.cornice, vista, tinte, posto);
   },
-  salvaAdesso(quale) {
+  salvaAdesso(quale, regione) {
     const { partita: p } = this, { progressi: pr } = p;
-    if (!R.salvaSquadra(pr, quale, p.squadraGilda)) return Effetti.fai('no');
+    if (!R.salvaSquadra(pr, quale, p.squadraGilda, null, regione)) return Effetti.fai('no');
     this.salvataVista = pr.salvate[quale].at(-1).numero;
     this.cambiata();
   },
-  richiama(quale, i) {
-    const { partita: p } = this, { progressi: pr } = p, gruppi = R.richiamaSquadra(pr, quale, i);
+  richiama(quale, i, regione) {
+    const { partita: p } = this, { progressi: pr } = p, gruppi = R.richiamaSquadra(pr, quale, i, regione);
     if (!gruppi) return Effetti.fai('no');
     if (quale === 'gilda') p.riserve = pr.gilda.filter(id => !gruppi[0].includes(id));
     this.salvataVista = pr.salvate[quale][i].numero;
