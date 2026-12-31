@@ -113,10 +113,12 @@ Object.assign(Schermate.prototype, {
     this.mosseBestia(f, tipo);
   },
   // Vita e attacco sono quelli della prima volta, dal piano più facile al più difficile in cui sta
+  // Chi colpisce per una parte della vita di chi ha davanti non ha un numero suo: si dice quella parte
   numeriBestia(f, tipo, regione) {
+    const percento = quanto => [...new Set(quanto.map(n => Math.round(n * 100)))].join('-');
     const p = this.partita, d = D.nemici[tipo], m = R.misureDi(tipo), tra = ([a, b]) => (a === b ? p.breve(a) : `${p.breve(a)} - ${p.breve(b)}`), s = k => this.s(k), { barre = 1 } = d, l = Math.floor((f.largo - 12) / 2), { x, y } = f;
     this.sezione(f, s('statistiche'));
-    const voci = [[barre > 1 ? this.be('vitaBarra') : s('vita'), 'cura', m && tra(m.pv)], [s('attacco'), 'mischia', m && tra(m.attacco)], ...(m?.scudo[1] ? [[p.t('grafica.legenda.scena.scudo.0'), 'cupola', tra(m.scudo)]] : []),
+    const voci = [[barre > 1 ? this.be('vitaBarra') : s('vita'), 'cura', m && tra(m.pv)], [s('attacco'), 'mischia', m && (m.parteVita ? this.be('parteVita', { percento: percento(m.parteVita) }) : tra(m.attacco))], ...(m?.scudo[1] ? [[p.t('grafica.legenda.scena.scudo.0'), 'cupola', tra(m.scudo)]] : []),
       ...(barre > 1 ? [[p.t('grafica.legenda.nemici.barra.0'), ASPETTO.stati.nemici.barra.icona, String(barre)]] : []), [s('velocita'), 'turno', String(d.velocita)], [p.t('grafica.legenda.nemici.difesa.0'), 'corazza', Math.round(R.difesa(Bestie.finto(tipo)) * 100) + '%']].filter(([, , n]) => n);
     const una = voci.some(([nome, , n]) => f.larga(nome) + f.larga(n) + 26 > l), cima = f.y;   // due colonne, se ci stanno tutte
     voci.forEach(([nome, icona, n], i) => {
