@@ -95,5 +95,6 @@ class Mattoni {
     this.pezzi.add(o);
     return o;
   }
-  colore(u) { return Phaser.Display.Color.HexStringToColor((D.personaggi[u.tipo] || D.nemici[u.tipo]).colore).color; }
+  // sfondo: per chi è scuro quanto il suo colore, e davanti a quello non si vedrebbe
+  colore(u) { return ASPETTO.unita[u.tipo]?.sfondo ?? Phaser.Display.Color.HexStringToColor((D.personaggi[u.tipo] || D.nemici[u.tipo]).colore).color; }
 }

@@ -15,14 +15,15 @@ class Totale extends Mattoni {
     this.fine = this.scena.time.delayedCall(ASPETTO.totale.resta, () => this.togli());
   }
   togli() { this.fine?.remove(); this.fine = null; this.pulisci(); }
-  // Dove sta: sotto ai pulsanti, con il bordo destro in fila con l'ultimo. In verticale lì arrivano le targhe della zona, e si mette sotto anche a quelle
+  // Dove sta: sotto ai pulsanti, con il bordo destro in fila con l'ultimo. In verticale lì arrivano le targhe della zona e il foglio della Legenda, e si mette sotto anche a quelli
   posto(l, a) {
-    const F = this.scena.formato, su = F.cima ? F.cima + STACCO_TOTALE + this.pannello.inVista().length * PASSO_ETICHETTE : F.tasti + 28 + 7 + STACCO_TOTALE;   // 7: quanto sporgono sotto ai pulsanti le lettere dei tasti (suggerimenti.js)
+    const F = this.scena.formato, foglio = F.legenda?.inBasso && this.pannello.legenda?.riquadro, su = foglio ? foglio[1] + foglio[3] + 3 : F.cima ? F.cima + STACCO_TOTALE + this.pannello.inVista().length * PASSO_ETICHETTE : F.tasti + 28 + 7 + STACCO_TOTALE;   // 7: quanto sporgono sotto ai pulsanti le lettere dei tasti (suggerimenti.js)
     return [F.largo - 4 - l, this.sottoTarghe(F, su, l, a), l, a];
   }
-  // In cima il Portinaio e la Torre sono più alti degli altri: il loro nome e la loro vita arrivano qui, e si mette sotto. Si guarda il posto di un numero lungo, così mentre la somma cresce non salta
+  // In cima il Portinaio e la Torre, e nel Mezzanino l'Entità, sono più alti degli altri: il loro nome e la loro vita arrivano qui, e si mette sotto. Si guarda il posto di un numero lungo, così mentre la somma cresce non salta
   sottoTarghe(F, su, l, a) {
-    if (!this.pannello.partita.stato?.quote) return su;
+    const { stato } = this.pannello.partita;
+    if (!stato?.quote && !stato?.apertura && !(F.legenda?.inBasso && this.pannello.legenda?.riquadro)) return su;
     const da = F.largo - 4 - Math.max(l, this.larga(this.pannello.partita.cifra(9999999)) * 2 - 2 + LATO_TOTALE * 2), [ix, iy] = F.inquadra;
     return Math.max(su, ...(this.pannello.nomiAdesso || []).filter(([x, y, largo, alto]) => x - ix + largo > da && y - iy < su + a && y - iy + alto > su).map(([, y,, alto]) => y - iy + alto + 3));
   }

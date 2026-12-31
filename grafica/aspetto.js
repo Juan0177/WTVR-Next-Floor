@@ -171,7 +171,7 @@ const ASPETTO = {
     tagliando: { ...SEGNAPOSTO, foglio: 'segnaposto/tagliando.png', modo: 'mischia', scia: 'rosso', largo: 64, alto: 80, piedi: [32, 70], testa: [21, 24, 20, 20], fianco: 18 },
     guardarobiera: { ...SEGNAPOSTO, foglio: 'segnaposto/guardarobiera.png', modo: 'mischia', scia: 'oro', largo: 136, alto: 136, piedi: [63, 115], testa: [53, 44, 24, 24], fianco: 32,
       animazioni: { ...SEGNAPOSTO.animazioni, chiama: { da: 24, quanti: 6, fps: 8, colpo: 2 } } },
-    entita:    { ...SEGNAPOSTO, foglio: 'segnaposto/entita.png', modo: 'mischia', scia: 'lutto', largo: 200, alto: 140, piedi: [62, 129], testa: [61, 27, 24, 24], fianco: 34, presa: [174, 84],
+    entita:    { ...SEGNAPOSTO, foglio: 'segnaposto/entita.png', modo: 'mischia', scia: 'lutto', largo: 200, alto: 140, piedi: [62, 129], testa: [60, 26, 24, 24], sfondo: 0x6c6694, fianco: 34, presa: [174, 84],
       animazioni: { ...SEGNAPOSTO.animazioni, prende: { da: 24, quanti: 6, fps: 8, colpo: 4 } } },
     ...Object.fromEntries([['corrottoLui', 'corrotto-lui', { modo: 'mischia', scia: 'lutto' }], ['corrottoLei', 'corrotto-lei', { modo: 'tiro', scia: 'lutto', bocca: [50, 21] }]].map(([id, foglio, come]) => [id, { ...SEGNAPOSTO, foglio: `segnaposto/${foglio}.png`, ...come, largo: 64, alto: 64, piedi: [30, 45], testa: [21, 2, 20, 20], fianco: 22,
       animazioni: { ...SEGNAPOSTO.animazioni, inginocchia: { da: 24, quanti: 3, fps: 8 }, inGinocchio: { da: 27, quanti: 3, fps: 3, ripeti: true }, siRialza: { da: 30, quanti: 4, fps: 7 }, spezza: { da: 36, quanti: 6, fps: 6, colpo: 2 }, apre: { da: 42, quanti: 6, fps: 9, colpo: 5 } } }])),

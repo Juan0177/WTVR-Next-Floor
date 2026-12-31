@@ -295,6 +295,12 @@ test('il danno totale: in cima non copre nome e vita di chi è più alto, negli 
   assert.deepEqual(fa({ quote: {} }, [targa]), [solito[0], 34 + 31 + 3, 91, 49]);
   assert.deepEqual(fa({ quote: {} }, [targa], [0, -30])[1], 64 + 31 + 3, 'dove la stanza è più in basso');
 });
+test('il danno totale: in verticale, con la Legenda aperta, sta sotto al suo foglio', () => {
+  const F = { largo: 390, cima: 60, legenda: { inBasso: true }, inquadra: [0, 0] }, fa = (riquadro, nomiAdesso = []) => Object.assign(Object.create(Totale.prototype), { scena: { formato: F }, larga: t => t.length * 6, pannello: { nomiAdesso, inVista: () => [], legenda: { riquadro }, partita: { stato: {}, cifra: n => n.toLocaleString('it') } } }).posto(91, 49)[1];
+  assert.equal(fa([4, 48, 325, 103]), 154);
+  assert.equal(fa([4, 48, 325, 103], [[300, 160, 76, 31]]), 194, 'e sotto alla vita di chi arriva lì');
+  assert.equal(fa(null), 71, 'chiusa: dov\'era');
+});
 test('in cima, anche in quattro, nessun nome copre la vita di un altro; negli altri scontri le targhe restano dove sono', () => {
   for (const lingua of LINGUE) for (const [l, a] of MISURE.filter(([l, a]) => l > a)) for (const tipi of [['stivaliVuoti', 'cappotto', 'stivaliVuoti', 'stivaliVuoti'], ['stivaliVuoti', 'cappotto', 'valigia', 'stivaliVuoti'], ['stivaliVuoti', 'cappotto', 'cappotto', 'stivaliVuoti'], ['valigia', 'cappotto', 'valigia']]) {
     const { P, F } = scontro({ lingua, l, a }), nomi = Object.fromEntries(tipi.map((t, i) => ['n' + i, TESTI[lingua].nemici[t].nome + (tipi.filter(x => x === t).length > 1 ? ' A' : '')]));
