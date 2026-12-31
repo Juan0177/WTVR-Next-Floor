@@ -1,6 +1,6 @@
 // La scheda di ogni personaggio: statistiche, gear e abilità, dentro ai loro riquadri in ogni formato: node --test prove/scheda.js
 const test = require('node:test'), assert = require('node:assert/strict'), { ASPETTO, DATI, TESTI, R, schermata, dentro } = require('./schermata');
-const eroi = Object.keys(DATI.personaggi), lingue = Object.keys(TESTI), larghi = Object.fromEntries(eroi.map((id, i) => [id, '@'.repeat(i) + '%'.repeat(10 - i)]));
+const eroi = Object.keys(DATI.personaggi), lingue = Object.keys(TESTI), larghi = Object.fromEntries(eroi.map((id, i) => [id, Array.from({ length: 10 }, (_, j) => ((i >> j) & 1 ? '@' : '%')).join('')]));
 
 function tutto(p) {                           // ogni pezzo, nodo e tratto che c'è
   for (const id of Object.keys(DATI.regioni)) p.completate[id] = 1;

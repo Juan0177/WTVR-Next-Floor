@@ -5,7 +5,7 @@ const PEZZI = Object.keys(D.gear).filter(id => D.gear[id].come), TUTTI = Object.
 function finita() {
   const p = R.nuoviProgressi();
   for (const m of [p.completate, p.vinti]) for (const id in m) m[id] = 1;
-  p.reclute = TUTTI.filter(id => DATI.personaggi[id]?.arrivo);
+  p.reclute = TUTTI.filter(id => DATI.personaggi[id]?.arrivo || DATI.personaggi[id]?.comprabile);
   Object.assign(p, { oro: 1e7, quest: 3, nodi: Object.keys(DATI.nodi) });
   for (const id in p.gear) if (D.gear[id].iniziale) p.gear[id] = D.gear[id].livelli.length;
   R.costruisciGilda(p); for (const id of SEI) assert.ok(R.arruola(p, id)); gildaCresciuta(R, p);

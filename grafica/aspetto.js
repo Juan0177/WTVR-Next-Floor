@@ -256,6 +256,29 @@ const ASPETTO = {
     requiem:       { icona: 'nonMorto', luce: 'incanto', scossa: 8, scia: 'lutto' },
     bloodCurse:    { icona: 'maleficio', luce: 'rossa', scossa: 8, scia: 'maleficio' },
     ultimoSaluto:  { icona: 'lacrima', luce: 'rossa', forte: true, scossa: 12, scia: 'maleficio' },
+    // Quelli che si comprano: Gualtiero, Ettore, Ivo e Zaira. Le icone che ancora non ci sono hanno una sostituta in fondo al file
+    ceppi:         { modo: 'aiuto', icona: 'ceppi', luce: 'fredda', segno: 'scudo' },
+    giroChiave:    { icona: 'manette', luce: 'fredda' },
+    portaChiusa:   { icona: 'chiavi', luce: 'fredda', scossa: 5 },
+    oraAria:       { icona: 'sole', luce: 'calda', segno: 'cura' },
+    pallaPiede:    { icona: 'manette', luce: 'fredda', forte: true, scossa: 9 },
+    incisione:     { icona: 'incisione', luce: 'rossa' },
+    sutura:        { modo: 'aiuto', icona: 'sutura', luce: 'verde' },
+    cuoreAperto:   { icona: 'bisturi', luce: 'rossa', forte: true, scossa: 6 },
+    scossaPetto:   { icona: 'fulmine', luce: 'calda', scossa: 5, segno: 'cura' },
+    trasfusione:   { icona: 'sangue', luce: 'rossa', segno: 'cura' },
+    taglioScelto:  { icona: 'mannaia', luce: 'rossa', forte: true },
+    affilare:      { modo: 'aiuto', icona: 'cote', luce: 'calda' },
+    mattanza:      { icona: 'mannaia', luce: 'rossa', forte: true, scossa: 12 },
+    quartiBue:     { icona: 'lame', luce: 'rossa', forte: true, scossa: 9 },
+    frollatura:    { icona: 'osso', luce: 'rossa', forte: true, scossa: 5 },
+    buonaSorte:    { modo: 'aiuto', icona: 'buonaSorte', luce: 'calda' },
+    malaugurio:    { icona: 'malaugurio', luce: 'incanto', segno: 'maledizione' },
+    arcani:        { icona: 'carta', luce: 'calda' },
+    laTorre:       { icona: 'fulmine', luce: 'incanto', forte: true, scossa: 10 },
+    appeso:        { icona: 'orlo', luce: 'incanto', segno: 'maledizione', scossa: 3 },
+    infermeria:    { icona: 'sutura', luce: 'verde', scossa: 4 },
+    cartaMacello:  { icona: 'mannaia', luce: 'rossa', forte: true, scossa: 9 },
     colpoCaricato: { luce: 'rossa', forte: true },
     attizza:       { luce: 'rossa' },
     vampata:       { modo: 'vampata', icona: 'torcia', luce: 'rossa' },
@@ -359,7 +382,7 @@ const ASPETTO = {
           fascia: { y: 104 + Math.floor(piu / 2), scala: 3, ritratto: 78 },
           qte: [0, 74 + Math.floor(piu / 2), 300],
           finestra: 600,
-          titolo: { terra: alto - 74, torre: Math.floor(largo * 0.72), luna: [Math.floor(largo * 0.53), 62], eroi: { lui: [-112, 36], lei: [-160, 46], chierica: [118, 40], pietra: [158, 50], gladiatrice: [-206, 38], fuochista: [-72, 54], assassino: [-246, 50], prefica: [78, 58] },
+          titolo: { terra: alto - 74, torre: Math.floor(largo * 0.72), luna: [Math.floor(largo * 0.53), 62], eroi: { lui: [-112, 36], lei: [-160, 46], chierica: [118, 40], pietra: [158, 50], gladiatrice: [-206, 38], fuochista: [-72, 54], assassino: [-246, 50], prefica: [78, 58], carceriere: [-290, 40], cerusico: [-134, 60], macellaio: [198, 58], cartomante: [-184, 60] },
                     borgo: { blu: -166, rosso: 76, verde: 140, albero: -118, lampioni: [-94, 204], festoni: [[-68, -166], [66, 204]], locanda: 108, turisti: [90, 104, -76, 206] },
                     dintorni: [-264, 226], clessidra: largo < 900 || alto < 460 ? null : [Math.floor(largo * 0.53), Math.floor(alto * 0.41)],
                     logo: [Math.floor(largo * 0.29), Math.floor(alto * 0.09)], menu: { x: Math.floor(largo * 0.29) - 110, y: Math.floor(alto * 0.09) + 134, largo: 220 } },
@@ -385,7 +408,7 @@ const ASPETTO = {
           fascia: { y: 214 + Math.floor(piu / 2), scala: 2, ritratto: 38 },
           qte: [0, 112 + Math.floor(piu / 2), Math.floor(largo / 2) + 20],
           finestra: Math.min(600, largo - 12),
-          titolo: { terra: alto - 236, torre: Math.floor(largo / 2) + 104, luna: [Math.floor(largo / 2) - 116, 214 + Math.floor(piu / 6)], eroi: { lui: [-100, 34], lei: [-146, 42], chierica: [-194, 36], pietra: [54, 44], gladiatrice: [-240, 46], fuochista: [-64, 48], assassino: [10, 54], prefica: [-28, 36] },
+          titolo: { terra: alto - 236, torre: Math.floor(largo / 2) + 104, luna: [Math.floor(largo / 2) - 116, 214 + Math.floor(piu / 6)], eroi: { lui: [-100, 34], lei: [-146, 42], chierica: [-194, 36], pietra: [54, 44], gladiatrice: [-240, 46], fuochista: [-64, 48], assassino: [10, 54], prefica: [-28, 36], carceriere: [-268, 54], cerusico: [-118, 58], macellaio: [30, 32], cartomante: [-170, 56] },
                     borgo: { verde: -282, blu: -214, rosso: -146, albero: -178, lampioni: [-82, -222], festoni: [[-68, -284]], locanda: -248, turisti: [-250, -236, -272, -68] },
                     dintorni: [-300, 84], logo: [Math.floor(largo / 2) - 72, 38 + Math.floor(piu / 6)], menu: { x: Math.floor(largo / 2) - 130, y: alto - 184, largo: 260 } },
           borgo: { vista: [0, 0, largo, 430 + piu], croce: [croce, 536 + piu, 38], a: [largo - croce + 18, 536 + piu, 36],
@@ -725,9 +748,11 @@ const ASPETTO = {
       radunato: { icona: 'raduno', colore: 0x9a5a2a }, spaccato: { icona: 'breccia', colore: 0x4a4f66 },
       ...Object.fromEntries(['Fisico', 'Fuoco', 'Acqua', 'Fulmine', 'Natura'].map(e => ['immune' + e, { icona: 'immune' + e, colore: 0xd8dcea }])), guscio: { icona: 'guscio', colore: 0xa4683a }, legame: { icona: 'legame', colore: 0xe0902a }, preso: { icona: 'preso', colore: 0x9a7ae8 },
       sangue: { icona: 'sangue', colore: 0x8a1a2a }, oscuro: { icona: 'oscuro', colore: 0x6d2f52 }, sacro: { icona: 'sacro', colore: 0xe0c050 }, nascosto: { icona: 'coperto', colore: 0x8a90a8 }, acaso: { icona: 'zoccolo', colore: 0x9a5a2a },
+      inciso: { icona: 'incisione', colore: 0xc0404a }, iella: { icona: 'malaugurio', colore: 0x6d4fb0 }, debole: { icona: 'manette', colore: 0x8a5a3a }, frolla: { icona: 'osso', colore: 0x8a3a2a },
     },
     eroi: Object.fromEntries(Object.entries({ cerone: 'cerone', reati: 'reato', assolto: 'assolto', sconforto: 'sconforto', demoralizzato: 'demoralizzato', nonMorto: 'nonMorto', pallore: 'pallore', maleficio: 'maleficio', rialzato: 'rialzato', guardia: 'scudo', copertura: 'tiro', benedetto: 'benedizione', provoca: 'provoca', granito: 'granito', protetto: 'parata', filo: 'filo', schiena: 'schiena', ancora: 'turno', certo: 'stella', fuoriTurno: 'lame', agguato: 'agguato', raffica: 'raffica', vigila: 'cancello', cova: 'cenere', attira: 'attira', unione: 'promessa', spinta: 'spinta', germogli: 'germogli', tuono: 'fulmine', sovraccarico: 'sovraccarico', impeto: 'stendardo', sfidato: 'sfida', votiva: 'votiva',
-                                              lento: 'lento', scotta: 'scotta', trafitto: 'perfora', conto: 'colpoContato' }).map(([id, icona]) => [id, { icona, conta: ['lento', 'scotta', 'trafitto', 'conto', 'maleficio'].includes(id) }])),   // conta: il numero si legge anche quando è 1
+                                              lento: 'lento', scotta: 'scotta', trafitto: 'perfora', conto: 'colpoContato',
+                                              ceppi: 'ceppi', affilato: 'cote', fortuna: 'buonaSorte', tagli: 'mannaia', ispirato: 'carta' }).map(([id, icona]) => [id, { icona, conta: ['lento', 'scotta', 'trafitto', 'conto', 'maleficio', 'ceppi', 'tagli', 'ispirato'].includes(id) }])),   // conta: il numero si legge anche quando è 1
     scena: { scudo: { icona: 'barraScudo' }, carte: { icona: 'carteCoperte' }, pubblico: { icona: 'pubblico' } },   // ciò che si vede altrove sullo schermo: solo nella legenda, con le leggi qui sotto
   },
   // L'icona di ogni legge del Tribunale, sulla targa in alto e nella legenda
@@ -839,6 +864,8 @@ const ASPETTO = {
     micciaRapida: 'torcia', radiciLarghe: 'tracciaNatura', quartoTuono: 'fulmine', sporeTante: 'spore', oltreCento: 'stella',
     rintoccoLungo: 'campana', vegliaPunto: 'candela', fossaProfonda: 'fossa', neroDoppio: 'benedizione', varietaPrefica: 'musica', neroVivo: 'stella', neroPieno: 'oscuro', velettaPulita: 'cerone', permessoLutto: 'leggeOmerta', crisantemi: 'germogli', acquaMorta: 'tracciaAcqua',
     apreTempesta: 'mischia', apreSchiena: 'schiena', apreAdesso: 'turno', apreBotta: 'sfida', apreTutto: 'punto', aprePromessa: 'promessa',
+    ceppiStretti: 'ceppi', giroPesante: 'manette', pelleDura: 'corazza', portaBlindata: 'chiavi', taglioProfondo: 'incisione', filoDoppio: 'sutura', donatore: 'sangue', cuoreGrande: 'bisturi',
+    filoLama: 'cote', taglioPulito: 'mannaia', pesoMorto: 'conto', mattanzaLunga: 'carica', sfacciata: 'buonaSorte', menagramo: 'malaugurio', bancoPieno: 'punto', arcaniMaggiori: 'carta',
   } },
 
   // corpo: con questa misura ogni quadretto del disegno originale diventa un pixel esatto (1400 unità / 75)
@@ -877,5 +904,15 @@ ASPETTO.albero.ventaglio = (largo, alto, nodi) => {
     if (forma) return forma;
   }
 };
+
+// SEGNAPOSTO: finché chi si compra per la storia non ha i suoi disegni prende quelli di un altro. Qui si riempie solo ciò che manca: con i loro fogli e le loro icone non fa più niente, e si può togliere
+{
+  for (const [id, come] of Object.entries({ carceriere: 'pietra', cerusico: 'chierica', macellaio: 'assassino', cartomante: 'prefica' }))
+    for (const dove of [ASPETTO.unita, ASPETTO.borgo.passi, ASPETTO.regia.presenta.tinte]) dove[id] ??= dove[come];
+  const invece = { chiavi: 'cancello', ceppi: 'porta', manette: 'orlo', bisturi: 'filo', incisione: 'struccante', sutura: 'cura', mannaia: 'conto', cote: 'mischia', carta: 'sole', buonaSorte: 'moneta', malaugurio: 'polliceGiu' };
+  const conIcona = id => (ASPETTO.icone.nomi.includes(id) ? id : invece[id] ?? id), { stati, albero } = ASPETTO;
+  for (const x of [...Object.values(ASPETTO.mosse), ...Object.values(stati.nemici), ...Object.values(stati.eroi)]) if (x.icona) x.icona = conIcona(x.icona);
+  for (const id in albero.icone) albero.icone[id] = conIcona(albero.icone[id]);
+}
 
 if (typeof module !== 'undefined') module.exports = ASPETTO;

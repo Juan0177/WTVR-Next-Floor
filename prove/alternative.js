@@ -202,7 +202,7 @@ test('Auto sa usare ogni ulti senza bloccarsi', () => {
   for (const chi of ['storia', 'gilda']) for (const giro of [1, 2]) {
     const p = progressi(), usate = new Set(), voluti = (chi === 'gilda' ? TUTTI : STORIA).filter(id => R.ultiPer(id)[giro]);
     for (const id of voluti) assert.ok(R.scegliPropria(p, id, R.ultiPer(id)[giro]));
-    for (const squadra of chi === 'gilda' ? [TUTTI] : [['lui', 'lei', 'chierica', 'pietra', 'fuochista'], ['lui', 'lei', 'gladiatrice', 'assassino'], ['lui', 'lei', 'prefica', 'pietra']]) for (let seme = 1; seme <= 24; seme++) {
+    for (const squadra of chi === 'gilda' ? [TUTTI] : [['lui', 'lei', 'chierica', 'pietra', 'fuochista'], ['lui', 'lei', 'gladiatrice', 'assassino'], ['lui', 'lei', 'prefica', 'pietra'], ['lui', 'lei', 'carceriere', 'cerusico'], ['lui', 'lei', 'macellaio', 'cartomante']]) for (let seme = 1; seme <= 24; seme++) {
       if (seme > 3 && voluti.every(id => usate.has(R.ultiPer(id)[giro]))) break;   // qualcuna serve di rado: oltre alle prime tre run, si va avanti finché non sono uscite tutte
       const s = chi === 'gilda' ? R.iniziaGilda(p, seme, 'tribunale', squadra) : R.nuovaRun(seme, p, false, 'tribunale', 0, null, squadra);
       for (const id of R.ultiInDue) if (D.ulti[id].dopo) s.completate[D.ulti[id].dopo] = 0;

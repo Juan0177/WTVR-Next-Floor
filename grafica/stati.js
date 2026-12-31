@@ -27,6 +27,7 @@ const Stati = {
       ['rogo', u.rogo, u.rogoTurni], ['spore', u.spore, u.spore], ['corroso', u.corroso, u.corroso],
       ['spaccato', u.spaccato, u.spaccato], ['oscuro', indole === 'oscuro', ''], ['sacro', indole === 'sacro', ''],
       ['nascosto', mira === 'nascosta', ''], ['acaso', estrae, ''],   // gli animali
+      ['inciso', u.inciso, u.inciso], ['iella', u.iella, u.iella], ['debole', u.debole, u.debole], ['frolla', u.frolla, u.frolla],   // chi si compra
     ].filter(([, c]) => c).map(([id, , numero]) => [id, String(numero)]);
   },
   // Ciò che si vede altrove sullo schermo e non addosso a qualcuno: le schede, la barra del pubblico, la targa delle leggi. Sta solo nella legenda
@@ -44,6 +45,6 @@ const Stati = {
   // vista: tutti quelli in scena, per sapere quanta vita manca alla squadra
   // spinta: quanta energia in più danno a John e Jane le loro ferite, con Promessa da bambini
   eroe(u, sfidato, vista, spinta = 0) {
-    return [...['conto', 'cerone', 'reati', 'sconforto', 'demoralizzato', 'nonMorto', 'pallore', 'maleficio', 'rialzato', 'guardia', 'copertura', 'assolto', 'benedetto', 'provoca', 'granito', 'protetto', 'filo', 'schiena', 'ancora', 'certo', 'fuoriTurno', 'agguato', 'raffica', 'vigila', 'cova', 'attira', 'germogli', 'tuono', 'sovraccarico', 'impeto'].map(id => [id, id === 'sconforto' ? this.turni(u[id]) : u[id]]), ['unione', u.unione?.turni], ['spinta', D.personaggi[u.id]?.ruolo === 'protagonista' && u.pv > 0 ? spinta : 0], ['sfidato', sfidato ? 1 : 0], ['votiva', u.votiva ? Math.round(R.ricarica([...vista.values()].filter(v => v.lato === 'eroi'), u) * 100) : 0], ['lento', u.lento], ['scotta', u.scotta], ['trafitto', u.trafitto]].filter(([, n]) => n);
+    return [...['conto', 'cerone', 'reati', 'sconforto', 'demoralizzato', 'nonMorto', 'pallore', 'maleficio', 'rialzato', 'guardia', 'copertura', 'assolto', 'benedetto', 'provoca', 'granito', 'protetto', 'filo', 'schiena', 'ancora', 'certo', 'fuoriTurno', 'agguato', 'raffica', 'vigila', 'cova', 'attira', 'germogli', 'tuono', 'sovraccarico', 'impeto', 'ceppi', 'affilato', 'fortuna', 'tagli', 'ispirato'].map(id => [id, id === 'sconforto' ? this.turni(u[id]) : u[id]]), ['unione', u.unione?.turni], ['spinta', D.personaggi[u.id]?.ruolo === 'protagonista' && u.pv > 0 ? spinta : 0], ['sfidato', sfidato ? 1 : 0], ['votiva', u.votiva ? Math.round(R.ricarica([...vista.values()].filter(v => v.lato === 'eroi'), u) * 100) : 0], ['lento', u.lento], ['scotta', u.scotta], ['trafitto', u.trafitto]].filter(([, n]) => n);
   },
 };

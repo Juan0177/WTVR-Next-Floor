@@ -116,7 +116,7 @@ const MAPPE = {
     passante: [10, 8, 'sinistra'],            // chi propone la sfida per il sesto della gilda, e la strada che fa Juan, alle spalle di chi gioca
     entraJuan: [[1, 9], [7, 9], [7, 8]],
     recluta: [13, 11],                        // dove aspetta chi si unisce al gruppo
-    riserve: [[11, 9, 'destra'], [15, 10, 'sinistra'], [11, 11, 'destra'], [12, 12, 'destra'], [14, 12, 'sinistra'], [11, 14, 'destra']],   // dove stanno i compagni che per questa run restano al villaggio
+    riserve: [[11, 9, 'destra'], [15, 10, 'sinistra'], [11, 11, 'destra'], [12, 12, 'destra'], [14, 12, 'sinistra'], [11, 14, 'destra'], [15, 11, 'sinistra'], [15, 14, 'sinistra'], [10, 13, 'destra'], [12, 16, 'destra']],   // dove stanno i compagni che per questa run restano al villaggio
     luci: [
       { x: 13, y: 5.2, raggi: [50, 34, 0] },
       { x: 11, y: 6, raggi: [46, 30, 0], trema: true }, { x: 15, y: 6, raggi: [46, 30, 0], trema: true },

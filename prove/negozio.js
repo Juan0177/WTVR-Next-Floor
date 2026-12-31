@@ -4,7 +4,7 @@ const { ASPETTO, DATI, TESTI, R, schermata, dentro } = require('./schermata'), D
 // quante: regioni finite; livello(massimo): a che livello è ogni pezzo che si può avere; trovati: se i boss battuti hanno già lasciato i loro
 function progressi(quante, livello, oro, trovati = true) {
   const p = R.nuoviProgressi();
-  p.reclute = TUTTI.filter(id => DATI.personaggi[id]?.arrivo);
+  p.reclute = TUTTI.filter(id => DATI.personaggi[id]?.arrivo || DATI.personaggi[id]?.comprabile);
   REGIONI.slice(0, quante).forEach(r => { p.completate[r] = 1; });
   if (quante === REGIONI.length) { Object.assign(p, { quest: 3, oro: 1e9 }); R.costruisciGilda(p); for (const id of Object.keys(DATI.gilda.personaggi)) R.arruola(p, id); }
   for (const [id, g] of Object.entries(D.gear)) if (id in p.gear && (!g.unico || (trovati && p.completate[g.unico]))) p.gear[id] = Math.max(g.unico ? 1 : 0, livello(R.livelloMassimo(p, id)));

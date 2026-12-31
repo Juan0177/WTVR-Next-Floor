@@ -26,7 +26,7 @@ const per = id => (dellaGilda(id) ? 'gilda' : [D.ulti[id].di, D.ulti[id].con]);
 const danni = (ev, id) => ev.filter(e => e.tipo === 'danno' && (!id || e.id === id)).reduce((t, e) => t + e.valore, 0);
 
 test('ogni compagno è in due coppie, la Prefica solo in quella con Elio, sempre con uno della sua squadra, e la ulti insieme c\'è solo con tutti e due', () => {
-  const COPPIE = { prefica: 1, assassino: 3 };   // chiesto da Juan: lei ha una sola ulti in due, ed è con Elio
+  const COPPIE = { prefica: 1, assassino: 3, ...Object.fromEntries(STORIA.filter(R.comprabile).map(id => [id, 1])) };   // chiesto da Juan: lei ha una sola ulti in due, ed è con Elio. Chi si compra per la storia ne ha una, tra loro
   for (const id of [...STORIA, ...TUTTI]) assert.equal(R.inDuePer(id).length, COPPIE[id] ?? 2, id);
   for (const id of R.ultiInDue) {
     const { di, con } = D.ulti[id];
