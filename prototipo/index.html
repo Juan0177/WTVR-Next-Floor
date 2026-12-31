@@ -52,10 +52,10 @@ const DATI = {
     critProbabilita: 0.10,     // solo il party fa critici: il danno previsto dei nemici è esatto. La forgia lo alza
     critMoltiplicatore: 1.5,
     critCerto: 1,              // probabilità in più di un colpo che fa critico di sicuro: quella oltre il 100% diventa danno critico, per chi ha la Sovratempra o Super critico
-    recuperoTraPiani: 0.25,    // parte della vita massima recuperata dopo ogni scontro
-    ritornoCaduti: 0.25,       // vita con cui torna chi era caduto
+    recuperoTraPiani: 0.25,    // parte della vita massima che recupera dopo ogni scontro chi è in piedi. Una regione può avere la sua: "recupero"
+    ritornoCaduti: 0.25,       // vita con cui torna chi era caduto. Si rialza solo dopo un guardiano e al piano di riposo, qualunque cosa si scelga lì; anche qui vale il "recupero" della regione
     buffOfferti: 3,
-    curaRiposo: 0.6,           // parte della vita massima recuperata scegliendo la cura al piano di riposo
+    curaRiposo: 0.4,           // parte della vita massima recuperata scegliendo la cura al piano di riposo
     azioniInBarra: 6,
     caloreDanno: 0.12,         // danno in più di un nemico per ogni livello di calore
     caloreMassimo: 5,
@@ -1321,7 +1321,7 @@ const DATI = {
     },
     // Due squadre. mete: al posto dei gruppi, quelli della prima e della seconda metà del piano; stagioni: come si chiamano le due metà. faseDue: il boss comincia già dalla seconda fase
     giardino: {
-      dopo: 'tribunale', capo: 'giardiniera', stagioni: ['estate', 'inverno'], regoleMete: ['immuni', 'link'], gusciMete: [0], livelloMassimo: 30, materiali: { medaglie: 320, pergamene: 400 }, fissi: 120, colore: '#4f8a5a', oroOndata: 40, oroPiani: [230, 245, 260, 290, 580, 320, 350, 390, 0, 1150],
+      dopo: 'tribunale', recupero: 0.1, capo: 'giardiniera', stagioni: ['estate', 'inverno'], regoleMete: ['immuni', 'link'], gusciMete: [0], livelloMassimo: 30, materiali: { medaglie: 320, pergamene: 400 }, fissi: 120, colore: '#4f8a5a', oroOndata: 40, oroPiani: [230, 245, 260, 290, 580, 320, 350, 390, 0, 1150],
       piani: [
         { mete: [[
             { nemici: ['rovo', 'rovo', 'nutrice'], vita: 0.931, danno: 0.836 },
@@ -1411,7 +1411,7 @@ const DATI = {
     // danno: quanto fa più male chi si affronta nella propria metà, per ogni debito, dove chi si affronta non ha i suoi conti (la "regola" dei due guardiani e della Custode). massimo: di debiti a testa.
     // barra: contro il boss ogni metà è una sua barra di vita, e le squadre si alternano
     pozzo: {
-      dopo: 'giardino', posti: 4, torre: { vita: 0.5, danno: 0.75 }, capo: 'custode', stagioni: ['orlo', 'fondo'], regoleMete: ['immuni', 'link'], gusciMete: [0], livelloMassimo: 35, materiali: { medaglie: 420, pergamene: 520 }, fissi: 180, colore: '#4a7a9a', oroOndata: 40, oroPiani: [330, 350, 375, 420, 830, 460, 505, 560, 0, 1650],
+      dopo: 'giardino', recupero: 0.1, posti: 4, torre: { vita: 0.5, danno: 0.75 }, capo: 'custode', stagioni: ['orlo', 'fondo'], regoleMete: ['immuni', 'link'], gusciMete: [0], livelloMassimo: 35, materiali: { medaglie: 420, pergamene: 520 }, fissi: 180, colore: '#4a7a9a', oroOndata: 40, oroPiani: [330, 350, 375, 420, 830, 460, 505, 560, 0, 1650],
       moneta: { desideri: { punti: 2, cura: 0.25, energia: 30 }, danno: 0.1, massimo: 4, auto: 0.45 },   // auto: sotto quale vita media Auto chiede una cura
       piani: [
         { mete: [[
@@ -1506,7 +1506,7 @@ const DATI = {
     // Il piano che manca dalla scala: un guardaroba. aperture: davanti a guardiana e boss qualcuno apre una mossa a ogni round (vedi "aperture" nelle regole dei boss). Cinque piani e due buff a piano come la cima.
     // traLeScale: non ha un anello nello skill tree e non fa crescere il villaggio. L'ultimo piano ha un gruppo per ognuno dei due corrotti: quale tocca lo dice "corrotto" della run
     mezzanino: {
-      dopo: 'pozzo', capo: 'entita', aperture: true, traLeScale: true, posti: 4, scelte: 2, livelloMassimo: 35, materiali: { medaglie: 440, pergamene: 540 }, fissi: 210, colore: '#5a4a5e', oroPiani: [600, 660, 1300, 0, 2600],
+      dopo: 'pozzo', recupero: 0.1, capo: 'entita', aperture: true, traLeScale: true, posti: 4, scelte: 2, livelloMassimo: 35, materiali: { medaglie: 440, pergamene: 540 }, fissi: 210, colore: '#5a4a5e', oroPiani: [600, 660, 1300, 0, 2600],
       piani: [
         { gruppi: [
           { nemici: ['lucchetto', 'chiaveSmarrita', 'spazzola'], vita: 0.8, danno: 1.15 },
@@ -1527,7 +1527,7 @@ const DATI = {
     // porte: due per piano, sempre le stesse, ognuna con i suoi nemici e il buff che dà. rari: dopo il guardiano se ne sceglie uno. dimentica: dopo quei piani si lascia lì qualcosa, che torna al boss.
     // riportabili: chi si può riportare nel borgo, uno per ogni vittoria. Niente gilda, Sotterranei, clausole e animali
     casa: {
-      dopo: 'mezzanino', posti: 4, torre: { vita: 0.5, danno: 0.65 }, capo: 'padrona', bravura: true, livelloMassimo: 35, materiali: { medaglie: 460, pergamene: 560 }, fissi: 180, colore: '#6a5a86', oroPiani: [420, 440, 470, 520, 1050, 580, 630, 700, 0, 2100],
+      dopo: 'mezzanino', recupero: 0.1, posti: 4, torre: { vita: 0.5, danno: 0.65 }, capo: 'padrona', bravura: true, livelloMassimo: 35, materiali: { medaglie: 460, pergamene: 560 }, fissi: 180, colore: '#6a5a86', oroPiani: [420, 440, 470, 520, 1050, 580, 630, 700, 0, 2100],
       dimentica: [3, 5, 8], rari: ['secondaVita', 'intesaAlta', 'vetro'], riportabili: ['fratello', 'tamburo', 'stivali'],
       piani: [
         { porte: ['puntoMarchiato', 'sassolini'], gruppi: [{ nemici: ['vicino', 'lampionaio'], vita: 0.9, danno: 0.9 }, { nemici: ['oste', 'sarta'], vita: 0.9, danno: 0.9 }] },
@@ -1545,7 +1545,7 @@ const DATI = {
     // Dopo Casa non ci sono altre scale. quote: a ogni round si sceglie chi paga (vedi "quote" in "generali"). scelte: quanti buff si prendono dopo ogni piano, uno alla volta: i piani sono la metà.
     // finale: chi batte il boss sceglie un desiderio tra quelli di "finali". Niente gilda, Sotterranei, clausole e animali
     cima: {
-      dopo: 'casa', capo: 'torre', quote: true, finale: true, posti: 4, scelte: 2, livelloMassimo: 35, materiali: { medaglie: 520, pergamene: 640 }, fissi: 240, colore: '#8a7a96', oroPiani: [900, 1000, 1900, 0, 4200],
+      dopo: 'casa', recupero: 0.1, capo: 'torre', quote: true, finale: true, posti: 4, scelte: 2, livelloMassimo: 35, materiali: { medaglie: 520, pergamene: 640 }, fissi: 240, colore: '#8a7a96', oroPiani: [900, 1000, 1900, 0, 4200],
       piani: [
         { gruppi: [{ nemici: ['stivaliVuoti', 'cappotto', 'stivaliVuoti'], vita: 1.05, danno: 1.15 }, { nemici: ['valigia', 'cappotto', 'stivaliVuoti'], vita: 1.05, danno: 1.15 }, { nemici: ['stivaliVuoti', 'cappotto', 'stivaliVuoti', 'stivaliVuoti'], vita: 0.95, danno: 1 }] },
         { gruppi: [{ nemici: ['stivaliVuoti', 'cappotto', 'valigia', 'stivaliVuoti'], vita: 0.95, danno: 0.9 }, { nemici: ['cappotto', 'valigia', 'cappotto'], vita: 1.05, danno: 1 }, { nemici: ['stivaliVuoti', 'cappotto', 'cappotto', 'stivaliVuoti'], vita: 0.95, danno: 0.9 }] },
@@ -2185,15 +2185,15 @@ const DATI = {
   adatta: {
     // boss: quanto cambia ancora chi c'è all'ultimo piano, dove la regola del boss pesa di più o di meno a seconda di chi la affronta; saleBoss: quanto cresce in più con squadre molto più forti della zona. guardiano: come boss, al piano del guardiano. gilda: gli stessi numeri per la squadra della gilda. sale: quanto cresce ancora con squadre molto più forti della zona. eroi: quanto conta qui ognuno che c'è, oltre a quello che conta ovunque
     zone: {
-      cripta: { vita: 47.7, danno: 63.6, boss: -0.25, gilda: { vita: 35.2, danno: 46.8, boss: -0.1 }, sale: -0.012, eroi: { chierica: -0.02, pietra: 0.03, gladiatrice: -0.02, fuochista: -0.08, assassino: -0.07 } },
-      fucina: { vita: 258, danno: 230, boss: 0.06, saleBoss: 0.024, gilda: { vita: 195, danno: 174, boss: -0.05 }, sale: -0.02, eroi: { chierica: -0.03, pietra: -0.02, gladiatrice: 0.04, assassino: -0.07 } },
-      arena: { vita: 1790, danno: 948, boss: -0.47, saleBoss: 0.138, gilda: { vita: 911, danno: 480, boss: -1.4 }, sale: -0.009, eroi: { chierica: 0.07, pietra: 0.26, gladiatrice: 0.13, fuochista: 0.07 } },
-      castello: { vita: 8580, danno: 2270, boss: -0.07, gilda: { vita: 3130, danno: 826, boss: -0.13 }, sale: -0.003, eroi: { chierica: 0.13, pietra: 0.39, gladiatrice: 0.28, fuochista: 0.29, assassino: 0.14, carceriere: 0.35, macellaio: 0.2, cartomante: 0.22 } },
-      osservatorio: { vita: 11600, danno: 1550, boss: -0.08, gilda: { vita: 11200, danno: 1490, boss: -0.04 }, sale: -0.043, eroi: { chierica: 0.12, pietra: -0.08, gladiatrice: -0.13, fuochista: -0.16, assassino: -0.06 } },
-      teatro: { vita: 70300, danno: 4550, boss: 0.13, gilda: { vita: 63400, danno: 4090, boss: -0.36 }, sale: -0.045, eroi: { chierica: 0.06, pietra: -0.11, fuochista: 0.06, assassino: 0.05, carceriere: -0.07 } },
-      tribunale: { vita: 190000, danno: 6000, boss: 0.08, gilda: { vita: 158000, danno: 4990, guardiano: 0.08 }, sale: -0.013, eroi: { chierica: -0.08, pietra: 0.15, gladiatrice: 0.09, fuochista: -0.07, assassino: -0.1, carceriere: 0.08, cerusico: -0.06, macellaio: -0.03, cartomante: -0.05 } },
-      giardino: { vita: 922000, danno: 15600, boss: -0.45, gilda: { vita: 2300000, danno: 14600, boss: -0.45 }, sale: -0.036, eroi: { chierica: 0.14, pietra: -0.03, gladiatrice: 0.03, fuochista: -0.12, assassino: -0.02, carceriere: -0.1, cartomante: 0.05 } },
-      pozzo: { vita: 822000, danno: 13800, boss: -0.05, gilda: { vita: 2030000, danno: 12800, boss: -0.05 }, sale: -0.021, eroi: { chierica: 0.1, pietra: -0.15, assassino: 0.02 } },
+      cripta: { vita: 53.7, danno: 71.6, boss: -0.25, gilda: { vita: 44.2, danno: 58.8, boss: -0.1 }, sale: -0.012, eroi: { chierica: -0.02, pietra: 0.03, gladiatrice: -0.02, fuochista: -0.08, assassino: -0.07 } },
+      fucina: { vita: 280, danno: 250, boss: 0.06, saleBoss: 0.024, gilda: { vita: 207, danno: 185, boss: -0.05 }, sale: -0.02, eroi: { chierica: -0.03, pietra: -0.02, gladiatrice: 0.04, assassino: -0.07 } },
+      arena: { vita: 1790, danno: 948, boss: -0.47, saleBoss: 0.138, gilda: { vita: 982, danno: 517, boss: -1.4 }, sale: -0.009, eroi: { chierica: 0.07, pietra: 0.26, gladiatrice: 0.13, fuochista: 0.07 } },
+      castello: { vita: 10000, danno: 2650, boss: -0.07, gilda: { vita: 3270, danno: 864, boss: -0.13 }, sale: -0.003, eroi: { chierica: 0.13, pietra: 0.39, gladiatrice: 0.28, fuochista: 0.29, assassino: 0.14, carceriere: 0.35, macellaio: 0.2, cartomante: 0.22 } },
+      osservatorio: { vita: 12900, danno: 1730, boss: -0.08, gilda: { vita: 12400, danno: 1640, boss: -0.04 }, sale: -0.043, eroi: { chierica: 0.12, pietra: -0.08, gladiatrice: -0.13, fuochista: -0.16, assassino: -0.06 } },
+      teatro: { vita: 80900, danno: 5240, boss: 0.13, gilda: { vita: 63400, danno: 4090, boss: -0.36 }, sale: -0.045, eroi: { chierica: 0.06, pietra: -0.11, fuochista: 0.06, assassino: 0.05, carceriere: -0.07 } },
+      tribunale: { vita: 199000, danno: 6280, boss: 0.08, gilda: { vita: 158000, danno: 4990, guardiano: 0.08 }, sale: -0.013, eroi: { chierica: -0.08, pietra: 0.15, gladiatrice: 0.09, fuochista: -0.07, assassino: -0.1, carceriere: 0.08, cerusico: -0.06, macellaio: -0.03, cartomante: -0.05 } },
+      giardino: { vita: 1120000, danno: 19000, boss: -0.45, gilda: { vita: 2810000, danno: 17800, boss: -0.45 }, sale: -0.036, eroi: { chierica: 0.14, pietra: -0.03, gladiatrice: 0.03, fuochista: -0.12, assassino: -0.02, carceriere: -0.1, cartomante: 0.05 } },
+      pozzo: { vita: 866000, danno: 14500, boss: -0.05, gilda: { vita: 2140000, danno: 13500, boss: -0.05 }, sale: -0.021, eroi: { chierica: 0.1, pietra: -0.15, assassino: 0.02 } },
     },
     vetro: 0.35,   // quanto conta l'attacco in più delle armi che tolgono vita, come per le ombre del cimitero
     // tanti: per quanti sono, rispetto a quattro. nodi: con lo skill tree tutto comprato. livello: per ogni livello medio. eroi e tratti: per ognuno che c'è e per ognuno sveglio
@@ -2211,7 +2211,7 @@ const DATI = {
   // recupero e ritorno: parte della vita massima che riprende dopo ogni scontro chi è in piedi e chi è caduto.
   // I numeri di ogni nemico si leggono come nel cimitero, ma sono solo di qui. insieme: per quanto si moltiplicano quando sono in due o in tre. gilda: quanto cambiano contro una squadra tutta della gilda; con meno, in proporzione
   stampede: {
-    dopo: 'giardino', chiude: 'pozzo', quanti: 4, buff: 3, restano: 4, recupero: 0.25, ritorno: 0.25, premio: { prima: 0.5, poi: 0.2 }, senza: ['solleone', 'lanaGrossa', 'cambioGuardia', 'innesto', 'equinozio'],
+    dopo: 'giardino', chiude: 'pozzo', quanti: 4, buff: 3, restano: 4, recupero: 0.1, ritorno: 0.1, premio: { prima: 0.5, poi: 0.2 }, senza: ['solleone', 'lanaGrossa', 'cambioGuardia', 'innesto', 'equinozio'],
     conTre: ['campionessa', 'regina', 'impresario', 'giudice'], senzaRegole: ['suggeritore'], insieme: { 2: { vita: 0.33, danno: 0.4 }, 3: { vita: 0.23, danno: 0.315 } },
     quanta: 3000, nodi: { vita: 0.8, danno: 1.4 }, tratti: { vita: 0.3, danno: 0.5 }, quinto: 0.3, gilda: { vita: 1.6, danno: 0.95 },
     ombre: {
@@ -2951,35 +2951,35 @@ const DATI = {
 
   // Gli ingaggi: gli otto che la gilda ha assunto e che non sono mai arrivati. Finita la regione "dopo", con la sede costruita, si vanno a riprendere due per volta, e solo allora si possono comprare
   // capitoli: i primi quattro in qualunque ordine, quello senza "chi" quando gli altri sono finiti. chi: i due che si liberano, che lì combattono già. scelti: quanti degli otto si portano, uno in più se John o Jane non c'è
-  // regione: dove si combatte. ambiente: lo sfondo, dove non è quello della regione. premio: l'oro alla prima vittoria dell'ultimo
+  // regione: dove si combatte. ambiente: lo sfondo, dove non è quello della regione. premio: l'oro alla prima vittoria dell'ultimo. recupero: la vita che torna tra un piano e l'altro, in qualunque regione si combatta
   // piani: i nemici si adeguano alla squadra come nella sfida del passante. vita: quante volte l'attacco di tutti messo insieme, per ogni nemico e in tutte le sue barre. danno: quanto toglie un suo colpo normale, in parti della vita media
   // capo: gli stessi numeri per chi comanda. aiuto: per gli avventizi. misura: quanto contano in più lo skill tree e i tratti svegli, vedi "quest" nella gilda
   // pesi: quanto sono più forti i nemici per ognuno che c'è, come in "adatta": chi cura e chi attira i colpi rende più di quanto dica il suo attacco. solo: lo stesso, in quel capitolo, quando John o Jane sono da soli
   ingaggi: {
-    dopo: 'giardino', premio: 10000,
+    dopo: 'giardino', premio: 10000, recupero: 0.1,
     misura: { quanta: 3000, nodi: { vita: 0, danno: 0 }, tratti: { vita: 0, danno: 0 }, vetro: 0.35, quinto: 0.3 },
     aiuto: { vita: 1.2, danno: 0.14 },
     pesi: { carceriere: 0.3, cerusico: 0.22, macellaio: -0.07, cesira: 0.02, linda: 0.12, nilo: -0.07, zeno: -0.12 },
     capitoli: {
       galera: { chi: ['carceriere', 'cerusico'], regione: 'tribunale', solo: 0.06, piani: [
-        { gruppi: [{ nemici: ['giurato', 'usciere', 'giurato'], vita: 2.6, danno: 0.25 }] },
-        { gruppi: [{ nemici: ['boia', 'giurato', 'garante'], vita: 2.8, danno: 0.27 }] },
-        { gruppi: [{ nemici: ['caposquadra', 'usciere', 'giurato'], vita: 2, danno: 0.2, capo: { vita: 16, danno: 0.5 } }] },
+        { gruppi: [{ nemici: ['giurato', 'usciere', 'giurato'], vita: 2.6, danno: 0.225 }] },
+        { gruppi: [{ nemici: ['boia', 'giurato', 'garante'], vita: 2.8, danno: 0.243 }] },
+        { gruppi: [{ nemici: ['caposquadra', 'usciere', 'giurato'], vita: 2, danno: 0.19, capo: { vita: 16, danno: 0.47 } }] },
       ] },
       banco: { chi: ['macellaio', 'cartomante'], regione: 'teatro', solo: 0.15, piani: [
-        { gruppi: [{ nemici: ['comparsa', 'macchinista', 'comparsa'], vita: 3.4, danno: 0.34 }] },
-        { gruppi: [{ nemici: ['schermidore', 'maschera', 'rammendatrice'], vita: 3.6, danno: 0.36 }] },
-        { gruppi: [{ nemici: ['caposquadra', 'macchinista', 'comparsa'], vita: 2.4, danno: 0.24, capo: { vita: 19.5, danno: 0.66 } }] },
+        { gruppi: [{ nemici: ['comparsa', 'macchinista', 'comparsa'], vita: 3.4, danno: 0.289 }] },
+        { gruppi: [{ nemici: ['schermidore', 'maschera', 'rammendatrice'], vita: 3.6, danno: 0.306 }] },
+        { gruppi: [{ nemici: ['caposquadra', 'macchinista', 'comparsa'], vita: 2.4, danno: 0.22, capo: { vita: 19.5, danno: 0.61 } }] },
       ] },
       bucato: { chi: ['cesira', 'linda'], regione: 'fucina', solo: -0.38, piani: [
-        { gruppi: [{ nemici: ['scintilla', 'truccatrice', 'mantice'], vita: 2.8, danno: 0.28 }] },
-        { gruppi: [{ nemici: ['fornace', 'truccatrice', 'oliatrice'], vita: 2.9, danno: 0.27 }] },
-        { gruppi: [{ nemici: ['caposquadra', 'truccatrice', 'automa'], vita: 2, danno: 0.2, capo: { vita: 10.5, danno: 0.43 } }] },
+        { gruppi: [{ nemici: ['scintilla', 'truccatrice', 'mantice'], vita: 2.8, danno: 0.224 }] },
+        { gruppi: [{ nemici: ['fornace', 'truccatrice', 'oliatrice'], vita: 2.9, danno: 0.216 }] },
+        { gruppi: [{ nemici: ['caposquadra', 'truccatrice', 'automa'], vita: 2, danno: 0.22, capo: { vita: 10.5, danno: 0.46 } }] },
       ] },
       botti: { chi: ['nilo', 'zeno'], regione: 'giardino', solo: 0.13, piani: [
-        { gruppi: [{ nemici: ['vespa', 'rovo', 'vespa'], vita: 2.7, danno: 0.27 }] },
-        { gruppi: [{ nemici: ['girasole', 'vespa', 'nutrice'], vita: 3, danno: 0.29 }] },
-        { gruppi: [{ nemici: ['caposquadra', 'vespa', 'rovo'], vita: 2.2, danno: 0.22, capo: { vita: 14.5, danno: 0.47 } }] },
+        { gruppi: [{ nemici: ['vespa', 'rovo', 'vespa'], vita: 2.7, danno: 0.243 }] },
+        { gruppi: [{ nemici: ['girasole', 'vespa', 'nutrice'], vita: 3, danno: 0.261 }] },
+        { gruppi: [{ nemici: ['caposquadra', 'vespa', 'rovo'], vita: 2.2, danno: 0.21, capo: { vita: 14.5, danno: 0.45 } }] },
       ] },
       caporale: { regione: 'tribunale', ambiente: 'ufficio', scelti: 2, solo: -0.05, piani: [
         { gruppi: [{ nemici: ['usciere', 'avventizio', 'garante', 'avventizio'], vita: 3.2, danno: 0.32 }] },
@@ -4033,6 +4033,7 @@ const TESTI = {
     // La Stampede: tutti i boss escono dalle tombe
     // Gli ingaggi: i capitoli, e la regola del caporale. quota: il numero di questo round. {numero}: quante mosse. {parte}: la barra che perde. {punti}: i punti abilità
     ingaggi: {
+      aTerra: 'Whoever is down stays down until the chapter is over.',
       nome: 'The Hired Eight', testo: 'The guild hired eight people. The cart arrived. They did not.',
       capitoli: {
         galera: { nome: 'Yard Time', testo: 'A jailer and a surgeon who took the same job. They are now on the wrong side of the bars, and one of them is reviewing the locks.' },
@@ -4080,7 +4081,7 @@ const TESTI = {
       regola: 'Win a wave and choose: leave with the loot, or risk it on the next wave. Each win multiplies it by {ondate}, or by {miniboss} if there was a miniboss. If you fall, you lose all of it.', senzaEssenza: 'No essence down here.', premi: 'Loot, wave by wave', scegliCompagni: 'Who comes with you? {posti} at most: choose who stays in the village, then who takes their place.', scegliUlti: '{lui} and {lei}\'s ultimate. You bring only one.',
       oro: '{oro} gold', oroMateriali: '{oro} gold, {medaglie} medals and {pergamene} scrolls', entra: 'Go down, wave 1', ondata: 'Wave {ondata}', superata: 'Wave {ondata} cleared! {rilancio}?', adesso: 'Your loot: {bottino}.',
       esci: 'Leave', esciTesto: 'You take home {bottino}.', rilancia2: 'Double or nothing', rilancia3: 'Triple or nothing', rilanciaTesto: 'Win wave {ondata} and the loot becomes {bottino}.', rischio: 'If you fall, you lose everything.', piuForti: 'Compared to this wave, enemies get +{vita}% health and +{danno}% attack.', miniboss: 'Among them there is a miniboss: {capo}.', minibossRegola: 'Every {ogni} waves there is a miniboss among the enemies: the guardians of the tower, in order. If you haven\'t beaten the next one in the tower yet, the Undercroft ends there and you keep the loot.', finita: 'Wave {ondata} cleared: nowhere left to go!', fine: 'The next miniboss is a guardian you haven\'t beaten in the tower yet. Come back once you have.',
-      inPalio: 'At stake: {bottino}.', nienteInPalio: 'No loot yet: win the first wave.', bottino: 'Loot', uscita: 'You leave with the loot', sconfitta: 'You fell on wave {ondata}', perso: 'You lost the loot: {bottino}.',
+      aTerra: 'Whoever is down only gets back up after a miniboss.', inPalio: 'At stake: {bottino}.', nienteInPalio: 'No loot yet: win the first wave.', bottino: 'Loot', uscita: 'You leave with the loot', sconfitta: 'You fell on wave {ondata}', perso: 'You lost the loot: {bottino}.',
       oroOndate: 'Gold from the waves', riprendiTesto: 'You are in the Undercroft, wave {ondata}. What you buy now counts from the next run.',
       abbandonaTesto: 'You leave the Undercroft on wave {ondata} and lose the loot. Everything else stays, buffs saved after the guardian included.', inCorso: 'In the Undercroft, wave {ondata}.',
     },
@@ -4194,12 +4195,12 @@ const TESTI = {
       parata: 'Parry!', parataTesto: 'Stop the mark on the green', parataAuto: 'Auto parries by itself', para: '{chi} will try to parry it', siPara: '{chi} goes for {altro}: {assassino} steps in!', perfetta: 'Perfect parry! The hit goes right back.', bloccoParata: '{chi} blocks most of it.', perfettaTutti: 'Perfect parry! The whole party is safe behind {pietra}.', bloccoTutti: '{chi} blocks most of it. Behind {pietra}, the others take less.', fallita: 'Parry missed.', rabbia: '{chi} is furious and acts sooner!',
       siMetteDavanti: '{chi} protects {altro}.', risponde: '{chi}: {mossa} on {bersagli}.', rialzato: '{chi} is back up! Next time {chi} stays down.', ritardato: "{chi}'s turn is delayed.", anticipato: '{chi} acts next.', turnoRubato: '{chi} steals the turn!',
       esplode: '{chi} explodes!', cade: '{chi}: down.', sconforto: 'Morale drops: −{percento}% damage for whoever is still standing.', ripresa: 'Morale is back up!', nonMorto: '{chi} rises again, undead: −{tolta} max health.', rivali: '{uno} and {due} in the same team: no skill points, and {strati} stacks of demoralization on everyone, −{percento}% damage.', rivaliPrima: '{uno} and {due} can\'t work together: you gain no skill points and everyone deals −{percento}% damage for the whole fight.', furia: '{regione} rages: enemy damage x{molt}. After round {fine} everyone falls.', furiaBreve: 'fury x{molt}', crollo: 'Round {fine} is over. {regione} closes in on you.',
-      pianoSuperato: 'Floor {piano} cleared: choose a buff', recupero: 'Health recovered: {elenco}.',
+      pianoSuperato: 'Floor {piano} cleared: choose a buff', recupero: 'Health recovered: {elenco}.', giu: '{chi} down', restaGiu: 'Whoever is down gets back up after a guardian, or on the rest floor.',
       guardianoVinto: 'Guardian defeated: choose a rare buff', fase2: '{chi} gets serious: phase 2!',
       percorso: 'Floor {piano}: which way?', percorsoUnico: 'Floor {piano}: only one way', percorsoTesto: 'Each path has its own enemies and its own reward.', percorsoNemici: 'Enemies: {elenco}.',
       percorsoOro: 'You found {oro} extra gold.', percorsoCapo: 'The guardian: {capo}. If you win, you choose a rare buff.', percorsoRiposo: 'No enemies: you rest before the boss.', percorsoVai: 'Go on',
       riposo: 'Floor {piano}: rest', riposoTesto: '{elenco}. The boss is next: choose one.',
-      cura: 'Rest', curaTesto: 'Everyone recovers {percento}% of their health.', potenzia: 'Train', potenziaTesto: 'Upgrade one of your buffs.',
+      cura: 'Rest', curaTesto: 'Everyone recovers {percento}% of their health.', curaRialza: 'Whoever is down gets back up.', potenziaRialza: 'Whoever is down gets back up with {percento}% health.', potenzia: 'Train', potenziaTesto: 'Upgrade one of your buffs.',
       potenziaNo: 'None of your buffs can be upgraded.', potenziaTitolo: 'Choose the buff to upgrade', prima: 'Now: {testo}', dopo: 'After: {testo}', indietro: 'Back',
       riepilogo: 'Total rounds: {round}.',
       sconfitta: 'You fell on floor {piano}',
@@ -5166,6 +5167,7 @@ const TESTI = {
     // La Stampede: tutti i boss escono dalle tombe
     // Gli ingaggi: i capitoli, e la regola del caporale. quota: il numero di questo round. {numero}: quante mosse. {parte}: la barra che perde. {punti}: i punti abilità
     ingaggi: {
+      aTerra: 'Chi è a terra ci resta fino a fine capitolo.',
       nome: 'Gli otto assunti', testo: 'La gilda ha assunto otto persone. Il carro è arrivato. Loro no.',
       capitoli: {
         galera: { nome: 'L\'ora d\'aria', testo: 'Un carceriere e un cerusico che hanno accettato lo stesso lavoro. Adesso stanno dalla parte sbagliata delle sbarre, e uno dei due ha da ridire sulle serrature.' },
@@ -5213,7 +5215,7 @@ const TESTI = {
       regola: 'Vinta un\'ondata si sceglie: uscire con il bottino, o rischiarlo con la prossima. Vincerla lo moltiplica per {ondate}, o per {miniboss} se c\'era un miniboss. Se cadete lo perdete tutto.', senzaEssenza: 'Quaggiù non c\'è essenza.', premi: 'Bottino, ondata per ondata', scegliCompagni: 'Chi viene con voi? Al massimo {posti}: scegli chi resta al villaggio, poi chi prende il suo posto.', scegliUlti: 'La ulti di {lui} e {lei}. Se ne porta una sola.',
       oro: '{oro} oro', oroMateriali: '{oro} oro, {medaglie} medaglie e {pergamene} pergamene', entra: 'Scendi, ondata 1', ondata: 'Ondata {ondata}', superata: 'Ondata {ondata} superata! {rilancio}?', adesso: 'Il vostro bottino: {bottino}.',
       esci: 'Esci', esciTesto: 'Portate a casa {bottino}.', rilancia2: 'Raddoppia o niente', rilancia3: 'Triplica o niente', rilanciaTesto: 'Vinta l\'ondata {ondata}, il bottino diventa {bottino}.', rischio: 'Se cadete perdete tutto.', piuForti: 'Rispetto a questa ondata, i nemici ricevono +{vita}% di vita e +{danno}% di attacco.', miniboss: 'Tra loro c\'è un miniboss: {capo}.', minibossRegola: 'Ogni {ogni} ondate tra i nemici c\'è un miniboss: i guardiani della torre, in ordine. Se il prossimo non l\'avete ancora battuto nella torre, i Sotterranei finiscono lì e il bottino è vostro.', finita: 'Ondata {ondata} superata: siete in fondo!', fine: 'Il prossimo miniboss è un guardiano che nella torre non avete ancora battuto. Tornate quando è caduto.',
-      inPalio: 'In palio: {bottino}.', nienteInPalio: 'Ancora nessun bottino: vincete la prima ondata.', bottino: 'Bottino', uscita: 'Uscite con il bottino', sconfitta: 'Siete caduti all\'ondata {ondata}', perso: 'Avete perso il bottino: {bottino}.',
+      aTerra: 'Chi è a terra si rialza solo dopo un miniboss.', inPalio: 'In palio: {bottino}.', nienteInPalio: 'Ancora nessun bottino: vincete la prima ondata.', bottino: 'Bottino', uscita: 'Uscite con il bottino', sconfitta: 'Siete caduti all\'ondata {ondata}', perso: 'Avete perso il bottino: {bottino}.',
       oroOndate: 'Oro dalle ondate', riprendiTesto: 'Siete nei Sotterranei, ondata {ondata}. Quello che compri adesso vale dalla prossima run.',
       abbandonaTesto: 'Lasciate i Sotterranei all\'ondata {ondata} e perdete il bottino. Tutto il resto rimane, anche i buff salvati dopo il guardiano.', inCorso: 'Nei Sotterranei, ondata {ondata}.',
     },
@@ -5327,12 +5329,12 @@ const TESTI = {
       parata: 'Para!', parataTesto: 'Ferma il segno sul verde', parataAuto: 'In Auto para da solo', para: '{chi} proverà a pararlo', siPara: '{chi} punta {altro}: {assassino} si mette in mezzo!', perfetta: 'Parata perfetta! Il colpo torna indietro.', bloccoParata: '{chi} blocca quasi tutto.', perfettaTutti: 'Parata perfetta! Dietro {pietra} siete tutti al riparo.', bloccoTutti: '{chi} blocca quasi tutto. Dietro {pietra} gli altri ne prendono meno.', fallita: 'Parata mancata.', rabbia: '{chi} è su tutte le furie e agisce prima!',
       siMetteDavanti: '{chi} protegge {altro}.', risponde: '{chi}: {mossa} su {bersagli}.', rialzato: '{chi} torna in piedi! Se cade ancora non si rialza.', ritardato: 'Il turno di {chi} è ritardato.', anticipato: 'Adesso tocca a {chi}.', turnoRubato: '{chi} ruba il turno!',
       esplode: '{chi} esplode!', cade: '{chi} è a terra.', sconforto: 'Il morale crolla: −{percento}% danni per chi è ancora in piedi.', ripresa: 'Il morale torna su!', nonMorto: '{chi} si rialza da non morto: −{tolta} vita massima.', rivali: '{uno} e {due} nella stessa squadra: niente punti abilità e {strati} strati di demoralizzazione per tutti, −{percento}% danni.', rivaliPrima: '{uno} e {due} non possono stare insieme: non si guadagnano punti abilità e tutti fanno −{percento}% danni per tutto lo scontro.', furia: '{regione} si infuria: danno dei nemici x{molt}. Dopo il round {fine} cadono tutti.', furiaBreve: 'furia x{molt}', crollo: 'Il round {fine} è finito. {regione} si chiude su di voi.',
-      pianoSuperato: 'Piano {piano} superato: scegli un buff', recupero: 'Vita recuperata: {elenco}.',
+      pianoSuperato: 'Piano {piano} superato: scegli un buff', recupero: 'Vita recuperata: {elenco}.', giu: '{chi} a terra', restaGiu: 'Chi è a terra si rialza dopo un guardiano, o al piano di riposo.',
       guardianoVinto: 'Guardiano sconfitto: scegli un buff raro', fase2: '{chi} fa sul serio: fase 2!',
       percorso: 'Piano {piano}: da che parte?', percorsoUnico: 'Piano {piano}: una strada sola', percorsoTesto: 'Ogni strada ha i suoi nemici e il suo premio.', percorsoNemici: 'Nemici: {elenco}.',
       percorsoOro: 'Avete trovato {oro} oro in più.', percorsoCapo: 'Il guardiano: {capo}. Se vincete scegliete un buff raro.', percorsoRiposo: 'Niente nemici: vi riposate prima del boss.', percorsoVai: 'Avanti',
       riposo: 'Piano {piano}: riposo', riposoTesto: '{elenco}. Dopo c\'è il boss: scegli una cosa sola.',
-      cura: 'Riposa', curaTesto: 'Tutti recuperano il {percento}% della vita.', potenzia: 'Allenati', potenziaTesto: 'Potenzia uno dei tuoi buff.',
+      cura: 'Riposa', curaTesto: 'Tutti recuperano il {percento}% della vita.', curaRialza: 'Chi è a terra si rialza.', potenziaRialza: 'Chi è a terra si rialza con il {percento}% della vita.', potenzia: 'Allenati', potenziaTesto: 'Potenzia uno dei tuoi buff.',
       potenziaNo: 'Nessuno dei tuoi buff si può potenziare.', potenziaTitolo: 'Scegli il buff da potenziare', prima: 'Ora: {testo}', dopo: 'Dopo: {testo}', indietro: 'Indietro',
       riepilogo: 'Round totali: {round}.',
       sconfitta: 'Siete caduti al piano {piano}',
@@ -6685,6 +6687,7 @@ function creaRegole(DATI) {
     if (conPubblico(s)) s.favore = limitaFavore((gruppo(s).favore || 0) + (ha(s, 'beniamini') ? valore(s, 'beniamini').livelli : 0));
     for (const e of s.eroi) {
       Object.assign(e, pulito(s), { attesa: intervallo(e), rialzato: 0, demoralizzato: conRivali(s) ? G.rivali.strati : 0 });
+      if (e.pv <= 0) continue;                // è ancora a terra dallo scontro prima
       const { passiva } = D.personaggi[e.id];
       if (usiPassiva(s, passiva)) e[passiva] = usiPassiva(s, passiva);
       if (e.id === D.buff.giaPronto.per && ha(s, 'giaPronto')) e.granito = valore(s, 'giaPronto').colpi;
@@ -7015,12 +7018,13 @@ function creaRegole(DATI) {
   const moltiplica = (n, volte) => { if (volte > 1) { n.pv = n.pvMax = n.pvMax * volte; n.volte = volte; } };
 
   // Piano di riposo: 'cura' oppure 'potenzia' con l'id di un buff
+  const ritornoIn = s => D.regioni[s.regione].recupero ?? G.ritornoCaduti;   // con quanta vita si rialza chi è caduto
   const potenziabili = s => s.buff.filter(id => D.buff[id].potenziato && !potenziato(s, id));
   function riposa(s, scelta, id) {
     if (s.fase !== 'riposo') return false;
-    if (scelta === 'cura') for (const e of s.eroi) e.pv = Math.min(e.pvMax, e.pv + Math.round(e.pvMax * G.curaRiposo));
-    else if (potenziabili(s).includes(id)) s.potenziati.push(id);
-    else return false;
+    if (scelta !== 'cura' && !potenziabili(s).includes(id)) return false;
+    if (scelta !== 'cura') s.potenziati.push(id);
+    for (const e of s.eroi) if (scelta === 'cura' || e.pv <= 0) e.pv = Math.min(e.pvMax, e.pv + Math.round(e.pvMax * (scelta === 'cura' ? G.curaRiposo : ritornoIn(s))));   // chi è a terra si rialza comunque
     if (s.schiera && !s.gilda) { chiama(s, 'gilda'); return true; }   // poi sceglie l'altra squadra
     iniziaPiano(s, s.piano + 1);
     return true;
@@ -7474,10 +7478,10 @@ function creaRegole(DATI) {
       s.fase = 'vittoria';
       return;
     }
-    const { recupero } = pianoAttuale(s);
+    const { recupero = (s.ingaggio ? D.ingaggi : D.regioni[s.regione]).recupero, raro } = pianoAttuale(s), rialza = !!raro || !!minibossOndata(s.ondata);   // chi è caduto si rialza solo dopo un guardiano, se no resta a terra anche nel prossimo scontro
     const riprende = () => {
       for (const e of s.eroi) {
-        const parte = (recupero ?? (e.pv > 0 ? G.recuperoTraPiani : G.ritornoCaduti)) + (ha(s, 'innesto') ? valore(s, 'innesto').parte : 0);
+        const parte = e.pv > 0 || rialza ? (recupero ?? (e.pv > 0 ? G.recuperoTraPiani : G.ritornoCaduti)) + (ha(s, 'innesto') ? valore(s, 'innesto').parte : 0) : 0;
         e.pvPrima = e.pv;
         e.pv = Math.min(e.pvMax, e.pv + Math.round(e.pvMax * parte));
         Object.assign(e, pulito(s));
@@ -8462,7 +8466,7 @@ function creaRegole(DATI) {
     cambia(ev, n, { lastre, ...(!lastre && { esposto: ha(s, 'puntoDebole') ? valore(s, 'puntoDebole').turni : 1 }) }, 'vetroRotto', { rotte });
     if (!lastre && conPassiva(s, 'soffiaFuoco')) accendi(s, ev, n, nodo(s, 'crepaCalda', 'piu', 0));
     if (ha(s, 'luceRiflessa')) cambiaEnergia(s, ev, rotte * valore(s, 'luceRiflessa').energia);
-    if (ha(s, 'vetroSoffiato') && healer(s)) {
+    if (ha(s, 'vetroSoffiato') && healer(s) && vivi(s.eroi).length) {   // un colpo restituito può romperlo mentre cade l'ultimo di noi
       const [e] = [...vivi(s.eroi)].sort((a, b) => a.pv / a.pvMax - b.pv / b.pvMax), scudo = Math.min(massimoScudo(s), e.scudo + Math.round(rotte * massimoScudo(s) * valore(s, 'vetroSoffiato').parte));
       if (scudo > e.scudo) cambia(ev, e, { scudo }, 'scudo', { valore: scudo - e.scudo });
     }
@@ -12169,7 +12173,7 @@ function creaRegole(DATI) {
            iniziaGilda, dellaGilda, comprabile, inVendita, gildaAperta, costruisciGilda, arruola, iniziaSeconda, iniziaSaggio, tuttaLaGilda, dati: D, colpitiCon, reazioniPreviste, valoriReazione, risonanzaDi,
            regioneOndate, iniziaOndate, bottino, aumentoOndata, minibossOndata, inFondo, rilancioOndata, parteNodi, siAdatta, valoriDi, rilancia, esciOndate, iniziaRun, scegliGuida, incassa, totaleGuadagni, inCorso, scriviSalvataggio, leggiSalvataggio, nodoDi, qualeTesto, valoriNodo, unici, uniciDi, uniciPresi,
            fila, pianiDi, pianiRun, pianoAttuale, difesa, intervallo, suUno, radunati, passante, nellaGilda, primiGilda, inVetrina, propostaGilda, prezzoGilda, iniziaSfida, mete, stagioneDi, scambiaMete, entraMeta, conMete, mancaGilda, tutti, tocca, monetaDi, desidera, bloccoDesiderio, desiderioAutomatico, chiPaga, resaDesiderio: resa, conDebiti, pattiPoi, regioneAperta, regioniAperte, regioniProssime,
-           nuovaRun, primoGiro, stradeAperte, scegliStrada, oroTrovato, categoriaDi, aiutati, siCombinano, combinati, riposa, potenziabili, intesaMassima, avanza: conScotta(avanza), conta, risolviParata: conScotta(risolviParata), caricaPropria, valoriEnergia, posizioneParata, esitoParata, parataAutomatica, valoriParata, parante, esegui: conScotta(esegui), lanciaUlti: conScotta(lanciaUlti), bloccoUlti, ultiDi, ultiScelta, ultiInsieme, ultiInDue, inDuePer, inDueAperta, costoPropria, energiaMassima, autoriDi, runInDue, ultiPer, ultiAperteDi, propriaDi, scegliPropria, ultiAperte, scegliUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, barraTurni, intenzione, blocco,
+           nuovaRun, primoGiro, stradeAperte, scegliStrada, oroTrovato, categoriaDi, aiutati, siCombinano, combinati, riposa, potenziabili, ritornoIn, intesaMassima, avanza: conScotta(avanza), conta, risolviParata: conScotta(risolviParata), caricaPropria, valoriEnergia, posizioneParata, esitoParata, parataAutomatica, valoriParata, parante, esegui: conScotta(esegui), lanciaUlti: conScotta(lanciaUlti), bloccoUlti, ultiDi, ultiScelta, ultiInsieme, ultiInDue, inDuePer, inDueAperta, costoPropria, energiaMassima, autoriDi, runInDue, ultiPer, ultiAperteDi, propriaDi, scegliPropria, ultiAperte, scegliUlti, ultiAutomatica, scegliBuff, sceltaAutomatica, prossimeAzioni, barraTurni, intenzione, blocco,
            gruppo,
            restituisceOra: n => !!rendeOra(n), regolaAttiva, premioPrevisto, parteColpo, coperte, vitaNascosta, giraCarta, cartaAutomatica, ritornoPrevisto, bersagliValidi, colpisceTutti, dannoPrevisto, spostamentiPrevisti, rimbalzo, riverberoPrevisto, rovente, puntiMassimi, conPubblico, annoia, round, furia, roundTotali,
            valoriSkill, valoriPassiva, valoriUlti, valoriBuff, fuocoDanno, valoriBraci, braciDopo, dannoBraci, dannoBruciando, unita, vivi };
@@ -13404,11 +13408,14 @@ const Interfaccia = (() => {
     disegnaSchermata();
   }
 
+  // La vita di ognuno dopo uno scontro, e quando si rialza chi è rimasto a terra
+  const aTerra = () => stato.eroi.some(e => e.pv <= 0);
+  const rigaVita = () => [crea('p', '', t('ui.recupero', { elenco: stato.eroi.map(e => (e.pv > 0 ? `${nomeDi(e)} ${e.pvPrima} → ${e.pv}` : t('ui.giu', { chi: nomeDi(e) }))).join(', ') })), ...(aTerra() ? [crea('p', '', t(stato.ondata ? 'ondate.aTerra' : stato.ingaggio ? 'ingaggi.aTerra' : 'ui.restaGiu'))] : [])];
+
   function disegnaSchermata() {
     if (luogo) return luoghi[luogo]();
     if (stato.schiera && Regole.inCorso(stato)) return apri(nomeRegione(stato.regione), crea('p', '', v('soloGrafica')), tornaIndietro());
     if (stato.fase === 'buff') {
-      const recupero = stato.eroi.map(e => `${nomeDi(e)} ${e.pvPrima} → ${e.pv}`).join(', ');
       const carte = crea('div', 'carte');
       for (const id of stato.offerta) {
         const c = crea('button', 'carta');
@@ -13417,7 +13424,7 @@ const Interfaccia = (() => {
         c.addEventListener('click', () => { if (Regole.scegliBuff(stato, id)) { incassa(); nuovoPiano(); } });
         carte.append(c);
       }
-      apri(Regole.pianoAttuale(stato).raro ? t('ui.guardianoVinto') : t('ui.pianoSuperato', { piano: stato.piano }), ...rigaTrovati(), ...rigaSaliti(), crea('p', '', t('ui.recupero', { elenco: recupero })), crea('p', '', t('villaggio.finora', Regole.totaleGuadagni(stato))), carte, ...camerino());
+      apri(Regole.pianoAttuale(stato).raro ? t('ui.guardianoVinto') : t('ui.pianoSuperato', { piano: stato.piano }), ...rigaTrovati(), ...rigaSaliti(), ...rigaVita(), crea('p', '', t('villaggio.finora', Regole.totaleGuadagni(stato))), carte, ...camerino());
       return;
     }
     if (stato.fase === 'percorso') return schermataPercorso();
@@ -13442,7 +13449,7 @@ const Interfaccia = (() => {
     esci.id = 'esci';
     ancora.id = 'rilancia';
     carte.append(esci, ...(inFondo ? [] : [ancora]));
-    apri(t(inFondo ? 'ondate.finita' : 'ondate.superata', { ondata, rilancio }), ...(inFondo ? [crea('p', '', t('ondate.fine'))] : []), crea('p', '', t('ondate.adesso', { bottino: adesso })), crea('p', '', t('ui.recupero', { elenco: stato.eroi.map(e => `${nomeDi(e)} ${e.pvPrima} → ${e.pv}`).join(', ') })), carte);
+    apri(t(inFondo ? 'ondate.finita' : 'ondate.superata', { ondata, rilancio }), ...(inFondo ? [crea('p', '', t('ondate.fine'))] : []), crea('p', '', t('ondate.adesso', { bottino: adesso })), ...rigaVita(), carte);
   }
 
   // La cima: chi paga questo round. In due se ne sceglie uno alla volta, e i conti si vedono sul secondo
@@ -13490,7 +13497,7 @@ const Interfaccia = (() => {
       c.dataset.strada = premio ?? 'unica';
       carte.append(c);
     });
-    const trovato = oro ? [...rigaTrovati(), ...rigaSaliti(), crea('p', '', t('ui.percorsoOro', { oro })), crea('p', '', t('ui.recupero', { elenco: stato.eroi.map(e => `${nomeDi(e)} ${e.pvPrima} → ${e.pv}`).join(', ') }))] : [];
+    const trovato = oro ? [...rigaTrovati(), ...rigaSaliti(), crea('p', '', t('ui.percorsoOro', { oro })), ...rigaVita()] : [];
     apri(t(unica ? 'ui.percorsoUnico' : 'ui.percorso', { piano }), ...trovato, ...(unica ? [] : [crea('p', '', t('ui.percorsoTesto'))]), carte);
   }
 
@@ -13509,14 +13516,14 @@ const Interfaccia = (() => {
       indietro.addEventListener('click', () => { scegliePotenziamento = false; disegnaSchermata(); });
       return apri(t('ui.potenziaTitolo'), carte, indietro);
     }
-    const riposa = carta(t('ui.cura'), [t('ui.curaTesto', { percento: Math.round(DATI.generali.curaRiposo * 100) })], () => fatto('cura'));
-    const allena = carta(t('ui.potenzia'), [t(scelte.length ? 'ui.potenziaTesto' : 'ui.potenziaNo')],
+    const riposa = carta(t('ui.cura'), [t('ui.curaTesto', { percento: Math.round(DATI.generali.curaRiposo * 100) }), ...(aTerra() ? [t('ui.curaRialza')] : [])], () => fatto('cura'));
+    const allena = carta(t('ui.potenzia'), [t(scelte.length ? 'ui.potenziaTesto' : 'ui.potenziaNo'), ...(scelte.length && aTerra() ? [t('ui.potenziaRialza', { percento: Math.round(Regole.ritornoIn(stato) * 100) })] : [])],
       () => { scegliePotenziamento = true; disegnaSchermata(); });
     riposa.id = 'riposa';
     allena.id = 'allena';
     allena.disabled = !scelte.length;
     carte.append(riposa, allena);
-    const elenco = stato.eroi.map(e => `${nomeDi(e)} ${e.pv}/${e.pvMax}`).join(', ');
+    const elenco = stato.eroi.map(e => (e.pv > 0 ? `${nomeDi(e)} ${e.pv}/${e.pvMax}` : t('ui.giu', { chi: nomeDi(e) }))).join(', ');
     apri(t('ui.riposo', { piano: stato.piano }), crea('p', '', t('ui.riposoTesto', { elenco })), carte, ...camerino());
   }
 

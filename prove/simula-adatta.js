@@ -60,8 +60,10 @@ function tuttoComprato(zona, fino, compagni, cresciuta) {
 const tuttiCompleti = zona => [...new Set([zona, ZONE.at(-1)])].flatMap(fino => [...tuttoComprato(zona, fino).map(compagni => ({ zona, fino, compagni })), ...(R.conMete(zona) || fino === zona ? [] : [{ zona, fino, gilda: 1 }, { zona, fino, gilda: 0 }])]);
 function completo({ zona, fino, compagni, gilda }) {
   const c = tuttoComprato(zona, fino, compagni || [], gilda);
-  return gilda !== undefined ? { ...c, chi: 'gilda', ids: [...c.p.gilda] } : c;
+  return gilda !== undefined ? { ...c, chi: 'gilda', ids: c.p.gilda.slice(0, DATI.gilda.massimo) } : c;
 }
+// CAMPIONE=40 davanti al comando: con tutto, solo quaranta squadre della storia a caso per zona. Con dieci compagni sono centinaia
+const campione = l => { const n = Number(process.env.CAMPIONE), storia = l.filter(c => c.gilda === undefined); return n && storia.length > n ? [...storia.sort(() => r() - 0.5).slice(0, n), ...l.filter(c => c.gilda !== undefined)] : l; };
 const quale = l => (l.fino ? completo(l) : casoCaso(l.zona));
 const entra = ({ zona, p, ids }) => { const q = JSON.parse(JSON.stringify(p)), seme = Math.floor(r() * 2 ** 31); return ids ? R.iniziaSeconda(q, seme, zona, ids) : R.iniziaRun(q, seme, false, zona); };
 
@@ -137,7 +139,7 @@ if (!isMainThread && workerData?.adatta) parentPort.on('message', l => parentPor
 else if (require.main === module) {
   const [primo, ...resto] = process.argv.slice(2), conTara = primo === 'tara', tutte = x => (x && x !== 'tutte' ? x.split(',') : ZONE.filter(id => DATI.adatta.zone[id]));
   const n = conTara ? 120 : Number(primo) || 200, zone = tutte(resto[conTara ? 1 : 0]), quanti = resto[conTara ? 0 : 2], nomi = (!conTara && resto[1]?.split(',')) || ['attento'], file = resto[2], esiti = [];
-  const lavori = zone.flatMap(zona => (quanti === 'tutto' ? tuttiCompleti(zona) : Array.from({ length: Number(quanti) || 8 }, () => ({ zona }))).map(c => ({ ...c, n, nomi, tara: conTara })));
+  const lavori = zone.flatMap(zona => (quanti === 'tutto' ? campione(tuttiCompleti(zona)) : Array.from({ length: Number(quanti) || 8 }, () => ({ zona }))).map(c => ({ ...c, n, nomi, tara: conTara })));
   const pc = x => (Math.round(x * 100) + '%').padStart(5);
   let prossimo = 0, vivi = 0;
   const fine = () => {

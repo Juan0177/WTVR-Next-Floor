@@ -128,7 +128,7 @@ class Pannello extends Mattoni {
   // Di chi sono le mosse sui pulsanti: chi è di turno, o l'ultimo che ha agito, che può essere rimasto al villaggio
   chiMostra() {
     const { stato } = this.partita, id = stato.fase === 'azione' ? stato.attore : this.ultimoEroe, { eroi } = stato;
-    const chi = eroi.find(e => e.id === id) || eroi.find(e => e.id === 'lei') || eroi[0];
+    const ci = eroi.filter(e => e.pv > 0 || e.panca), chi = ci.find(e => e.id === id) || ci.find(e => e.id === 'lei') || ci[0] || eroi[0];   // non chi è a terra
     return (chi.panca && eroi.find(e => e.unione)) || chi;   // chi è in panchina ha dato le sue mosse alla guida
   }
   mosse() {
