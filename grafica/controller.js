@@ -175,6 +175,7 @@ const Controller = {
   // Che cosa sta aspettando un comando
   dove() {
     const { schermate: s, borgo: b, stanza, stato } = this.partita;
+    if (this.partita.inViaggio) return 'viaggio';
     if (s.campo) return 'campo';
     if (s.luogo === 'villaggio') return b.dialogo ? 'dialogo' : 'borgo';
     if (s.luogo) return 'pagina ' + s.luogo;
@@ -190,7 +191,8 @@ const Controller = {
     const prima = this.attivo, { schermate, borgo, stanza } = this.partita, [dove] = this.dove().split(' ');
     this.attivo = this.agisce = true;
     try {
-      if (dove === 'campo') { if (['conferma', 'annulla', 'menu'].includes(azione)) schermate.campo.blur(); }
+      if (dove === 'viaggio') { if (azione === 'conferma') this.partita.viaggio.tocca(); }
+      else if (dove === 'campo') { if (['conferma', 'annulla', 'menu'].includes(azione)) schermate.campo.blur(); }
       else if (dove === 'borgo') this.nelBorgo(azione, borgo);
       else if (dove === 'dialogo') this.nelDialogo(azione, borgo);
       else if (dove === 'introduzione') { if (azione === 'conferma') stanza.introduzione.avanti(); else if (azione === 'menu') stanza.introduzione.salta(); }
