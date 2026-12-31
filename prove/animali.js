@@ -74,7 +74,7 @@ for (const regione of selvatiche) test(`${regione}: un animale ha la vita e l'at
   for (let seme = 1; seme <= 60; seme++) {
     const { p, s } = alPiano(regione, 1, seme), g = gruppiDi(regione, 0)[s.gruppo % gruppiDi(regione, 0).length];
     assert.deepEqual(regole.leggiSalvataggio(regole.scriviSalvataggio(p, {}, s)).run, copia(s));
-    const forza = (DATI.regioni[regione].forza?.danno ?? 1) * (DATI.regioni[regione].piani[0].torre?.danno ?? 1);
+    const forza = (DATI.regioni[regione].forza?.danno ?? 1) * (DATI.regioni[regione].torre?.danno ?? 1) * (DATI.regioni[regione].piani[0].torre?.danno ?? 1);
     for (const [i, n] of s.nemici.entries()) {
       if (!animale(n)) { assert.equal(n.tipo, g.nemici[i]); assert.ok(Math.abs(n.attacco - N[n.tipo].attacco * g.danno * forza) < 1e-6); continue; }
       assert.ok(Math.abs(n.attacco * n.velocita / (media(g.nemici, x => N[x].attacco * N[x].velocita) * g.danno * forza * A.danno) - 1) < 1e-9);

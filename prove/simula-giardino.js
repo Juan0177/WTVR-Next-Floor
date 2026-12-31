@@ -5,11 +5,15 @@
 // Dopo il caso si possono mettere armi alternative, al massimo e in mano a chi le usa: tutto+spadone+ancora; tutto+armi le mette a tutti.
 // Giocatori: medio fa a caso metà delle mosse, auto gioca sempre la mossa scelta dal gioco. bravo è l'auto che para come il bravo di simula.js; ignora e spende sono come lui, ma il primo non guarda mai chi è stato preso (la Giardiniera) e il secondo
 // esprime un desiderio a round come se non costasse niente (la Custode e i suoi guardiani); mai non ne esprime. Scelte: storia o gilda sempre nella prima metà, acaso, giusta (la gilda dove i nemici hanno il guscio, se no chi soffre meno le resistenze di quella metà), sbagliata.
+// Squadre: dove i posti sono contati (il Pozzo) chi viene lo dice STORIA=chierica,pietra e GILDA=selva,marina,vera,juan davanti al comando; senza, quelle che propone il gioco. Con SQUADRE=storia, o gilda, si provano tutte quelle possibili, una riga per squadra.
 // Per ogni riga: guardiani e boss battuti (vinti / iniziati), run finite, oro a run, vita persa in media in un piano normale da ogni squadra, chi cade e dove, round contro guardiani e boss.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
 const { DATI, creaRegole } = require('./carica')({ animali: true }), { compraSala } = require('./simula-sala');
 // Per tarare senza toccare i dati: MOLT='{"orso":[1.5,1.2,0.8]}' moltiplica vita, attacco e scudo di quei nemici
 for (const [id, [vita, attacco, cupola = 1]] of Object.entries(JSON.parse(process.env.MOLT || '{}'))) { DATI.nemici[id].vita *= vita; DATI.nemici[id].attacco *= attacco; DATI.nemici[id].cupola *= cupola; }
+// TORRE='{"pozzo":{"vita":0.6,"danno":0.9}}' prova un altro rinforzo per tutta la regione, PIANI='{"pozzo":{"10":{"vita":0.8,"danno":0.9}}}' quello di un piano solo (si moltiplicano)
+for (const [id, x] of Object.entries(JSON.parse(process.env.TORRE || '{}'))) DATI.regioni[id].torre = x;
+for (const [id, piani] of Object.entries(JSON.parse(process.env.PIANI || '{}'))) for (const n in piani) DATI.regioni[id].piani[n - 1].torre = piani[n];
 // ULTINUM='{"chiResta":{"energia":80}}' cambia i numeri di quelle ulti
 for (const [id, numeri] of Object.entries(JSON.parse(process.env.ULTINUM || '{}'))) Object.assign(DATI.ulti[id], numeri);
 const MONETA = process.env.MONETA !== '0';   // MONETA=0: nel Pozzo nessuno esprime desideri
@@ -19,6 +23,20 @@ const ALTERNATIVE = Object.keys(G.gear).filter(id => G.gear[id].dopoGilda);
 // SOLO=lui:fiancoVuoto: nella squadra della storia c'è solo quel protagonista, con quella ulti in solitaria (senza niente dopo i due punti non ne ha), e tre compagni
 const [SOLO, SOLA] = (process.env.SOLO || '').split(':');
 const { HEALER = 'chierica', ULTI, COMPAGNI = 'pietra,gladiatrice' } = process.env;   // chi cura nella squadra della storia, e con quale ulti: HEALER=prefica ULTI=bloodCurse
+const scelte4 = (l, n) => (n === 0 ? [[]] : l.length < n ? [] : [...scelte4(l.slice(1), n - 1).map(x => [l[0], ...x]), ...scelte4(l.slice(1), n)]);
+// Mette nei posti contati chi si vuole. storia: i compagni; gilda: tutti
+function conSquadre(p, regione, storia, gilda) {
+  const { posti } = DATI.regioni[regione];
+  if (!posti) return p;
+  if (storia) { p.reclute = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo); p.scelte.storia[posti] = storia; }
+  if (gilda) p.scelte.gilda[posti] = gilda;
+  return p;
+}
+function tutteLeSquadre(regione, quale) {
+  const p = progressi(regione, 'tutto');
+  if (quale === 'gilda') return scelte4(p.gilda, R.postiGilda(regione)).map(gilda => ({ gilda }));
+  return scelte4(p.reclute, R.postiCompagni(p, regione)).filter(l => new Set(l.map(id => DATI.personaggi[id].ruolo)).size === l.length).map(storia => ({ storia }));
+}
 function progressi(regione, casoArmi) {
   const [caso, ...armi] = casoArmi.split('+');
   const p = R.nuoviProgressi(), fatte = idRegioni.slice(0, idRegioni.indexOf(regione)), aperti = Object.keys(G.nodi).filter(id => !G.nodi[id].regione || fatte.includes(G.nodi[id].regione));
@@ -62,17 +80,16 @@ function schiera(s, scelta) {
   const m = R.mete(s), prima = { storia: 'storia', gilda: 'gilda', acaso: scegli(['storia', 'gilda']) }[scelta] || ((m[0].guscio || (!m[1].guscio && peso(m[0]) < peso(m[1]))) === (scelta === 'giusta') ? 'gilda' : 'storia');
   if (s.schiera.meta === 0 && s.schiera.prima !== prima) R.scambiaMete(s);
 }
-function daSolo(p, s) {
-  if (!SOLO) return s;
+function daSolo(p, storia, inizia) {
+  if (!SOLO) return inizia(p);
   p.stampede.vinte = 1;
   if (SOLA) R.scegliPropria(p, SOLO, SOLA);
-  const chi = [SOLO, HEALER, ...COMPAGNI.split(',')], io = s.eroi.find(e => e.id === SOLO), modello = R.runSola(p, SOLO).eroi.find(e => e.id === SOLO);
-  if (SOLA) Object.assign(io, { ulti: modello.ulti, energiaMassima: modello.energiaMassima });
-  s.eroi = s.eroi.filter(e => chi.includes(e.id));
+  const s = inizia({ ...p, inCampo: { storia: [SOLO, ...(storia || [HEALER, ...COMPAGNI.split(',')])] } }), io = s.eroi.find(e => e.id === SOLO), nessuna = R.iniziaRun(p, 1).eroi.find(e => e.id === SOLO);
+  if (!SOLA) Object.assign(io, { ulti: nessuna.ulti, energiaMassima: nessuna.energiaMassima });
   return Object.assign(s, { guida: SOLO });
 }
-function gioca({ regione, caso, giocatore, scelta }, t) {
-  const p = progressi(regione, caso), s = daSolo(p, R.iniziaRun(p, Math.floor(r() * 1e9), false, regione)), g = GIOCATORI[giocatore], quanto = giocatore === 'medio' ? 0.5 : 0, piani = DATI.regioni[regione].piani;
+function gioca({ regione, caso, giocatore, scelta, storia, gilda }, t) {
+  const p = conSquadre(progressi(regione, caso), regione, storia, gilda), s = daSolo(p, storia, q => R.iniziaRun(q, Math.floor(r() * 1e9), false, regione)), g = GIOCATORI[giocatore], quanto = giocatore === 'medio' ? 0.5 : 0, piani = DATI.regioni[regione].piani;
   const vita = () => s.eroi.reduce((x, e) => x + Math.max(0, e.pv) / e.pvMax, 0) / s.eroi.length;
   let dove = null, prima = 0, round = 0;
   while (R.inCorso(s)) {
@@ -106,11 +123,11 @@ const nuovo = () => ({ run: 0, oro: 0, monete: 0, guardiano: [0, 0], boss: [0, 0
 function unisci(a, b) { for (const k in b) if (typeof b[k] === 'object') a[k] = unisci(a[k] || (Array.isArray(b[k]) ? [] : {}), b[k]); else a[k] = (a[k] || 0) + b[k]; return a; }
 if (isMainThread) {
   const [quante = 200, casi = 'tutto,arrivo,metà', giocatori = 'medio,auto', scelte = 'giusta', regione = 'giardino'] = process.argv.slice(2), righe = [];
-  for (const caso of casi.split(',')) for (const giocatore of giocatori.split(',')) for (const scelta of scelte.split(',')) righe.push({ regione, caso, giocatore, scelta });
+  for (const caso of casi.split(',')) for (const giocatore of giocatori.split(',')) for (const scelta of scelte.split(',')) for (const squadre of process.env.SQUADRE ? tutteLeSquadre(regione, process.env.SQUADRE) : [{}]) righe.push({ regione, caso, giocatore, scelta, storia: process.env.STORIA?.split(','), gilda: process.env.GILDA?.split(','), ...squadre });
   const quanti = require('node:os').cpus().length, pc = ([a, b]) => (b ? Math.round(a / b * 100) + '%' : '-').padStart(4);
   Promise.all(Array.from({ length: quanti }, () => new Promise((ok, no) => new Worker(__filename, { workerData: { righe, quante: Math.ceil(quante / quanti) } }).on('message', ok).on('error', no)))).then(tutti => righe.forEach((x, i) => {
     const t = tutti.reduce((a, b) => unisci(a, b[i]), nuovo());
-    console.log(`${x.caso.padEnd(22)}${x.giocatore.padEnd(6)}${x.scelta.padEnd(10)}guardiani ${pc(t.guardiano)}  boss ${pc(t.boss)}  run ${pc([t.boss[0], t.run])}  oro ${Math.round(t.oro / t.run)}  monete ${(t.monete / t.run).toFixed(1)}  persa storia ${pc(t.persa.storia)} gilda ${pc(t.persa.gilda)}  cade ${JSON.stringify(t.cade)}`);
+    console.log(`${x.caso.padEnd(22)}${x.giocatore.padEnd(6)}${x.scelta.padEnd(10)}guardiani ${pc(t.guardiano)}  boss ${pc(t.boss)}  run ${pc([t.boss[0], t.run])}  oro ${Math.round(t.oro / t.run)}  monete ${(t.monete / t.run).toFixed(1)}  persa storia ${pc(t.persa.storia)} gilda ${pc(t.persa.gilda)}  cade ${JSON.stringify(t.cade)}${x.storia || x.gilda ? '  ' + [x.storia?.join(' '), x.gilda?.join(' ')].filter(Boolean).join(' / ') : ''}`);
     console.log('    ' + Object.entries(t.metà).sort().map(([k, v]) => `${k} ${pc(v).trim()}`).join(', ') + '; round ' + Object.entries(t.round).sort().map(([k, [a, b]]) => `${k} ${(a / b).toFixed(1)}`).join(', '));
   }));
 } else parentPort.postMessage(workerData.righe.map(x => { const t = nuovo(); for (let i = 0; i < workerData.quante; i++) gioca(x, t); return t; }));

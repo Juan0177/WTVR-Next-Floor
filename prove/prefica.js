@@ -80,7 +80,7 @@ test('con Clara nella Stampede: gli strati ci sono dall\'inizio, e le squadre pr
   const p = progressi();
   p.gilda = Object.keys(DATI.gilda.personaggi);
   for (const l of R.squadreProposte(p)) assert.ok(!R.rivali(l), l.join());
-  const una = ['lui', 'lei', 'chierica', 'prefica', 'pietra', 'fuochista'], due = R.perStampede(p).filter(id => !una.includes(id)).slice(0, 6);
+  const una = ['lui', 'lei', 'chierica', 'prefica'], due = R.perStampede(p).filter(id => !una.includes(id)).slice(0, DATI.stampede.quanti);
   const s = R.iniziaStampede(p, 1, [una, due]);
   R.entraOndata(s); R.scegliBuff(s, s.offerta[0]);
   assert.ok(s.eroi.every(e => e.demoralizzato === 6), s.eroi.map(e => e.demoralizzato).join());

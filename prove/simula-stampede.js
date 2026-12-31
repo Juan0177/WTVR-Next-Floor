@@ -26,12 +26,12 @@ function progressi(R, tappa) {
   if (ULTI) p.proprie[HEALER] = ULTI;
   return p;
 }
-const MISTE = [['lui', 'chierica', 'pietra', 'marina', 'tullio', 'vera'], ['lei', 'fuochista', 'gladiatrice', 'selva', 'nerina', 'juan']];
+const MISTE = [['lui', 'chierica', 'pietra', 'vera'], ['lei', 'fuochista', 'selva', 'juan']];
 function squadre(R, p, come) {
   if (come === 'miste') return MISTE;
   const tutti = R.perStampede(p), storia = tutti.filter(id => !DATI.gilda.personaggi[id]), gilda = tutti.filter(id => DATI.gilda.personaggi[id]);
-  if (come === 'divise') return [storia.slice(0, 6), gilda];
-  if (come === 'acaso') { const l = tutti.map(id => [r(), id]).sort((a, b) => a[0] - b[0]).map(x => x[1]); return [l.slice(0, 6), l.slice(6, 12)]; }
+  if (come === 'divise') return [storia.slice(0, DATI.stampede.quanti), R.squadraGilda(p, DATI.stampede.chiude)];
+  if (come === 'acaso') { const l = tutti.map(id => [r(), id]).sort((a, b) => a[0] - b[0]).map(x => x[1]); return [l.slice(0, DATI.stampede.quanti), l.slice(DATI.stampede.quanti, DATI.stampede.quanti * 2)]; }
   return R.squadreProposte(p);
 }
 function scontro(R, s, giocatore) {
@@ -54,8 +54,8 @@ function unScontro(R, s, giocatore, t) {
   R.scegliBuff(s, scegli(s.offerta));
   const vinta = scontro(R, s, giocatore), round = (vinta ? s.roundPrecedenti : R.roundTotali(s)) - prima, gilda = eroi.filter(e => DATI.gilda.personaggi[e.id]).length;
   t.scontri[1]++; t.round[0] += round; t.round[1]++; t.massimo = Math.max(t.massimo, round);
-  if (vinta) { t.scontri[0]++; t.vita[0] += eroi.reduce((x, e) => x + Math.max(0, e.pvPrima) / e.pvMax, 0) / 6; t.vita[1]++; }
-  for (const c of chi) { const x = t.capi[c] ??= { storia: [0, 0, 0], gilda: [0, 0, 0] }, q = x[gilda > 3 || (gilda === 3 && r() < 0.5) ? 'gilda' : 'storia']; q[0] += vinta; q[1]++; q[2] += round; }
+  if (vinta) { t.scontri[0]++; t.vita[0] += eroi.reduce((x, e) => x + Math.max(0, e.pvPrima) / e.pvMax, 0) / eroi.length; t.vita[1]++; }
+  for (const c of chi) { const x = t.capi[c] ??= { storia: [0, 0, 0], gilda: [0, 0, 0] }, q = x[gilda * 2 > eroi.length || (gilda * 2 === eroi.length && r() < 0.5) ? 'gilda' : 'storia']; q[0] += vinta; q[1]++; q[2] += round; }
   return vinta;
 }
 function misura({ tappa, giocatore, come, n, soli, dati }) {   // dati: numeri da provare al posto di quelli del gioco
