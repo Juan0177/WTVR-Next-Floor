@@ -56,7 +56,7 @@ Object.assign(Schermate.prototype, {
     for (const stretto of [0, 1, 2, 3]) if (alti(pezzi = this.pezziCapitolo(c, id, { x, l }, stretto)) <= fondo - 12 - y) break;   // il nome del tasto sta a cavallo del bordo
     for (const r of pezzi) { r.disegna(y); y += r.a; }
   },
-  // Ciò che si legge, dall'alto, come nella pagina delle quest. stretto: 1 senza la nota sul prestito, 2 senza ciò che c'è scritto sul registro, 3 anche senza il premio
+  // Ciò che si legge, dall'alto, come nella pagina delle quest. stretto: 1 senza la nota sul prestito, e dal Caporale senza la squadra intera, 2 senza ciò che c'è scritto sul registro, 3 anche senza il premio
   pezziCapitolo(c, id, { x, l }, stretto) {
     const { partita: p } = this, C = ASPETTO.colori, I = ASPETTO.ingaggi.icone, { progressi: q } = p, { chi, scelti } = DATI.ingaggi.capitoli[id], stato = this.statoCapitolo(id), pezzi = [], chiuso = stato === 'chiuso';
     const scritto = (testo, colore, dopo = 6) => { const righe = c.aCapo(testo, l); pezzi.push({ a: righe.length * 14 + dopo, disegna: y => righe.forEach((r, i) => c.testo(x, y + i * 14, r, colore)) }); };
@@ -73,9 +73,10 @@ Object.assign(Schermate.prototype, {
       titolo(this.ing('scegli'), this.ing('scelti', { numero: vengono.length, totale: vengono.length }));
       pezzi.push(this.pezzoOspiti(c, vengono, { x, l }));
     }
-    const squadra = R.squadraIngaggio(q, id, vengono);
-    titolo(this.ing('squadra'));
-    pezzi.push({ a: 32, disegna: y => squadra.forEach((e, i) => this.faccia(c, x + i * 30, y, e, (chi || vengono).includes(e) ? C.oro : C.bordo)) });
+    if (!stretto || !scelti) {
+      titolo(this.ing('squadra'));
+      pezzi.push({ a: 32, disegna: y => this.facceCapitolo(c, x, y, R.squadraIngaggio(q, id, vengono)) });
+    }
     if (!stretto) scritto(this.ing('prestito'), C.tenue, 0);
     return pezzi;
   },
@@ -148,7 +149,7 @@ Object.assign(Partita.prototype, {
 
   // --- La regola, durante lo scontro ------------------------------------------
   // { capo, quota, fatti, prossima, errori, massimo }, com'è adesso. Mentre si anima resta quella di prima, e la portano avanti gli eventi
-  vistaCottimo() { return R.regolaCottimo(this.stato); },
+  vistaCottimo() { return R.regolaCottimo?.(this.stato) ?? null; },
   tCottimo(chiave, valori) { return this.t('grafica.ingaggi.' + chiave, valori); },
   capoCottimo() { const { capo } = this.cottimo || this.vistaCottimo() || {}; return this.vista.get(capo?.id ?? capo) || [...this.vista.values()].find(u => D.nemici[u.tipo]?.regola?.id === 'cottimo'); },
   // Ciò che si legge toccando la targa: la regola con i suoi numeri, e a che punto si è

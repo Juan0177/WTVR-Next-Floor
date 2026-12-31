@@ -126,7 +126,7 @@ const MAPPE = {
     passante: [10, 8, 'sinistra'],            // chi propone la sfida per il sesto della gilda, e la strada che fa Juan, alle spalle di chi gioca
     entraJuan: [[1, 9], [7, 9], [7, 8]],
     // Le scene del carro (carro.js), sulla strada davanti a chi è arrivato in "strada". di: accanto a chi gioca; capogilda e caporale: da dove vengono e dove si fermano; otto: i posti di chi è stato trovato, i primi due per la coppia
-    ingaggi: { di: [14, 21, 'giu'], capogilda: [[8, 24], [12, 22]], caporale: [[13, 26], [13, 23]], otto: [[12, 23], [14, 23], [11, 21], [15, 21], [13, 23], [15, 22], [12, 24], [14, 24]] },
+    ingaggi: { di: [14, 21, 'giu'], capogilda: [[8, 24], [12, 22]], caporale: [[13, 26], [13, 23]], otto: [[12, 23], [14, 23], [13, 23], [11, 21], [15, 22], [10, 21], [16, 22], [11, 22]] },
     recluta: [13, 11],                        // dove aspetta chi si unisce al gruppo
     riserve: [[11, 9, 'destra'], [15, 10, 'sinistra'], [11, 11, 'destra'], [12, 12, 'destra'], [14, 12, 'sinistra'], [11, 14, 'destra'], [9, 11, 'destra'], [19, 13, 'sinistra'], [9, 13, 'destra'], [15, 14, 'sinistra']],   // dove stanno i compagni che per questa run restano al villaggio
     luci: [
