@@ -1,7 +1,7 @@
 // Juan, il centauro capitano della gilda, e la quest che lo fa comparire: node --test prove/juan.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI: VERI, TESTI, creaRegole } = require('./carica')();
-const DATI = JSON.parse(JSON.stringify(VERI)), R = creaRegole(DATI), D = R.dati, G = DATI.gilda, Q = G.quest, TUTTI = Object.keys(G.personaggi), GEN = DATI.generali;
+const DATI = JSON.parse(JSON.stringify(VERI)), R = creaRegole(DATI), D = R.dati, G = DATI.gilda, Q = G.quest, TUTTI = require('./carica').seiGilda(DATI), GEN = DATI.generali;
 const vicino = (a, b, detto) => assert.ok(Math.abs(a - b) <= 1, `${detto ?? ''} ${a} contro ${b}`), copia = x => JSON.parse(JSON.stringify(x));
 const { zoccolata, raduno, sfondamento } = G.skill, { carica } = G.ulti;
 function progressi() {

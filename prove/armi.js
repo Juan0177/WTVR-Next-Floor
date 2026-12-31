@@ -56,6 +56,10 @@ test('ognuna è forte in una cosa e debole in un\'altra', () => {
   cresce('tullio', v => v.e.velocita); cala('tullio', v => v.e.pvMax);
   cresce('nerina', v => v.u.danno); cala('nerina', v => v.passiva.danno);
   cresce('juan', v => v.critico.molt); 
+  cresce('cesira', v => v.c.danno); cala('cesira', v => v.passiva.scudo);
+  cresce('linda', v => v.e.velocita); cala('linda', v => v.b.percento);
+  cresce('nilo', v => v.b.corda); cala('nilo', v => v.a.danno);
+  cresce('zeno', v => v.e.velocita); cala('zeno', v => v.a.danno);
   const critico = id => D.gear[id].livelli.at(-1).critico;
   assert.ok(critico('lanciaSpezzata') < critico('giostra'));
 });

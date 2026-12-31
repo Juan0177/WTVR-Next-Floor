@@ -30,13 +30,14 @@ Object.assign(Schermate.prototype, {
     };
   },
   diGilda() {
-    const { partita: p } = this, { gilda } = p.progressi, squadra = p.squadraGilda, fuori = gilda.filter(id => !squadra.includes(id)), posti = Math.min(gilda.length, DATI.gilda.massimo), fatto = azione => () => { azione(); this.cambiata(); };
+    const { partita: p } = this, { gilda } = p.progressi, squadra = p.squadraGilda, fatto = azione => () => { azione(); this.cambiata(); }, posti = Math.min(DATI.gilda.massimo, gilda.length);
+    const vengono = ids => { p.riserve = gilda.filter(id => !ids.includes(id)); };
     return {
-      titolo: this.sede('squadra'), elenco: 'gilda', noti: [gilda], gruppi: [{ nome: this.sq('viene'), ids: squadra, posti }], fuori: { nome: this.sq('sede'), ids: fuori },
-      mossa: id => (!squadra.includes(id) ? { testo: chi => this.sq('porta', { chi }), vivo: true, azione: squadra.length < posti ? fatto(() => { p.riserve = fuori.filter(x => x !== id); }) : () => this.cominciaScambio(id) }
-        : squadra.length === 1 ? { perche: this.sede('almenoUno') } : { testo: chi => this.sq('lasciaSede', { chi }), azione: fatto(() => { p.riserve = [...fuori, id]; }) }),
+      titolo: this.sede('squadra'), elenco: 'gilda', noti: [gilda], gruppi: [{ nome: this.sq('viene'), ids: squadra, posti }], fuori: { nome: this.sq('sede'), ids: p.nellaSede },
+      mossa: id => (!squadra.includes(id) ? { testo: chi => this.sq('porta', { chi }), vivo: true, azione: squadra.length >= posti ? () => this.cominciaScambio(id) : fatto(() => vengono([...squadra, id])) }
+        : squadra.length === 1 ? { perche: this.sede('almenoUno') } : { testo: chi => this.sq('lasciaSede', { chi }), azione: fatto(() => vengono(squadra.filter(x => x !== id))) }),
       conChi: () => squadra,
-      scambia: (id, via) => { p.riserve = [...fuori.filter(x => x !== id), via]; },
+      scambia: (id, via) => vengono([...squadra.filter(x => x !== via), id]),
       nota: () => this.sq('piena'),
     };
   },

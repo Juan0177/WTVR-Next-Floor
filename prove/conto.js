@@ -8,7 +8,7 @@ function progressi() {
   for (const m of [p.completate, p.vinti]) for (const id in m) m[id] = 1;
   p.reclute = Object.keys(D.personaggi).filter(id => D.personaggi[id].ruolo !== 'protagonista' && !R.dellaGilda(id));
   p.nodi = Object.keys(D.nodi);
-  p.gilda = Object.keys(D.gilda.personaggi);
+  p.gilda = require('./carica').seiGilda(D);
   return p;
 }
 // Una run in automatico: dopo ogni passo il conto legge gli eventi, come fa l'interfaccia. guarda(eventi, s) li riceve quando sono già stati contati
@@ -43,7 +43,7 @@ test('in ogni zona ogni danno a un nemico ha un autore, e i conti di tutti fanno
     for (const r of new Set(Object.values(D.personaggi).map(x => x.ruolo))) if (r !== 'protagonista' && r in p) p[r] = null;
     for (const id of coppia) R.scegliRecluta(p, id);
     p.completate[regione] = 0;                // con i numeri della zona: qui il gear è quello di partenza, e nemici alla sua altezza avrebbero pochi punti vita
-    const s = gilda ? R.iniziaGilda(p, seme, regione, Object.keys(D.gilda.personaggi)) : R.iniziaRun(p, seme, false, regione);
+    const s = gilda ? R.iniziaGilda(p, seme, regione, require('./carica').seiGilda(D)) : R.iniziaRun(p, seme, false, regione);
     if (!s) continue;
     const v = visti[`${regione} ${gilda}`] ||= { piani: 0, tipi: {}, cure: 0 };
     let danni = 0, subiti = 0, scontro = s.scontro;

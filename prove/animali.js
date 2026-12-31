@@ -11,7 +11,7 @@ function progressi(regione, squadra = ['chierica', 'pietra']) {
   if (R.conMete(regione)) {                    // due squadre: serve la gilda al completo
     Object.assign(p, { oro: 1e6, quest: 3 });
     R.costruisciGilda(p);
-    for (const id of Object.keys(DATI.gilda.personaggi)) assert.ok(R.arruola(p, id), id);
+    for (const id of require('./carica').seiGilda(DATI)) assert.ok(R.arruola(p, id), id);
   }
   return p;
 }

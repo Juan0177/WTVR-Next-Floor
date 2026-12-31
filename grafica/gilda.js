@@ -1,12 +1,12 @@
-/* GILDA: il cantiere, la pagina con i sei personaggi da provare e assumere, e la scelta di quale squadra mandare nella torre.
+/* GILDA: il cantiere, la pagina con i personaggi da provare e assumere, e la scelta di quale squadra mandare nella torre.
    Sono schermate come le altre: usa gli stessi pezzi della scheda di un personaggio. Le regole sono in prototipo/index.html. */
 Object.assign(Schermate.prototype, {
   sede(chiave, valori) { return this.partita.t('sede.' + chiave, valori); },
   gilda(f, p) {
     if (!p.progressi.gilda) return this.cantiere(f, p);
     const vero = p.progressi, { gilda } = vero, G = DATI.gilda, C = ASPETTO.colori;
-    const sei = Object.keys(G.personaggi), pr = R.tuttaLaGilda(vero), segreto = id => !R.nellaGilda(vero, id);
-    this.paginaParti(this.sede('nome'), { eroi: sei, segno: C.oro, segreto, pronta: id => !segreto(id) && !gilda.includes(id) && vero.oro >= R.prezzoGilda(vero, id), viene: id => gilda.includes(id) }, id => (segreto(id) ? [] : ['statistiche', 'abilita', 'ulti']), (id, { parte, chi, posto }) => {
+    const tutti = R.inVetrina(vero), pr = R.tuttaLaGilda(vero), segreto = id => !R.nellaGilda(vero, id);
+    this.paginaParti(this.sede('nome'), { eroi: tutti, segno: C.oro, segreto, pronta: id => !segreto(id) && !gilda.includes(id) && vero.oro >= R.prezzoGilda(vero, id), viene: id => gilda.includes(id) }, id => (segreto(id) ? [] : ['statistiche', 'abilita', 'ulti']), (id, { parte, chi, posto }) => {
       if (segreto(id)) return this.schedaSegreto(chi, id, f);
       if (chi === this.cornice || parte === 'statistiche') this.schedaAssumi(chi, id);
       if (parte === 'abilita') return this.schedaAbilita(f, id, pr, false);
@@ -33,7 +33,7 @@ Object.assign(Schermate.prototype, {
     if (!accanto) chiudi();
     lungo.paragrafo(q('chiE'), C.testo, accanto);
     lungo.paragrafo(q('capitano'), undefined, accanto);
-    if (gilda.length >= Object.keys(DATI.gilda.personaggi).length - 1) lungo.paragrafo(q(`dove.${Math.min(2, quest)}`), C.oro, accanto);
+    if (R.primiGilda.every(x => gilda.includes(x))) lungo.paragrafo(q(`dove.${Math.min(2, quest)}`), C.oro, accanto);
     if (accanto) chiudi();
   },
   // Chi è, e i due pulsanti: assumerlo e provarlo
@@ -62,10 +62,10 @@ Object.assign(Schermate.prototype, {
   },
   // Prima della sede: che cosa ci sarà e quanto costa
   cantiere(f, p) {
-    const { progressi: pr } = p, C = ASPETTO.colori, { costo, personaggi, quest } = DATI.gilda, manca = costo - pr.oro;
+    const { progressi: pr } = p, C = ASPETTO.colori, { costo, quest } = DATI.gilda, manca = costo - pr.oro;
     this.pagina(this.sede('cantiere'), () => {
       f.paragrafo(this.sede('cantiereTesto'), C.testo);
-      f.ritratti(f.x, f.y, Object.keys(personaggi), undefined, id => id === quest.chi);
+      f.ritratti(f.x, f.y, R.inVetrina(pr), undefined, id => id === quest.chi);
       f.y += 36;
       f.bottone(f.x, f.y, Math.min(300, f.largo), 40, this.sede('costruisci', { costo: p.breve(costo) }), () => {
         if (!R.costruisciGilda(pr)) return;

@@ -284,6 +284,33 @@ const ASPETTO = {
     linfaRubata:   { icona: 'alambicco', luce: 'verde', forte: true, scossa: 5 },
     mandria:       { icona: 'zoccolo', luce: 'calda', forte: true, scossa: 13 },
     nitrito:       { icona: 'stendardo', luce: 'calda', scossa: 7 },
+    // I quattro arrivati in gilda dopo il Giardino. Le icone che ancora non ci sono hanno una sostituta in fondo al file
+    palaCalda:     { icona: 'palaForno', luce: 'rossa' },
+    crosta:        { modo: 'posa', icona: 'crosta', luce: 'rossa', segno: 'impatto', scossa: 3 },
+    forno:         { modo: 'vampata', icona: 'forno', luce: 'rossa' },
+    infornata:     { icona: 'forno', luce: 'rossa', forte: true, scossa: 9, segno: 'vampata' },
+    panePerTutti:  { icona: 'palaForno', luce: 'calda', scossa: 3 },
+    crostaDura:    { icona: 'crosta', luce: 'rossa', forte: true, scossa: 5 },
+    secchiata:     { icona: 'secchio', luce: 'fredda' },
+    risciacquo:    { modo: 'aiuto', icona: 'panni', luce: 'fredda', segno: 'cura' },
+    ammollo:       { modo: 'aiuto', icona: 'ammollo', luce: 'fredda', segno: 'cura' },
+    granPiena:     { icona: 'secchio', luce: 'fredda', scossa: 6, segno: 'cura' },
+    panniSporchi:  { icona: 'panni', luce: 'fredda', forte: true, scossa: 7 },
+    liscivia:      { icona: 'corroso', luce: 'fredda', forte: true, scossa: 5 },
+    fiocina:       { icona: 'fiocina', luce: 'fredda' },
+    allAmo:        { icona: 'corda', luce: 'fredda', forte: true },
+    strappo:       { icona: 'fiocina', luce: 'fredda', forte: true, scossa: 5 },
+    balena:        { icona: 'balena', luce: 'fredda', forte: true, scossa: 13 },
+    retata:        { icona: 'corda', luce: 'fredda', forte: true, scossa: 6 },
+    mareGrosso:    { icona: 'onda', luce: 'fredda', forte: true, scossa: 10 },
+    petardo:       { icona: 'petardo', luce: 'calda' },
+    micciaLunga:   { modo: 'aiuto', icona: 'miccia', luce: 'calda', segno: 'tizzoni' },
+    girandola:     { icona: 'girandola', luce: 'calda' },
+    fuochiArtificio: { icona: 'stella', luce: 'calda', forte: true, scossa: 9 },
+    salvaReale:    { icona: 'petardo', luce: 'calda', forte: true, scossa: 8 },
+    razzo:         { icona: 'razzo', luce: 'calda', scossa: 4 },
+    bucatoBollente: { icona: 'secchio', luce: 'fredda', forte: true, scossa: 9 },
+    fuochiSullAcqua: { icona: 'girandola', luce: 'calda', forte: true, scossa: 10 },
     // Fosca. Rintocco è più sotto, con quello dei nemici
     veglia:        { modo: 'aiuto', icona: 'candela', luce: 'incanto', scia: 'lutto' },
     fossa:         { icona: 'fossa', luce: 'incanto', segno: 'maledizione', scossa: 4, scia: 'lutto' },
@@ -799,7 +826,7 @@ const ASPETTO = {
       carico: { icona: 'carico', colore: 0xf0603c }, barra: { icona: 'barre', colore: 0x5a9a58 }, fase2: { icona: 'fase', colore: 0xc0473a }, rinasce: { icona: 'rinasce', colore: 0x4a9a70 },
       dirige: { icona: 'dirige', colore: 0x7a55b0 }, duro: { icona: 'duro', colore: 0xb04a3a }, rende: { icona: 'rende', colore: 0xd05a4a }, difesa: { icona: 'corazza', colore: 0x5a80a8 }, resisteFuoco: { icona: 'ignifugo', colore: 0x4a86d8 }, temeFuoco: { icona: 'infiammabile', colore: 0xf0603c }, tenace: { icona: 'tenace', colore: 0x8a90a8 }, scorta: { icona: 'scudo', colore: 0x5a80a8 },
       tracciaFuoco: { icona: 'tracciaFuoco', colore: 0xf0603c }, tracciaAcqua: { icona: 'tracciaAcqua', colore: 0x3a6fd0 }, tracciaFulmine: { icona: 'tracciaFulmine', colore: 0xe0c050 }, tracciaNatura: { icona: 'tracciaNatura', colore: 0x5a9a58 },
-      rogo: { icona: 'rogo', colore: 0xd9542b }, spore: { icona: 'spore', colore: 0x8a5fc0 }, corroso: { icona: 'corroso', colore: 0x7a9a4a },
+      rogo: { icona: 'rogo', colore: 0xd9542b }, spore: { icona: 'spore', colore: 0x8a5fc0 }, corroso: { icona: 'corroso', colore: 0x7a9a4a }, arpionato: { icona: 'corda', colore: 0x3a6fd0 }, afa: { icona: 'forno', colore: 0xb5652f },
       resisteAcqua: { icona: 'resisteAcqua', colore: 0x3a6fd0 }, temeAcqua: { icona: 'temeAcqua', colore: 0xf0603c }, resisteFulmine: { icona: 'resisteFulmine', colore: 0x9a7a2a }, temeFulmine: { icona: 'temeFulmine', colore: 0xf0603c }, resisteNatura: { icona: 'resisteNatura', colore: 0x5a9a58 }, temeNatura: { icona: 'temeNatura', colore: 0xf0603c },
       radunato: { icona: 'raduno', colore: 0x9a5a2a }, spaccato: { icona: 'breccia', colore: 0x4a4f66 },
       ...Object.fromEntries(['Fisico', 'Fuoco', 'Acqua', 'Fulmine', 'Natura'].map(e => ['immune' + e, { icona: 'immune' + e, colore: 0xd8dcea }])), guscio: { icona: 'guscio', colore: 0xa4683a }, legame: { icona: 'legame', colore: 0xe0902a }, preso: { icona: 'preso', colore: 0x9a7ae8 },
@@ -807,7 +834,7 @@ const ASPETTO = {
       inciso: { icona: 'incisione', colore: 0xc0404a }, iella: { icona: 'malaugurio', colore: 0x6d4fb0 }, debole: { icona: 'manette', colore: 0x8a5a3a }, frolla: { icona: 'osso', colore: 0x8a3a2a }, scoppia: { icona: 'scoppia', colore: 0xf0603c },
       ...Object.fromEntries(Object.entries({ Healer: 0x2f8a4a, Tank: 0x3a6fd0, Scudi: 0x3f9c9c, Spalla: 0xc0661c, Dot: 0x7a5fe0, Parata: 0x6a708a, Controllo: 0x7c3a60 }).map(([r, colore]) => ['ruolo' + r, { icona: 'ruolo' + r, colore }])),   // il ruolo: sta sulla barra della vita, non nella striscia sotto ai piedi
     },
-    eroi: Object.fromEntries(Object.entries({ cerone: 'cerone', reati: 'reato', assolto: 'assolto', sconforto: 'sconforto', demoralizzato: 'demoralizzato', nonMorto: 'nonMorto', pallore: 'pallore', maleficio: 'maleficio', rialzato: 'rialzato', guardia: 'scudo', copertura: 'tiro', benedetto: 'benedizione', provoca: 'provoca', granito: 'granito', protetto: 'parata', filo: 'filo', schiena: 'schiena', ancora: 'turno', certo: 'stella', fuoriTurno: 'lame', agguato: 'agguato', raffica: 'raffica', vigila: 'cancello', cova: 'cenere', attira: 'attira', unione: 'promessa', spinta: 'spinta', germogli: 'germogli', tuono: 'fulmine', sovraccarico: 'sovraccarico', impeto: 'stendardo', sfidato: 'sfida', votiva: 'votiva',
+    eroi: Object.fromEntries(Object.entries({ cerone: 'cerone', reati: 'reato', assolto: 'assolto', sconforto: 'sconforto', demoralizzato: 'demoralizzato', nonMorto: 'nonMorto', pallore: 'pallore', maleficio: 'maleficio', rialzato: 'rialzato', guardia: 'scudo', copertura: 'tiro', benedetto: 'benedizione', provoca: 'provoca', granito: 'granito', protetto: 'parata', filo: 'filo', schiena: 'schiena', ancora: 'turno', certo: 'stella', fuoriTurno: 'lame', agguato: 'agguato', raffica: 'raffica', vigila: 'cancello', cova: 'cenere', attira: 'attira', unione: 'promessa', spinta: 'spinta', germogli: 'germogli', tuono: 'fulmine', sovraccarico: 'sovraccarico', impeto: 'stendardo', lievito: 'palaForno', crosta: 'crosta', crostaDura: 'matterello', ammollo: 'ammollo', acceso: 'miccia', colori: 'girandola', sfidato: 'sfida', votiva: 'votiva',
                                               lento: 'lento', scotta: 'scotta', trafitto: 'perfora', conto: 'colpoContato',
                                               ceppi: 'ceppi', affilato: 'cote', fortuna: 'buonaSorte', tagli: 'mannaia', ispirato: 'carta' }).map(([id, icona]) => [id, { icona, conta: ['lento', 'scotta', 'trafitto', 'conto', 'maleficio', 'ceppi', 'tagli', 'ispirato'].includes(id) }])),   // conta: il numero si legge anche quando è 1
     scena: { scudo: { icona: 'barraScudo' }, carte: { icona: 'carteCoperte' }, pubblico: { icona: 'pubblico' } },   // ciò che si vede altrove sullo schermo: solo nella legenda, con le leggi qui sotto
@@ -932,6 +959,7 @@ const ASPETTO = {
     mietitura: 'sole', miraBrina: 'neve', tisana: 'cura', scorza: 'corazza', sangueEstivo: 'calore', concime: 'braci', passiNeve: 'agguato', staffetta: 'turno',
     testaDura: 'lento', manoLeggera: 'moneta', acquaSanta: 'cura', argine: 'corazza', contoSospeso: 'orlo', acquaBollente: 'scotta', debitoSangue: 'fondo', spiccioli: 'moneta',
     micciaRapida: 'torcia', radiciLarghe: 'tracciaNatura', quartoTuono: 'fulmine', sporeTante: 'spore', oltreCento: 'stella',
+    lievitoMadre: 'palaForno', correnteForte: 'onda', pescaPiuGrossa: 'fiocina', coloriVivi: 'girandola',
     rintoccoLungo: 'campana', vegliaPunto: 'candela', fossaProfonda: 'fossa', neroDoppio: 'benedizione', varietaPrefica: 'musica', neroVivo: 'stella', neroPieno: 'oscuro', velettaPulita: 'cerone', permessoLutto: 'leggeOmerta', crisantemi: 'germogli', acquaMorta: 'tracciaAcqua',
     ceppiStretti: 'ceppi', giroPesante: 'manette', pelleDura: 'corazza', portaBlindata: 'chiavi', taglioProfondo: 'incisione', filoDoppio: 'sutura', donatore: 'sangue', cuoreGrande: 'bisturi',
     filoLama: 'cote', taglioPulito: 'mannaia', pesoMorto: 'conto', mattanzaLunga: 'carica', sfacciata: 'buonaSorte', menagramo: 'malaugurio', bancoPieno: 'punto', arcaniMaggiori: 'carta',
@@ -997,15 +1025,5 @@ ASPETTO.albero.colonne = (largo, alto, nodi, nome = 0) => {
   for (const r of raggi) for (const conNomi of nome ? [true, false] : [false]) { const forma = prova(r, conNomi); if (forma) return forma; }
   return prova(raggi.at(-1), false, true);
 };
-
-// SEGNAPOSTO: finché chi si compra per la storia non ha i suoi disegni prende quelli di un altro. Qui si riempie solo ciò che manca: con i loro fogli e le loro icone non fa più niente, e si può togliere
-{
-  for (const [id, come] of Object.entries({ carceriere: 'pietra', cerusico: 'chierica', macellaio: 'assassino', cartomante: 'prefica' }))
-    for (const dove of [ASPETTO.unita, ASPETTO.borgo.passi, ASPETTO.regia.presenta.tinte]) dove[id] ??= dove[come];
-  const invece = { chiavi: 'cancello', ceppi: 'porta', manette: 'orlo', bisturi: 'filo', incisione: 'struccante', sutura: 'cura', mannaia: 'conto', cote: 'mischia', carta: 'sole', buonaSorte: 'moneta', malaugurio: 'polliceGiu' };
-  const conIcona = id => (ASPETTO.icone.nomi.includes(id) ? id : invece[id] ?? id), { stati, albero } = ASPETTO;
-  for (const x of [...Object.values(ASPETTO.mosse), ...Object.values(stati.nemici), ...Object.values(stati.eroi)]) if (x.icona) x.icona = conIcona(x.icona);
-  for (const id in albero.icone) albero.icone[id] = conIcona(albero.icone[id]);
-}
 
 if (typeof module !== 'undefined') module.exports = ASPETTO;

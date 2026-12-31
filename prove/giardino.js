@@ -1,6 +1,6 @@
 // Zona 8, il Giardino d'inverno: due squadre, due metà a ogni piano, elementi dei nemici. node --test prove/giardino.js
 const test = require('node:test'), assert = require('node:assert/strict');
-const { DATI, TESTI, creaRegole } = require('./carica')(), R = creaRegole(DATI), G = DATI.gilda, SEI = Object.keys(G.personaggi), Z = DATI.regioni.giardino;
+const { DATI, TESTI, creaRegole } = require('./carica')(), R = creaRegole(DATI), G = DATI.gilda, SEI = require('./carica').seiGilda(DATI), Z = DATI.regioni.giardino;
 function progressi({ gilda = SEI } = {}) {
   const p = R.nuoviProgressi();
   for (const m of [p.completate, p.vinti]) for (const id in m) m[id] = id === 'giardino' ? 0 : 1;

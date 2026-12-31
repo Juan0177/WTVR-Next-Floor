@@ -13,7 +13,7 @@ const alternativa = per => Object.keys(D.gear).find(g => D.gear[g].dopoGilda && 
 function caso({ ulti, squadra, pezzi, nome, quante, regione, finita }) {
   if (!squadra) {
     const t = { guardiano: [0, 0], boss: [0, 0] };
-    for (let i = 0; i < quante; i++) { const x = gilda.gioca(regione, Object.keys(DATI.gilda.personaggi), nome === 'auto' ? 0 : 0.5, [], ulti, pezzi); for (const k in t) x[k].forEach((v, j) => { t[k][j] += v; }); }
+    for (let i = 0; i < quante; i++) { const x = gilda.gioca(regione, require('./carica').seiGilda(DATI), nome === 'auto' ? 0 : 0.5, [], ulti, pezzi); for (const k in t) x[k].forEach((v, j) => { t[k][j] += v; }); }
     return `${pc(t.guardiano[0] / t.guardiano[1])} /${pc(t.boss[0] / t.boss[1])}`;
   }
   const casi = CASI(R, regione), p = casi['tutto + 1 tratto'] || casi.tutto, { coppia, ...proprie } = ulti;
@@ -36,7 +36,7 @@ function lavoriDi(solo, regione, comuni) {
     const suoi = PEZZI.filter(g => pronto(g) && D.gear[g].per === per), sua = suoi.find(g => D.gear[g].ulti && (scelte[per] ?? scelte.coppia) === (D.ulti[D.gear[g].ulti].torna ?? D.gear[g].ulti)), due = suoi.find(g => D.gear[g].inDue && D.gear[g].slot !== D.gear[sua]?.slot);
     return [sua, due].filter(Boolean);
   });
-  const boss = ids => ids.flatMap(per => ['arma', 'armatura'].map(slot => (dellaGilda(per) ? slot === 'arma' && alternativa(per) : delBoss(per, slot, regione)))).filter(Boolean), sei = Object.keys(DATI.gilda.personaggi);
+  const boss = ids => ids.flatMap(per => ['arma', 'armatura'].map(slot => (dellaGilda(per) ? slot === 'arma' && alternativa(per) : delBoss(per, slot, regione)))).filter(Boolean), sei = require('./carica').seiGilda(DATI);
   // Con i pezzi per le ulti, dove non ce n'è uno si tiene quello del boss
   const conBoss = (ids, scelte) => { const v = vestiti(ids, scelte); return [...boss(ids).filter(b => !v.some(g => D.gear[g].per === D.gear[b].per && D.gear[g].slot === D.gear[b].slot)), ...v]; };
   for (const squadra of ['C+R+L', 'C+B+E', 'R+B+E', 'L+B+E']) for (const coppia of ['fuocoIncrociato', 'tempesta', 'bottaERisposta', 'schiena', 'promessa']) {

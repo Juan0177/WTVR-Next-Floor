@@ -3,7 +3,7 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI: VERI, TESTI, creaRegole } = require('./carica')({ difese: false }), { tutteLeUlti } = require('./carica');
 const DATI = JSON.parse(JSON.stringify(VERI));
 DATI.generali.critProbabilita = 0;            // niente critici: i danni sono esatti
-const R = creaRegole(DATI), D = R.dati, G = DATI.gilda, TUTTI = Object.keys(G.personaggi), STORIA = Object.keys(DATI.personaggi).filter(id => R.ultiDi(id));
+const R = creaRegole(DATI), D = R.dati, G = DATI.gilda, TUTTI = require('./carica').seiGilda(DATI), STORIA = Object.keys(DATI.personaggi).filter(id => R.ultiDi(id));
 const copia = x => JSON.parse(JSON.stringify(x)), vicino = (a, b, detto = '') => assert.ok(Math.abs(a - b) <= 1, `${detto} ${a} contro ${b}`);
 
 function progressi({ finite = Object.keys(DATI.regioni), nodi = [] } = {}) {

@@ -40,4 +40,6 @@ module.exports.gildaCresciuta = (R, p, ids = p.gilda) => {
 // Le ulti condivise si comprano nella sala d'armi, e di base non c'è che Fuoco incrociato: qui ci sono tutte
 module.exports.tutteLeUlti = (R, p) => Object.assign(p, { ultiComprate: [...R.ultiInVendita] });
 // Quelle in due che restano a chi arriva da un salvataggio di prima della sala d'armi: si aprivano da sole, finendo la loro zona o con la gilda
-module.exports.ultiDiPrima = (R, p) => R.ultiInDue.filter(id => !R.comprabile(R.dati.ulti[id].di) && (R.dati.ulti[id].dopo ? p.completate[R.dati.ulti[id].dopo] > 0 : !!p.gilda));
+module.exports.ultiDiPrima = (R, p) => R.ultiInDue.filter(id => !R.dati.personaggi[R.dati.ulti[id].di].dopo && (R.dati.ulti[id].dopo ? p.completate[R.dati.ulti[id].dopo] > 0 : !!p.gilda));
+// I sei della gilda che ci sono dall'inizio: una squadra intera, con un ruolo a testa. Gli altri arrivano finito il Giardino d'inverno
+module.exports.seiGilda = DATI => Object.keys(DATI.gilda.personaggi).filter(id => !DATI.gilda.personaggi[id].dopo);

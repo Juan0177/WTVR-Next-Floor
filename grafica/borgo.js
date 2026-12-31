@@ -176,8 +176,9 @@ class Borgo extends Phaser.Scene {
     const { progressi } = this.partita, ids = this.nome === 'borgo' ? progressi.reclute.filter(id => !R.squadra(progressi).includes(id)) : this.nome === 'gilda' ? progressi.gilda : [], prima = this.gente.filter(g => g.compagno);
     if (ids.join() === prima.map(g => g.id).join()) return;
     for (const g of prima) { this.gente.splice(this.gente.indexOf(g), 1); this.togliDalMondo(g.sprite); }
-    ids.forEach((id, i) => {
-      const [x, y, verso] = (this.nome === 'gilda' ? MAPPE.gilda.posti : MAPPE.borgo.riserve)[i];
+    const posti = this.nome === 'gilda' ? MAPPE.gilda.posti : MAPPE.borgo.riserve;
+    ids.slice(0, posti.length).forEach((id, i) => {   // chi non ha un posto è da qualche altra parte
+      const [x, y, verso] = posti[i];
       this.gente.push(Object.assign(new Passante(this, ASPETTO.borgo.passi[id], x, y, verso), { id, casa: { x, y, verso }, compagno: true }));
     });
   }

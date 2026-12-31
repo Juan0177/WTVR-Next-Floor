@@ -1,7 +1,7 @@
 // Selva, Tullio, Nerina, il gear della gilda e la squadra da sei. Elementi, reazioni, Vera e Marina stanno in elementi.js, Juan in juan.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, traduci, creaRegole } = require('./carica')();
-const R = creaRegole(DATI), G = DATI.gilda, { reazioni: REA } = DATI.elementi, TUTTI = Object.keys(G.personaggi);
+const R = creaRegole(DATI), G = DATI.gilda, { reazioni: REA } = DATI.elementi, TUTTI = require('./carica').seiGilda(DATI);   // i sei di prima. Gli altri quattro stanno in gilda-nuovi.js
 const vicino = (a, b, detto) => assert.ok(Math.abs(a - b) <= 1, `${detto ?? ''} ${a} contro ${b}`), copia = x => JSON.parse(JSON.stringify(x));
 function progressi() {
   const p = R.nuoviProgressi();
