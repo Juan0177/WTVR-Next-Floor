@@ -65,7 +65,7 @@ Object.assign(Schermate.prototype, {
   disegnoPezzo(f, id, x, y, scala = 1) {
     const { per, slot } = D.gear[id], [vl, va] = ASPETTO.negozio.vetrina, foglio = Vestiti.pezzo(ASPETTO.gear[per]?.[slot] || {}, id, this.partita.progressi.gear[id]), figura = foglio && Vestiti.vetrina(this.textures, foglio, ASPETTO.unita[per], slot, vl, va);
     if (figura) { const o = this.add.image(x, y, figura).setOrigin(0).setScale(scala); f.pezzi.add(o); return o; }
-    return f.icona(x + Math.floor((vl - 26) / 2), y + Math.floor((va - 26) / 2), slot === 'arma' ? aspettoDi(per).icona || aspettoDi(per).modo : 'corazza', 2);
+    return f.icona(x + Math.floor((vl - 26) / 2), y + Math.floor((va - 26) / 2), ASPETTO.icone.nomi.includes(id) ? id : slot === 'arma' ? aspettoDi(per).icona || aspettoDi(per).modo : 'corazza', 2);
   },
   // Il gear per le ulti ha in un angolo del disegno l'icona della sua, la stessa della scheda: d'oro il bordo se chi lo porta ha quella, spenta se ne ha un'altra. x, y: l'angolo in basso a destra
   segnoUlti(f, id, x, y) {
@@ -195,7 +195,7 @@ Object.assign(Schermate.prototype, {
     c.fondo.fillStyle(C.fondo); c.fondo.fillRect(x + 1, y + a - terra, l - 2, terra - 1);
     c.fondo.fillStyle(c.colore({ tipo: per })); c.fondo.fillRect(x + 1, y + a - terra - 2, l - 2, 2);
     const alto = u.piedi[1] - u.testa[1] + 4, scala = Math.max(1, Math.min(3, Math.floor((a - piedi) / alto), Math.floor(l / 40))), figura = ASPETTO.gear[per] && Vestiti.prova(this.textures, per, equip, gear);
-    c.pezzi.add(this.add.image(x + Math.floor(l / 2), y + a - piedi, figura || u.foglio, figura ? undefined : 0).setOrigin(u.piedi[0] / u.largo, u.piedi[1] / u.alto).setScale(scala));
+    c.pezzi.add(this.add.image(x + Math.floor(l / 2) - (u.centro || 0) * scala, y + a - piedi, figura || u.foglio, figura ? undefined : 0).setOrigin(u.piedi[0] / u.largo, u.piedi[1] / u.alto).setScale(scala));
   },
   // Ciò che indossa e ciò che migliora si comprano subito. Per il resto il primo tocco fa solo la domanda, sullo stesso pulsante, e il secondo compra.
   // tutti: tutti i livelli che si possono pagare. Conta com'è il pezzo all'ultimo di quelli, e la domanda per uno non vale per l'altro

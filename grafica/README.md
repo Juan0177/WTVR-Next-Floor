@@ -17,7 +17,7 @@ Finché non c'è il titolo si vede una barra. È scritta in `index.html` (stile,
 - Se un file non arriva, o uno script si ferma, la barra diventa rossa e compare il segno per ricaricare: basta un tocco o un tasto. Lo stesso segno compare dopo un minuto senza che arrivi niente, ma se la rete riparte la barra continua.
 - Niente parole, perché i testi non sono ancora arrivati.
 
-`node --test prove/avvio.js` controlla la barra in una pagina vera (vuole Playwright, altrimenti quelle prove si saltano), che tutto resti sotto i 3000 KB compressi e che i disegni in `generati/` siano identici ai PNG di partenza.
+`node --test prove/avvio.js` controlla la barra in una pagina vera (vuole Playwright, altrimenti quelle prove si saltano), che tutto resti sotto i 3100 KB compressi e che i disegni in `generati/` siano identici ai PNG di partenza.
 
 ## La schermata del titolo
 
@@ -95,6 +95,8 @@ Dopo il Castello di vetro (quarta regione finita) il villaggio sale al livello 3
 Arma e armatura si vedono su chi le porta: nello scontro, nel borgo, nei ritratti, sul titolo e nella scheda. Ogni livello aggiunge un particolare, e dal terzo ha i colori della zona che lo porta in negozio (blu Cripta, rame Fucina, oro e vetro Castello, blu notte e oro Osservatorio, nero toga, avorio e ceralacca Tribunale); i pezzi unici e quelli che rinforzano una ulti hanno un aspetto loro, e chi serve alle ulti in due porta due anelli alla cinta. Senza gear comprato i personaggi restano quelli di prima.
 
 - Come cambia ogni pezzo è in `strumenti/vestiti.js`; quali immagini ha, in `gear` dentro `aspetto.js`. Un pezzo o un livello nuovo vuole una voce in tutti e due, poi `disegna.js`, `disegna-borgo.js` e `genera.js`. `node --test prove/vestiti.js` dice se ne manca uno.
+- Gli otto che si comprano nella gilda (Gualtiero, Ettore, Ivo, Zaira, Cesira, Linda, Nilo, Zeno) non hanno il gear disegnato addosso: nel negozio ogni pezzo ha un'icona con il suo stesso nome, in `GEAR_NUOVO` dentro `disegna.js` e in fondo a `icone.nomi` dentro `aspetto.js`. Un pezzo nuovo va sempre dopo gli altri.
+- Armi, attrezzi e copricapi di questi otto stanno in `ARMI` e `ADDOSSO`, dentro `disegna.js`; in `ADDOSSO.terra` c'è ciò che resta a terra quando cadono. Al borgo li vestono `ROBA` e `GENTE`, in `disegna-borgo.js`.
 - Ogni immagine ha tre strati, che si alternano con quelli dell'altro pezzo: così ogni arma sta con ogni armatura. `vestiti.js` li sovrappone nel foglio del personaggio, che tiene il suo nome.
 - Chi non è in `gear` usa il suo foglio e basta: vale anche per uno sprite preso da fuori.
 
@@ -270,6 +272,8 @@ Una lezione nuova:
 
 ## La squadra
 
+Chi si può assumere sta nella sede della gilda (`gilda.js`): una bacheca con due gruppi, chi va con John e Jane e chi sta nella gilda, e una pagina per ognuno. Chi vende la bacheca lo dice `R.inVendita`; chi arriva più avanti (`dopo` in `personaggi`) è un posto chiuso con la sagoma, e l'avviso al villaggio è la scena `arrivi`.
+
 Una pagina sola (`squadra.js`) per la squadra della storia, per quella della gilda, per tutte e due dove ne servono due e per quelle miste della Stampede. Si apre dalla torre, dal cimitero, dalla sede della gilda e dalla fossa, e ha tre parti.
 
 - Membri: di tutti, insieme, ruolo e statistiche. In verde chi si combina con quello che si guarda. Accanto al titolo si legge se mancano healer o tank.
@@ -393,6 +397,8 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `coreografie-alternative.js` | Le ulti che si aprono dopo, di tutti, aggiunte a `ULTI`, con i loro fondali. Va caricato dopo `coreografie-gilda.js` |
 | `coreografie-insieme.js` | Le ulti di due compagni, aggiunte a `ULTI`: la scena riceve tutti e due. Va caricato dopo `coreografie-alternative.js` |
 | `coreografie-sole.js` | Le ulti di John o di Jane quando l'altro è stato rapito, aggiunte a `ULTI`, con i loro fondali. `assente` disegna la sagoma vuota di chi manca. C'è anche `MOSSE.prosegue`, le frecce dopo la prima di Una dopo l'altra. Va caricato dopo `coreografie-insieme.js` |
+| `coreografie-storia-nuovi.js` | Ulti e skill dei quattro che si comprano per la storia (Gualtiero, Ettore, Ivo e Zaira), con le due ulti in due. I suoi attrezzi, come `tarocco`, `chiave` e `mannaia`, valgono solo lì |
+| `coreografie-gilda-nuovi.js` | Le ulti e le skill di Cesira, Linda, Nilo e Zeno, anche in due, aggiunte a `ULTI` e `MOSSE`, con i loro fondali (il forno, il lavatoio, sott'acqua, la festa). Le bolle e l'impasto servono anche a `partita.js`. Va caricato dopo `coreografie-alternative.js` |
 | `luci.js` | La mappa delle luci a gradini |
 | `stanza.js` | Sfondo, personaggi, animazioni, effetti |
 | `mattoni.js` | Scritte, riquadri, icone e barre, usati da pannello e schermate |
@@ -422,7 +428,7 @@ Come si scrivono le note è spiegato in cima a `brani.js`, come si descrive un e
 | `partita.js` | Passa i comandi alle regole e ne mostra gli eventi |
 | `index.html` | L'ordine degli script e la barra di caricamento |
 | `avvio.js` | Apre le immagini, avvia Phaser, adatta il gioco alla finestra |
-| `generati/` | Copia automatica di regole e immagini: non si modifica a mano. `impronte.json` serve solo a `genera.js` |
+| `generati/` | Copia automatica di regole e immagini: non si modifica a mano. Le regole sono senza commenti, che peserebbero e basta. `impronte.json` serve solo a `genera.js` |
 
 ## Dopo una modifica
 

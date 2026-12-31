@@ -17,7 +17,7 @@ function comincia(regione, squadra = [], attore = 'lui', gilda = false) {
   if (['giardino', 'pozzo'].includes(regione)) q = R.tuttaLaGilda(q);
   if (regione === 'mezzanino') { Object.assign(q, { guida: attore }); q.stampede.vinte = 1; R.rapisci?.(q); }   // ci si va solo quando ne manca uno
   for (const id of squadra) { if (!q.reclute.includes(id)) q.reclute.push(id); R.scegliRecluta(q, id); }
-  const s = gilda ? R.iniziaOndate(R.tuttaLaGilda(Object.assign(q, { vinti: { ...q.vinti, [D.ondate.dopo]: 1 } })), 5, 'cripta', Object.keys(DATI.gilda.personaggi)) : R.iniziaRun(q, 5, false, regione);
+  const s = gilda ? R.iniziaOndate(R.tuttaLaGilda(Object.assign(q, { vinti: { ...q.vinti, [D.ondate.dopo]: 1 } })), 5, 'cripta', require('./carica').seiGilda(DATI)) : R.iniziaRun(q, 5, false, regione);
   if (s.fase === 'schieramento') { R.entraMeta(s); q.lezioni = []; }
   Object.assign(s, { fase: 'azione', attore: s.eroi.some(e => e.id === attore) ? attore : s.eroi[0].id, energia: 0, punti: 1 });
   for (const n of s.nemici) Object.assign(n, { immune: 0, guscio: false, legame: 0, scudo: 0, lastre: 0 });

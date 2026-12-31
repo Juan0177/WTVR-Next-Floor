@@ -3,8 +3,9 @@ const test = require('node:test'), assert = require('node:assert/strict'), fs = 
 const { DATI, TESTI, traduci, creaRegole } = require('./carica')(), R = creaRegole(DATI), T = DATI.tratti, G = DATI.generali;
 const { MAPPE, mappaDi, disegnoDi, tappeDi, caselleChiuse } = require('../grafica/mappe.js'), ASPETTO = require('../grafica/aspetto.js');
 new Function('TESTI', fs.readFileSync(path.join(__dirname, '../grafica/testi.js'), 'utf8'))(TESTI);
-const TUTTI = Object.keys(DATI.personaggi), RECLUTE = TUTTI.filter(id => DATI.personaggi[id].ruolo !== 'protagonista'), copia = x => JSON.parse(JSON.stringify(x));
+const TUTTI = Object.keys(DATI.personaggi).filter(id => !DATI.personaggi[id].comprabile), RECLUTE = TUTTI.filter(id => DATI.personaggi[id].ruolo !== 'protagonista'), copia = x => JSON.parse(JSON.stringify(x));
 
+// TUTTI: chi si compra nella gilda non ha tratti, e nessuna ombra piange per loro
 // Chi ha finito il Castello, con tutti i compagni. tratti: quali sono svegli
 const conPrecedenti = id => (id ? [...conPrecedenti(R.nodoPrecedente(id)), id] : []);
 function progressi(tratti = [], nodi = conPrecedenti('primaTu')) {

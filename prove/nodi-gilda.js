@@ -1,6 +1,6 @@
 // Lo skill tree dei sei della gilda: node --test prove/nodi-gilda.js
 const test = require('node:test'), assert = require('node:assert/strict');
-const { DATI, TESTI, traduci, creaRegole } = require('./carica')(), R = creaRegole(DATI), G = DATI.gilda, TUTTI = Object.keys(G.personaggi), grandi = Object.keys(G.nodi).filter(id => !G.nodi[id].piccolo);
+const { DATI, TESTI, traduci, creaRegole } = require('./carica')(), R = creaRegole(DATI), G = DATI.gilda, TUTTI = require('./carica').seiGilda(DATI), grandi = Object.keys(G.nodi).filter(id => !G.nodi[id].piccolo);
 const vicino = (a, b, detto) => assert.ok(Math.abs(a - b) <= 1, `${detto ?? ''} ${a} contro ${b}`), copia = x => JSON.parse(JSON.stringify(x)), base = id => G.skill[id] || G.ulti[id] || G.passive[id];
 function scontro(nodi = [], quanti = 3) {
   const p = R.nuoviProgressi();

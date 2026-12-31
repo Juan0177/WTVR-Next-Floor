@@ -71,7 +71,7 @@ test('il critico si sa prima: ogni colpo aggiunge la sua probabilità, e a 100 �
 });
 test('la gilda non entra, e nei Sotterranei e nel cimitero questa zona non c\'è', () => {
   const p = progressi();
-  assert.equal(R.iniziaGilda(p, 1, 'casa', Object.keys(DATI.gilda.personaggi)), null);
+  assert.equal(R.iniziaGilda(p, 1, 'casa', require('./carica').seiGilda(DATI)), null);
   p.completate.casa = 1; for (const id in p.vinti) p.vinti[id] = 1;
   assert.notEqual(R.regioneOndate(p), 'casa');
   assert.ok(!R.tombe.includes('padrona') && !R.tombe.includes('postino'));

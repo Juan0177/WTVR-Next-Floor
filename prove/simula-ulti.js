@@ -16,7 +16,7 @@ function riga({ chi, ulti, squadra, nome, quante, regione }) {
     esito = [piani[4], piani[9], round.re[0] / round.re[1]];
   } else {
     const t = { guardiano: [0, 0], boss: [0, 0], round: 0 };
-    for (let i = 0; i < quante; i++) { const x = gilda.gioca(regione, Object.keys(DATI.gilda.personaggi), nome === 'auto' ? 0 : 0.5, [], { [chi]: ulti }); for (const k of ['guardiano', 'boss']) x[k].forEach((v, j) => { t[k][j] += v; }); t.round += x.round; }
+    for (let i = 0; i < quante; i++) { const x = gilda.gioca(regione, require('./carica').seiGilda(DATI), nome === 'auto' ? 0 : 0.5, [], { [chi]: ulti }); for (const k of ['guardiano', 'boss']) x[k].forEach((v, j) => { t[k][j] += v; }); t.round += x.round; }
     esito = [t.guardiano[0] / t.guardiano[1], t.boss[0] / t.boss[1], t.round / t.boss[0]];
   }
   return `${chi.padEnd(13)}${ulti.padEnd(17)}${(squadra || 'gilda').padEnd(7)}${nome.padEnd(7)}guardiano ${pc(esito[0])}  boss ${pc(esito[1])}  round ${Number.isFinite(esito[2]) ? esito[2].toFixed(1) : '-'}`;
