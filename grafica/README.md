@@ -293,6 +293,8 @@ I disegni sono in `strumenti/disegna-mezzanino.js` e `disegna-mezzanino-sfondi.j
 - Animazioni in più, oltre alle quattro di tutti: `prende` (`entita`: allunga il braccio, e `presa` è il punto del fotogramma in cui si chiude la mano), `chiama` (`guardarobiera`), e per `corrottoLui` e `corrottoLei` `inginocchia`, `inGinocchio` (si ripete), `siRialza`, `spezza` (finisce con i colori veri di chi è tornato) e `apre`.
 - Il segno di una mossa da finire è in `ASPETTO.aperture`: `forte` è uno scudo spaccato e rosso, `leggera` un cerchio aperto e celeste con una piuma. La forma basta anche senza colori. `effetto` è il segno grande sopra al nemico, `icona` il suo riquadro in `aperture-icone.png`.
 - Nella stanza i nemici sono girati: le cifre che hanno addosso si disegnano allo specchio.
+- Scene e regola in campo stanno in `mezzanino.js`: `Buca` (la buca del rapimento e la mano), il segno di chi va colpito, la targa in alto, gli eventi `ev_apertura`, `ev_chiusa`, `ev_lasciata`, `ev_spezza` e il `ritorno`. Di chi manca parlano `progressi.rapito` e poi `progressi.liberato`: i testi usano `{lui}` e `{lei}`, mai un nome scritto a mano.
+- Le scene sono `quiete`, `rapimento`, `solo`, l'ingresso nella zona e `ritorno`, che si vede prima del villaggio. Le controlla `prove/mezzanino-pagine.js`, in due lingue e quattro formati, con John e con Jane.
 - Contro l'Entità la musica è il tema a due voci della cima con una voce sola: dove dovrebbe rispondere l'altra c'è un vuoto, e non va riempito.
 
 ## La scelta della strada
