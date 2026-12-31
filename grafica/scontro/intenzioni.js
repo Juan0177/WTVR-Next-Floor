@@ -20,7 +20,9 @@ Object.assign(Pannello.prototype, {
     const p = this.partita, C = ASPETTO.colori;
     const danni = (i.colpi || []).map(c => c.danno), minimo = Math.min(...danni), massimo = Math.max(...danni);
     const a = chi => p.t('ui.aChi', { chi: p.nome(chi) }), righe = [[p.nomeAzione(i.azione, i.chi, i.tipo === 'cura' && i.bersaglio) + (i.perfora && i.colpi.length > 1 ? ', ' + p.t('grafica.pozzo.attraversa') : ''), C.testo]];
-    if (i.perfora) righe.push(...this.righeColpi(i, stretti).map(t => [t, C.male]));
+    const immuni = !!i.colpi?.length && i.colpi.every(c => c.intoccabile && !c.danno);   // chi si è appena rialzato prima del guardiano
+    if (immuni && ['colpo', 'carica'].includes(i.tipo) && !i.perfora) righe.push([`${p.t('ui.immune')} ${i.tutti ? p.t('ui.aTutti') : i.nascosta ? p.t('ui.aChissa') : a(i.bersaglio)}`, C.scudo]);
+    else if (i.perfora) righe.push(...this.righeColpi(i, stretti).map(t => [t, C.male]));
     else if (i.tipo === 'colpo') righe.push([i.nascosta ? `−${p.cifra(massimo)} ${p.t('ui.aChissa')}` : i.tutti ? `−${minimo === massimo ? p.cifra(massimo) : `${p.cifra(minimo)}/${p.cifra(massimo)}`} ${p.t('ui.aTutti')}`   // dal colpo più leggero al più forte
       : `−${p.cifra(i.danno)} ${a(i.bersaglio)}${i.assorbito && !stretti ? ' ' + p.t('ui.scudo', { assorbito: i.assorbito }) : ''}`, C.male]);
     else if (i.tipo === 'carica') righe.push([`${p.t('ui.poi')} −${p.cifra(i.dannoDopo)} ${i.tutti ? p.t('ui.aTutti') : a(i.bersaglio)}`, C.male]);
@@ -78,7 +80,8 @@ Object.assign(Pannello.prototype, {
   },
   righeCorte(i, n, stretti) {
     const p = this.partita, [nome, ...altre] = this.righeIntento({ ...i, alPostoDi: null }, n, stretti), uno = i.bersaglio && !i.tutti && !i.nascosta && !i.perfora;
-    if (uno && i.tipo === 'colpo') altre[0] = ['−' + p.cifra(i.danno), altre[0][1], null, [i.bersaglio]];
+    if (uno && i.colpi?.every(c => c.intoccabile && !c.danno) && ['colpo', 'carica'].includes(i.tipo)) altre[0] = [p.t('ui.immune'), altre[0][1], null, [i.bersaglio]];
+    else if (uno && i.tipo === 'colpo') altre[0] = ['−' + p.cifra(i.danno), altre[0][1], null, [i.bersaglio]];
     else if (uno && i.tipo === 'carica') altre[0] = [`${p.t('ui.poi')} −${p.cifra(i.dannoDopo)}`, altre[0][1], null, [i.bersaglio]];
     else if (i.tipo === 'sfida') altre[0] = ['', altre[0][1], null, [i.bersaglio]];
     // Un colpo che attraversa: dal primo che lo prende all'ultimo, con tutti i volti in fila. Quanto fa a ognuno si legge sulle schede e nel foglio

@@ -9,6 +9,7 @@
 // Per ogni riga: guardiani e boss battuti (vinti / iniziati), run finite, oro a run, vita persa in media in un piano normale da ogni squadra, chi cade e dove, round contro guardiani e boss.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
 const { DATI, creaRegole } = require('./carica')({ animali: true }), { compraSala } = require('./simula-sala');
+const premio = require('./premio');
 // Per tarare senza toccare i dati: MOLT='{"orso":[1.5,1.2,0.8]}' moltiplica vita, attacco e scudo di quei nemici
 for (const [id, [vita, attacco, cupola = 1]] of Object.entries(JSON.parse(process.env.MOLT || '{}'))) { DATI.nemici[id].vita *= vita; DATI.nemici[id].attacco *= attacco; DATI.nemici[id].cupola *= cupola; }
 // RAPITO=lei: Jane non c'è, come dopo la Stampede, e nella squadra della storia al suo posto c'è l'Assassino. LAVORATORI=2: quanti processi insieme, se no uno per core
@@ -111,7 +112,7 @@ function gioca({ regione, caso, giocatore, scelta, storia, gilda }, t) {
     else if (s.fase === 'azione') { const d = MONETA && g.desiderio(s); if (d) { R.desidera(s, d); t.monete++; } const m = r() < quanto ? mossaACaso(s) : g.mossa(s); R.esegui(s, m.skill, m.bersaglio); }
     else if (s.fase === 'parata') R.risolviParata(s, g.parata(s));
     else if (s.fase === 'riposo') R.riposa(s, 'cura');
-    else R.scegliBuff(s, scegli(s.offerta));
+    else premio(R, s, scegli(s.offerta));
     if (dove && !['avanza', 'azione', 'parata'].includes(s.fase)) {
       const vinta = s.fase !== 'sconfitta', k = `${dove.chi} ${dove.dove}`;
       t.metà[`${dove.tipo} ${k}`] ??= [0, 0]; t.metà[`${dove.tipo} ${k}`][1]++; if (vinta) t.metà[`${dove.tipo} ${k}`][0]++;

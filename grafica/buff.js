@@ -4,24 +4,29 @@
 Object.assign(Schermate.prototype, {
   delBuff(chiave, valori) { return this.partita.t('grafica.buff.' + chiave, valori); },
   buff(f, p) {
-    const { stato } = p, C = ASPETTO.colori, scegli = id => { if (R.scegliBuff(stato, id)) { Effetti.fai('buff'); p.incassa([]); ['percorso', 'buff'].includes(stato.fase) ? this.poi(p) : stato.stampede ? p.risorgono() : p.piano(); } };
+    const { stato } = p, C = ASPETTO.colori, fatto = (riuscito, suono) => { if (riuscito) { Effetti.fai(suono); p.incassa([]); ['percorso', 'buff'].includes(stato.fase) ? this.poi(p) : stato.stampede ? p.risorgono() : p.piano(); } }, scegli = id => fatto(R.scegliBuff(stato, id), 'buff'), rialza = R.puoRialzare(stato), oro = rialza && !stato.offerta.length;
     this.finestra(() => {
       const { x, y, largo } = f, fondo = p.stanza.formato.alto - 24;
-      const disegna = stretta => {            // stretta: con meno spazio e un solo buff combinato per carta, quando altrimenti si dovrebbe scorrere
-        f.titolo(stato.stampede ? this.st('offre') : R.pianoAttuale(stato).raro ? p.t('ui.guardianoVinto') : p.t('ui.pianoSuperato', { piano: stato.piano }));
+      const disegna = stretta => {            // stretta: con meno spazio e un solo buff combinato per carta (1), o nessuno (2), quando altrimenti si dovrebbe scorrere
+        f.titolo(stato.stampede ? this.st('offre') : rialza ? p.t(oro ? 'ui.pianoRialzaOro' : 'ui.pianoRialza', { piano: stato.piano }) : R.pianoAttuale(stato).raro ? p.t('ui.guardianoVinto') : p.t('ui.pianoSuperato', { piano: stato.piano }));
         this.chiSceglie(f, p, 'buff');
         if (stato.stampede) f.paragrafo(this.st('perScontro', { squadra: this.nomeSquadraStampede(p) }), C.testo, true);
         if (stato.trovati) f.paragrafo(p.t('materiali.primaVolta', stato.trovati), C.oro, true);
         if (stato.saliti.length) f.paragrafo(p.testoSaliti(stato.saliti), C.oro, true);
         f.y += stretta ? 1 : 4;               // sul bordo delle carte c'è il numero da premere
-        this.sceltaBuff(f, p, stato.offerta, scegli, stretta ? 1 : undefined);
+        if (oro) this.cartaLarga(f, p, { icona: 'oro', colore: C.oro, titolo: p.t('ui.tieniOro'), testo: p.t('ui.tieniOroTesto', { oro: p.cifra(R.oroStrada(stato, stato.piano)) }) }, () => scegli());
+        else this.sceltaBuff(f, p, stato.offerta, scegli, stretta ? 2 - stretta : undefined);
+        if (rialza) {
+          f.y += stretta ? 0 : 4;
+          this.cartaLarga(f, p, { icona: 'intoccabile', colore: C.bene, titolo: p.t('ui.rialza'), testo: p.t('ui.rialzaTesto', { percento: Math.round(D.generali.rialzo.vita * 100) }), chi: stato.eroi.filter(e => e.pv <= 0) }, () => fatto(R.rialzaCaduti(stato), 'cura'));
+        }
         f.y += stretta ? 0 : 4;
         this.vitaRecuperata(f, p);
         f.y += stretta ? 0 : 3;
         if (!stato.stampede) this.piedeBuff(f, p);
       };
-      disegna(false);
-      if (f.y > fondo) { f.ripulisci(x, y, largo); disegna(true); }
+      disegna(0);
+      for (const stretta of rialza ? [1, 2] : [1]) if (f.y > fondo) { f.ripulisci(x, y, largo); disegna(stretta); }
     });
   },
 
@@ -34,6 +39,21 @@ Object.assign(Schermate.prototype, {
     carte.forEach((c, i) => this.cartaScelta(f, p, c, { x: da + i % quante * (l + 8), y: y + Math.floor(i / quante) * (alta + 10), l, a: alta }, () => scegli(c.id)));
     f.y = y + Math.ceil(ids.length / quante) * (alta + 10) - 2;
   },
+  // Una scelta che non è un buff, larga quanto la pagina: l'oro della strada, o rialzare chi è a terra. chi: i ritratti in fondo, sotto al testo se di fianco non ci stanno
+  cartaLarga(f, p, { icona, colore, titolo, testo, chi = [] }, azione) {
+    const C = ASPETTO.colori, { x, y, largo: l } = f, volti = chi.length * 24, sotto = volti > 0 && l - 60 - volti < 260, righe = f.aCapo(testo, l - 60 - (sotto ? 0 : volti)), a = 22 + righe.length * 14 + (sotto ? 24 : 0);
+    f.scheda(x, y, l, a, C.scheda, colore, f.fondo, 2);
+    f.tocchi.push({ x, y, l, a, azione });
+    f.icona(x + 12, y + Math.floor((a - 26) / 2), icona, 2);
+    f.testo(x + 48, y + 5, titolo, colore);
+    righe.forEach((r, i) => f.testo(x + 48, y + 19 + i * 14, r, C.testo));
+    chi.forEach((e, i) => {
+      const X = sotto ? x + 48 + i * 24 : x + l - 10 - volti + i * 24 + 4, Y = sotto ? y + a - 26 : y + Math.floor((a - 20) / 2);
+      f.fondo.fillStyle(f.colore({ tipo: e.id })); f.fondo.fillRect(X, Y, 20, 20);
+      f.ritratto(X, Y, { id: e.id, tipo: e.id, lato: 'eroi' });
+    });
+    f.y = y + a + 6;
+  },
   // La parola sotto al nome e il colore del riquadro: raro, della zona, della gilda, o la categoria che ha nelle strade
   tipoBuff(p, id) {
     const { colori } = ASPETTO.buff, { raro, regione } = D.buff[id], categoria = R.categoriaDi(id), zona = regione && p.t(`regioni.${regione}.breve`);
@@ -42,6 +62,7 @@ Object.assign(Schermate.prototype, {
     return categoria ? { nome: p.t(`strade.${categoria}.nome`), colore: colori[categoria] } : { nome: this.delBuff('gilda'), colore: colori.gilda };
   },
   // Le righe di una carta larga l, e quanto è alta ogni sua parte
+  // massimo: quanti buff combinati si nominano; con 0 quella parte non c'è
   misuraBuff(f, p, id, l, massimo = ASPETTO.buff.combinati) {
     const { stato } = p, { riquadro } = ASPETTO.buff, dentro = l - 20, nome = p.t(`buff.${id}.nome`), nomi = f.aCapo(nome, dentro - riquadro - 8);
     const forte = (stato.stampede && !!D.buff[id].potenziato) || undefined;   // nella Stampede arrivano già potenziati
@@ -49,11 +70,12 @@ Object.assign(Schermate.prototype, {
     // I buff già presi con cui si combina: icona e nome, uno di fianco all'altro finché ci stanno. Senza buff presi non c'è niente da dire
     const con = R.combinati(stato, id), pezzi = con.slice(0, massimo).map(x => ({ icona: ASPETTO.buff.icone[x], testo: p.t(`buff.${x}.nome`) })), resto = con.length - pezzi.length;
     const file = [[]], quanto = v => 17 + f.larga(v.testo) + (v.piu ? 6 + f.larga(v.piu) : 0), somma = r => r.reduce((t, v) => t + quanto(v) + 10, 0);
-    if (resto) pezzi.at(-1).piu = this.delBuff('altri', { numero: resto });
+    if (resto && massimo) pezzi.at(-1).piu = this.delBuff('altri', { numero: resto });
     for (const v of pezzi) { if (file.at(-1).length && somma(file.at(-1)) + quanto(v) > dentro) file.push([]); file.at(-1).push(v); }
-    return { id, nomi, righe, file, con, quanto, testa: 10 + Math.max(riquadro, nomi.length * 14 + 14) + 8, testo: righe.length * 14 + 9, piede: 26 + (stato.buff.length ? 20 + (con.length ? file.length * 16 : 0) : 0) + 6 };
+    const combina = stato.buff.length > 0 && massimo > 0;
+    return { id, nomi, righe, file, con, quanto, combina, testa: 10 + Math.max(riquadro, nomi.length * 14 + 14) + 8, testo: righe.length * 14 + 9, piede: 26 + (combina ? 20 + (con.length ? file.length * 16 : 0) : 0) + 6 };
   },
-  cartaScelta(f, p, { id, nomi, righe, file, con, quanto, testa, piede }, { x, y, l, a }, azione) {
+  cartaScelta(f, p, { id, nomi, righe, file, con, quanto, combina, testa, piede }, { x, y, l, a }, azione) {
     const C = ASPETTO.colori, { riquadro, icone, spenti } = ASPETTO.buff, { stato } = p, tipo = this.tipoBuff(p, id), X = x + 10, alto = Math.max(riquadro, nomi.length * 14 + 14);
     f.scheda(x, y, l, a, C.scheda, D.buff[id].raro ? tipo.colore : 0x8a93bd, f.fondo, D.buff[id].raro ? 2 : 1);
     f.tocchi.push({ x, y, l, a, azione });
@@ -75,7 +97,7 @@ Object.assign(Schermate.prototype, {
       f.fondo.fillStyle(si ? f.colore({ tipo: e.id }) : C.spento); f.fondo.fillRect(qui, Y, 20, 20);
       f.ritratto(qui, Y, { id: e.id, tipo: e.id, lato: 'eroi' }).setAlpha(si ? 1 : spenti);
     });
-    if (!stato.buff.length) return;
+    if (!combina) return;
     Y += 28;
     f.testo(X, Y, this.delBuff(con.length ? 'combina' : 'nonCombina'), con.length ? C.bene : C.tenue);
     Y += 15;
@@ -108,7 +130,7 @@ Object.assign(Schermate.prototype, {
       f.y += 24;
     }
     f.y += 4;
-    this.restaGiu(f, p);
+    if (!R.puoRialzare(p.stato)) this.restaGiu(f, p);
   },
   // Quanto si è guadagnato finora e, di fianco se ci stanno, il camerino e il pulsante per rileggere i buff che si hanno
   piedeBuff(f, p) {
