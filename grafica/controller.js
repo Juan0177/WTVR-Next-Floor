@@ -215,7 +215,7 @@ const Controller = {
       if (s.spiegazione.aperta || performance.now() < this.quieta) return;
       if (s.nellAlbero() && azioni[k] === 'conferma') { s.tasto = e; return Effetti.tocco(() => s.sbloccaNodo(s.nodo)); }   // Spazio o Invio: il nodo scelto
       if (s.alBanco() && s.pezzo && (azioni[k] === 'conferma' || k === 'r')) { s.tasto = e; return Effetti.tocco(() => (k === 'r' ? s.indossaPezzo(s.pezzo) : s.compraPezzo(s.pezzo))); }   // Spazio o Invio compra il pezzo scelto, R lo indossa
-      if (s.prendiSubstat && (azioni[k] === 'conferma' || k === 'r')) { s.tasto = e; return Effetti.tocco(() => (k === 'r' ? s.lasciaSubstat?.() : s.prendiSubstat())); }   // Spazio o Invio tira, o tiene ciò che è uscito; R lascia tutto com'era
+      if (s.prendiSubstat && (azioni[k] === 'conferma' || k === 'r')) { s.tasto = e; return Effetti.tocco(() => (k === 'r' ? s.lasciaSubstat?.() : s.prendiSubstat())); }   // Spazio o Invio: il pulsante principale dei nani o della pagina di un pezzo; R toglie le substat, o rinuncia a cambiarne una
       if (s.prendiMax && k === 'x') { s.tasto = e; return Effetti.tocco(s.prendiMax); }   // tutti i livelli che si possono pagare, del pezzo scelto o del personaggio
       if (s.prendiUlti && azioni[k] === 'conferma') { s.tasto = e; return Effetti.tocco(s.prendiUlti); }   // nella scheda di un personaggio, la ulti che si legge
       if (!DURANTE_LA_RUN.includes(s.luogo)) return;

@@ -1,6 +1,6 @@
 // Bilanciamento delle substat del gear e della Vena: node prove/simula-substat.js [tabella] [run per caso] [solo queste righe] [solo queste colonne] [numeri da provare]
-// Tabelle: tiri (che cosa danno 6 tiri a testa, e quanti ne servono per un pezzo intero), zone (la prima volta), finite (le zone già battute, che seguono la squadra), cimitero, stampede, vena (vittorie e durata).
-// Colonne: senza è il gioco com'era prima delle substat; base sono le cinque righe che ogni pezzo ha da subito; buone è dopo 6 tiri a testa, tre sull'arma e tre sull'armatura; alte ha le cinque righe volute su tutti e due i pezzi, al massimo.
+// Tabelle: tiri (quante rune servono per riempire gli slot di un pezzo, a ogni livello in cui se ne apre uno), zone (la prima volta), finite (le zone già battute, che seguono la squadra), cimitero, stampede, vena (vittorie e durata).
+// Colonne: vuoti sono gli slot com'è il gear appena comprato; base sono le cinque substat che ogni pezzo aveva da subito fino alla versione 64, e che chi c'era già ha ancora; buone è dopo due discese nella Vena a testa, metà rune sull'arma e metà sull'armatura; alte e top hanno in ogni slot aperto una substat voluta, col terzo valore o col quarto.
 // A una colonna si aggiunge con un più: su (gli upgrade dei livelli 5, 10, 15, 20 e 25), refine (quelli che può permettersi chi ha comprato tutto fin lì), otto (tutti e otto): "base+su+refine".
 // Righe: solo quelle il cui nome corrisponde a questa espressione, per esempio "arena|castello.*tutto" o "tribunale.*gilda"; "-" le prende tutte. Nella Vena il nome comincia dall'ultima zona finita, e DOVE=1 dice anche com'è andata in ogni zona. Tra parentesi quadre in ogni riga ci sono gli scontri contati per la prima colonna.
 // numeri: JSON da mettere al posto di quelli di DATI, per provare senza toccare il gioco: '{"substat":{"voci":{"attacco":[1,2,3]}},"vena":{"vita":0.8}}'. Con GIOCATORE=attento, per zone e finite, si cambia giocatore; con PROCESSI=2 si usano meno processori.
@@ -20,18 +20,13 @@ if (numeri) metti(DATI, JSON.parse(numeri));
 const R = creaRegole(DATI), D = R.dati, ZONE = Object.keys(DATI.regioni);
 
 // --- Le substat di chi gioca -------------------------------------------
-const { vuole: voglie, refineAllaPari: refineDi } = require('./maxati'), vuole = id => voglie(D.personaggi[id]);
-// Un tiro sensato: prima toglie le righe che non vuole, poi alza la più bassa. Quello che esce al posto della stat voluta lo tiene solo se serve o se è di grado più alto. Restituisce false se non c'è più niente da fare
+const { vuole: voglie, refineAllaPari: refineDi } = require('./maxati'), vuole = id => voglie(D.personaggi[id]), SB = D.substat;
+// Il modo sensato di spendere: prima riempie gli slot aperti con le stat che vuole, poi ritira il valore più basso. Restituisce quante rune ha speso, 0 se non c'è più niente da fare
 function tira(p, pezzo) {
-  const righe = R.substatDi(p, pezzo), voglie = vuole(D.gear[pezzo].per), mancano = voglie.filter(k => !righe.some(([x]) => x === k)), alto = D.substat.gradi.length - 1;
-  let posto = righe.findIndex(([k]) => !voglie.includes(k)), stat = mancano[0];
-  if (posto < 0) { posto = righe.reduce((a, r, i) => (r[1] < righe[a][1] ? i : a), 0); stat = righe[posto][0]; if (righe[posto][1] === alto) return false; }
-  const prima = righe[posto][1];
-  p.rune = 1;
-  const x = R.tiraSubstat(p, pezzo, posto, stat, seme());
-  if (!x) throw new Error('tiro rifiutato: ' + R.bloccoTiro(p, pezzo, posto, stat));
-  if (p.tiro) R.chiudiTiro(p, voglie.includes(x.stat) || x.grado > prima);
-  return true;
+  const righe = R.substatDi(p, pezzo), stat = vuole(D.gear[pezzo].per).find(k => !righe.some(([x]) => x === k)), vuoto = righe.findIndex((r, i) => !r[0] && R.slotAperto(p, pezzo, i)), prima = p.rune;
+  if (vuoto >= 0) R.scegliSubstat(p, pezzo, vuoto, stat, seme());
+  else { const posto = righe.reduce((a, r, i) => (r[0] && r[1] < SB.gradi.length - 1 && (a < 0 || r[1] < righe[a][1]) ? i : a), -1); if (posto < 0) return 0; R.ritiraSubstat(p, pezzo, posto, seme()); }
+  return prima - p.rune;
 }
 const pezziDi = (p, id) => ['arma', 'armatura'].map(slot => p.equip[id]?.[slot]).filter(g => p.gear[g] > 0);
 const refineAllaPari = (g, livello) => refineDi(D, g, livello);
@@ -47,29 +42,34 @@ function vesti(p, ids, intera) {
   return p;
 }
 function righe(p, ids, colonna) {
-  p.substat = colonna === 'senza' ? null : {};
-  if (colonna === 'senza' || colonna === 'base') return p;
-  const prima = p.completate[DATI.substat.dopo];
-  p.completate[DATI.substat.dopo] ||= 1;
-  for (const id of ids) for (const g of pezziDi(p, id)) if (colonna === 'alte') p.substat[g] = { righe: vuole(id).map(k => [k, D.substat.gradi.length - 1]), mancati: 0 }; else for (let i = 0; i < 3; i++) tira(p, g);
-  p.completate[DATI.substat.dopo] = prima;
+  p.substat = {};
+  const prima = p.completate[SB.dopo], grado = { alte: 2, top: 3 }[colonna];
+  p.completate[SB.dopo] ||= 1;
+  for (const id of ids) for (const g of pezziDi(p, id)) {
+    if (colonna === 'base') p.substat[g] = { righe: JSON.parse(JSON.stringify(R.substatBase[g])), rune: 0 };
+    if (grado) p.substat[g] = { righe: vuole(id).map((k, i) => (p.gear[g] >= SB.slot[i] ? [k, grado] : [null, 0])), rune: 0 };
+    if (colonna === 'buone') for (p.rune = DATI.vena.rune; p.rune > 0 && tira(p, g););
+  }
+  p.completate[SB.dopo] = prima;
   return p;
 }
 
 // --- Tiri ---------------------------------------------------------------
-function tiri({ id, n }) {
-  const nuovo = () => { const p = R.nuoviProgressi(); p.completate[DATI.substat.dopo] = 1; for (const g of Object.keys(D.gear)) p.gear[g] = 1; if (!p.equip[id]) p.equip[id] = Object.fromEntries(Object.keys(D.gear).filter(g => D.gear[g].per === id && D.gear[g].iniziale).map(g => [D.gear[g].slot, g])); p.substat = {}; return p; };
-  const volute = [], gradi = [[], [], []], medio = [], alto = [];
-  semina('tiri', id);
+// Quante rune finché ogni slot aperto ha una stat voluta, poi finché sono tutte almeno medie, alte, o al massimo
+function tiri({ livello, n }) {
+  const costo = SB.gradi.map(() => []);
+  semina('tiri', livello);
   for (let i = 0; i < n; i++) {
-    const p = vesti(nuovo(), [id], 'buone'), righe = pezziDi(p, id).flatMap(g => R.substatDi(p, g).filter(([k]) => vuole(id).includes(k)));
-    volute.push(righe.length); gradi.forEach((l, g) => l.push(righe.filter(r => r[1] >= g).length));
-    const q = nuovo(), arma = pezziDi(q, id)[i % 2], fatto = g => { const r = R.substatDi(q, arma); return r.every(([k, x]) => vuole(id).includes(k) && x >= g); };
-    let quanti = 0, m = 0;
-    while (!fatto(2)) { tira(q, arma); quanti++; if (!m && fatto(1)) m = quanti; }
-    medio.push(m || quanti); alto.push(quanti);
+    const p = R.nuoviProgressi(), quanto = SB.gradi.map(() => null);
+    p.completate[SB.dopo] = 1; p.gear.spada = livello; p.rune = 1e6;
+    for (let speso = 0; ;) {
+      const righe = R.substatPiene(R.substatDi(p, 'spada'));
+      if (righe.length === SB.slot.filter(x => x <= livello).length) quanto.forEach((q, g) => { if (q === null && righe.every(x => x[1] >= g)) quanto[g] = speso; });
+      const costa = tira(p, 'spada'); if (!costa) break; speso += costa;
+    }
+    quanto.forEach((q, g) => costo[g].push(q));
   }
-  return { volute, gradi, medio, alto };
+  return { costo };
 }
 
 // --- Zone ----------------------------------------------------------------
@@ -190,11 +190,11 @@ if (!isMainThread && workerData.argomenti) parentPort.on('message', l => parentP
 else if (require.main === module) {
   if (!FA[tabella]) throw new Error('tabella che non esiste: ' + tabella);
   const n = Number(quante) || { tiri: 20000, zone: 300, finite: 200, cimitero: 300, stampede: 80, vena: 300 }[tabella], giocatore = process.env.GIOCATORE || (['zone', 'vena'].includes(tabella) ? 'medio' : 'attento');
-  const colonne = colonneSole && colonneSole !== '-' ? colonneSole.split(',') : { zone: ['senza', 'base', 'buone', 'alte'], vena: ['buone'] }[tabella] || ['senza', 'buone'], righe = [];
+  const colonne = colonneSole && colonneSole !== '-' ? colonneSole.split(',') : { zone: ['base', 'vuoti', 'buone', 'top'], vena: ['buone'] }[tabella] || ['base', 'buone'], righe = [];
   const solo = nome => !righeSole || righeSole === '-' || new RegExp(righeSole).test(nome), riga = (nome, dati, quali = colonne, passo = 25) => solo(nome) && righe.push({ nome, celle: quali.map(colonna => ({ ...dati, colonna, passo })) });
-  if (tabella === 'tiri') for (const id of ['lui', 'chierica', 'pietra', 'fuochista', 'vera']) riga(id, { id }, [''], n);
+  if (tabella === 'tiri') for (const livello of SB.slot) riga(`livello ${livello}`, { livello }, [''], n);
   if (tabella === 'zone') {
-    for (const regione of Object.keys(IN)) for (const caso of ['metà', 'tutto']) for (const squadra of IN[regione]) riga(`${regione.padEnd(13)}${caso.padEnd(6)}${squadra}`, { regione, caso, squadra, giocatore }, colonne.filter(c => !['cripta', 'fucina'].includes(regione) || ['senza', 'base'].includes(c)));
+    for (const regione of Object.keys(IN)) for (const caso of ['metà', 'tutto']) for (const squadra of IN[regione]) riga(`${regione.padEnd(13)}${caso.padEnd(6)}${squadra}`, { regione, caso, squadra, giocatore }, colonne.filter(c => !['cripta', 'fucina'].includes(regione) || ['base', 'vuoti'].includes(c.split('+')[0])));
     for (const regione of ['giardino', 'pozzo']) for (const caso of ['metà', 'tutto']) riga(`${regione.padEnd(13)}${caso.padEnd(6)}due squadre`, { fa: 'due', regione, caso, giocatore });
   }
   if (tabella === 'finite') for (const regione of Object.keys(IN)) for (const squadra of IN[regione]) riga(`${regione.padEnd(13)}tutto ${squadra}`, { regione, caso: 'tutto', squadra, giocatore, finita: true });
@@ -207,9 +207,8 @@ else if (require.main === module) {
   const parte = (l, k) => { const q = l.reduce((t, e) => [t[0] + e[k][0], t[1] + e[k][1]], [0, 0]); return q[1] ? q[0] / q[1] : NaN; };
   // L'errore della differenza tra due colonne, run per run: con gli stessi semi una parte del caso se ne va
   const rumore = (a, b, k) => { const pa = parte(a, k), pb = parte(b, k), na = a.reduce((t, e) => t + e[k][1], 0) / a.length, nb = b.reduce((t, e) => t + e[k][1], 0) / b.length; return 2 * Math.sqrt(media(a.map((e, i) => ((e[k][0] - pa * e[k][1]) / na - (b[i][k][0] - pb * b[i][k][1]) / nb) ** 2)) / a.length); };
-  const uguali = (l, f) => { const t = {}; for (const x of l) t[f(x)] = (t[f(x)] || 0) + 1; return Object.entries(t).map(([k, v]) => `${k}: ${pc(v / l.length).trim()}`).join('  '); };
   const testo = {
-    tiri: ([[e]]) => `volute su 6: ${media(e.volute).toFixed(1)} (p5 ${p(e.volute, 0.05)})  almeno medie ${media(e.gradi[1]).toFixed(1)} (p5 ${p(e.gradi[1], 0.05)})  alte ${media(e.gradi[2]).toFixed(1)}   un pezzo tutto medio: ${media(e.medio).toFixed(1)} tiri (p95 ${p(e.medio, 0.95)})  tutto alto: ${media(e.alto).toFixed(1)} (p95 ${p(e.alto, 0.95)})   quante volute  ${uguali(e.volute, x => x)}`,
+    tiri: ([[e]]) => ['piene', 'medie', 'alte', 'top'].map((nome, g) => `${nome} ${media(e.costo[g]).toFixed(1).padStart(5)} (p95 ${p(e.costo[g], 0.95)})`).join('   ') + `   una discesa ne dà ${DATI.vena.rune}`,
     vena: celle => celle.map(l => `vinte ${pc(media(l.map(e => +e.vinta)))}  round ${media(l.map(e => e.round)).toFixed(1).padStart(4)}/${String(p(l.map(e => e.round), 0.95)).padEnd(3)} turni eroi ${media(l.map(e => e.eroi)).toFixed(0).padStart(3)}/${String(p(l.map(e => e.eroi), 0.95)).padEnd(3)} nemici ${media(l.map(e => e.nemici)).toFixed(0).padStart(3)}/${String(p(l.map(e => e.nemici), 0.95)).padEnd(3)} minuti ${media(l.map(e => e.minuti)).toFixed(1)}/${p(l.map(e => e.minuti), 0.95).toFixed(1)} (oltre 5: ${pc(media(l.map(e => +(e.minuti > 5)))).trim()})  ${process.env.DOVE ? [...new Set(l.map(e => e.regione))].map(z => { const q = l.filter(e => e.regione === z); return `${z} ${pc(media(q.map(e => +e.vinta))).trim()} ${media(q.map(e => e.minuti)).toFixed(1)}`; }).join(', ') : ''}`).join('   | '),
   };
   const comune = celle => celle.map(l => (l[0].guardiano ? pc(parte(l, 'guardiano')) + ' /' : '') + pc(parte(l, 'boss'))).map(x => x.padEnd(14)).join('') + `  rumore ±${['guardiano', 'boss'].filter(k => celle[0][0][k]).map(k => (rumore(celle[0], celle.at(-1), k) * 100).toFixed(1)).join(' / ±')}  [${celle[0].reduce((t, e) => t + e.boss[1], 0)}]`;

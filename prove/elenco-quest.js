@@ -92,25 +92,18 @@ test('negozio: comprare un pezzo, poi alzare ciò che si indossa fin dove si pu�
   assert.deepEqual(passi().slice(0, 2), [false, false]);
   R.compra(q, 'spada'); R.compraRefine(q, 'spada'); assert.deepEqual([passi()[0], una(p, 'negozio').passi[1].conta[0]], [true, 0]);
   R.compraMax(q, 'spada'); assert.equal(una(p, 'negozio').passi[1].conta[0], 1);
-  R.azzeraGear(q, 'spada'); assert.deepEqual([passi()[0], una(p, 'negozio').passi[1].conta[0]], [true, 0]);
 });
-test('usare una runa: gli upgrade di un pezzo che sale non sono un tiro; un tiro andato bene, male o in sospeso sì', () => {
+test('usare una runa: gli upgrade di un pezzo che sale non contano; una substat scelta sì, anche se poi la si toglie', () => {
   const p = partita(q => { finite('fucina')(q); q.oro = 1e6; q.rune = 9; }), { progressi: q } = p, testo = TESTI.it.grafica.elencoQuest.voci.vena.passi.usa, fatto = () => una(p, 'vena').passi.find(x => x.testo === testo).fatto;
   assert.equal(fatto(), false);
   R.compraMax(q, 'spada'); assert.ok(R.upgradePresi(R.substatDi(q, 'spada')) > 0 && q.substat.spada);
   assert.equal(fatto(), false, 'sono saliti da soli');
-  R.compra(q, 'corazza');
-  const stat = R.vociSubstat().find(k => !R.bloccoTiro(q, 'corazza', 0, k)), visti = new Set();
-  for (let k = 0; k < 60; k++) {
-    Object.assign(q, { rune: 9, tiro: null }); delete q.substat.corazza; assert.equal(fatto(), false);
-    const esito = R.tiraSubstat(q, 'corazza', 0, stat, k * 7919); visti.add(esito.voluta); assert.equal(fatto(), true, esito.voluta ? 'uscita' : 'da decidere');
-    if (!esito.voluta) { R.chiudiTiro(q, k % 2 === 0); assert.equal(fatto(), true, 'lasciata o tenuta, si è tirato'); }
-  }
-  assert.equal(visti.size, 2);
+  assert.ok(R.scegliSubstat(q, 'spada', 0, 'critico', 1)); assert.equal(fatto(), true);
+  assert.ok(R.azzeraSubstat(q, 'spada')); assert.equal(fatto(), true, 'tolta, è stata usata lo stesso');
 });
 test('la Vena: si conosce Betta, si vince, si usa una runa; chi ci era già andato la trova al punto giusto', () => {
   const fino = finite(DATI.substat.dopo), nuova = (prepara = () => {}, scene = []) => una(partita(q => { fino(q); prepara(q); }, { scene }), 'vena');
-  const usata = q => { q.oro = 1e6; q.rune = 1; R.compra(q, 'spada'); const stat = R.vociSubstat().find(k => !R.bloccoTiro(q, 'spada', 0, k)); if (!R.tiraSubstat(q, 'spada', 0, stat, 1).voluta) R.chiudiTiro(q, false); };
+  const usata = q => { q.oro = 1e6; q.rune = DATI.substat.scegli; R.compraMax(q, 'spada'); assert.ok(R.scegliSubstat(q, 'spada', 0, 'critico', 1)); assert.equal(q.rune, 0); };
   const passi = q => q.passi.map(x => x.fatto), B = ['minatrice'];
   assert.deepEqual([passi(nuova()), nuova().meta], [[false, false, false], { chi: 'minatrice', luogo: 'minatrice' }]);
   assert.deepEqual([passi(nuova(undefined, B)), nuova(undefined, B).meta], [[true, false, false], { apri: 'vena', luogo: 'vena' }]);

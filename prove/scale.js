@@ -2,7 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const { gildaCresciuta } = require('./carica'), { DATI, creaRegole } = require('./carica')({ difese: false }), R = creaRegole(DATI), D = R.dati, SB = DATI.substat, ALTO = SB.gradi.length - 1;
 const TUTTI = Object.keys(D.personaggi), CHI = TUTTI.filter(id => D.personaggi[id].scala), ALTRI = TUTTI.filter(id => !CHI.includes(id)), scala = id => D.personaggi[id].scala, ZONE = Object.keys(DATI.regioni);
-const { primaDeiLivelli } = require('./gear-vecchio');
+const { primaDegliSlot, primaDeiLivelli, diPartenza, speseAllora } = require('./gear-vecchio');
 const copia = x => JSON.parse(JSON.stringify(x)), pezzi = (id, slot) => Object.keys(D.gear).filter(g => D.gear[g].per === id && D.gear[g].slot === slot), iniziale = (id, slot) => pezzi(id, slot).find(g => D.gear[g].iniziale), LIVELLI = D.gear.spada.livelli.map((_, i) => i + 1), MASSIMO = DATI.generali.livelli.costi.length + 1;
 // Le stesse regole, ma con tutti che colpiscono in base all'attacco: è la tabella da cui vengono le rese
 const daAttacco = (() => {
@@ -15,7 +15,7 @@ const daAttacco = (() => {
 function con(id, { arma = iniziale(id, 'arma'), armatura = iniziale(id, 'armatura'), gear = 1, corazza = gear, livello = 1, righe = null, refine = {}, nodi = [] }, regole = R) {
   const p = regole.nuoviProgressi();
   p.equip[id] = { arma, armatura }; p.gear[arma] = gear; p.gear[armatura] = corazza; p.nodi = nodi; p.refine = refine;
-  p.substat = righe && { [arma]: { righe, mancati: 0 }, [armatura]: { righe: [], mancati: 0 } };
+  p.substat = righe && { [arma]: { righe, rune: 0 }, [armatura]: { righe: [], rune: 0 } };
   return regole.statistiche(p, id, livello);
 }
 // Chi ha finito tutto, con la gilda al completo
@@ -142,21 +142,21 @@ test('in ogni tipo di run, a scuola e in prova, chi scala ha tutti i suoi numeri
 
 // --- Salvataggi della 63 ---
 const della63 = (p, s = null, cambia = () => {}) => {
-  const v = JSON.parse(R.scriviSalvataggio(p, {}, s));
+  const v = primaDegliSlot(DATI, JSON.parse(R.scriviSalvataggio(p, {}, s)));
   if (v.run) for (const eroi of [v.run.eroi, v.run.schiera?.altra.eroi, v.run.stampede?.altra.eroi, v.run.dimenticati.map(x => x.eroe)]) for (const e of eroi || []) if (e) for (const x of [e, e.basi]) { for (const k of ['scala', 'resa', 'difesa', 'para']) delete x[k]; if (x === e.basi) x.attacco = e.attacco; }
   cambia(v.progressi); v.versione = 63;
   return R.leggiSalvataggio(JSON.stringify(v));
 };
 test('versione 63: le substat d\'attacco di chi scala passano alla sua statistica, senza righe doppie e senza perdere gradi e upgrade', () => {
-  const p = finita(), gradi = righe => righe.map(r => r.slice(1));
+  const p = finita(), perUpgrade = righe => [...righe].sort((a, b) => b.length - a.length), gradi = righe => righe.map(r => r.slice(1));   // la 65 mette prima quelle con più upgrade, e a parità resta l'ordine
   for (const id of TUTTI) for (const slot of ['arma', 'armatura']) for (const righe of [
     [['attacco', 2, 1, 0], ['critico', 0], ['attaccoFisso', 1, 2], ['velocita', 0], ['cure', 1]],
     [['critico', 1], ['attacco', 1, 2], ['vita', 2], ['difesa', 0], ['cure', 0]],
     [['attaccoFisso', 2, 2, 1], ['vitaFissa', 1], ['difesaFissa', 1], ['cure', 0], ['critico', 0]],
     [['attacco', 1], ['vita', 2, 0], ['vitaFissa', 1], ['difesa', 2], ['difesaFissa', 0]],
-  ]) {
+  ].map(perUpgrade)) {
     const g = iniziale(id, slot), letto = della63(p, null, v => { v.substat = { [g]: { righe, mancati: 3 } }; }).progressi.substat[g], stat = letto.righe.map(r => r[0]), sue = { vita: ['vita', 'vitaFissa'], difesa: ['difesa', 'difesaFissa'] }[scala(id)], prima = righe.map(r => r[0]);
-    assert.deepEqual(gradi(letto.righe), gradi(righe), g); assert.equal(letto.mancati, 3);
+    assert.deepEqual(gradi(letto.righe), gradi(righe), g); assert.equal(letto.rune, speseAllora(DATI, g, letto.righe, 3), `rune spese su ${g}`);
     assert.equal(new Set(stat).size, stat.length, g);
     if (!sue) { assert.deepEqual(letto.righe, righe); continue; }
     prima.forEach((k, i) => { if (!['attacco', 'attaccoFisso'].includes(k)) assert.equal(stat[i], k); else assert.ok(sue.includes(stat[i]) || (stat[i] === k && sue.every(x => prima.includes(x))), `${g}: ${k} -> ${stat[i]}`); });
@@ -164,9 +164,10 @@ test('versione 63: le substat d\'attacco di chi scala passano alla sua statistic
   // Quelle da tre righe, di prima della 60: la riga d'attacco passa subito, prima che le nuove di partenza le prendano il posto
   const v = primaDeiLivelli(DATI, JSON.parse(R.scriviSalvataggio(p))); v.versione = 59; v.progressi.substat = { bastone: { righe: [['attacco', ALTO], ['critDanno', 1], ['vita', 0]], mancati: 0 } };
   const { righe } = R.leggiSalvataggio(JSON.stringify(v)).progressi.substat.bastone;
-  assert.deepEqual(righe.slice(0, 3).map(r => r.slice(0, 2)), [['vitaFissa', ALTO], ['critDanno', 1], ['vita', 0]]); assert.equal(new Set(righe.map(r => r[0])).size, 5); assert.ok(!righe.some(([k]) => k === 'attacco'));
-  // Una riga rovinata fa perdere le substat di quel pezzo, non i progressi
-  for (const righe of [[null, null], 'x', [1, 2]]) { const letto = della63(p, null, v => { v.substat = { bastone: { righe, mancati: 0 } }; }); assert.ok(letto); assert.deepEqual(letto.progressi.substat, {}); }
+  assert.deepEqual([['vitaFissa', ALTO], ['critDanno', 1], ['vita', 0]].filter(([k, grado]) => !righe.some(r => r[0] === k && r[1] === grado)), []); assert.equal(new Set(righe.map(r => r[0])).size, 5); assert.ok(!righe.some(([k]) => k === 'attacco'));
+  // Righe rovinate non fermano i progressi: quel pezzo torna alle substat di partenza, o agli slot vuoti se le sue non si capiscono
+  const base = { righe: diPartenza(DATI, 'bastone'), rune: 0 };
+  for (const [righe, attese] of [[[null, null], base], ['x', base], [[1, 2], base], [base.righe.with(0, ['boh', 0]), undefined], [base.righe.with(0, base.righe[1]), undefined]]) { const letto = della63(p, null, v => { v.substat = { bastone: { righe, mancati: 0 } }; }); assert.ok(letto); assert.deepEqual(letto.progressi.substat.bastone, attese, JSON.stringify(righe)); }
 });
 test('versione 63: una run in corso si riprende con i numeri che aveva, in ogni forma, e si gioca', () => {
   const p = finita();

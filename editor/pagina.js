@@ -363,15 +363,17 @@ const SEZIONI = {
   },
 };
 
-// Un pezzo di gear: il livello, i refine e le cinque substat. Ogni riga di substat è [stat, grado, ...gradi degli upgrade]
+// Un pezzo di gear: il livello, i refine e i cinque slot. Ognuno è [stat o null se è vuoto, grado, ...gradi degli upgrade]
 const Pezzo = {
-  righe: (p, id) => structuredClone(R.substatDi(p, id)), scrivi(q, id, righe) { q.substat[id] = { righe, mancati: q.substat[id]?.mancati || 0 }; },
+  righe: (p, id) => structuredClone(R.substatDi(p, id)), scrivi(q, id, righe) { q.substat[id] = { righe, rune: q.substat[id]?.rune || 0 }; },
   piuCorta: righe => righe.reduce((a, b) => (b.length < a.length ? b : a)),
   massimo(q, id) {
     E.pezzo(q, id, E.limiti.gear(id));
     q.refine[id] = E.limiti.refine;
     const alto = E.limiti.gradi - 1, righe = this.righe(q, id).map(([stat, ...gradi]) => [stat, ...gradi.map(() => alto)]);
-    while (R.upgradePresi(righe) < R.upgradeA(q.gear[id])) this.piuCorta(righe).push(alto);
+    const aperte = righe.filter((_, i) => R.slotAperto(q, id, i)), mancano = R.substatBase[id].map(([k]) => k).filter(k => !righe.some(r => r[0] === k));
+    for (const r of aperte) r[0] ??= mancano.shift();
+    while (R.upgradePresi(righe) < R.upgradeA(q.gear[id])) this.piuCorta(aperte).push(alto);
     this.scrivi(q, id, righe);
   },
   riga(p, id, conChi) {
@@ -382,11 +384,11 @@ const Pezzo = {
   },
   substat(p, id) {
     const righe = this.righe(p, id), tutti = R.upgradeA(p.gear[id]), presi = R.upgradePresi(righe), nomi = T().grafica.substat, cambiaRighe = fai => cambia(q => { const r = this.righe(q, id); fai(r); this.scrivi(q, id, r); });
-    const vale = (stat, g) => `${nomi.gradi[g]} +${R.valoreSubstat(stat, g)}${R.substatFissa(stat) ? '' : '%'}`, gradi = stat => fino(E.limiti.gradi - 1, g => vale(stat, g));
+    const vale = (stat, g) => !stat ? nomi.gradi[g] : `${nomi.gradi[g]} +${R.valoreSubstat(stat, g)}${R.substatFissa(stat) ? '' : '%'}`, gradi = stat => fino(E.limiti.gradi - 1, g => vale(stat, g));
     return el('div', { 'data-k': 'substat' }, el('h3', null, t('gear.substat')), el('p', { class: 'tenue piccolo' }, t('gear.upgrade', { presi, tutti, ogni: D.crescitaGear.upgrade })), righe.map(([stat, base, ...su], i) => el('div', { class: 'stat' },
-      el('div', { class: 'campi' }, scelta('stat', t('gear.stat', { numero: i + 1 }), stat, R.vociSubstat().filter(x => x === stat || !righe.some(r => r[0] === x)).map(x => [x, nomi.voci[x]]), v => cambiaRighe(r => { r[i][0] = v; })), scelta('base', t('gear.valore'), base, gradi(stat), v => cambiaRighe(r => { r[i][1] = +v; }))),
+      el('div', { class: 'campi' }, scelta('stat', t('gear.stat', { numero: i + 1 }), stat || '', [['', t('gear.vuoto')], ...R.vociSubstat().filter(x => x === stat || !righe.some(r => r[0] === x)).map(x => [x, nomi.voci[x]])], v => cambiaRighe(r => { r[i][0] = v || null; if (!v) r[i][1] = 0; })), stat && scelta('base', t('gear.valore'), base, gradi(stat), v => cambiaRighe(r => { r[i][1] = +v; }))),
       su.length > 0 && el('div', { class: 'campi' }, su.map((g, k) => scelta('salita' + k, t('gear.salita', { numero: k + 1 }), g, [...gradi(stat), ['', t('togli')]], v => cambiaRighe(r => { if (v === '') r[i].splice(k + 2, 1); else r[i][k + 2] = +v; })))),
-      presi < tutti && bottone(t('gear.aggiungi'), () => cambiaRighe(r => { r[i].push(0); }), { 'aria-label': `${t('gear.aggiungi')}: ${nomi.voci[stat]}` }))));
+      presi < tutti && bottone(t('gear.aggiungi'), () => cambiaRighe(r => { r[i].push(0); }), { 'aria-label': `${t('gear.aggiungi')}: ${stat ? nomi.voci[stat] : t('gear.stat', { numero: i + 1 })}` }))));
   },
 };
 

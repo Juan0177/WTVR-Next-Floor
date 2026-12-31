@@ -20,7 +20,7 @@ if (process.env.TORRE) DATI.regioni.cima.torre = JSON.parse(process.env.TORRE);
 const R = creaRegole(DATI), D = R.dati, r = Math.random, scegli = l => l[Math.floor(r() * l.length)], idRegioni = Object.keys(DATI.regioni), REGIONE = 'cima', piani = DATI.regioni[REGIONE].piani;
 const LETTERE = { C: 'chierica', F: 'prefica', R: 'pietra', L: 'gladiatrice', B: 'fuochista', E: 'assassino', G: 'carceriere', T: 'cerusico', M: 'macellaio', Z: 'cartomante' }, LOTTA = ['avanza', 'azione', 'parata', 'paga'], TENTATIVI = 5;
 
-// SUBSTAT=alte: pg maxati, con substat, upgrade e refine (maxati.js). Senza, le substat che ogni pezzo ha da subito
+// SUBSTAT=alte: pg maxati, con substat, upgrade e refine (maxati.js). Senza, gli slot vuoti
 function progressi(caso, squadra) {
   const p = R.nuoviProgressi(), fatte = idRegioni.slice(0, idRegioni.indexOf(REGIONE)), metà = caso === 'metà', livello = DATI.regioni[REGIONE].livelloMassimo - (metà ? 2 : 0), aperto = x => !x || fatte.includes(x);
   for (const id of fatte) p.completate[id] = 1;

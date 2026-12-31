@@ -1,6 +1,6 @@
 /* PEZZO: tutto di un pezzo di gear, e l'unico posto dove si alza. A sinistra il disegno, il livello, la stat principale e le substat con quanti upgrade ha preso ognuna; a destra che cosa dà il prossimo livello,
-   a che punto si è con upgrade e ascese, la passiva e i refine, che si comprano nel negozio. In verticale una parte sotto all'altra. I pulsanti stanno fermi in basso: azzera, alza e Max.
-   Si apre con apriPezzo(id) dalla scheda, dalle substat e dal negozio, e la freccia riporta da dove si veniva. Le regole (R.compra, R.azzeraGear, R.compraRefine) sono in prototipo/index.html,
+   a che punto si è con upgrade e ascese, la passiva e i refine, che si comprano nel negozio. In verticale una parte sotto all'altra. I pulsanti stanno fermi in basso: alza e Max. Gli slot delle substat qui si leggono soltanto: si riempiono dai nani (substat.js).
+   Si apre con apriPezzo(id) dalla scheda, dalle substat e dal negozio, e la freccia riporta da dove si veniva. Le regole (R.compra, R.compraMax, R.compraRefine) sono in prototipo/index.html,
    i numeri in DATI.crescitaGear, le misure in ASPETTO.pezzo, i testi in grafica.pezzo. */
 Object.assign(Schermate.prototype, {
   pz(chiave, valori) { return this.partita.t('grafica.pezzo.' + chiave, valori); },
@@ -8,8 +8,8 @@ Object.assign(Schermate.prototype, {
   livelloPezzo(n) { return this.pz('livello', { livello: this.numeroLivello(n) }); },
   numeroLivello(n) { const { livello, oltre } = R.livelloGear(n); return livello + (oltre ? ` +${oltre}` : ''); },
   livelloCorto(n) { return this.v('lvBreve', { livello: this.numeroLivello(n) }).replaceAll(' ', '\u00a0'); },   // va a capo tutto insieme
-  // Si può alzare subito: ce l'ha, l'oro basta e non c'è un tiro da decidere. Il quadretto della scheda guarda solo ciò che indossa
-  siAlza(id) { const { progressi: pr } = this.partita; return pr.gear[id] > 0 && pr.tiro?.id !== id && R.prossimoLivello(pr, id)?.prezzo <= pr.oro; },
+  // Si può alzare subito: ce l'ha e l'oro basta. Il quadretto della scheda guarda solo ciò che indossa
+  siAlza(id) { const { progressi: pr } = this.partita; return pr.gear[id] > 0 && R.prossimoLivello(pr, id)?.prezzo <= pr.oro; },
   daAlzare(eroe) { return Object.values(this.partita.progressi.equip[eroe] || {}).some(id => this.siAlza(id)); },
   // I pezzi che ha, prima quelli che indossa. Quello aperto c'è sempre
   pezziDi(eroe, aperto) {
@@ -21,7 +21,7 @@ Object.assign(Schermate.prototype, {
   apriPezzo(id) {
     const { luogo, parte, scorre, slotAperto } = this;
     this.pezzoAperto = { id, da: luogo === 'paginaPezzo' ? this.pezzoAperto.da : { luogo, parte, scorre, slotAperto } };
-    this.salito = this.azzerando = null;      // che cosa è appena successo, e se si aspetta il secondo tocco per azzerare
+    this.salito = null;                       // che cosa è appena successo
     this.vai('paginaPezzo');
   },
   // Da dove si era arrivati, sullo stesso pezzo
@@ -29,7 +29,7 @@ Object.assign(Schermate.prototype, {
     const { id, da } = this.pezzoAperto, { luogo, parte, scorre, slotAperto } = da;
     this.vai(luogo);
     Object.assign(this, { ramo: D.gear[id].per, parte, slotAperto });
-    if (luogo !== 'eroi') Object.assign(this, { pezzo: id, sub: { id, posto: 0, stat: null }, daDecidere: false });
+    if (luogo !== 'eroi') Object.assign(this, { pezzo: id, sub: this.slotDaVedere(id) });
     this.rifai();
     if (luogo === 'eroi') this.vaiA(scorre); else if (this.corpo.tocchi.some(t => t.primo)) this.seguiScelta();
   },
@@ -42,7 +42,7 @@ Object.assign(Schermate.prototype, {
     this.rifai();
     if (this.corpo.tocchi.some(t => t.primo)) this.seguiScelta();
   },
-  alleSubstat(id) { this.apriSubstat(); Object.assign(this, { ramo: D.gear[id].per, sub: { id, posto: 0, stat: null } }); this.rifai(); this.seguiScelta(); },
+  alleSubstat(id) { this.apriSubstat(); Object.assign(this, { ramo: D.gear[id].per, sub: this.slotDaVedere(id) }); this.rifai(); this.seguiScelta(); },
   // Lettere che valgono solo dove c'è il loro pulsante: { lettera: azione }
   tastoPezzo(e) {
     const azione = this.tastiPezzo?.[e.key?.toLowerCase?.()];
@@ -73,7 +73,7 @@ Object.assign(Schermate.prototype, {
   // Il disegno con le frecce per passare agli altri pezzi, e accanto nome, livello e stat principale
   testaPezzo(f, id, ampio) {
     const { partita: p } = this, pr = p.progressi, C = ASPETTO.colori, { per, slot } = D.gear[id], { freccia, scala: [poca, tanta] } = ASPETTO.pezzo, { x, y, largo } = f, scala = ampio && largo >= 300 ? tanta : poca, [vl, va] = ASPETTO.negozio.vetrina, l = vl * scala + 8, a = va * scala + 8, addosso = pr.equip[per][slot] === id;
-    const pezzi = this.pezziDi(per, id), qui = pezzi.indexOf(id), altri = pezzi.length > 1, da = x + (altri ? freccia + 4 : 0), vai = passo => () => { const suo = pezzi[qui + passo]; if (!suo) return; this.pezzoAperto.id = suo; this.salito = this.azzerando = null; this.scorre = 0; this.rifai(); };
+    const pezzi = this.pezziDi(per, id), qui = pezzi.indexOf(id), altri = pezzi.length > 1, da = x + (altri ? freccia + 4 : 0), vai = passo => () => { const suo = pezzi[qui + passo]; if (!suo) return; this.pezzoAperto.id = suo; this.salito = null; this.scorre = 0; this.rifai(); };
     f.scheda(da, y, l, a, C.scheda, addosso ? C.bene : C.bordo, f.fondo, 2);
     this.disegnoGrande(f, id, da + 4, y + 4, scala);
     this.segnoUlti(f, id, da + l - 1, y + a - 1);
@@ -91,15 +91,16 @@ Object.assign(Schermate.prototype, {
     this.scriviMain(f, id, X, y + a - 21, L);
     f.y = y + a + 10;
   },
-  // Le sue cinque righe: il valore con gli upgrade dentro, e quanti ne ha presi. Verdi quelle appena salite
+  // I suoi cinque slot, da leggere: il valore con gli upgrade dentro, e quanti ne ha presi. Verdi quelli appena aperti o saliti
   righePezzo(f, id, ampio) {
     const pr = this.partita.progressi, C = ASPETTO.colori, [alta, tra] = ASPETTO.pezzo.righe[+ampio], righe = R.substatDi(pr, id), { upgrade, livelli } = R.dati.crescitaGear, { x, largo: l } = f;
     if (!righe.length) return;
     this.sezione(f, this.su('nome'), this.pz('presi', { quanti: R.upgradePresi(righe), tutti: livelli / upgrade }));
-    righe.forEach((r, i) => {
-      const sale = this.salito?.righe?.find(q => q.posto === i);
+    const segni = righe.some(r => r.length > 2);
+    righe.forEach((_, i) => {
+      const sale = this.salito?.righe.some(q => q.posto === i) || this.salito?.aperti.includes(i);
       f.scheda(x, f.y, l, alta, sale ? C.fatta : C.scheda, sale ? C.bene : C.bordo, f.fondo, sale ? 2 : 1);
-      this.scriviStat(f, x + 7, f.y + Math.floor((alta - 15) / 2), l - 13, r);
+      this.scriviSlot(f, x + 7, f.y + Math.floor((alta - 15) / 2), l - 13, id, i, segni);
       f.y += alta + tra;
     });
     f.y += 4;
@@ -136,7 +137,7 @@ Object.assign(Schermate.prototype, {
     f.y -= 6;
     if (spenta) { f.paragrafo(spenta, C.tenue); f.y -= 6; }
     f.paragrafo(this.pz(altri ? 'refineTesto' : 'refineSolo', valori));
-    if (substat) f.paragrafo(this.pz('prima'));
+    f.paragrafo(this.pz('restano'));
   },
   // Una casella per ogni livello che dà un upgrade, e una per ogni ascesa dopo l'ultimo: verdi quelle fatte, d'oro la prossima
   tappePezzo(f, n, { livelli, upgrade }) {
@@ -157,63 +158,44 @@ Object.assign(Schermate.prototype, {
   },
   // Che cosa si legge nel riquadro: [frase, colore, bordo]. Prima ciò che si sta per fare o è appena successo, poi perché è fermo, poi che cosa arriva
   dicePezzo(id, prossimo, stat) {
-    const { partita: p } = this, pr = p.progressi, C = ASPETTO.colori, n = pr.gear[id], { upgrade, livelli, rimborso } = R.dati.crescitaGear, { per } = D.gear[id], { salito } = this, zona = R.zonaGear(pr, id);
+    const { partita: p } = this, pr = p.progressi, C = ASPETTO.colori, n = pr.gear[id], { upgrade, livelli } = R.dati.crescitaGear, { per } = D.gear[id], { salito } = this, zona = R.zonaGear(pr, id);
     if (!n) return [this.pz('daComprare', { chi: p.nomeEroe(per) }), C.testo, C.bordo];
-    if (this.azzerando) return [this.pz('azzeraTesto', { oro: p.cifra(R.rimborsoGear(pr, id)), percento: Math.round(rimborso * 100), numero: R.upgradePresi(R.substatDi(pr, id)) }), C.testo, C.male];
-    if (salito?.righe?.length) return [this.pz('salita', { elenco: salito.righe.map(({ stat, gradi }) => this.statScritta([stat, ...gradi])).join(', ') }), C.bene, C.bene];
-    if (salito?.azzerato !== undefined) return [this.pz('azzerato', { oro: p.cifra(salito.azzerato) }), C.testo, C.bordoVivo];
-    if (pr.tiro?.id === id) return [this.pz('sospeso'), C.oro, C.bordoVivo];
+    if (salito?.righe.length || salito?.aperti.length) {
+      const { righe, aperti } = salito, presi = righe.map(({ posto, stat, gradi }) => this.pz(stat ? 'inSlot' : 'inVuoto', { numero: posto + 1, stat: stat && this.statScritta([stat, ...gradi]) })).join(', ');
+      return [[aperti.length && this.pz(aperti.length > 1 ? 'aperti' : 'aperto', { numero: aperti.length }), presi && this.pz('salita', { elenco: presi })].filter(Boolean).join(' '), C.bene, C.bene];
+    }
     if (!R.disponibile(pr, per)) return [this.pz('via', { chi: p.nomeEroe(per) }), C.testo, C.bordo];
     if (!prossimo) return zona ? [this.pz('ferma', { regione: p.nomeRegione(zona) }), C.oro, C.bordo] : [this.pz('arrivato'), C.bene, C.bordo];
-    const arriva = n >= livelli ? this.pz('soloMain', { stat, livello: livelli }) : (n + 1) % upgrade ? this.pz('sale', { livello: Math.min(livelli, (Math.floor(n / upgrade) + 1) * upgrade) }) : this.pz('adesso'), manca = prossimo.prezzo - pr.oro;
+    const tappa = Math.min(livelli, (Math.floor(n / upgrade) + 1) * upgrade), solo = R.slotAperto(pr, id, D.substat.slot.indexOf(tappa)) ? 'Solo' : '';   // con le substat di prima lo slot è già aperto
+    const arriva = n >= livelli ? this.pz('soloMain', { stat, livello: livelli }) : this.pz(((n + 1) % upgrade ? 'sale' : 'adesso') + solo, { livello: tappa }), manca = prossimo.prezzo - pr.oro;
     return [manca > 0 ? `${arriva} ${this.pz('oro', { manca: p.cifra(manca) })}` : arriva, n >= livelli || (n + 1) % upgrade ? C.testo : C.oro, C.bordo];
   },
-  // I pulsanti, sempre nello stesso posto. Azzerare chiede un secondo tocco, sullo stesso pulsante che intanto si allarga
+  // I pulsanti, sempre nello stesso posto: un livello, e Max
   tastiDelPezzo(c, id, { x, y, l }) {
-    const { partita: p } = this, pr = p.progressi, C = ASPETTO.colori, F = p.stanza.formato, { alto } = ASPETTO.pezzo, Y = y + 12, n = pr.gear[id], banco = this.bancoDi(id), prossimo = R.prossimoLivello(pr, id), no = () => Effetti.fai('no');
+    const { partita: p } = this, pr = p.progressi, C = ASPETTO.colori, F = p.stanza.formato, { alto } = ASPETTO.pezzo, Y = y + 12, banco = this.bancoDi(id), prossimo = R.prossimoLivello(pr, id), no = () => Effetti.fai('no');
     c.fondo.fillStyle(C.bordo); c.fondo.fillRect(0, y, F.largo, 1);
-    const solo = (testo, azione) => { c.bottone(x, Y, l, alto, testo, azione, { vivo: true, tasto: 'sblocca' }); this.prendiSubstat = azione; };
-    if (!n) { if (banco) solo(this.pz(banco === 'sala' ? 'compraSala' : 'compra'), () => this.alBancoDi(id)); return; }
-    if (pr.tiro?.id === id) return solo(this.su('vaiSospeso'), () => this.alleSubstat(id));
-    if (this.azzerando) {
-      const largo = Math.max(ASPETTO.pezzo.azzera, c.larga(this.v('annulla')) + 20), smetti = () => { this.azzerando = null; this.rifai(); };
-      c.bottone(x, Y, l - largo - 6, alto, this.pz('azzeraSi', { oro: p.cifra(R.rimborsoGear(pr, id)) }), () => this.azzeraPezzo(), { pericolo: true, tasto: 'indossa' });
-      c.bottone(x + l - largo, Y, largo, alto, this.v('annulla'), smetti, { tasto: 'sblocca' });
-      Object.assign(this, { lasciaSubstat: () => this.azzeraPezzo(), prendiSubstat: smetti });
-      return;
+    if (!pr.gear[id]) {
+      if (!banco) return;
+      this.prendiSubstat = () => this.alBancoDi(id);
+      return void c.bottone(x, Y, l, alto, this.pz(banco === 'sala' ? 'compraSala' : 'compra'), this.prendiSubstat, { vivo: true, tasto: 'sblocca' });
     }
-    const blocco = R.bloccoAzzera(pr, id), max = R.finoGear(pr, id), tanti = max?.quanti > 1 && { testo: this.l('max', { livello: this.numeroLivello(max.livello) }), costo: max.costo }, da = ASPETTO.pezzo.azzera, uno = () => this.alzaPezzo(), tutti = () => this.alzaPezzo(true);
-    c.bottone(x, Y, da, alto, this.pz('azzera'), () => this.azzeraPezzo(), { spento: !!blocco, tasto: 'indossa' });
-    const largo = tanti ? c.largoLivelli(tanti.testo, tanti.costo) : 0, resta = l - da - 6 - (tanti ? largo + 6 : 0), spento = !this.siAlza(id);
-    if (prossimo) c.bottoneLivelli(x + da + 6, Y, resta, alto, this.pz(prossimo.ascesa ? 'ascendi' : 'alza'), { oro: prossimo.prezzo }, uno, { vivo: !spento, spento, tasto: 'sblocca' });
-    else c.bottone(x + da + 6, Y, resta, alto, this.pz(R.zonaGear(pr, id) ? 'alza' : 'cima'), no, { spento: true, tasto: 'sblocca' });
+    const max = R.finoGear(pr, id), tanti = max?.quanti > 1 && { testo: this.l('max', { livello: this.numeroLivello(max.livello) }), costo: max.costo }, uno = () => this.alzaPezzo(), tutti = () => this.alzaPezzo(true);
+    const largo = tanti ? c.largoLivelli(tanti.testo, tanti.costo) : 0, resta = l - (tanti ? largo + 6 : 0), spento = !this.siAlza(id);
+    if (prossimo) c.bottoneLivelli(x, Y, resta, alto, this.pz(prossimo.ascesa ? 'ascendi' : 'alza'), { oro: prossimo.prezzo }, uno, { vivo: !spento, spento, tasto: 'sblocca' });
+    else c.bottone(x, Y, resta, alto, this.pz(R.zonaGear(pr, id) ? 'alza' : 'cima'), no, { spento: true, tasto: 'sblocca' });
     if (tanti) { c.bottoneLivelli(x + l - largo, Y, largo, alto, tanti.testo, tanti.costo, tutti, { tasto: 'massimo' }); this.prendiMax = tutti; }
-    Object.assign(this, { prendiSubstat: spento ? no : uno, lasciaSubstat: () => this.azzeraPezzo() });
+    this.prendiSubstat = spento ? no : uno;
   },
   // --- Che cosa succede --------------------------------------------------------------
   alzaPezzo(tutti = false) {
-    const pr = this.partita.progressi, { id } = this.pezzoAperto, prima = R.substatDi(pr, id).map(r => r.length);
+    const pr = this.partita.progressi, { id } = this.pezzoAperto, stato = () => R.substatDi(pr, id).map((r, i) => ({ quanti: r.length, aperto: R.slotAperto(pr, id, i) })), prima = stato();
     if (this.aspettaTiro()) return;
-    this.azzerando = null;
     if (!(tutti ? R.compraMax(pr, id) : R.compra(pr, id))) return Effetti.fai('no');
-    const righe = R.substatDi(pr, id).map(([stat, ...gradi], posto) => ({ posto, stat, gradi: gradi.slice(prima[posto] - 1) })).filter(r => r.gradi.length);
-    this.salito = { righe };
-    if (righe.length) this.quietaTiro = performance.now() + ASPETTO.substat.quiete;   // chi tocca in fretta deve poter leggere che cosa è salito
-    Effetti.fai(righe.length ? 'sblocca' : 'livello');
-    this.partita.salva();
-    this.rifai();
-  },
-  azzeraPezzo() {
-    const pr = this.partita.progressi, { id } = this.pezzoAperto, oro = R.rimborsoGear(pr, id);
-    if (this.aspettaTiro()) return;
-    if (R.bloccoAzzera(pr, id)) return Effetti.fai('no');
-    this.quietaTiro = performance.now() + ASPETTO.substat.quiete;   // un doppio tocco non conferma da solo
-    this.salito = null;
-    if (!this.azzerando) { this.azzerando = true; Effetti.fai('no', { storto: 0 }); this.rifai(); return this.cursoreSu('indossa'); }
-    this.azzerando = null;
-    R.azzeraGear(pr, id);
-    this.salito = { azzerato: oro };
-    Effetti.fai('buff');
+    const righe = R.substatDi(pr, id).map(([stat, ...gradi], posto) => ({ posto, stat, gradi: gradi.slice(prima[posto].quanti - 1) })).filter(r => r.gradi.length), aperti = stato().flatMap((s, i) => (s.aperto && !prima[i].aperto ? [i] : []));
+    this.salito = { righe, aperti };
+    const detto = righe.length + aperti.length > 0;
+    if (detto) this.quietaTiro = performance.now() + ASPETTO.substat.quiete;   // chi tocca in fretta deve poter leggere che cosa è salito
+    Effetti.fai(detto ? 'sblocca' : 'livello');
     this.partita.salva();
     this.rifai();
   },
