@@ -3592,7 +3592,7 @@ const TESTI = {
       bloccoRegione: 'Finish {regione} to go higher', bloccoLivello: 'Level up {chi} first',
     },
     ondate: {
-      nome: 'The Undercroft', breve: 'Undercroft', testo: 'Wave after wave under the tower, with no buffs. The first is like floor 1, then the enemies get stronger every time.', da: '{regione}: the enemies come from the last area you explored.',
+      nome: 'The Undercroft', breve: 'Undercroft', testo: 'Wave after wave under the tower, with no buffs. The first is like floor 1, then the enemies get stronger every time.', da: '{regione}: the enemies come from the last area you finished.', daPrima: '{regione}: until you finish an area, the enemies come from here.',
       regola: 'Win a wave and choose: leave with the loot, or risk it on the next wave. Each win multiplies it by {ondate}, or by {miniboss} if there was a miniboss. If you fall, you lose all of it.', senzaEssenza: 'No essence down here.', premi: 'Loot, wave by wave', scegliCompagni: 'Who comes with you? {posti} at most: choose who stays in the village, then who takes their place.', scegliUlti: '{lui} and {lei}\'s ultimate. You bring only one.',
       oro: '{oro} gold', oroMateriali: '{oro} gold, {medaglie} medals and {pergamene} scrolls', entra: 'Go down, wave 1', ondata: 'Wave {ondata}', superata: 'Wave {ondata} cleared! {rilancio}?', adesso: 'Your loot: {bottino}.',
       esci: 'Leave', esciTesto: 'You take home {bottino}.', rilancia2: 'Double or nothing', rilancia3: 'Triple or nothing', rilanciaTesto: 'Win wave {ondata} and the loot becomes {bottino}.', rischio: 'If you fall, you lose everything.', piuForti: 'Compared to this wave, enemies get +{vita}% health and +{danno}% attack.', miniboss: 'Among them there is a miniboss: {capo}.', minibossRegola: 'Every {ogni} waves there is a miniboss among the enemies: the guardians of the tower, in order. If you haven\'t beaten the next one in the tower yet, the Undercroft ends there and you keep the loot.', finita: 'Wave {ondata} cleared: nowhere left to go!', fine: 'The next miniboss is a guardian you haven\'t beaten in the tower yet. Come back once you have.',
@@ -4717,7 +4717,7 @@ const TESTI = {
       bloccoRegione: 'Finisci {regione} per salire ancora', bloccoLivello: 'Prima alza {chi}',
     },
     ondate: {
-      nome: 'I Sotterranei', breve: 'Sotterranei', testo: 'Un\'ondata dopo l\'altra sotto la torre, senza buff. La prima è come il piano 1, poi i nemici sono ogni volta più forti.', da: '{regione}: i nemici vengono dall\'ultima zona esplorata.',
+      nome: 'I Sotterranei', breve: 'Sotterranei', testo: 'Un\'ondata dopo l\'altra sotto la torre, senza buff. La prima è come il piano 1, poi i nemici sono ogni volta più forti.', da: '{regione}: i nemici vengono dall\'ultima zona finita.', daPrima: '{regione}: finché non finite una zona, i nemici vengono da qui.',
       regola: 'Vinta un\'ondata si sceglie: uscire con il bottino, o rischiarlo con la prossima. Vincerla lo moltiplica per {ondate}, o per {miniboss} se c\'era un miniboss. Se cadete lo perdete tutto.', senzaEssenza: 'Quaggiù non c\'è essenza.', premi: 'Bottino, ondata per ondata', scegliCompagni: 'Chi viene con voi? Al massimo {posti}: scegli chi resta al villaggio, poi chi prende il suo posto.', scegliUlti: 'La ulti di {lui} e {lei}. Se ne porta una sola.',
       oro: '{oro} oro', oroMateriali: '{oro} oro, {medaglie} medaglie e {pergamene} pergamene', entra: 'Scendi, ondata 1', ondata: 'Ondata {ondata}', superata: 'Ondata {ondata} superata! {rilancio}?', adesso: 'Il vostro bottino: {bottino}.',
       esci: 'Esci', esciTesto: 'Portate a casa {bottino}.', rilancia2: 'Raddoppia o niente', rilancia3: 'Triplica o niente', rilanciaTesto: 'Vinta l\'ondata {ondata}, il bottino diventa {bottino}.', rischio: 'Se cadete perdete tutto.', piuForti: 'Rispetto a questa ondata, i nemici ricevono +{vita}% di vita e +{danno}% di attacco.', miniboss: 'Tra loro c\'è un miniboss: {capo}.', minibossRegola: 'Ogni {ogni} ondate tra i nemici c\'è un miniboss: i guardiani della torre, in ordine. Se il prossimo non l\'avete ancora battuto nella torre, i Sotterranei finiscono lì e il bottino è vostro.', finita: 'Ondata {ondata} superata: siete in fondo!', fine: 'Il prossimo miniboss è un guardiano che nella torre non avete ancora battuto. Tornate quando è caduto.',
@@ -10406,9 +10406,9 @@ function creaRegole(DATI) {
     p.ripartenza = null;
     return nuovaRun(seme, p, false, regione);
   }
-  const regioneOndate = (p, esplorate = regioniAperte(p)) => (p.vinti[D.ondate.dopo] > 0 && regioniAperte(p).findLast(id => esplorate.includes(id) && !soloStoria(id))) || null;
+  const regioneOndate = p => (p.vinti[D.ondate.dopo] > 0 ? idRegioni.findLast(id => p.completate[id] > 0 && !soloStoria(id)) ?? idRegioni[0] : null);
   function iniziaOndate(p, seme, regione = regioneOndate(p), seconda = null) {
-    if (!regioneOndate(p, [regione]) || (seconda && !assunti(p, seconda))) return null;
+    if (!regioneOndate(p) || !regioneAperta(p, regione) || soloStoria(regione) || (seconda && !assunti(p, seconda))) return null;
     return Object.assign(nuovaRun(seme, p, false, regione, 1, null, seconda), { ripartenza: copia(p.ripartenza) });
   }
   function iniziaGilda(p, seme, regione, ids) {

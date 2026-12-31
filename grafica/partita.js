@@ -136,8 +136,8 @@ class Partita {
     const zona = this.stato.regione;
     this.parti(() => { if (!daGuardiano && zona in ASPETTO.introduzioni && !this.scene.includes(zona)) this.introduce(zona); else this.piano(); });
   }
-  // Nei Sotterranei: i nemici vengono dall'ultima zona in cui si è entrati
-  get sotterranei() { return R.regioneOndate(this.progressi, this.scoperte); }
+  // Nei Sotterranei: i nemici vengono dall'ultima zona finita
+  get sotterranei() { return R.regioneOndate(this.progressi); }
   scendi(seconda = false) {
     this.stato = R.iniziaOndate(this.progressi, parametri.has('seme') ? Number(parametri.get('seme')) : Math.floor(Math.random() * 2 ** 31), this.sotterranei, seconda ? this.squadraGilda : null);
     this.salva();
