@@ -123,7 +123,7 @@ const MAPPE = {
     passante: [10, 8, 'sinistra'],            // chi propone la sfida per il sesto della gilda, e la strada che fa Juan, alle spalle di chi gioca
     entraJuan: [[1, 9], [7, 9], [7, 8]],
     recluta: [13, 11],                        // dove aspetta chi si unisce al gruppo
-    riserve: [[11, 9, 'destra'], [15, 10, 'sinistra'], [11, 11, 'destra'], [12, 12, 'destra'], [14, 12, 'sinistra'], [11, 14, 'destra'], [15, 11, 'sinistra'], [15, 14, 'sinistra'], [10, 13, 'destra'], [12, 16, 'destra']],   // dove stanno i compagni che per questa run restano al villaggio
+    riserve: [[11, 9, 'destra'], [15, 10, 'sinistra'], [11, 11, 'destra'], [12, 12, 'destra'], [14, 12, 'sinistra'], [11, 14, 'destra'], [9, 11, 'destra'], [19, 13, 'sinistra'], [9, 13, 'destra'], [15, 14, 'sinistra']],   // dove stanno i compagni che per questa run restano al villaggio
     luci: [
       { x: 13, y: 5.2, raggi: [50, 34, 0] },
       { x: 11, y: 6, raggi: [46, 30, 0], trema: true }, { x: 15, y: 6, raggi: [46, 30, 0], trema: true },
@@ -394,7 +394,7 @@ MAPPE.gilda = {
   ],
   chiuse: [[5, 3], [7, 3]],
   gente: [{ id: 'capogilda', x: 6, y: 3, verso: 'giu' }, { id: 'scalzo', x: 8, y: 6, verso: 'su', torna: 'stivali' }],
-  posti: [[2, 5, 'destra'], [10, 5, 'sinistra'], [2, 7, 'destra'], [10, 7, 'sinistra'], [1, 4, 'giu'], [11, 4, 'giu']],
+  posti: [[2, 5, 'destra'], [10, 5, 'sinistra'], [2, 7, 'destra'], [10, 7, 'sinistra'], [1, 4, 'giu'], [11, 4, 'giu'], [3, 6, 'destra'], [11, 6, 'sinistra'], [0, 6, 'destra'], [12, 5, 'sinistra']],
   azioni: [
     ...[5, 6, 7].map(x => ({ x, y: 4, parla: 'capogilda' })), ...[1, 2].map(x => ({ x, y: 2, dico: 'bacheca' })), ...[3, 4].map(x => ({ x, y: 2, dico: 'libriGilda' })), ...[8, 9, 10].map(x => ({ x, y: 2, dico: 'armiGilda' })),
   ],

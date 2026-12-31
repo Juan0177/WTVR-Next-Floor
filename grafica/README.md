@@ -95,6 +95,8 @@ Dopo il Castello di vetro (quarta regione finita) il villaggio sale al livello 3
 Arma e armatura si vedono su chi le porta: nello scontro, nel borgo, nei ritratti, sul titolo e nella scheda. Ogni livello aggiunge un particolare, e dal terzo ha i colori della zona che lo porta in negozio (blu Cripta, rame Fucina, oro e vetro Castello, blu notte e oro Osservatorio, nero toga, avorio e ceralacca Tribunale); i pezzi unici e quelli che rinforzano una ulti hanno un aspetto loro, e chi serve alle ulti in due porta due anelli alla cinta. Senza gear comprato i personaggi restano quelli di prima.
 
 - Come cambia ogni pezzo è in `strumenti/vestiti.js`; quali immagini ha, in `gear` dentro `aspetto.js`. Un pezzo o un livello nuovo vuole una voce in tutti e due, poi `disegna.js`, `disegna-borgo.js` e `genera.js`. `node --test prove/vestiti.js` dice se ne manca uno.
+- Gli otto che si comprano nella gilda (Gualtiero, Ettore, Ivo, Zaira, Cesira, Linda, Nilo, Zeno) non hanno il gear disegnato addosso: nel negozio ogni pezzo ha un'icona con il suo stesso nome, in `GEAR_NUOVO` dentro `disegna.js` e in fondo a `icone.nomi` dentro `aspetto.js`. Un pezzo nuovo va sempre dopo gli altri.
+- Armi, attrezzi e copricapi di questi otto stanno in `ARMI` e `ADDOSSO`, dentro `disegna.js`; in `ADDOSSO.terra` c'è ciò che resta a terra quando cadono. Al borgo li vestono `ROBA` e `GENTE`, in `disegna-borgo.js`.
 - Ogni immagine ha tre strati, che si alternano con quelli dell'altro pezzo: così ogni arma sta con ogni armatura. `vestiti.js` li sovrappone nel foglio del personaggio, che tiene il suo nome.
 - Chi non è in `gear` usa il suo foglio e basta: vale anche per uno sprite preso da fuori.
 
