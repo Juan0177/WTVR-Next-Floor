@@ -1017,7 +1017,7 @@ const ASPETTO = {
                   'rampone', 'doppiaFiocina', 'ramponeBalena', 'ramponeRete', 'cerata', 'cerataBurrasca', 'cerataPontile',
                   'mortaio', 'bengala', 'mortaioFinale', 'mortaioParata', 'giubba', 'giubbaSegnali', 'giubbaChiatta',
                   // gli otto da riprendere: la voce tra le quest, ogni capitolo con il suo id, la regola del Caporale e i suoi errori
-                  'cartellino', 'galera', 'banco', 'bucato', 'botti', 'caporale', 'cottimo', 'cottimoSbagliato'] },
+                  'cartellino', 'galera', 'banco', 'bucato', 'botti', 'caporale', 'cottimo', 'cottimoSbagliato', 'mappa'] },
 
   // In cima alle pagine e nel borgo. Quali si vedono, e dove, lo dice valute.js
   valute: { oro: { icona: 'oro', colore: 0xffd27a }, essenza: { icona: 'essenza', colore: 0xc4b4ff }, medaglie: { icona: 'medaglia', colore: 0xffa07a }, pergamene: { icona: 'pergamena', colore: 0xeadfc0 }, lacrime: { icona: 'lacrima', colore: 0x7fe0d0 }, rune: { icona: 'runa', colore: 0x8fc8ff } },
@@ -1126,6 +1126,10 @@ const ASPETTO = {
 
   // I pulsanti che alzano più livelli insieme. passo: tra l'icona della valuta e il numero; alta: altezza di quelli in due righe nella scheda di un personaggio; piede: di quello in fondo alla carta di una skill
   livelli: { passo: 16, alta: 36, piede: 28 },
+
+  // La mappa che si apre con M (pagina-mappa.js) e i suoi segni (quadro-mappa.js). bordo: quanti pixel dell'area si possono tagliare, tra un lato e l'altro, per vederla più grande; tinta: un po' più spenta, così i luoghi risaltano; nero: il contorno dei segni; lato: del segnaposto; tomba: il puntino di quelle aperte
+  // margine: attorno alla mappa; elenco: quanto spazio resta almeno all'elenco, in orizzontale e in verticale; riga: altezza di un luogo, e quanto dista dal prossimo; colonna: larghezza minima di una riga, dove ce ne stanno due; riquadro: altezza minima di quello del luogo scelto; tasto: del pulsante; aree: l'icona di ognuna
+  mappa: { bordo: 48, tinta: 0xb4b4cc, nero: 0x14111c, lato: 19, tomba: 0x7fe0d0, margine: 8, elenco: [252, 132], riga: [28, 4], colonna: 150, riquadro: 118, tasto: 34, aree: { borgo: 'casa', cimitero: 'candela' } },
 
   // L'elenco delle quest. icone: una per ogni voce di Quest.VOCI, "zona" per le zone della torre
   // pagina: lato e sotto, quanto spazio prende il riquadro di quella scelta, in orizzontale e in verticale; riga: altezza di una quest nell'elenco, con lo spazio tra due (tra); tasto: del pulsante; icone: delle due parti, di dove si va e del premio
