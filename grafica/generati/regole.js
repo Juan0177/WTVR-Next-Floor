@@ -832,13 +832,13 @@ const DATI = {
           { nemici: ['incudine', 'scintilla', 'automa', 'oliatrice'], vita: 2.31, danno: 1.87 },
           { nemici: ['fornace', 'martello', 'scintilla', 'polveriera'], vita: 2.23, danno: 1.66 },
         ] },
-        { torre: { vita: 1.47, danno: 1.47 }, gruppi: [
+        { torre: { vita: 1.44, danno: 1.42 }, gruppi: [
           { nemici: ['incudine', 'martello', 'mantice', 'oliatrice'], vita: 2.03, danno: 1.83 },
           { nemici: ['scintilla', 'scintilla', 'polveriera', 'oliatrice'], vita: 4.06, danno: 1.88 },
           { nemici: ['incudine', 'fornace', 'automa', 'fornace'], vita: 1.75, danno: 1.68 },
           { nemici: ['automa', 'mantice', 'polveriera', 'oliatrice'], vita: 3.27, danno: 1.89 },
         ] },
-        { torre: { vita: 1.45, danno: 1.45 }, gruppi: [
+        { torre: { vita: 1.35, danno: 1.33 }, gruppi: [
           { nemici: ['incudine', 'fornace', 'fornace', 'oliatrice'], vita: 2.48, danno: 2.1 },
           { nemici: ['martello', 'martello', 'mantice', 'oliatrice'], vita: 2.83, danno: 1.95 },
           { nemici: ['incudine', 'scintilla', 'polveriera', 'oliatrice'], vita: 3.58, danno: 2.31 },
@@ -6137,7 +6137,8 @@ function creaRegole(DATI) {
     if (u.lento || u.scotta) cambia(ev, u, { lento: Math.max(0, u.lento - 1), scotta: Math.max(0, u.scotta - 1) });
     if (u.unione) { if (u.unione.turni > 1) cambia(ev, u, { unione: { ...u.unione, turni: u.unione.turni - 1 } }); else scioglie(s, ev, u); }
     s.attore = null;
-    if (!vivi(s.nemici).length) return fineScontro(s, ev);
+    const travolti = !vivi(s.eroi).length && ev.some(e => e.tipo === 'azioneNemico' && e.id === u.id && D.azioniNemici[e.azione]?.muore);   // chi scoppia e si porta via tutta la squadra ha vinto lui
+    if (!vivi(s.nemici).length && !travolti) return fineScontro(s, ev);
     if (!vivi(s.eroi).length) {
       perde(s, ev);
       return;
@@ -8036,8 +8037,16 @@ function creaRegole(DATI) {
       if (pv <= 0) return { pv, assorbito: 0 };
       n = { ...n, pv };
     }
-    const x = n.ferita ? colpito(s, n, n.ferita, true) : { pv: n.pv, assorbito: 0 };
-    return x.pv > 0 && brucia(n) ? colpito(s, { ...n, pv: x.pv, scudo: n.scudo - x.assorbito }, dannoBruciando(s, n), ha(s, 'vetroRovente'), ha(s, 'codaCometa')) : x;
+    const x = n.ferita ? colpito(s, n, n.ferita, true) : { pv: n.pv, assorbito: 0 }, scudo = n.scudo - x.assorbito;
+    if (x.pv <= 0 || !brucia(n)) return { ...x, scudo };
+    const y = colpito(s, { ...n, pv: x.pv, scudo }, dannoBruciando(s, n), ha(s, 'vetroRovente'), ha(s, 'codaCometa'));
+    return { ...y, scudo: scudo - y.assorbito };   // scudo: quanto gliene resta
+  }
+  // Vita e scudo di un nemico dopo quello che ha addosso. dopo: lui com'è in quel turno, già nella barra nuova se una è finita
+  function aInizioTurno(s, prima, dopo) {
+    if (dopo.barra !== prima.barra) return { pv: dopo.pv, scudo: dopo.scudo, barra: dopo.barra, lastre: dopo.lastre, dono: 0 };
+    const { pv, scudo } = dopoBruciato(s, prima);
+    return { pv, scudo, ...(!scudo && prima.dono && { dono: 0 }) };
   }
   const altraBarra = (s, n) => n.barra < barreDi(n) && !(s.schiera && gruppo(s).barra);   // finita questa ne comincia un'altra
   // Il fuoco agisce prima della mossa: può far passare un boss alla fase 2, o alla barra dopo, che cambiano quello che farà
@@ -8063,6 +8072,7 @@ function creaRegole(DATI) {
       if (u.id === id) return fila.map(x => ({ ...x, attesa: x.attesa - adesso }));
     }
   }
+  const colpoDietro = (s, chi, b, tempo) => impatto(s, b, Math.round(dannoNemico(s, chi, azioneSegue(chi), b, false, tempo))).danno;
   function previsioni(s) {
     const finto = { ...s, eroi: s.eroi.map(e => ({ ...e })), nemici: s.nemici.map(n => ({ ...n })) }, lui = unita(finto, 'lui'), esiti = {}, iniziati = new Set([s.attore]);
     const calore = Object.fromEntries(s.nemici.map(n => [n.id, n.calore]));
@@ -8116,7 +8126,7 @@ function creaRegole(DATI) {
       if (segue(n, 'posa')) n.posa = 0;
       let muore = bruciato, battuto = bruciato;   // battuto: è caduto per mano della squadra, non perché è esploso da solo
       if (soffre(vero)) lega(finto, [], vero, vero.pv - dopoBruciato(s, vero).pv);
-      Object.assign(vero, { provoca: 0, seguito: false }, soffre(vero) && !bruciato && n.barra === vero.barra && { pv: dopoBruciato(s, vero).pv });   // da qui chi agisce dopo lo trova com'è a inizio turno
+      Object.assign(vero, { provoca: 0, seguito: false }, soffre(vero) && !bruciato && aInizioTurno(s, vero, n));   // da qui chi agisce dopo lo trova com'è a inizio turno
       const guarisce = (x, quanto) => { if (!bruciato) x.pv = Math.min(x.pvMax, x.pv + quanto); };   // chi è già guarito non chiama altre cure
       for (const e of vivi(finto.eroi)) if (!iniziati.has(e.id) && n.attesa >= e.attesa - EPS) {
         iniziati.add(e.id);
@@ -8163,9 +8173,11 @@ function creaRegole(DATI) {
         };
         const peggio = new Map();
         for (const { b, danno } of tutti.flatMap(prende)) if (danno >= (peggio.get(b) ?? 0)) peggio.set(b, danno);
-        const colpi = [...peggio].map(([b, danno]) => { const { assorbito, perso, pv } = colpito(s, b, danno); return { id: b.id, danno: perso, assorbito, riflesso: 0, cade: !bruciato && tiene(pv) <= 0 && !salvo() }; });
+        const dietro = !bruciato && chiSegue(finto, n);   // chi segue colpisce la stessa persona, chiunque sia
+        const colpi = [...peggio].map(([b, danno]) => { const { assorbito, perso, pv } = colpito(s, b, danno + (dietro ? colpoDietro(finto, dietro, b, s.tempo + n.attesa) : 0)); return { id: b.id, danno: perso, assorbito, riflesso: 0, cade: !bruciato && tiene(pv) <= 0 && !salvo() }; });
         if (!bruciato) for (const e of finto.eroi) e.schiena = Math.max(0, e.schiena - 1);
-        esiti[n.id] = riassumi(colpi, { tipo: 'colpo', azione: a.id, tutti: false, nascosta: true });
+        if (dietro) dietro.seguito = true;
+        esiti[n.id] = riassumi(colpi, { tipo: 'colpo', azione: a.id, tutti: false, nascosta: true, ...(dietro && { segue: dietro.id }) });
       } else if (a.tipo === 'sfida') esiti[n.id] = { tipo: 'sfida', azione: a.id, bersaglio: mira.id, danno: 0 };
       else if (a.tipo === 'riscrive') esiti[n.id] = { tipo: 'riscrive', azione: a.id, danno: 0 };
       else if (a.tipo === 'scrive') esiti[n.id] = { tipo: 'scrive', azione: a.id, danno: 0, quanti: a.quanti };
@@ -8233,9 +8245,10 @@ function creaRegole(DATI) {
         // Chi segue i compagni colpisce subito dopo la stessa persona: il suo danno si legge insieme a quello del primo colpo
         const dietro = !bruciato && !a.tutti && chiSegue(finto, n), addosso = dietro && (difeso || colpiti[0]), suo = addosso && addosso.pv > 0 && colpi.find(c => c.id === addosso.id);
         if (suo) {
-          const { assorbito, perso, pv: resta } = colpito(s, addosso, impatto(s, addosso, Math.round(dannoNemico(finto, dietro, azioneSegue(dietro), addosso, false, s.tempo + n.attesa))).danno), pv = tiene(resta);
+          const { assorbito, perso, pv: resta } = colpito(s, addosso, colpoDietro(finto, dietro, addosso, s.tempo + n.attesa)), pv = tiene(resta);
           Object.assign(suo, { danno: suo.danno + perso, assorbito: suo.assorbito + assorbito, cade: pv <= 0 && !salvo() });
           Object.assign(addosso, { pv, scudo: addosso.scudo - assorbito, granito: Math.max(0, addosso.granito - 1) });
+          if (pv <= 0 && salvo()) addosso.pv = accolta(addosso, Math.round(addosso.pvMax * quantoSalva()));
           dietro.seguito = true;
         }
         if (a.succhia && piuFerito(finto)) guarisce(piuFerito(finto), Math.round(unaVita(piuFerito(finto)) * a.succhia));
@@ -9926,7 +9939,7 @@ function creaRegole(DATI) {
     50: s => ({ ...s, nemici: s.nemici.map(n => conRegola(s, n)) }),
     51: conGuardiani,
     52: (s, p) => ({ ...s, ultiComprate: [...p.ultiComprate] }),   // i nodi li ha già sistemati runSenzaApre
-    53: s => { const nuovo = n => ({ provoca: 0, dono: 0, ...n }); return { ...s, nemici: s.nemici.map(nuovo), trono: s.trono && nuovo(s.trono) }; },
+    53: s => { const nuovo = n => ({ provoca: 0, dono: 0, ...n, ...(['armatura', 'annegato'].includes(n.tipo) && n.inCarica && { turni: n.turni + 1 }) }); return { ...s, nemici: s.nemici.map(nuovo), trono: s.trono && nuovo(s.trono) }; },
   };
   // Restituisce { progressi, altro, run }, oppure null se il testo è rovinato o di una versione sconosciuta.
   // run è la run in corso, o null se non c'è o non si può riprendere: i progressi restano validi.

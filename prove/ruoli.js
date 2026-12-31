@@ -467,6 +467,31 @@ test('ogni stato dei ruoli si salva a metà scontro e si rilegge uguale; una run
   assert.deepEqual(letto.run, JSON.parse(R.scriviSalvataggio(p, {}, s)).run);
 });
 
+test('la Polveriera rimasta sola che si porta via tutta la squadra ha vinto', () => {
+  const { s, n1 } = scontro(['polveriera']);
+  for (const e of s.eroi) Object.assign(e, { pv: 1, scudo: 0 });
+  assert.ok(agisce(s, n1, 'scoppio').prevista.cade);
+  assert.deepEqual([s.fase, n1.pv], ['sconfitta', 0]);
+});
+test('chi segue il Randagio si vede nella sua intenzione, chiunque lui colpisca', () => {
+  const { s, n1, n2 } = scontro(['randagio', 'damigella'], { regione: 'castello' });
+  assert.ok(R.previsioni(s)[n1.id]);
+  const prima = Object.fromEntries(s.eroi.map(e => [e.id, e.pv])), { prevista } = agisce(s, n1, DATI.nemici.randagio.schema[0]);
+  assert.equal(prevista.segue, n2.id);
+  const preso = s.eroi.find(e => e.pv < prima[e.id]);
+  assert.equal(prevista.colpi.find(c => c.id === preso.id).danno, prima[preso.id] - preso.pv);
+});
+test('chi brucia a inizio turno e cambia barra non chiama più le cure di chi agisce dopo', () => {
+  const { s, n1, n2 } = scontro(['maschera', 'rammendatrice'], { regione: 'teatro' });
+  Object.assign(n1, { barra: 1, pv: 10, ferita: 5000, attesa: 1 }); Object.assign(n2, { attesa: 2, turni: DATI.nemici.rammendatrice.schema.indexOf('rammendo') });
+  for (const e of s.eroi) e.attesa = 100;
+  s.attore = null; s.fase = 'avanza';
+  const prevista = R.previsioni(s)[n2.id];
+  R.avanza(s); assert.equal(n1.barra, 2); assert.equal(n1.pv, n1.pvMax);
+  const mossa = R.avanza(s).find(e => e.tipo === 'azioneNemico');
+  assert.deepEqual([mossa.id, mossa.azione], [n2.id, prevista.azione]);
+});
+
 // --- Dati e testi ---
 test('ogni nemico ha nome, nome breve, oro e un ruolo che esiste, e ogni sua mossa un testo, in tutte e due le lingue', () => {
   const daZona = [...new Set(Object.keys(VERI.regioni).flatMap(R.nemiciDi))];
