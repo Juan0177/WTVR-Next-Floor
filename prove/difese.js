@@ -76,7 +76,7 @@ test('fuoco: fiamme, braci e Fiammata contano la resistenza', () => {
 test('i ritardi di fila valgono sempre meno, e ogni turno del nemico ne cancella uno', () => {
   const { s, n } = scontro('guardiano', 'lei'), pieno = DATI.skill.frecciaGelida.ritardo, { resta, massimo } = G.tenacia;
   const ritarda = () => { tocca(s, 'lei'); const prima = n.attesa; R.esegui(s, 'frecciaGelida', n.id); return Math.round((n.attesa - prima) * 100) / 100; };
-  for (let i = 0; i < massimo + 2; i++) assert.equal(ritarda(), pieno * resta ** Math.min(i, massimo));
+  for (let i = 0; i < massimo + 2; i++) assert.equal(ritarda(), Math.round(pieno * resta ** Math.min(i, massimo) * 100) / 100);
   for (let i = massimo - 1; i >= 0; i--) { turnoDi(s, n); assert.equal(n.tenacia, i); }
   turnoDi(s, n);
   assert.equal(n.tenacia, 0);
@@ -113,6 +113,7 @@ test('run intere in ogni regione: ogni colpo e ogni ritardo vanno come mostrato'
       const u = R.ultiAutomatica(s);
       if (u) { R.lanciaUlti(s, u.ulti, u.bersaglio); continue; }
       if (s.fase === 'avanza') { R.avanza(s); continue; }
+      while (R.coperte(s)) R.giraCarta(s, R.cartaAutomatica(s));   // con le carte del Prestigiatore prima se ne gira una
       const m = s.attore === 'lei' && !R.blocco(s, 'frecciaGelida') && i % 2 ? { skill: 'frecciaGelida', bersaglio: R.vivi(s.nemici)[0].id } : R.sceltaAutomatica(s);
       const n = R.unita(s, m.bersaglio), attacco = n?.lato === 'nemici' && DATI.skill[m.skill].molt, previsto = attacco && R.dannoPrevisto(s, m.skill, n), freccia = attacco && R.spostamentiPrevisti(s, m.skill).some(x => x.id === n.id), sicuro = s.eroi.find(e => e.id === s.attore).certo;
       const ev = R.esegui(s, m.skill, m.bersaglio);

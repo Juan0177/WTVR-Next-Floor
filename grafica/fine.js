@@ -1,4 +1,4 @@
-/* FINE: la pagina di fine run, uguale per la torre, i Sotterranei, la Vena e le ombre del cimitero: com'è andata, il colpo più forte, chi c'era e quanto danno ha fatto, i buff presi, che cosa si porta a casa.
+/* FINE: la pagina di fine run, uguale per la torre, i Sotterranei, la Vena, gli otto della gilda (ingaggi.js) e le ombre del cimitero: com'è andata, il colpo più forte, chi c'era e quanto danno ha fatto, i buff presi, che cosa si porta a casa.
    Il colpo e i danni di tutta la run li tiene R.conta in stato.primato. Saggio, sfida, lezioni e Stampede hanno la loro. Le misure sono in ASPETTO.fine, i testi in grafica.fine.
    I pulsanti stanno fermi in fondo al riquadro: "Ripeti" ricomincia la stessa cosa dalla stessa porta da cui si entra di solito, quello acceso torna al villaggio. */
 Object.assign(Schermate.prototype, {
@@ -8,7 +8,7 @@ Object.assign(Schermate.prototype, {
     if (p.stato.saggio) return this.fineSaggio(f, p);
     if (p.stato.sfida) return this.fineSfida(f, p);
     if (p.stato.stampede) return this.fineStampede(f, p);
-    this.paginaFine(f, p, p.stato.tomba ? this.fineOmbra(p) : p.stato.vena ? this.fineVena(p) : p.stato.ondata ? this.fineOndate(p) : this.fineTorre(p));
+    this.paginaFine(f, p, p.stato.ingaggio ? this.fineIngaggio(p) : p.stato.tomba ? this.fineOmbra(p) : p.stato.vena ? this.fineVena(p) : p.stato.ondata ? this.fineOndate(p) : this.fineTorre(p));
   },
 
   // --- Che cosa c'è da dire ---
@@ -56,9 +56,11 @@ Object.assign(Schermate.prototype, {
   // null se non si può più entrare, o se prima c'è da passare al villaggio: qualcuno che arriva, qualcosa che si apre, i tratti da svegliare
   ripeti() {
     const { partita: p } = this, { stato: s, progressi: pr } = p, bene = s.fase !== 'sconfitta', zona = s.tomba || (s.ondata ? 'ondate' : s.vena ? 'vena' : s.regione);
-    if (s.saggio || s.scuola || s.sfida || s.stampede || p.borgo.novita) return null;
+    if (s.saggio || s.scuola || s.sfida || s.stampede || (p.borgo.novita && !s.ingaggio)) return null;
     // Appena si apre la pagina non vale: chi sta premendo in fretta per chiudere quella di prima non deve ripartire
     const voce = (testo, parte) => ({ testo, tasto: 'ripeti', senzaNumero: true, azione: () => { if (!(performance.now() < Controller.quieta)) parte(); } });
+    // Vinto si torna a casa con chi si è trovato: la prima volta c'è sempre qualcosa da dire. Persa si riprova con gli stessi
+    if (s.ingaggio) return bene ? null : voce(this.fine('ripeti'), () => { const { stato, ospitiQui } = p; p.stato = null; p.ingaggio(stato.ingaggio, ospitiQui); });
     this.conGilda = !!s.gilda && !s.schiera;
     if (this.conGilda !== this.seconda(zona) || (this.conGilda && !p.squadraGilda.length)) return null;
     if (s.tomba) {

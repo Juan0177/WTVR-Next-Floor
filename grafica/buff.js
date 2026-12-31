@@ -93,7 +93,7 @@ Object.assign(Schermate.prototype, {
   // --- Sotto alle carte ---
   // Quanta vita ha ognuno, e quanta ne ha appena recuperata
   vitaRecuperata(f, p) {
-    const C = ASPETTO.colori, { eroi } = p.stato, voci = eroi.map(e => ({ e, vita: p.breve(e.pv), piu: e.pv > e.pvPrima ? '+' + p.breve(e.pv - e.pvPrima) : '' })), l = Math.max(...voci.map(v => 25 + f.larga(v.vita) + (v.piu ? 5 + f.larga(v.piu) : 0)));
+    const C = ASPETTO.colori, { eroi } = p.stato, voci = eroi.map(e => ({ e, vita: e.pv > 0 ? p.breve(e.pv) : p.t('ui.giu', { chi: '' }).trim(), piu: e.pv > e.pvPrima ? '+' + p.breve(e.pv - e.pvPrima) : '' })), l = Math.max(...voci.map(v => 25 + f.larga(v.vita) + (v.piu ? 5 + f.larga(v.piu) : 0)));
     const quante = Math.max(1, Math.min(voci.length, Math.floor((f.largo + 12) / (l + 12))));
     for (let i = 0; i < voci.length; i += quante) {
       const riga = voci.slice(i, i + quante);
@@ -101,13 +101,14 @@ Object.assign(Schermate.prototype, {
       for (const { e, vita, piu } of riga) {
         f.fondo.fillStyle(f.colore({ tipo: e.id })); f.fondo.fillRect(x, f.y, 20, 20);
         f.ritratto(x, f.y, { id: e.id, tipo: e.id, lato: 'eroi' });
-        f.testo(x + 25, f.y + 5, vita, C.testo);
+        f.testo(x + 25, f.y + 5, vita, e.pv > 0 ? C.testo : C.male);
         if (piu) f.testo(x + 30 + f.larga(vita), f.y + 5, piu, C.bene);
         x += l + 12;
       }
       f.y += 24;
     }
     f.y += 4;
+    this.restaGiu(f, p);
   },
   // Quanto si è guadagnato finora e, di fianco se ci stanno, il camerino e il pulsante per rileggere i buff che si hanno
   piedeBuff(f, p) {

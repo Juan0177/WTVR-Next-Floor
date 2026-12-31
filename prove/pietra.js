@@ -127,7 +127,7 @@ test('Spigoli e Granito: quanto subisce, quanto torna indietro, quanti colpi dur
   assert.deepEqual([pietra.pvMax - pietra.pv, 5000 - n.pv, r.prevista.riflesso], [30, Math.round(30 * SPIGOLI), Math.round(30 * SPIGOLI)]);
   tocca(s, 'pietra'); R.esegui(s, 'granito', 'pietra');
   assert.equal(pietra.granito, granito.colpi);
-  tocca(s, 'pietra');
+  tocca(s, 'pietra'); s.punti = 3;
   assert.equal(R.blocco(s, 'granito'), 'attivo');
   for (let i = granito.colpi; i > 0; i--) {
     pietra.pv = pietra.pvMax; n.pv = 5000;
@@ -223,7 +223,7 @@ test('la Sacerdotessa cura e benedice anche lui; ulti e buff di coppia no', () =
   s.nemici = [n];
   tocca(s, 'chierica'); assert.ok(R.esegui(s, 'benedizione', 'pietra'));
   tocca(s, 'pietra'); R.esegui(s, 'pugno', n.id);
-  assert.equal(5000 - n.pv, Math.round(ATTACCO * DATI.skill.pugno.molt * 1.5));
+  assert.equal(5000 - n.pv, Math.round(ATTACCO * DATI.skill.pugno.molt * (1 + DATI.skill.benedizione.benedice)));
   assert.equal(colpisci(s, n, 'pietra', 10).prevista.danno, 10);
   s.energia = 100; n.marchiato = 1; pietra.pv = 0;
   assert.equal(R.bloccoUlti(s, 'fuocoIncrociato'), null);

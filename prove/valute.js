@@ -15,7 +15,7 @@ const nomi = q => Object.keys(q);
 
 test('ogni pagina dice quali valute mostra', () => {
   const pagine = new Set();
-  for (const f of ['schermate.js', 'scheda.js', 'squadra.js', 'salvate.js', 'negozio.js', 'pezzo.js', 'bottega.js', 'bestiario.js', 'pagina-quest.js', 'gilda.js', 'casa.js', 'cima.js', 'finale.js', 'schieramento.js', 'resoconto.js', 'fine.js', 'stampede.js', 'substat.js']) {
+  for (const f of ['schermate.js', 'scheda.js', 'squadra.js', 'salvate.js', 'negozio.js', 'pezzo.js', 'bottega.js', 'bestiario.js', 'pagina-quest.js', 'pagina-mappa.js', 'ingaggi.js', 'gilda.js', 'casa.js', 'cima.js', 'finale.js', 'schieramento.js', 'resoconto.js', 'fine.js', 'stampede.js', 'substat.js']) {
     let luogo = null;
     for (const riga of leggi(f).split('\n')) {
       luogo = riga.match(/^  (\w+)\(.*\) \{/)?.[1] || luogo;
@@ -46,6 +46,7 @@ test('le pagine mostrano quelle giuste', () => {
   const p = ricco(R.nuoviProgressi(), 5), di = (luogo, altro) => Valute.pagina({ luogo, ...altro }, p);
   assert.deepEqual(nomi(di('negozio')), ['oro']);
   assert.deepEqual(nomi(di('albero')), ['essenza']);
+  for (const luogo of ['vena', 'nani']) assert.deepEqual(nomi(di(luogo)), ['rune']);
   for (const [parte, valuta] of [['ulti', 'oro'], ['albero', 'essenza'], ['gear', 'oro']]) assert.deepEqual(nomi(di('bottega', { parte })), [valuta]);
   assert.deepEqual(nomi(di('bottega', { parte: 'una sezione nuova' })), TUTTE);
   assert.deepEqual(nomi(di('eroi')), ['medaglie', 'pergamene']);
@@ -68,7 +69,7 @@ test('davanti alla torre medaglie e pergamene solo se lì se ne trovano ancora',
 
 // In cima alla pagina: dentro lo schermo, a 8 punti dal bordo, e niente sopra al titolo o ai pulsanti
 for (const [largo, alto] of FORMATI) for (const lingua of Object.keys(TESTI)) test(`ci stanno in cima alle pagine ${largo}x${alto} ${lingua}`, () => {
-  for (const [luogo, altri] of [['negozio', [{}]], ['fabbro', [{}]], ['eroi', [{}]], ['albero', [{}]], ['bottega', ['ulti', 'albero', 'substat', 'gear'].map(parte => ({ parte }))], ['strega', [{}]], ['gilda', [{}]], ['torre', [...REGIONI, 'ondate'].map(regioneScelta => ({ regioneScelta }))], ['tomba', R.tombe.map(tombaScelta => ({ tombaScelta }))], ['clausole', [{}]], ['vena', [{}]]])
+  for (const [luogo, altri] of [['negozio', [{}]], ['fabbro', [{}]], ['eroi', [{}]], ['albero', [{}]], ['bottega', ['ulti', 'albero', 'gear'].map(parte => ({ parte }))], ['strega', [{}]], ['gilda', [{}]], ['torre', [...REGIONI, 'ondate'].map(regioneScelta => ({ regioneScelta }))], ['tomba', R.tombe.map(tombaScelta => ({ tombaScelta }))], ['clausole', [{}]], ['vena', [{}]], ['nani', [{}]]])
     for (const altro of altri) for (const quante of [5, REGIONI.length]) {
       const S = schermata(lingua, largo, alto, S => S[luogo](S.corpo, S.partita));
       S.quadro = { mostra: () => [] };

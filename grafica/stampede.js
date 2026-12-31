@@ -77,7 +77,7 @@ Object.assign(Partita.prototype, {
     if (!s) return;
     this.stato = s;
     this.salva();
-    this.piano();
+    this.parti();
   },
   // La squadra di questo scontro entra in scena e sceglie il buff
   siFaAvanti() { this.ferma(); this.schermate.chiudi(); this.prepara(); this.schermate.vai('buff'); },

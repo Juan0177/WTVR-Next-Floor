@@ -13,7 +13,7 @@ function progressi(fino = 'tribunale', { gilda = false } = {}) {
   for (const id of COMPAGNI.slice(0, finite.length)) { p.reclute.push(id); R.scegliRecluta(p, id); }
   for (const id of Object.keys(p.livelli)) p.livelli[id] = DATI.regioni[fino].livelloMassimo || 1;
   for (const id of PEZZI) if (D.gear[id].iniziale && id in p.gear) p.gear[id] = R.livelloMassimo(p, id);
-  if (gilda) { p.oro = 1e7; p.quest = 3; R.costruisciGilda(p); for (const id of R.inVetrina(p)) assert.ok(R.arruola(p, id), id); gildaCresciuta(R, p); p.oro = 0; }
+  if (gilda) { p.oro = 1e7; p.quest = 3; p.ingaggi = [...R.capitoli]; R.costruisciGilda(p); for (const id of R.inVetrina(p)) assert.ok(R.arruola(p, id), id); gildaCresciuta(R, p); p.oro = 0; }
   p.rune = 1000;
   return p;
 }
@@ -93,7 +93,7 @@ test('un pezzo le ha appena lo si compra o lo si trova, e potenziandolo tiene qu
 
 // --- I tiri ---
 test('si tira solo finita la zona giusta, su un pezzo proprio, con una runa e su una stat che ci può stare', () => {
-  const prima = progressi(ZONE[ZONE.indexOf(DATI.bottega.sezioni.substat) - 1]), p = progressi(DATI.bottega.sezioni.substat), id = 'spada', [nuova] = libere(p, id), no = (p, atteso, ...altro) => {
+  const prima = progressi(ZONE[ZONE.indexOf(DATI.substat.dopo) - 1]), p = progressi(DATI.substat.dopo), id = 'spada', [nuova] = libere(p, id), no = (p, atteso, ...altro) => {
     const com = copia(p);
     assert.equal(R.bloccoTiro(p, id, ...altro), atteso); assert.equal(R.tiraSubstat(p, id, ...altro, 1), null); assert.deepEqual(copia(p), com, 'non costa niente');
   };
@@ -276,14 +276,14 @@ const RESTA = ['oro', 'essenza', 'materiali', 'lacrime', 'livelli', 'esperienza'
 const fermo = p => copia(Object.fromEntries(RESTA.map(k => [k, p[k]])));
 
 test('i nemici vengono dalle ultime zone finite, mai da quelle a due squadre né da quelle che sono solo storia', () => {
-  for (const fino of ZONE.slice(ZONE.indexOf(DATI.bottega.sezioni.substat))) {
+  for (const fino of ZONE.slice(ZONE.indexOf(DATI.substat.dopo))) {
     const p = progressi(fino), zone = R.zoneVena(p), uscite = new Set(Array.from({ length: 80 }, (_, x) => R.iniziaVena(p, x).regione));
     assert.deepEqual(zone, daVena(p).slice(-V.zone), fino); assert.ok(zone.every(id => DATI.adatta.zone[id]), fino); assert.deepEqual([...uscite].sort(), [...zone].sort(), fino);
   }
 });
 test('si gioca dall\'inizio alla fine in ogni zona con l\'Auto: chi la vince ha le rune, chi la perde niente, e il resto non si muove', () => {
   for (const regione of daVena(progressi('tribunale')).filter(id => ZONE.indexOf(id) <= ZONE.indexOf('tribunale'))) {
-    const p = progressi(ZONE.indexOf(regione) < ZONE.indexOf(DATI.bottega.sezioni.substat) ? DATI.bottega.sezioni.substat : regione); let vinte = 0;
+    const p = progressi(ZONE.indexOf(regione) < ZONE.indexOf(DATI.substat.dopo) ? DATI.substat.dopo : regione); let vinte = 0;
     for (let x = 0, da = 0; x < 6; x++, da++) {
       da = seme(p, regione, da);
       const s = R.iniziaVena(p, da), prima = fermo(p), rune = p.rune, piani = [];
@@ -338,7 +338,7 @@ test('si incontra solo chi c\'è davvero', () => {
 });
 test('una Vena a metà si salva e si riprende uguale, in ogni zona e a ogni scontro; rovinata non si riprende', () => {
   for (const regione of daVena(progressi('tribunale'))) {
-    const p = progressi(ZONE.indexOf(regione) < ZONE.indexOf(DATI.bottega.sezioni.substat) ? DATI.bottega.sezioni.substat : regione), s = R.iniziaVena(p, seme(p, regione)), visti = new Set(); let i = 0;
+    const p = progressi(ZONE.indexOf(regione) < ZONE.indexOf(DATI.substat.dopo) ? DATI.substat.dopo : regione), s = R.iniziaVena(p, seme(p, regione)), visti = new Set(); let i = 0;
     gioca(s, x => {
       if (visti.has(x.piano) && i++ % 4) return;
       visti.add(x.piano);

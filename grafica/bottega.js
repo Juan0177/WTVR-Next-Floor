@@ -1,9 +1,9 @@
-/* SALA D'ARMI: tutto ciò che serve alle ulti, e le substat del gear. Una pagina sola con più sezioni in fila sotto al titolo, che si aprono man mano:
-   le ulti condivise da comprare, il loro skill tree, le substat e il gear fatto per una ulti. Quali ci sono e quale zona le apre lo dicono i dati (R.sezioniBottega).
+/* SALA D'ARMI: tutto ciò che serve alle ulti. Una pagina sola con più sezioni in fila sotto al titolo, che si aprono man mano:
+   le ulti condivise da comprare, il loro skill tree e il gear fatto per una ulti. Quali ci sono e quale zona le apre lo dicono i dati (R.sezioniBottega).
    Una sezione nuova è una voce in SEZIONI_BOTTEGA e il suo metodo: finché il metodo non esiste, la sezione non si vede. Misure in ASPETTO.sala, testi in grafica.sala, valute in Valute.BOTTEGA.
    metodo(f, p, cima): cima è l'altezza da cui comincia il suo spazio, che va fino in fondo allo schermo. Restituisce la parte che scorre, { x, y, l, a }, o niente se è tutto lo spazio.
    metodo + 'Pronta'(progressi), se c'è: il colore del quadretto accanto al nome quando lì c'è qualcosa da prendere subito, se no niente. */
-Schermate.SEZIONI_BOTTEGA = { ulti: 'salaUlti', albero: 'salaAlbero', substat: 'substat', gear: 'salaGear' };
+Schermate.SEZIONI_BOTTEGA = { ulti: 'salaUlti', albero: 'salaAlbero', gear: 'salaGear' };
 Object.assign(Schermate.prototype, {
   sa(chiave, valori) { return this.partita.t('grafica.sala.' + chiave, valori); },
   sezioniSala() { return R.sezioniBottega(this.partita.progressi).filter(({ id }) => this[Schermate.SEZIONI_BOTTEGA[id]]); },

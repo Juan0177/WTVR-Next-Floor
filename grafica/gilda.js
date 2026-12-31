@@ -15,9 +15,10 @@ Object.assign(Schermate.prototype, {
   gilda(f, p) {
     if (!p.progressi.gilda) return this.cantiere(f, p);
     const C = ASPETTO.colori;
-    const gruppi = this.gruppiGilda(), dopo = gruppi.flatMap(g => g.chiusi);
+    const gruppi = this.gruppiGilda(), attesi = R.inAttesa(p.progressi), dopo = gruppi.flatMap(g => g.chiusi).filter(id => !attesi.includes(id));
     this.pagina(this.sede('nome'), () => {
       if (dopo.length) f.paragrafo(this.sede('chiusi', { numero: dopo.length, regione: p.nomeRegione(D.personaggi[dopo[0]].dopo) }), C.oro);
+      if (attesi.length) f.paragrafo(this.ing('mancano', { numero: attesi.length }), C.oro);
       for (const { id, chi, chiusi } of gruppi) {
         const titolo = [this.titoloGruppo(id), this.sede(id === 'gilda' ? 'nome' : 'storia')];   // con due nomi larghissimi resta quello corto
         this.sezione(f, titolo.find(t => f.larga(t) < f.largo - 50) || titolo[1], `${chi.filter(x => this.assunto(x)).length}/${chi.length + chiusi.length}`);
@@ -29,7 +30,7 @@ Object.assign(Schermate.prototype, {
       if (p.progressi.gilda.length) f.fila([{ testo: this.sede('scegli'), vivo: true, icona: 'mischia', azione: () => this.vai('squadraGilda') }], 36);
     });
   },
-  // Uno della bacheca: il viso, il nome, che cosa fa di mestiere e quanto costa. Di chi non si conosce ancora si vede solo la sagoma
+  // Uno della bacheca: il viso, il nome, che cosa fa di mestiere e quanto costa. Di chi non si conosce ancora si vede solo la sagoma, e se è uno degli otto da riprendere toccarla porta al carro
   postoGilda(f, id, chiuso) {
     const { partita: p } = this, { progressi: pr } = p, C = ASPETTO.colori, { alto, viso } = ASPETTO.scheda.bacheca, { x, y, largo } = f, ignoto = chiuso || (!R.comprabile(id) && !R.nellaGilda(pr, id)), suo = !ignoto && this.assunto(id), prezzo = ignoto ? 0 : R.prezzoGilda(pr, id), basta = pr.oro >= prezzo;
     const X = x + viso + 14, l = largo - viso - 20, riga = (n, t, colore) => f.testo(X, y + 6 + n * 14, f.aCapo(t, l)[0], colore);
@@ -42,8 +43,10 @@ Object.assign(Schermate.prototype, {
       riga(1, TESTI[p.lingua].personaggi[id].classe, C.tenue);
       if (suo) riga(2, this.sede(R.comprabile(id) ? 'conVoi' : 'assunto'), C.bene);
       else { f.icona(X - 1, y + 33, 'oro').setAlpha(basta ? 1 : 0.45); f.testo(X + 17, y + 34, p.cifra(prezzo), basta ? C.testo : C.tenue); }
-    } else riga(1, this.sede(chiuso ? 'posto' : 'manchera'), C.tenue);
-    if (!chiuso) f.tocchi.push({ x, y, l: largo, a: alto, azione: () => { this.ramo = id; this.vai('assumi'); } });
+    } else if (this.cercato(id)) f.aCapo(this.ing('dalCarro'), l).slice(0, 2).forEach((r, i) => riga(1 + i, r, C.testo));
+    else riga(1, this.sede(chiuso ? 'posto' : 'manchera'), C.tenue);
+    if (this.cercato(id)) f.tocchi.push({ x, y, l: largo, a: alto, azione: () => { this.ingaggioVisto = R.capitoloDi(id); this.porta('borgo', 'carro'); this.vai(p.scene.includes('carro') ? 'ingaggi' : 'villaggio'); } });
+    else if (!chiuso) f.tocchi.push({ x, y, l: largo, a: alto, azione: () => { this.ramo = id; this.vai('assumi'); } });
     f.y += alto + 6;
   },
   // La pagina di uno solo. In cima ci sono gli altri del suo gruppo

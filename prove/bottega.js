@@ -9,7 +9,7 @@ const CIMA = 37 + ASPETTO.sala.stacco + ASPETTO.sala.alta;
 function sala(finite = REGIONI.length, { lingua = 'it', formato: [largo, alto] = [640, 360], nomi, parte = null, prepara = () => {} } = {}) {
   const S = schermata(lingua, largo, alto, S => (S.luogo === 'bottega' ? S.bottega(S.corpo, S.partita) : null), nomi), p = S.partita, pr = p.progressi;
   for (const id of REGIONI.slice(0, finite)) { pr.completate[id] = 1; for (const c in pr.vinti) if (R.postoCapo(c)?.regione === id) pr.vinti[c] = 1; for (const g of R.uniciDi(id)) pr.gear[g] = 1; }
-  if (finite === REGIONI.length) { Object.assign(pr, { oro: 1e7, quest: 3 }); pr.stampede.vinte = 1; R.costruisciGilda(pr); [...SEI, ...Object.keys(D.personaggi).filter(R.comprabile)].forEach(id => assert.ok(R.arruola(pr, id))); }
+  if (finite === REGIONI.length) { Object.assign(pr, { oro: 1e7, quest: 3, ingaggi: [...R.capitoli] }); pr.stampede.vinte = 1; R.costruisciGilda(pr); [...SEI, ...Object.keys(D.personaggi).filter(R.comprabile)].forEach(id => assert.ok(R.arruola(pr, id))); }
   for (let id; (id = R.reclutaInArrivo(pr));) R.accogli(pr, id);
   Object.assign(pr, { oro: 1e6, essenza: 1e6 });
   p.squadra.scelta = true;
@@ -39,7 +39,7 @@ function inOrdine(S, caso) {
 /* Le sezioni */
 test('le sezioni si aprono man mano: quelle chiuse si vedono, dicono quale zona finire e non si aprono', () => {
   for (let n = 0; n <= REGIONI.length; n++) {
-    const S = sala(n), { partita: p } = S, pr = p.progressi, tutte = R.sezioniBottega(pr).filter(({ id }) => S[S.constructor.SEZIONI_BOTTEGA?.[id]] || id !== 'substat');
+    const S = sala(n), { partita: p } = S, pr = p.progressi, tutte = R.sezioniBottega(pr);
     assert.deepEqual(sezioni(S), tutte.map(x => x.id));
     assert.equal(S.parte, tutte.find(x => x.aperta)?.id ?? null);
     assert.equal(parti(S).length, tutte.length);
@@ -67,23 +67,8 @@ test('i numeri e i grilletti passano da una sezione all\'altra, saltando quelle 
   R.sezioniBottega = pr => sezioniBottega(pr).map(x => ({ ...x, aperta: x.id !== 'albero' }));
   try { const V = sala(); V.passaParte(1); assert.equal(V.parte, sezioni(V)[2]); V.passaParte(-1); assert.equal(V.parte, 'ulti'); } finally { R.sezioniBottega = sezioniBottega; }
 });
-test('la sezione delle substat compare da sola appena c\'è il suo metodo, con le sue tab e le sue valute', () => {
-  const prova = Object.getPrototypeOf(sala()), c = Object.hasOwn(prova, 'substat'), vero = prova.substat, valute = Valute.BOTTEGA.substat;
-  try {
-    delete prova.substat;
-    assert.ok(!sezioni(sala()).includes('substat'));
-    const visto = [];
-    prova.substat = function (f, p, cima) { visto.push(cima); const giu = this.tabBottega(this.presenti(), {}, cima); return { x: 0, y: giu, l: 200, a: 100 }; };
-    Valute.BOTTEGA.substat = Valute.solo('medaglie');
-    const S = sala(undefined, { parte: 'substat' });
-    assert.deepEqual(sezioni(S), SEZIONI);
-    assert.equal(S.parte, 'substat'); assert.equal(visto.at(-1), CIMA);
-    assert.deepEqual([S.taglio.y, S.taglio.width, S.taglio.height], [CIMA + 8 + S.altoTab(), 200, 100]);
-    assert.deepEqual(Object.keys(Valute.pagina(S, S.partita.progressi)), ['medaglie']);
-    S.cambiaTab(1); assert.equal(S.ramo, 'lei'); assert.equal(S.parte, 'substat');
-    // Le quattro insieme ci stanno, chiuse e aperte
-    for (const formato of FORMATI) for (const lingua of LINGUE) for (const n of [APRE, finite(DATI.bottega.sezioni.substat), REGIONI.length]) { const V = sala(n, { formato, lingua, parte: 'ulti' }); assert.equal(parti(V).length, SEZIONI.length); inOrdine(V, `${lingua} ${n} zone`); }
-  } finally { if (c) prova.substat = vero; else delete prova.substat; if (valute) Valute.BOTTEGA.substat = valute; else delete Valute.BOTTEGA.substat; }
+test('le substat non sono più qui: stanno dai nani, che si aprono con la zona scritta nei loro dati', () => {
+  for (let n = 0; n <= REGIONI.length; n++) { const S = sala(n); assert.deepEqual(sezioni(S), SEZIONI); assert.ok(!SEZIONI.includes('substat')); assert.equal(R.substatAperte(S.partita.progressi), n >= finite(DATI.substat.dopo)); }
 });
 test('ogni sezione mostra solo le valute che servono lì', () => {
   for (const [parte, valuta] of [['ulti', 'oro'], ['albero', 'essenza'], ['gear', 'oro']]) { const S = sala(undefined, { parte }); assert.deepEqual(Object.keys(Valute.pagina(S, S.partita.progressi)), [valuta]); }

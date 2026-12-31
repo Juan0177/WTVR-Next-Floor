@@ -1,0 +1,330 @@
+/* TRIONFI delle zone dalla settima in su, e delle sezioni in mezzo. Stesse regole di trionfi.js.
+   I colori dei pezzi che stanno nello strato "dietro" sono quelli già spenti degli sfondi, così ciò che si muove sembra staccarsi dal disegno. Le coordinate degli elementi dello sfondo sono punti della stanza. */
+const ORLO_ALTI = 0x110f18;                  // il contorno degli sfondi
+const tassello = (g, x, y, l, a, colore) => { if (l > 0 && a > 0) { g.fillStyle(colore); g.fillRect(Math.round(x), Math.round(y), Math.round(l), Math.round(a)); } };
+// Una striscia dello stesso luogo in un altro momento, messa sopra allo sfondo. La si chiama con quanta se ne vede, da terra in su: da 0 a 1
+function scorcioDi(S, stanza, x, largo) {
+  const v = S.regia.vista, strati = [0, 1].map(i => {
+    const sotto = S.strati[i], o = S.add.image(sotto.x, sotto.y, ASPETTO.sfondo[i].fogli[stanza]).setOrigin(0).setScrollFactor(sotto.scrollFactorX, 1).setDepth(1 + i / 10).setVisible(false);
+    S.regia.copie.add(o);
+    return o;
+  });
+  return k => strati.forEach((o, i) => { const su = Math.round(tra(v.sotto, v.y, k)) - ASPETTO.sfondo[i].y; o.setVisible(k > 0).setCrop(Math.round(x - ASPETTO.sfondo[i].x), su, largo, Math.max(0, o.height - su)); });
+}
+// Lo sfondo intero diventa un altro, e gli scorci non servono più
+function cambiaSfondo(S, stanza) { [0, 1].forEach(i => S.strati[i].setTexture(ASPETTO.sfondo[i].fogli[stanza])); }
+// Le strisce che si alzano una dopo l'altra a partire da un punto. passo: millisecondi per ogni pixel di distanza; filo: il colore del bordo che sale
+async function stendi(S, stanza, da, { passo = 1.4, dura = 380, larga = 14, filo }) {
+  const G = S.regia, v = G.vista;
+  if (G.fermi) return cambiaSfondo(S, stanza);
+  const strisce = Array.from({ length: Math.ceil(v.l / larga) }, (_, i) => { const x = Math.round(v.x) + i * larga; return { x, dopo: Math.abs(x + larga / 2 - da) * passo + caso(0, 70), mostra: scorcioDi(S, stanza, x, larga) }; });
+  await G.metti('dietro', Math.max(...strisce.map(s => s.dopo)) + dura, (g, _, ms) => { for (const s of strisce) { const k = frena(Math.max(0, Math.min(1, (ms - s.dopo) / dura))); if (k > 0 && !s.fatto) s.mostra(k); s.fatto = k >= 1; if (k > 0 && k < 1) tassello(g, s.x, tra(v.sotto, v.y, k) - 2, larga, 3, filo); } });
+  cambiaSfondo(S, stanza);
+}
+
+Object.assign(TRIONFI, {
+  // Il martelletto batte tre volte da solo: le sentenze volano per la sala, gli stendardi vengono giù. Le finestre e le ombre restano com'erano
+  tribunale: {
+    tinte: [0x232a40, 0x353f5e, 0x141826, 0xe0555a],
+    async scena({ G, S, v }) {
+      const banco = 97, batte = [330, 780, 1180], colpi = { a: -0.95 }, fogli = [], suolo = v.y + 206 + Math.max(0, v.a - 277);
+      const lancia = (x, y, quanti, forza) => { for (let i = 0; i < quanti; i++) fogli.push({ x: x + caso(-10, 10), y, vx: caso(-1, 1) * forza, vy: -caso(0.45, 1) * forza * 1.15, f: caso(0, 7), giri: caso(3, 7), m: 5 + i % 4, c: i % 3, ferma: caso(194, Math.min(v.sotto - 38, 300)), t: 0 }); };
+      // Il martelletto: il manico gira attorno al fondo, la testa cade sul registro aperto
+      G.aggiungi('davanti', Infinity, g => {
+        const px = 366, py = banco - 5, c = Math.cos(colpi.a), s = Math.sin(colpi.a), p = (u, w) => [px - u * c + w * s, py + u * s + w * c], pezzo = (u0, u1, w0, w1, colore) => Forme.poli(g, [p(u0, w0), p(u1, w0), p(u1, w1), p(u0, w1)], colore);
+        tassello(g, 303, banco - 1, 38, 8, ORLO_ALTI); tassello(g, 304, banco, 36, 6, 0x6a4428); tassello(g, 304, banco, 36, 2, 0x9c6a3c);
+        pezzo(-3, 40, -4, 3, ORLO_ALTI); pezzo(-2, 40, -3, 2, 0x8a5426); pezzo(-2, 40, -3, -1, 0xc8863c);
+        pezzo(32, 55, -22, 5, ORLO_ALTI); pezzo(34, 53, -20, 3, 0xa8642c); pezzo(34, 39, -20, 3, 0x7a441e); pezzo(47, 53, -20, 3, 0xd8944a);
+        for (const w of [-18, -2]) pezzo(33, 54, w, w + 4, 0xffd45a);
+      });
+      G.aggiungi('davanti', Infinity, (g, _, ms) => {
+        const passo = Math.min(0.05, (ms - (fogli.ora || ms)) / 1000);
+        fogli.ora = ms;
+        for (const f of fogli) {
+          if (f.y < f.ferma || f.vy < 0) { f.t += passo; f.vy = Math.min(105, f.vy + 430 * passo); f.vx *= 1 - 1.1 * passo; f.x += (f.vx + (f.vy > 60 ? Math.sin(f.t * 5 + f.f) * 46 : 0)) * passo; f.y += f.vy * passo; } else f.giu = true;
+          const l = f.giu ? f.m + 3 : Math.max(2, Math.round((f.m + 2) * Math.abs(Math.cos(f.t * f.giri + f.f)))), a = f.giu ? 4 : f.m + 4, dietro = !f.giu && Math.cos(f.t * f.giri + f.f) < 0;
+          tassello(g, f.x - l / 2 - 1, f.y - 1, l + 2, a + 2, 0x2a2c3e); tassello(g, f.x - l / 2, f.y, l, a, dietro ? 0xb0b4c8 : [0xf0ead8, 0xe0dccc, 0xd4d8e4][f.c]);
+          if (l > 5) { tassello(g, f.x - l / 2 + 1, f.y + 2, l - 3, 1, 0x8a8a9c); if (!f.giu) tassello(g, f.x - l / 2 + 1, f.y + 5, l - 4, 1, 0xb03440); }
+        }
+      });
+      // Gli stendardi: sotto c'è il pilastro, e si vede quando cadono
+      const teli = [-286, -178, -70, 38, 146, 254, 362, 470, 578, 686, 794, 902].map(x => ({ x, dopo: Math.abs(x + 12 - 320) * 0.5 + caso(0, 60) })), stacca = () => G.aggiungi('dietro', Infinity, (g, _, ms) => {
+        for (const { x, dopo } of teli) {
+          const t = G.fermi ? 1 : Math.max(0, (ms - dopo) / 1000), giu = 620 * t * t, su = -70 + giu, fondo = Math.min(184, 40 + giu);
+          if (!t) continue;
+          tassello(g, x, -70, 25, 123, 0x747c9a); tassello(g, x, -70, 3, 123, 0xdcdcf3); tassello(g, x + 3, -70, 17, 123, 0xacb3d1); tassello(g, x + 20, -70, 4, 123, 0x848caa);
+          if (su < 172) { tassello(g, x - 1, su, 27, fondo - su, ORLO_ALTI); tassello(g, x, su, 25, fondo - su, 0x802938); tassello(g, x, su, 4, fondo - su, 0x5c1c2c); if (fondo < 184) Forme.poli(g, [[x, fondo], [x + 25, fondo], [x + 12, fondo + 13]], 0x802938); tassello(g, x, su, 25, 2, 0xad9266); }
+          const m = Math.min(1, Math.max(0, (giu - 134) / 90));      // il mucchio di stoffa per terra
+          if (m > 0) {
+            const pieghe = [[-12, 188], [-10, 181], [-3, 176], [3, 180], [10, 172], [17, 178], [24, 175], [33, 182], [37, 188]].map(([d, y]) => [x + d, 188 - (188 - y) * m]);
+            Forme.poli(g, [...pieghe.map(([a, b], i) => [a + (i < 4 ? -1 : 1), b - (i % 8 ? 1 : 0)]), [x + 38, 189], [x - 13, 189]], ORLO_ALTI); Forme.poli(g, pieghe, 0x802938);
+            for (const [i, l, c] of [[2, 5, 0x5c1c2c], [4, 4, 0xa84452], [6, 6, 0x5c1c2c]]) Forme.poli(g, [pieghe[i], [pieghe[i][0] + l, 188], [pieghe[i][0] - 2, 188]], c);
+            tassello(g, x - 11, 186, 47, 2, 0xad9266);
+          }
+        }
+      });
+      if (G.fermi) { colpi.a = 0; lancia(320, banco, 30, 1); fogli.forEach(f => { f.x = caso(v.x + 20, v.destra - 20); f.y = f.ferma; f.vy = 0; }); Effetti.fai('condanna'); stacca(); return G.pausa(1700); }
+      let ora = 0;
+      for (const [i, quando] of batte.entries()) {
+        await G.pausa(quando - ora - 90);
+        await G.muovi(colpi, { a: 0 }, 90, 'Quad.easeIn');
+        ora = quando;
+        Effetti.fai(i < 2 ? 'legge' : 'condanna'); S.scossa(i < 2 ? 5 : 10);
+        S.luci.lampo(320, 90, ASPETTO.luci[i < 2 ? 'colpoForte' : 'ulti'], 'calda', 420);
+        G.onda(320, banco + 2, 60 + i * 40, [0xffffff, 0xffd45a], { dura: 320, spesso: 6 });
+        G.sprizza(320, banco, { quanti: 10, colori: C.oro, forza: 170, verso: -90, apertura: 150, dura: 380 });
+        lancia(320, banco - 4, 14 + i * 4, 230 + i * 50);
+        if (i) for (const x of [60, 130, 210, 420, 500, 580]) lancia(x, 138, i * 4, 190 + i * 30);
+        if (i === 2) { stacca(); G.pausa(560).then(() => { Effetti.fai('posa'); S.scossa(4); for (const { x } of teli) if (x > v.x && x < v.destra) G.polvere(x + 12, 188, 30, C.roccia.slice(1), { quanti: 6, misura: 0.7 }); }); }
+        else await G.muovi(colpi, { a: i ? -1.25 : -1.05 }, 190), ora += 190;
+      }
+      await G.pausa(1130);
+    },
+  },
+
+  // L'inverno passa un'ultima volta, poi si scioglie da dove è caduta lei: la serra torna verde a strisce, e anche dal pavimento crescono i fiori
+  giardino: {
+    tinte: [0x1c3026, 0x2c4a36, 0x101c18, 0xff8f9c],
+    async scena({ G, S, capo, v }) {
+      const neve = Array.from({ length: Math.round(v.l * v.a / 1500) }, () => ({ x: caso(v.x, v.destra), y: caso(v.y - 60, v.sotto), v: caso(120, 240), s: caso(1, 4) })), gelo = { k: 1 };
+      if (!G.fermi) G.aggiungi('davanti', 1500, (g, _, ms) => { for (const [i, q] of neve.entries()) { if (i / neve.length > gelo.k) continue; const l = (v.l + 40), x = v.x + (((q.x - v.x - q.v * 1.6 * ms / 1000) % l) + l) % l, y = v.y + ((q.y - v.y + q.v * ms / 1000) % v.a + v.a) % v.a; tassello(g, x, y, q.s, q.s, i % 3 ? 0xffffff : 0xbfe0f4); } });
+      Effetti.fai('soffio');
+      S.luci.buio = '#5a6c98';
+      for (const l of S.fisse) l.tinta = 'fredda';
+      S.torcia.tinta = 'fredda';
+      if (S.strati[1].texture.key !== ASPETTO.sfondo[1].fogli.giardinoInverno) await stendi(S, 'giardinoInverno', capo.x, { passo: 0.35, dura: 200, larga: 20, filo: 0xffffff });
+      else await G.pausa(320);
+      await G.pausa(60);
+      // Rifiorisce
+      Effetti.fai('cresce');
+      schiarisci(S, ['#646a84', '#746c80', '#84787c'], 300);
+      G.muovi(gelo, { k: 0 }, 700, 'Linear');
+      G.pausa(380).then(() => { for (const l of S.fisse) l.tinta = 'calda'; S.torcia.tinta = 'calda'; Effetti.fai('cura'); });
+      G.sprizza(capo.x, capo.y, { quanti: 26, colori: C.verde, forza: 220, verso: -90, apertura: 150, dura: 700, suolo: capo.y + 3 });
+      const petali = [0xd8574a, 0xffd45a, 0xffffff, 0xff9aa2], fiori = [];
+      for (let y = 196; y < v.sotto - 30; y += v.sotto > 300 ? 22 : 13) for (let x = v.x + caso(0, 26); x < v.destra; x += caso(20, 40)) { const X = Math.round(x); fiori.push({ x: X, y: Math.round(y + caso(-4, 4)), h: Math.round(caso(12, 24)), c: petali[Math.floor(caso(0, 4))], lato: Math.random() < 0.5 ? 1 : -1, dopo: 200 + Math.abs(X - capo.x) * 1.7 + caso(0, 220) }); }
+      fiori.sort((a, b) => a.y - b.y);
+      G.aggiungi('terra', Infinity, (g, _, ms) => {
+        for (const f of fiori) {
+          const k = G.fermi ? 1 : Math.max(0, Math.min(1, (ms - f.dopo) / 360)), h = Math.round(f.h * frena(Math.min(1, k * 1.4))), y = f.y - h;
+          if (h < 2) continue;
+          tassello(g, f.x - 1, y, 3, h, ORLO_ALTI); tassello(g, f.x, y, 1, h, 0x5a9a50);
+          if (h > 6) { tassello(g, f.lato > 0 ? f.x + 1 : f.x - 4, f.y - 6, 4, 3, ORLO_ALTI); tassello(g, f.lato > 0 ? f.x + 1 : f.x - 3, f.y - 5, 3, 1, 0x7ac468); }
+          if (k > 0.55) { const r = k > 0.8 ? 3 : 2; tassello(g, f.x - r, y - r - 1, r * 2 + 1, r * 2 + 3, ORLO_ALTI); tassello(g, f.x - r - 1, y - r, r * 2 + 3, r * 2 + 1, ORLO_ALTI); tassello(g, f.x - r + 1, y - r, r * 2 - 1, r * 2 + 1, f.c); tassello(g, f.x - r, y - r + 1, r * 2 + 1, r * 2 - 1, f.c); tassello(g, f.x, y, 1, 1, f.c === 0xffd45a ? 0x8a4a1c : 0xe8902c); }
+        }
+      });
+      G.pausa(420).then(() => { S.petali(); });
+      await Promise.all([stendi(S, 'giardino', capo.x, { passo: 1.5, dura: 420, larga: 12, filo: 0x8fe08a }), G.pausa(G.fermi ? 1300 : 1480)]);
+    },
+  },
+
+  // Tutte le monete risalgono in una volta sola, ricadono, e l'ultima fa un cerchio da sola. Poi le candele si spengono, e non parla più nessuno
+  pozzo: {
+    tinte: [0x10283a, 0x1b4058, 0x0a1824, 0x5fd0dc],
+    async scena({ G, S, v }) {
+      const fondo = S.strati[1].texture.key === ASPETTO.sfondo[1].fogli.pozzoFondo, x = 320, acqua = fondo ? 222 : 143, { bordo, oro } = ASPETTO.borgo.moneta.colori, peso = 560, cade = [];
+      const disco = (g, X, Y, r, giro) => {
+        const m = Math.max(1, Math.round(r * Math.abs(Math.cos(giro)))), tondo = (l, a, c) => { for (const [stretto, alto] of [[3, a], [2, a - 1], [1, a - 2], [0, a - 3]]) { const w = Math.max(1, l - (l > 3 ? stretto : 0)); if (alto > 0) tassello(g, X - w, Y - alto, w * 2, alto * 2, c); } };
+        tondo(m + 1, r + 1, 0x3a2410); tondo(m, r, bordo);
+        if (m > 2) { tondo(m - 1, r - 1, oro); tassello(g, X - m + 1, Y - 2, 1, 3, 0xfff6d0); if (m > 3) tassello(g, X, Y - 2, 1, 4, bordo); }
+      };
+      Effetti.fai('debito');
+      S.luci.lampo(x, acqua, ASPETTO.luci.ulti, 'fredda', 1500);
+      const alta = Math.min(158, acqua - v.y - 44), monete = G.fermi ? [] : Array.from({ length: 110 }, () => { const h = alta * caso(0.3, 1), su = Math.sqrt(2 * peso * h); return { su, vx: (Math.random() < 0.5 ? -1 : 1) * caso(4, 125), dura: su * 2 / peso, dopo: caso(0, 0.42), r: Math.random() < 0.3 ? 6 : 5, f: caso(0, 7), giri: caso(7, 15) }; });
+      S.scossa(6);
+      if (!G.fermi) {
+        G.metti(fondo ? 'terra' : 'dietro', 900, (g, k) => { const h = alta * 0.62 * (k < 0.25 ? frena(k * 4) : 1 - (k - 0.25) / 0.75); C.acqua.forEach((c, i) => Forme.poli(g, [[x - 24 + i * 7, acqua], [x - 9 + i * 3, acqua - h + i * 9], [x, acqua - h - 7 + i * 9], [x + 9 - i * 3, acqua - h + i * 9], [x + 24 - i * 7, acqua]], c)); });
+        for (let i = 0; i < 3; i++) G.onda(x, acqua, 120 + i * 40, C.acqua.slice(1), { dura: 760, dopo: i * 150, schiaccia: fondo ? 0.28 : 0.07, strato: fondo ? 'terra' : 'dietro' });
+      }
+      G.aggiungi('davanti', 2300, (g, _, ms) => {
+        const t = ms / 1000;
+        for (const m of monete) { const q = t - m.dopo; if (q < 0) continue; if (q >= m.dura) { if (!m.giu) { m.giu = true; cade.push({ x: x + m.vx * m.dura, y: acqua + (fondo ? caso(-14, 16) : 0), t }); } continue; } disco(g, x + m.vx * q, Math.round(acqua - m.su * q + peso * q * q / 2), m.r, q * m.giri + m.f); }
+        for (const c of cade) { const k = (t - c.t) / 0.22; if (k < 1) { tassello(g, c.x - 5 * k - 1, c.y - 9 * frena(k) * (1.6 - k), 2, 2, 0xffffff); tassello(g, c.x + 5 * k, c.y - 7 * frena(k) * (1.6 - k), 2, 2, 0x4fc3e0); tassello(g, c.x - 4 - 5 * k, c.y, 8 + 10 * k, 1, 0xffffff); } }
+      });
+      for (const [i, dopo] of [500, 1000, 1350].entries()) G.pausa(dopo).then(() => Effetti.fai(i < 2 ? 'moneta' : 'bucato'));
+      await G.pausa(G.fermi ? 300 : 1080);
+      // Le candele, una alla volta: resta lo stoppino, e un filo di fumo
+      const candele = fondo ? [] : [[78, 65, 5], [91, 69, 5], [547, 68, 5], [558, 64, 5], [566, 70, 5]], spente = [];
+      if (!fondo) G.aggiungi('dietro', Infinity, (g, _, ms) => candele.forEach(([X, y, h], i) => {
+        const t = G.fermi ? 1e4 : ms - i * 150;
+        if (t < 0) return;
+        tassello(g, X - 1, y, 3, h, X > 85 ? 0x1e2b37 : 0x2d3d48); tassello(g, X, y + h - 1, 1, 2, ORLO_ALTI);
+        for (let s = 0; s < 6; s++) { const q = t / 26 - s * 4; if (q > 0 && q < 30) tassello(g, X + Math.round(Math.sin(q / 4) * 2), y + 3 - q, q > 18 ? 1 : 2, 2, 0x8a94a8); }
+      }));
+      schiarisci(S, fondo ? ['#50659a', '#465888', '#3e4e7a'] : ['#5e6488', '#525878', '#484e6e'], 260);
+      [...S.fisse].forEach((l, i) => { if (fondo) [0.8, 0.62, 0.46].forEach((f, k) => G.pausa(k * 260).then(() => { l.forza = f; })); else G.pausa(280 + i * 320).then(() => { S.luci.spegni(l); }); });
+      // La luce in mezzo si stringe: al posto della torcia, che è di tutte le stanze, ce n'è una solo di questa
+      const mezzo = S.luci.accendi({ x: S.torcia.dove.x, y: S.torcia.dove.y }, S.torcia.raggi, S.torcia.tinta);
+      S.luci.spegni(S.torcia); S.fisse.push(mezzo);
+      [0.82, 0.66].forEach((f, k) => G.pausa(420 + k * 300).then(() => { mezzo.forza = f; }));
+      // L'ultima moneta, da sola
+      await G.pausa(260);
+      if (!G.fermi) await G.metti('davanti', 430, (g, k) => disco(g, x, Math.round(tra(v.y + 30, acqua, k * k)), 7, k * 9));
+      Effetti.fai('moneta');
+      const cerchio = { strato: fondo ? 'terra' : 'dietro', schiaccia: fondo ? 0.28 : 0.07 };
+      G.sprizza(x, acqua - 2, { quanti: 8, colori: C.acqua, forza: 110, apertura: 80, dura: 420, suolo: acqua });
+      S.luci.lampo(x, acqua, ASPETTO.luci.colpoForte, 'fredda', 700);
+      G.onda(x, acqua, 90, C.acqua.slice(1), { dura: 700, spesso: 4, ...cerchio }); G.onda(x, acqua, 170, C.acqua.slice(1, 2), { dura: 760, spesso: 3, dopo: 120, ...cerchio });
+      await G.pausa(720);
+    },
+  },
+
+  // Tremano tutte le chiavi e tutti i tagliandi, poi vengono giù. Le lampade si spengono e resta accesa una luce sola, sul gancio di chi è tornato
+  mezzanino: {
+    tinte: [0x2a2234, 0x43364e, 0x17121e, 0xd9a860],
+    async scena({ G, S, v }) {
+      const numero = (a, b) => { let h = Math.imul(a, 374761393) + Math.imul(b, 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) % 100; };   // lo stesso conto di chi ha disegnato la parete: dice che cosa c'è su ogni gancio
+      const appesi = [], CHIAVI = [[0xb4996e, 0x745937], [0x9498b4, 0x555a74], [0x997361, 0x5c4038]];
+      for (const [y, passo, seme] of [[24, 21, 3], [64, 23, 5], [104, 21, 7], [144, 25, 9]]) for (const [da, a] of [[-400, 248], [432, 1080]]) for (let x = da + passo / 2; x < a; x += passo) {
+        const X = Math.round(x), n = numero(X + 500, seme);
+        if (n % 11 !== 5 && X - 20 > v.x - 10 && X - 20 < v.destra + 10) appesi.push({ x: X - 20, y: y + 11, n, chiave: [0, 2].includes(n % 5), dopo: 420 + Math.max(0, 330 - Math.abs(X - 340)) * 1.5 + caso(0, 260), terra: Math.round(caso(190, Math.min(v.sotto - 34, 300))), vx: caso(-14, 14), f: caso(0, 7) });
+      }
+      const lato = S.partita.stato?.corrotto === 'lei' ? 336 : 292, alto = v.y < 6, gx = alto ? lato : 435, gy = alto ? 36 : 113;   // sul telefono più basso i due ganci grandi non si vedono: ne basta uno della parete
+      const cosa = (g, { x, y, n, chiave }, storto = 0) => {
+        const X = Math.round(x), Y = Math.round(y);
+        if (!chiave) { tassello(g, X - 5, Y + 1, 11, 14, ORLO_ALTI); tassello(g, X - 4, Y + 2, 9, 11, 0xccc7cb); tassello(g, X - 4, Y + 13, 9, 1, 0x9b928f); tassello(g, X - 3, Y + 6, 3, 5, 0x913040); tassello(g, X + 1, Y + 6, 3, 5, 0x913040); tassello(g, X - 2, Y + 7, 1, 1, 0xccc7cb); tassello(g, X + 2, Y + 8, 1, 2, 0xccc7cb); return; }
+        const [c, s] = CHIAVI[n % 3], l = 9 + n % 5;
+        tassello(g, X - 4, Y + 1, 9, 8, ORLO_ALTI); tassello(g, X - 1, Y + 8, 4, l + 1, ORLO_ALTI); tassello(g, X + 2, Y + l + 2, 4, 5, ORLO_ALTI);
+        tassello(g, X - 3, Y + 2, 7, 6, c); tassello(g, X - 3, Y + 3, 1, 4, s); tassello(g, X - 1, Y + 4, 3, 2, ORLO_ALTI); tassello(g, X, Y + 8, 2, l, c); tassello(g, X + 2, Y + l + 3, 2, 1, c); tassello(g, X + 2, Y + l + 5, 3, 1, c);
+      };
+      const parete = (g, x, y, l, a) => {      // la carta da parati, o lo zoccolo di legno, dietro a ciò che pendeva
+        for (let c = Math.round(x); c < x + l; c++) { const u = c + 20, legno = y >= 148; tassello(g, c, y, 1, a, legno ? 0x56455a : (u % 12 + 12) % 12 ? (Math.floor(u / 12) & 1 ? 0x5d5a7d : 0x555174) : 0x79769c); if (!legno && y + a > 121) { tassello(g, c, 121, 1, 3, 0x796580); tassello(g, c, 124, 1, y + a - 124, 0x56455a); } }
+      };
+      const tagliando = { via: 0, k: 0 };
+      G.aggiungi('dietro', Infinity, (g, _, ms) => {
+        for (const o of appesi) { parete(g, o.x - 6, o.y, 13, 27); o.passati = G.fermi ? 1e4 : ms - o.dopo; if (o.passati < 0) cosa(g, { ...o, x: o.x + Math.round(Math.sin(ms / 21 + o.f) * Math.min(1.4, ms / 160)), y: o.y + (Math.sin(ms / 27 + o.f) > 0.6 ? -1 : 0) }); }
+        if (!alto) return;
+        // Il tagliando grande: dietro c'è l'architrave, e sotto il buio del varco
+        tassello(g, gx - 7, 32, 16, 9, 0x69576f); tassello(g, gx - 7, 41, 16, 3, 0x372a3d); tassello(g, gx - 7, 44, 16, 11, 0x19141e); tassello(g, gx - 2, 28, 10, 3, 0xb4996e); tassello(g, gx - 2, 31, 10, 1, ORLO_ALTI);
+      });
+      G.aggiungi('terra', Infinity, g => {
+        for (const o of appesi) {
+          if (o.passati < 0) continue;
+          const t = o.passati / 1000, y = o.y + 330 * t * t, base = o.terra - (o.chiave ? 5 : 6);
+          if (y < base) cosa(g, { ...o, x: o.x + o.vx * t, y });
+          else {                               // per terra: sdraiato
+            if (!o.giu) { o.giu = true; o.quando = o.passati; }
+            const q = Math.min(1, (o.passati - o.quando) / 170), X = Math.round(o.x + o.vx * Math.min(t, 0.8)), Y = o.terra - Math.round(Math.sin(q * Math.PI) * 7), [c, s] = CHIAVI[o.n % 3];
+            if (o.chiave) { tassello(g, X - 9, Y - 3, 19, 6, ORLO_ALTI); tassello(g, X - 8, Y - 2, 6, 4, c); tassello(g, X - 6, Y - 1, 2, 2, ORLO_ALTI); tassello(g, X - 2, Y - 1, 11, 2, c); tassello(g, X + 5, Y + 1, 3, 1, s); }
+            else { Forme.poli(g, [[X - 8, Y - 3], [X + 7, Y - 5], [X + 9, Y + 3], [X - 6, Y + 5]], ORLO_ALTI); Forme.poli(g, [[X - 7, Y - 2], [X + 6, Y - 4], [X + 8, Y + 2], [X - 5, Y + 4]], 0xccc7cb); tassello(g, X - 3, Y, 7, 1, 0x913040); }
+          }
+        }
+      });
+      // Il tagliando di chi è tornato resta su per ultimo, poi cade come una foglia
+      const grande = (g, x, y, piega) => { const m = Math.max(2, Math.round(7 * Math.abs(Math.cos(piega)))); tassello(g, x - m, y - 1, m * 2 + 1, 19, ORLO_ALTI); tassello(g, x - m + 1, y, m * 2 - 1, 17, 0xf0e6cc); tassello(g, x - m + 1, y + 15, m * 2 - 1, 2, 0xb8a88c); if (m > 5) { if (lato === 336) { tassello(g, x - 3, y + 4, 6, 2, 0xb03440); tassello(g, x + 1, y + 4, 2, 5, 0xb03440); tassello(g, x - 3, y + 7, 6, 2, 0xb03440); tassello(g, x - 3, y + 7, 2, 5, 0xb03440); tassello(g, x - 3, y + 12, 6, 2, 0xb03440); } else { tassello(g, x - 1, y + 4, 2, 8, 0xb03440); tassello(g, x - 3, y + 6, 2, 2, 0xb03440); tassello(g, x - 3, y + 12, 6, 2, 0xb03440); } } };
+      const atterra = Math.min(v.sotto - 50, 214), carta = G.aggiungi('davanti', Infinity, g => { const k = tagliando.k, y = tra(gy, atterra, k); if (k < 1) grande(g, Math.round(gx + Math.sin(k * 11) * 20 * Math.min(1, k * 4)), Math.round(y), k * 7); else { Forme.poli(g, [[gx - 24, atterra - 1], [gx - 5, atterra - 4], [gx - 2, atterra + 5], [gx - 21, atterra + 8]], ORLO_ALTI); Forme.poli(g, [[gx - 23, atterra], [gx - 6, atterra - 3], [gx - 3, atterra + 4], [gx - 20, atterra + 7]], 0xf0e6cc); tassello(g, gx - 16, atterra + 1, 7, 2, 0xb03440); } });
+      if (G.fermi) tagliando.k = 1;
+      Effetti.fai('catenaccio'); S.scossa(3);
+      G.pausa(260).then(() => { Effetti.fai('catenaccio'); S.scossa(3); });
+      for (const dopo of [620, 800, 980]) G.pausa(dopo).then(() => { Effetti.fai(dopo === 800 ? 'vetro' : 'schegge'); S.scossa(4); });
+      // Il buio
+      schiarisci(S, ['#5c5a80', '#4a4870', '#3c3a5e', '#302e4e'], 230);
+      const luci = [...S.fisse, S.torcia].sort((a, b) => Math.abs(b.dove.x - gx) - Math.abs(a.dove.x - gx));
+      luci.forEach((l, i) => G.pausa(300 + i * 160).then(() => S.luci.spegni(l)));
+      await G.pausa(1180);
+      Effetti.fai('luce');
+      S.fisse.push(S.luci.accendi({ x: gx + 1, y: gy }, [46, 33, 21], 'ulti'));
+      await G.pausa(120);
+      if (!G.fermi) await G.muovi(tagliando, { k: 1 }, 720, 'Sine.easeIn');
+      Effetti.fai('lettera');
+      await G.pausa(400);
+    },
+  },
+
+  // Tutto spento: poi una casa e un lampione alla volta. Per ultima si apre una porta, e qualcuno è sulla soglia
+  casa: {
+    tinte: [0x1d2142, 0x33304e, 0x12132a, 0xffb04a],
+    async scena({ G, S, v }) {
+      const abitate = [[-420, 156], [-264, 104], [-160, 104], [-56, 112], [56, 110], [166, 98], [264, 109], [373, 104], [477, 105], [582, 106], [688, 104], [792, 104], [896, 164]].filter(([x, l]) => x + l > v.x && x < v.destra), lampioni = [-404, -196, 12, 216, 424, 628, 836, 1044].filter(x => x > v.x - 20 && x < v.destra + 20).map(x => ({ x, acceso: false }));
+      const mia = 264, porta = { k: 0 }, chi = { k: 0 };
+      // I vetri dei lampioni spenti, e la porta che si apre dietro alla tavola
+      G.aggiungi('dietro', Infinity, g => {
+        for (const { x, acceso } of lampioni) if (!acceso) { tassello(g, x - 9, 76, 19, 4, 0x262a42); tassello(g, x - 8, 80, 17, 6, 0x262a42); tassello(g, x - 7, 86, 15, 7, 0x262a42); tassello(g, x - 6, 93, 13, 3, 0x262a42); tassello(g, x - 2, 80, 4, 13, 0x3a4060); }
+        const l = Math.round(16 * porta.k);
+        if (!l) return;
+        tassello(g, 293, 130, l, 22, 0xcaa654); tassello(g, 293, 130, l, 8, 0xe8c878); tassello(g, 293, 152, 1, 6, 0xcaa654); if (l > 5) tassello(g, 298, 152, l - 5, 6, 0xcaa654);
+        if (l < 16) tassello(g, 293 + l, 130, 1, 28, ORLO_ALTI);
+        if (chi.k) { const h = Math.round(tra(0, 1, chi.k)) ? 0 : 1; tassello(g, 299, 137 + h, 6, 6, 0x2a1c22); tassello(g, 300, 136 + h, 4, 1, 0x2a1c22); tassello(g, 298, 143 + h, 8, 9, 0x2a1c22); tassello(g, 299, 152, 3, 6, 0x2a1c22); tassello(g, 303, 152, 3, 6, 0x2a1c22); }
+      });
+      // Il buio di colpo
+      Effetti.fai('posa');
+      S.luci.buio = '#3c4068';
+      for (const l of [...S.fisse, S.torcia]) S.luci.spegni(l);
+      const mostra = new Map(abitate.map(([x, l]) => [x, scorcioDi(S, 'casa', x, l)]));
+      await G.pausa(340);
+      // Dai lati verso quella che è sempre rimasta accesa
+      const ordine = [...abitate.map(([x, l]) => ({ x: x + l / 2, casa: x })), ...lampioni.map(l => ({ x: l.x, lampione: l }))].filter(o => o.casa !== mia).sort((a, b) => Math.abs(b.x - 318) - Math.abs(a.x - 318)), passo = Math.min(130, 950 / ordine.length);
+      for (const [i, o] of ordine.entries()) {
+        if (o.lampione) { o.lampione.acceso = true; S.fisse.push(S.luci.accendi({ x: o.x, y: 86 }, [84, 58, 32])); Effetti.fai('tocco', { alto: 0.55 + i * 0.03 }); }
+        else { mostra.get(o.casa)(1); S.fisse.push(S.luci.accendi({ x: o.x, y: 96 }, [62, 50, 0], 'sera')); Effetti.fai('luce', { alto: 0.7 + i * 0.04 }); }
+        S.luci.buio = ['#3c4068', '#4c4c76', '#5a5882', '#6a6890'][Math.floor(i / ordine.length * 4)];
+        await G.pausa(passo);
+      }
+      cambiaSfondo(S, 'casa');
+      await G.pausa(120);
+      Effetti.fai('porta');
+      S.fisse.push(S.luci.accendi({ x: 319, y: 96 }, [62, 50, 0], 'sera'), S.luci.accendi({ x: 301, y: 142 }, [52, 36, 20], 'ulti'));
+      if (G.fermi) porta.k = 1; else await G.muovi(porta, { k: 1 }, 260);
+      chi.k = 0.1;
+      await G.pausa(90);
+      chi.k = 1;
+      Effetti.fai('cura');
+      await G.pausa(540);
+    },
+  },
+
+  // La torre trema da cima a fondo e tutto si spegne. Poi il cielo si apre, e scende una luce sola: tocca a loro chiedere
+  cima: {
+    tinte: [0x282050, 0x40357c, 0x140f2c, 0xe4d8ff],
+    async scena({ G, S, eroi, v }) {
+      const cx = Math.round(Math.max(v.x + 100, Math.min(v.destra - 100, medio(eroi.map(a => a.x))))), base = Math.round(medio(eroi.map(a => a.y))) + 4, cielo = v.y, orlo = v.y + 14 + ASPETTO.epilogo.banda;   // orlo: dove finisce la banda nera, e comincia il cielo che si vede
+      const sassi = G.fermi ? [] : Array.from({ length: Math.round(v.l / 26) }, () => ({ x: caso(v.x, v.destra), dopo: caso(0, 850), m: Math.round(caso(3, 11)), terra: caso(196, v.sotto - 34), v: caso(120, 260) })), fili = G.fermi ? [] : Array.from({ length: Math.round(v.l / 11) }, () => ({ x: Math.round(caso(v.x, v.destra)), dopo: caso(0, 700), l: Math.round(caso(2, 6)), a: caso(50, 130), v: caso(260, 420) }));
+      Effetti.fai('rabbia'); S.scossa(12);
+      for (let i = 1; i < 6; i++) G.pausa(i * 170).then(() => { S.scossa(12 - i); if (i === 3) Effetti.fai('schianto'); });
+      G.metti('davanti', 1700, (g, _, ms) => {
+        for (const f of fili) for (let k = 0; k < 9; k++) { const y = v.y - k * f.a / 9 + f.v * (ms - f.dopo) / 1000 * (1 - k * 0.03); if (y > v.y && y < 206) tassello(g, f.x + (k * 7 + f.l) % 5 - 2, y, k % 3 ? 1 : 2, 2 + k % 3, k % 2 ? 0x8a84ae : 0x5e5880); }
+        for (const s of sassi) {
+          const t = (ms - s.dopo) / 1000, y = v.y - 10 + s.v * t + 300 * t * t;
+          if (t < 0) continue;
+          if (y >= s.terra && !s.giu) { s.giu = true; G.polvere(s.x, s.terra + 2, s.m + 8, [0x6a6490, 0x9a94b4], { quanti: 5, misura: 0.5, dura: 380 }); }
+          const Y = Math.min(y, s.terra) - s.m; if (s.giu && t > 1.5) continue;
+          tassello(g, s.x - 1, Y - 1, s.m + 5, s.m + 2, ORLO_ALTI); tassello(g, s.x, Y, s.m + 3, s.m, 0x5e5880); tassello(g, s.x, Y, s.m + 3, 2, 0x8a84ae);
+        }
+      });
+      G.crepe(320, 206, 170, { quante: 9, dura: 2600, colori: [0x1c1430, 0x48426a] });
+      // I bracieri se ne vanno, uno per parte
+      schiarisci(S, ['#5a4e7e', '#4a4070', '#3a3260'], 260);
+      [...S.fisse, S.torcia].forEach((l, i) => G.pausa(380 + i * 90).then(() => S.luci.spegni(l)));
+      await G.pausa(980);
+      // Il cielo si apre
+      const apre = { k: 0 }, scende = { k: 0 }, raggio = [];
+      G.aggiungi('dietro', Infinity, g => {
+        [0x6a58b0, 0xa89ae0, 0xe4d8ff, 0xffffff].forEach((c, i) => {
+          const l = (74 - i * 15) * apre.k, q = (d, h) => [cx + l * d, orlo + Math.max(0, h * (1 - i * 0.2) - i)];
+          if (l >= 1) Forme.poli(g, [[cx - l, cielo], [cx + l, cielo], q(1, 4), q(0.72, 5), q(0.6, 13), q(0.34, 10), q(0.2, 21), q(-0.08, 14), q(-0.3, 26), q(-0.46, 11), q(-0.74, 15), q(-0.8, 5), q(-1, 3)], c);
+        });
+        // Fili di luce dentro al raggio
+        for (const [d, da, a] of [[-0.66, 0.05, 0.5], [-0.3, 0.2, 0.86], [0.08, 0, 0.62], [0.36, 0.3, 0.92], [0.7, 0.08, 0.56]]) if (scende.k > da) { const y = u => tra(orlo + 16, base - 14, u), X = u => cx + d * tra(16, 56, u), fine = Math.min(a, scende.k); Forme.poli(g, [[X(da), y(da)], [X(da) + 1, y(da)], [X(fine) + 1, y(fine)], [X(fine) - 1, y(fine)]], 0x8a7ac0); }
+      });
+      Effetti.fai('ulti', { storto: 0 });
+      const fino = base - 6, passi = Math.ceil((fino - cielo) / 11);
+      for (let i = 0; i <= passi; i++) { const u = i / passi, l = S.luci.accendi({ x: cx, y: Math.round(tra(cielo, fino, u)) }, [tra(30, 92, u), tra(22, 74, u), tra(14, 56, u)].map(Math.round), 'ulti'); l.forza = 0; raggio.push(l); S.fisse.push(l); }
+      const luce = () => raggio.forEach((l, i) => { l.forza = i / passi <= scende.k ? 1 : 0; });
+      if (G.fermi) { apre.k = scende.k = 1; luce(); } else {
+        await G.muovi(apre, { k: 1 }, 170);
+        await G.muovi(scende, { k: 1, onUpdate: luce }, 200, 'Quad.easeIn');
+      }
+      scende.k = 1; luce();
+      Effetti.fai('assoluzione'); S.scossa(3);
+      G.onda(cx, base, 130, [0xffffff, 0xa89ae0], { dura: 520, spesso: 6, strato: 'terra' });
+      G.pulviscolo(cx, base, { quanti: 34, largo: 62, alto: Math.min(170, base - cielo), colori: [0xffffff, 0xffe08a, 0xe4d8ff], dura: 1500, giu: true });
+      // Si stringono sotto alla luce
+      const fila = [...eroi].sort((a, b) => a.x - b.x), stretto = Math.min(34, 150 / fila.length);
+      if (!G.fermi) fila.forEach((a, i) => G.vai(a, Math.round(tra(a.x, cx + (i - (fila.length - 1) / 2) * stretto, 0.8)), a.y, 420));
+      await G.pausa(760);
+      // La torre ha sentito: un colpo solo, da sotto
+      Effetti.fai('affonda'); S.scossa(5);
+      await G.pausa(320);
+    },
+  },
+});

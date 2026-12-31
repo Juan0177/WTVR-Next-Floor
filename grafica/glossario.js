@@ -5,7 +5,7 @@ const SEGNO = '\u0002', FINE_SEGNO = '\u0003', BASE_SEGNO = 0xE000, SPAZIO_FERMO
 
 const DI_CHI = ['energia', 'ulti'];          // le voci che cambiano con il personaggio di cui si legge
 // Le parole che, davanti a un boss con quella regola, spiegano la sua
-const DI_REGOLA = { favore: 'pubblico', leggi: 'leggi', debito: 'debiti', vetro: 'vetro', posa: 'posa', scudoLuce: 'luce', presi: 'presi', calore: 'calore', quote: 'quote', aperture: 'aperture' };
+const DI_REGOLA = { favore: 'pubblico', leggi: 'leggi', debito: 'debiti', vetro: 'vetro', posa: 'posa', scudoLuce: 'luce', presi: 'presi', calore: 'calore', quote: 'quote', aperture: 'aperture', cottimo: 'cottimo' };
 const BUFF_DI_TUTTI = ['cambioGuardia', 'chiavePesante', 'conduttore'];   // i buff che danno energia a chiunque; tutti gli altri la danno a John e Jane
 
 const Glossario = {

@@ -5,7 +5,7 @@ const ALTO_TASTO = 13;
 
 const Suggerimenti = {
   // Azione del controller e tasto della tastiera di ogni "tasto" scritto su un pulsante. Chi manca non si vede: le frecce della torre, il più e il meno (dello skill tree e di una tomba) sono già disegnati sul pulsante
-  PULSANTI: { annulla: ['annulla', 'Esc'], prima: ['prima', 'Q'], dopo: ['dopo', 'E'], meno: ['veloce'], piu: ['auto'], sotto: ['veloce'], sopra: ['auto'], entra: [null, 'conferma'], sblocca: [null, 'parla'], indossa: ['ulti', 'R'], massimo: ['legenda', 'X'], ripeti: ['ulti', 'R'], rinomina: [null, 'N'], sovrascrivi: [null, 'R'], elimina: [null, 'X'], menu: ['menu', 'annulla'], quest: ['legenda', 'Q'] },
+  PULSANTI: { annulla: ['annulla', 'Esc'], prima: ['prima', 'Q'], dopo: ['dopo', 'E'], meno: ['veloce'], piu: ['auto'], sotto: ['veloce'], sopra: ['auto'], entra: [null, 'conferma'], sblocca: [null, 'parla'], indossa: ['ulti', 'R'], massimo: ['legenda', 'X'], ripeti: ['ulti', 'R'], rinomina: [null, 'N'], sovrascrivi: [null, 'R'], elimina: [null, 'X'], menu: ['menu', 'annulla'], quest: ['legenda', 'Q'], mappa: ['spiega', 'M'] },
 
   // { segno } se è un disegno, { nome } se è una scritta. pad: un'azione; tasto: una lettera, o una voce di "tastiera" nei testi
   quale(pad, tasto) {
@@ -83,7 +83,7 @@ const Suggerimenti = {
   parole(v) { return Controller.voci(true).some(w => w.intera && w.foglio === v.foglio && w.x >= v.x && w.x < v.x + v.l && w.y >= v.y && w.y < v.y + v.a); },
   borgo({ p, sopra, metti }) {
     const { borgo: b } = p;
-    for (const t of b.comandi.tocchi) if (t.tasto) sopra(this.quale(...this.PULSANTI[t.tasto]), t);
+    for (const t of b.comandi.tocchi) if (t.tasto) { const che = this.quale(...this.PULSANTI[t.tasto]); if (t.lato) metti(che, t.x + t.l + 5, t.y + Math.floor((t.a - ALTO_TASTO) / 2)); else sopra(che, t); }   // lato: a cavallo del bordo destro, dove non copre le scritte
     if (!b.indicato || b.bloccato) return;
     const { worldView: w, zoom, x, y } = b.cameras.main;
     metti(this.quale('conferma', 'parla'), x + (b.indicato.x - w.x) * zoom, y + (b.indicato.y - w.y) * zoom - ALTO_TASTO - 4);
@@ -102,6 +102,7 @@ const Suggerimenti = {
     for (const t of n.tocchi) if (t.tasto) sopra(this.quale(...this.PULSANTI[t.tasto]), t);
     if (b?.finita) metti(che, b.segno[0] - 10 - (che.segno ? 6 : m.larga(che.nome) / 2), b.segno[1] - 3);
   },
+  epilogo({ p, sopra }) { for (const t of p.stanza.epilogo.tocchi) if (t.tasto) sopra(this.quale(...this.PULSANTI[t.tasto]), t); },
   guida({ p, m, metti, sopra }) {
     const { guida } = p.pannello, { segno, riquadro } = guida, che = this.quale('conferma', 'parla');
     if (riquadro && guida.tasti.length) guida.tocchi.forEach((t, i) => sopra(i === guida.scelto ? che : this.quale(null, t.tasto), t));   // sul pulsante acceso quello che conferma

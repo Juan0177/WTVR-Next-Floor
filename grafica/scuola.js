@@ -144,8 +144,9 @@ Object.assign(Partita.prototype, {
   addestra(id) {
     const stato = R.iniziaLezione(this.progressi, id);
     if (!stato) return;
+    if (this.stato?.scuola) { this.stato = stato; return this.piano(); }   // da una lezione all'altra si è già lì
     this.stato = stato;
-    this.piano();
+    this.parti();
   },
   // I passi da leggere, uno dopo l'altro. Restituisce true se nel frattempo è cominciata un'altra partita
   async insegna() {

@@ -11,7 +11,7 @@ const VOCI_CONSIGLI = (() => {
   // Il nemico la cui prossima mossa è così
   const prossima = (p, f) => nemico(p, n => p.previsioni[n.id] && f(p.previsioni[n.id])), puo = (p, id) => R.blocco(p.stato, id) === null, in2 = p => attivo(p, 'lui') && attivo(p, 'lei');
   const minaccia = (n, p) => p.previsioni[n.id].colpi.find(c => c.cade).id, tocca = (p, id) => p.stato.attore === id;
-  const conRegola = (p, n) => R.regolaAttiva(p.stato, n), TARGHE = { pubblico: 'favore', leggi: 'leggi', debiti: 'moneta' };   // dove si legge la regola di un boss: le altre hanno una targa loro
+  const conRegola = (p, n) => R.regolaAttiva(p.stato, n), TARGHE = { pubblico: 'favore', leggi: 'leggi', debiti: 'moneta', cottimo: 'cottimo' };   // dove si legge la regola di un boss: le altre hanno una targa loro
   return [
     { id: 'turnoInDue', c: p => R.cambioAttore(p.stato), mostra: id => ['cambio', 'scheda:' + id] },
     { id: 'aperture', zona: 'mezzanino', c: p => { const a = p.apertura; return a?.bersaglio && !a.fatta && a.chi.includes(p.stato.attore) && nemico(p, n => n.id === a.bersaglio); }, mostra: (n, p) => ['apertura', 'nemico:' + posto(p, n), 'mosse'], valori: (n, p) => ({ ...ilNemico(n, p), chi: p.nome(p.stato.attore) }), quale: (_, p) => (p.apertura.come === 'forte' ? 'testo' : 'leggera') },

@@ -620,7 +620,7 @@ test('la spiegazione di energia e ulti ci sta sullo schermo più piccolo', () =>
 });
 
 // La regola dei boss: ognuno, e in piccolo il suo guardiano, la mostra in una targa e la spiega. Un boss messo al posto del primo nemico di una run vera, con tanti errori quanti si vuole
-const CON_REGOLA = Object.keys(D.nemici).filter(tipo => D.nemici[tipo].regola).map(tipo => { if (tipo === R.BECCHINO) return ['cripta', tipo, 10];   // non ha un piano suo
+const CON_REGOLA = Object.keys(D.nemici).filter(tipo => D.nemici[tipo].regola).map(tipo => { if ([R.BECCHINO, 'caporale', 'caposquadra'].includes(tipo)) return ['cripta', tipo, 10];   // non ha un piano suo
   const regione = Object.keys(D.regioni).find(z => D.regioni[z].capo === tipo) || Object.keys(D.regioni).find(z => JSON.stringify(R.pianiDi(z)).includes(`"${tipo}"`)), piani = R.pianiDi(regione); return [regione, tipo, 1 + piani.findIndex((x, i) => (D.regioni[regione].capo === tipo ? i === piani.length - 1 : JSON.stringify(x).includes(`"${tipo}"`)))]; });
 function colBoss([regione, tipo, piano], altro, segni = {}) {
   const x = scontro({ regione, ...altro }), { stato: s, p } = x, n = s.nemici[0];
@@ -628,6 +628,7 @@ function colBoss([regione, tipo, piano], altro, segni = {}) {
   if (s.schiera) s.schiera.meta = Math.max(0, R.pianoAttuale(s).mete?.findIndex(m => m[0].nemici.includes(tipo)) ?? 0);   // dove ci sono due metà, quella in cui sta lui
   Object.assign(n, { tipo, barra: 1, pv: 9000, pvMax: 9000, scudo: 0, lastre: 0, calore: 0, ...segni });
   if (D.nemici[tipo].regola?.id === 'aperture') s.apertura = { bersaglio: n.id, come: 'forte', da: n.id, fatta: false, turno: false, altri: false, fino: 100, serie: 0, errori: segni.errori ?? 0, lasciate: segni.errori ?? 0, grazia: false, giro: 1 };   // come allo scontro con lei: al primo piano non c'è
+  if (D.nemici[tipo].regola?.id === 'cottimo') s.cottimo = { quota: 2, fatti: 1, turni: 0, fino: 100, giro: 1 };
   p.vista = new Map([...s.eroi, ...s.nemici].map(u => [u.id, { ...u, regola: u.lato === 'nemici' ? R.regolaAttiva(s, u) : null }]));
   p.pozzo = regione === 'pozzo' ? { debiti: { storia: 1, gilda: 0 }, paga: 'gilda', pagati: 0 } : null;
   p.favore = s.favore || 0;
@@ -636,7 +637,7 @@ function colBoss([regione, tipo, piano], altro, segni = {}) {
 }
 const CON_TARGA = ['corte', 'calore', 'vetro', 'luce', 'posa', 'presi', 'lati', 'registro', 'quote', 'aperture'];
 test('ogni boss dice la sua regola: targa, legenda, foglio e spiegazione, in tutte le lingue e misure', () => {
-  assert.equal(CON_REGOLA.length, 27, String(CON_REGOLA.map(c => c.join(' '))));
+  assert.equal(CON_REGOLA.length, 29, String(CON_REGOLA.map(c => c.join(' '))));
   assert.deepEqual([...new Set(CON_REGOLA.map(([, t]) => D.nemici[t].regola.id))].sort(), Object.keys(TESTI.it.grafica.regole).filter(k => TESTI.it.grafica.regole[k].breve).sort());
   const voce = ETICHETTE.find(e => e.id === 'regola'), lunghe = new Set();
   for (const caso of CON_REGOLA) for (const lingua of LINGUE) for (const [l, a] of MISURE) for (const errori of [0, 2]) {

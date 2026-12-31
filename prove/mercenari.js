@@ -45,7 +45,7 @@ test('sono uno per ruolo, senza boss che li porti, senza scena e senza tratti', 
   }
 });
 
-test('si comprano in gilda dopo il Giardino, e partono da zero', () => {
+test('si comprano in gilda dopo il Giardino e il loro capitolo, e partono da zero', () => {
   const p = R.nuoviProgressi();
   p.oro = 1e6;
   for (const id of Object.keys(p.completate)) if (id !== 'giardino') p.completate[id] = 1;
@@ -55,6 +55,10 @@ test('si comprano in gilda dopo il Giardino, e partono da zero', () => {
   assert.ok(!R.inVendita(p).some(R.comprabile) && !R.arruola(p, carceriere), 'prima il Giardino');
   assert.ok(R.inVendita(p).some(R.dellaGilda), 'gli altri ci sono già');
   p.completate.giardino = 1;
+  assert.ok(!R.inVendita(p).some(R.comprabile) && NUOVI.every(id => !R.arruola(p, id)), 'prima vanno liberati');
+  p.ingaggi = ['galera'];
+  assert.deepEqual(R.inVendita(p).filter(R.comprabile), [carceriere, cerusico]);
+  p.ingaggi.push('banco');
   assert.deepEqual(R.inVendita(p).filter(R.comprabile), NUOVI);
   for (const id of NUOVI) {
     assert.ok(!R.disponibile(p, id) && !R.squadra(p).includes(id) && !R.rami(p).includes(id), `${id} non si vede prima di averlo comprato`);
@@ -77,6 +81,8 @@ test('si comprano in gilda dopo il Giardino, e partono da zero', () => {
 test('il saggio di prova: uno scontro a livello 1 con John e Jane, che non dà niente', () => {
   const p = progressi();
   p.reclute = [];
+  assert.ok(NUOVI.every(id => R.iniziaSaggio(p, 3, id) === null), 'chi non è libero non si prova');
+  p.ingaggi = ['galera', 'banco'];
   for (const id of NUOVI) {
     const s = R.iniziaSaggio(p, 3, id);
     assert.deepEqual(s.eroi.map(e => e.id), ['lui', 'lei', id]);

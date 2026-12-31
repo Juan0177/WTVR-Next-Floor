@@ -57,6 +57,7 @@ class Borgo extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(ASPETTO.borgo.vuoto);
     this.creaComandi();
     this.creaSegui();
+    this.creaMappina();
     this.scene.setVisible(false);
     this.attivo = this.input.enabled = false;
   }
@@ -83,6 +84,9 @@ class Borgo extends Phaser.Scene {
   // La sala d'armi: il cortile di Ottavia, da quando si è finita la prima zona che vende qualcosa
   get salaAperta() { return R.bottegaAperta(this.partita.progressi); }
 
+  // Il carro degli otto assunti dalla gilda, da quando dovevano arrivare (carro.js)
+  get carroArrivato() { return R.ingaggiAperti(this.partita.progressi); }
+
   // I boss sono usciti dalle tombe: il becchino non c'è più, e nel cimitero si è aperta una fossa
   get risorti() { return R.stampedeArrivata(this.partita.progressi); }
   // La quest del becchino (becchino.js), che comincia vinta la prima Stampede. fase: 0 non è ancora ora, 1 si cerca, 2 la sua ombra è davanti alle due pietre, 3 riposa. Si fa in due: finché uno è stato rapito resta ferma a 0, e riprende da dov'era. trovati: gli indizi già presi
@@ -94,6 +98,7 @@ class Borgo extends Phaser.Scene {
   // --- Entrare e uscire dalla scena --------------------------------------
   mostra() {
     this.attivo = true;
+    this.destinazione = null;                 // il luogo scelto sulla mappa (luoghi.js)
     this.scene.setVisible(true);
     this.scene.get('stanza').scene.setVisible(false);   // coperta del tutto: inutile disegnarla
     this.input.enabled = true;
@@ -123,7 +128,7 @@ class Borgo extends Phaser.Scene {
   }
 
   // Una mappa com'è adesso, con quello che è successo fin qui
-  mappaOra(nome) { return mappaDi(nome, this.livello, this.sede, this.partita.progressi.tornati, this.risorti, this.indagine, this.salaAperta); }
+  mappaOra(nome) { return mappaDi(nome, this.livello, this.sede, this.partita.progressi.tornati, this.risorti, this.indagine, this.salaAperta, this.carroArrivato); }
   carica(nome, [x, y, verso]) {
     for (const o of this.mondo) o.destroy();
     this.mondo = []; this.gente = []; this.gruppo = []; this.strada = null;
@@ -156,7 +161,7 @@ class Borgo extends Phaser.Scene {
     this.anta = this.nelMondo(this.add.rectangle(0, 0, 14, 20, ASPETTO.borgo.vuoto).setOrigin(0).setDepth(0).setVisible(false));
     this.segno = this.nelMondo(this.add.graphics().setDepth(6002));
     this.formaGruppo([x, y, verso]);
-    if (this.portaA(x, y - 1)?.verso) {       // si esce, e la porta si richiude
+    if (this.portaA(x, y - 1)?.verso && !this.portaA(x, y - 1).varco) {       // si esce, e la porta si richiude
       const { anta } = this;
       this.apre(x, y - 1);
       this.time.delayedCall(450, () => { if (anta.active) anta.setVisible(false); });
@@ -181,8 +186,8 @@ class Borgo extends Phaser.Scene {
     }
     if (this.nome === 'cimitero') for (const { capo, x, y, l } of TOMBE) if (R.tombaAperta(this.partita.progressi, capo)) this.luci.accendi({ x: x * CASELLA + l * CASELLA / 2, y: y * CASELLA + 6 }, [l * 14 + 8, l * 10 + 4, 0], 'ombre');
   }
-  // Quale dei suoi disegni ha adesso: 0 com'era, 1 com'è diventato, e per l'albero 2 dopo che il becchino è sparito, finché non riposa. Una cosa della quest ha un disegno solo
-  cambiata(o) { const { fase } = this.indagine; return o.fase || o.tipo === 'salaArmi' ? 0 : o.tipo === 'fossaComune' ? fase > 0 : o.tipo === 'fontana' ? this.risorti && fase < 3 : o.tipo === 'alberoSecco' && this.risorti && fase < 3 && this.nome === 'borgo' ? 2 : o.tipo === 'sedeGilda' ? this.sede > 1 : o.capo ? R.tombaAperta(this.partita.progressi, o.capo) : this.nome === 'cimitero' || fase > 2 || this.partita.scene.includes('cimitero'); }
+  // Quale dei suoi disegni ha adesso: 0 com'era, 1 com'è diventato, e per l'albero 2 dopo che il becchino è sparito, finché non riposa. Il carro è pieno quando non manca più nessuno. Una cosa della quest ha un disegno solo
+  cambiata(o, nome = this.nome) { const { fase } = this.indagine; return o.fase || o.tipo === 'salaArmi' ? 0 : o.tipo === 'carro' ? !R.inAttesa(this.partita.progressi).length : o.tipo === 'fossaComune' ? fase > 0 : o.tipo === 'fontana' ? this.risorti && fase < 3 : o.tipo === 'alberoSecco' && this.risorti && fase < 3 && nome === 'borgo' ? 2 : o.tipo === 'sedeGilda' ? this.sede > 1 : o.capo ? R.tombaAperta(this.partita.progressi, o.capo) : nome === 'cimitero' || fase > 2 || this.partita.scene.includes('cimitero'); }
   // Davanti il protagonista scelto, dietro gli altri. Chi segue parte dalla stessa casella ed esce al primo passo
   formaGruppo(dove) {
     const { progressi, squadra } = this.partita, capo = squadra.protagonista;
@@ -267,6 +272,7 @@ class Borgo extends Phaser.Scene {
     this.inquadra();
     this.segnala(ora);
     this.segnaMeta(ora);
+    this.segnaMappina();
     const vivo = !!(capo.fermo && this.davanti);
     const tomba = (vivo && !this.bloccato && this.davanti.azione?.tomba) || null, letta = tomba && R.tombaAperta(this.partita.progressi, tomba) ? tomba : null;
     if (vivo !== this.vivo || letta !== this.lapide) { Object.assign(this, { vivo, lapide: letta }); this.disegnaComandi(); }
@@ -274,7 +280,7 @@ class Borgo extends Phaser.Scene {
   decidi(ora, resto, camminava) {
     const verso = this.croce?.verso || Controller.verso || this.tasti.find(([, k]) => k.some(t => t.isDown))?.[0];
     if (verso) {
-      this.strada = null;
+      this.strada = this.destinazione = null;
       if (verso !== this.capo.verso) {        // un tocco breve gira soltanto
         this.capo.verso = verso;
         this.capo.disegna();
@@ -283,9 +289,12 @@ class Borgo extends Phaser.Scene {
       if (ora - (this.girato || 0) < ASPETTO.borgo.giro) return;
       return this.tenta(verso, resto);
     }
+    if (!this.strada && this.destinazione) this.riprende(ora);
     if (!this.strada) return;
     const { passi, verso: infine, persona } = this.strada;
-    if (passi.length) { if (!this.tenta(passi.shift(), resto)) this.strada = null; return; }
+    const ultima = passi.length < 2 && this.destinazione?.area === this.nome;
+    if (passi.length) { if (!this.tenta(passi.shift(), resto)) this.strada = null; else if (ultima) this.destinazione = null; return; }
+    if (ultima) this.destinazione = null;
     this.strada = null;
     if (!infine) return;
     if (persona) this.capo.guarda(persona); else { this.capo.verso = infine; this.capo.disegna(); }
@@ -295,7 +304,7 @@ class Borgo extends Phaser.Scene {
     const { capo } = this, x = capo.x + VERSI[verso][0], y = capo.y + VERSI[verso][1];
     if (!this.libera(x, y)) return false;
     this.diFila = (this.diFila || 0) + 1;
-    if (this.portaA(x, y)?.verso) this.apre(x, y);
+    if (this.portaA(x, y)?.verso && !this.portaA(x, y).varco) this.apre(x, y);
     this.vita.passo(capo, this.mappa.terreno[capo.y][capo.x], this.diFila > 3);
     if (!this.portaA(x, y)) Effetti.passo(this.mappa.terreno[y][x], this.diFila > 3);
     let [px, py] = [capo.x, capo.y];
@@ -319,7 +328,7 @@ class Borgo extends Phaser.Scene {
       this.capo.passo(this.capo.x, this.capo.y - 1);
     });
     Effetti.fai('porta');
-    if (this.nome === 'borgo') this.capo.sprite.setVisible(false);   // è già dentro
+    if (this.nome === 'borgo' && !porta.varco) this.capo.sprite.setVisible(false);   // è già dentro
     this.scena(() => this.passa(() => this.arriva(porta.verso, porta.arrivo)));
   }
   vaga(g, dt) {
@@ -387,6 +396,8 @@ class Borgo extends Phaser.Scene {
     if (azione.tomba) return this.allaTomba(azione.tomba);
     if (azione.indizio) return this.scena(() => this.esamina(azione.indizio));
     if (azione.apri === 'stampede') return this.allaFossa();
+    if (azione.apri === 'ingaggi') return this.alCarro();
+    if (azione.apri === 'vena') return this.partita.schermate.apriVena();
     if (azione.prima && !this.partita.scene.includes(azione.prima)) return this.scena(async () => { await this.descrive(azione.prima); this.partita.scene.push(azione.prima); this.partita.salva(); });
     if (azione.verso && (!azione.se || this.partita.scene.includes(azione.se))) {
       Effetti.fai('porta');
@@ -399,7 +410,7 @@ class Borgo extends Phaser.Scene {
   eroe(id) { return { nome: () => this.partita.nomeEroe(id), volto: id }; }
   cosa(id) { return { nome: () => this.t('cose.' + id) }; }
   persona(id) { const n = this.gruppoDi(TESTI[this.partita.lingua].grafica.gente[id].nome); return { nome: () => this.t(`gente.${id}.nome.${n}`), volto: id }; }
-  chiunque(id) { const { liberato } = this.partita.progressi; if (liberato && (id === 'preso' || id === 'resta')) return this.eroe(id === 'preso' ? liberato : Glossario.altro(liberato)); if (this.rapito && (id === 'resta' || id === this.rapito)) return this.eroe(this.resta); const { gente, cose } = TESTI[this.partita.lingua].grafica; return gente[id] ? this.persona(id) : cose[id] ? this.cosa(id) : this.eroe(id); }
+  chiunque(id) { const { liberato } = this.partita.progressi; if (liberato && (id === 'preso' || id === 'resta')) return this.eroe(id === 'preso' ? liberato : Glossario.altro(liberato)); if (this.rapito && (id === 'resta' || id === this.rapito)) return this.eroe(this.resta); const { gente, cose } = TESTI[this.partita.lingua].grafica; return gente[id] ? this.persona(id) : cose[id] ? this.cosa(id) : D.nemici[id] ? { nome: () => this.partita.nomeCapo(id), volto: id } : this.eroe(id); }
   // Chi si incontra solo più avanti ha meno gruppi di frasi: per chi non ne ha di nuove resta l'ultimo
   gruppoDi(voci) { return Math.min(this.progresso, voci.length - 1); }
   descrive(id) {
@@ -408,11 +419,11 @@ class Borgo extends Phaser.Scene {
     if (dopo[finale]?.[id]) return this.dice(this.cosa(id), () => this.t(`finale.cartelli.${finale}.${id}`));   // dopo un finale certe cose sono cambiate
     return this.dice(this.cosa(id), () => this.t('cartelli.' + id + n));
   }
-  async battute(nome) {
+  async battute(nome, valori) {
     if (nome === 'sede') return this.annuncioGilda();
     if (nome === 'sala') return this.annuncioSala();
     const sole = this.sole('scene', nome), voci = (sole && ASPETTO.borgo.sole[nome]) || ASPETTO.borgo.scene[nome];   // in uno solo: o una scena tutta sua, o soltanto le frasi che cambiano
-    for (let i = 0; i < voci.length; i++) await this.dice(this.chiunque(voci[i]), () => this.t(sole?.voci[i] ? `${sole.chiave}.${i}` : `scene.${nome}.${i}`, { prezzo: this.partita.cifra(DATI.gilda.prezzo), guida: this.partita.nomeEroe(this.partita.progressi.guida), percento: Math.round((D.generali.turnoUnico.velocita - 1) * 100) }));
+    for (let i = 0; i < voci.length; i++) await this.dice(this.chiunque(voci[i]), () => this.t(sole?.voci[i] ? `${sole.chiave}.${i}` : `scene.${nome}.${i}`, { prezzo: this.partita.cifra(DATI.gilda.prezzo), guida: this.partita.nomeEroe(this.partita.progressi.guida), percento: Math.round((D.generali.turnoUnico.velocita - 1) * 100), ...valori }));
   }
   // Ognuno ha frasi diverse prima del guardiano, dopo il guardiano, dopo il Re e quando il villaggio cresce; ogni volta dice la successiva
   frase(gruppo, id) {
@@ -455,7 +466,7 @@ class Borgo extends Phaser.Scene {
       p.scene.push('autografo');
       p.salva();
     } else if (g.id === 'becchino' && !p.scene.includes('cimitero')) await this.fiorisce();
-    else if (g.id === 'ottavia' && !p.scene.includes('ottavia')) { await this.battute('ottavia'); this.segnaScena('ottavia'); }
+    else if (['ottavia', 'minatrice'].includes(g.id) && !p.scene.includes(g.id)) { await this.battute(g.id); this.segnaScena(g.id); }
     else if (g.id === 'strega' && !p.scene.includes('incontro')) {   // la prima volta si presenta
       await this.battute('incontro');
       const numero = R.donoStrega(p.progressi);
@@ -476,7 +487,7 @@ class Borgo extends Phaser.Scene {
       return p.schermate.vai('tomba');
     }
     if (g.id === 'mercante') return this.partita.schermate.vai('negozio');
-    if (['fabbro', 'strega', 'capogilda', 'ottavia'].includes(g.id)) { g.metti(g.x, g.y, prima); return this.partita.schermate.vai({ capogilda: 'gilda', ottavia: 'bottega' }[g.id] || g.id); }
+    if (['fabbro', 'strega', 'capogilda', 'ottavia', 'minatrice'].includes(g.id)) { g.metti(g.x, g.y, prima); return this.partita.schermate.vai({ capogilda: 'gilda', ottavia: 'bottega', minatrice: 'nani' }[g.id] || g.id); }
     if (!g.casa.vaga) { g.verso = prima; g.disegna(); }
   }
   // La prima volta il becchino racconta del cimitero, e l'albero secco cambia colore davanti a tutti
@@ -516,7 +527,7 @@ class Borgo extends Phaser.Scene {
   async sospesa(chi, indietro = () => {}) {
     const { partita: p } = this, v = (k, x) => p.t('villaggio.' + k, x), { piano, buff, tomba, ondata, vena } = p.stato;
     const n = await this.dice(chi, () => (tomba ? p.tOmbra(tomba, 'riprendiTesto', { capo: p.nomeSfidato(p.stato) }) : vena ? p.tVena('riprendiTesto', p.stato) : ondata ? p.t('ondate.riprendiTesto', p.stato) : v('riprendiTesto', { piano, buff: buff.length })), [() => v('riprendi'), () => v('abbandona'), () => this.t('nonOra')]);
-    if (!n) return this.passa(() => p.piano());
+    if (!n) return this.passa(() => p.parti());
     indietro();
     if (n === 1) p.schermate.vai('abbandona');
   }
@@ -539,6 +550,7 @@ class Borgo extends Phaser.Scene {
         this.rientrati = false;
         return this.cresciuto();
       }
+      if (this.ingaggiDaDire().length) await this.raccontaIngaggi();
       if (progressi.stampede.vinte && !this.rapito && ['quiete', 'pista'].some(x => !scene.includes(x))) { await this.duetto('quiete'); return this.duetto('pista'); }
       if (!this.rientrati) return;
       this.rientrati = false;
@@ -562,27 +574,27 @@ class Borgo extends Phaser.Scene {
   get novita() {
     const { progressi, scene } = this.partita, manca = nome => !scene.includes(nome) && this.siDice(nome);
     return this.partita.attendeFinale() || !!this.partita.attendeRitorno?.() || this.daRapire || (!!this.rapito && manca('solo')) || !!R.reclutaInArrivo(progressi) || (R.nellaGilda(progressi, DATI.gilda.quest.chi) && manca('moneta')) || (progressi.stampede.vinte > 0 && !this.rapito && (manca('quiete') || manca('pista'))) || (!!this.vinto && manca(this.vinto)) ||
-      this.daDire().length > 0 || (this.risorti && manca('risorti')) || (R.passante(progressi) && manca('passante'));
+      this.daDire().length > 0 || this.ingaggiDaDire().length > 0 || (this.risorti && manca('risorti')) || (R.passante(progressi) && manca('passante'));
   }
   // Il villaggio è cresciuto, ha riaperto il fabbro, c'è posto per un compagno in più, John e Jane dividono il turno (e i posti di prima non si annunciano più), c'è la gilda o si è accesa la luce della strega: lo si dice una volta, perché ci sono cose nuove da fare
   daDire() {
     const { partita: p } = this, { liberato } = p.progressi;
-    return [['inDue', !!liberato], ['cresciuto', this.livello > 1], ['forgia', R.forgiaAperta(p.progressi)], ['ricco', this.livello > 3], ['squadra', !liberato && p.progressi.completate[D.generali.squadraGrande.dopo] > 0], ['sesto', !liberato && p.progressi.completate[D.generali.squadraPiena.dopo] > 0], ['cantiere', this.sede > 0], ['sede', this.sede > 1], ['arrivi', R.inVendita(p.progressi).some(id => D.personaggi[id].dopo)], ['strega', R.stregaAperta(p.progressi)], ['sala', this.nuoveSezioni().length > 0]].filter(([s, vale]) => vale && !p.scene.includes(s)).map(([s]) => s);
+    return [['inDue', !!liberato], ['cresciuto', this.livello > 1], ['forgia', R.forgiaAperta(p.progressi)], ['ricco', this.livello > 3], ['squadra', !liberato && p.progressi.completate[D.generali.squadraGrande.dopo] > 0], ['sesto', !liberato && p.progressi.completate[D.generali.squadraPiena.dopo] > 0], ['cantiere', this.sede > 0], ['sede', this.sede > 1], ['carro', this.carroArrivato], ['strega', R.stregaAperta(p.progressi)], ['miniera', R.substatAperte(p.progressi)], ['sala', this.nuoveSezioni().length > 0]].filter(([s, vale]) => vale && !p.scene.includes(s)).map(([s]) => s);
   }
   async cresciuto() {
     const { partita: p } = this;
     for (const nuova of this.daDire()) {
       const lette = nuova === 'sala' ? this.nuoveSezioni().map(segnoSala) : [nuova];
       if (nuova === 'inDue') await this.unoDiFronte();
-      await this.battute(nuova);
+      await (nuova === 'carro' ? this.arrivaCarro() : this.battute(nuova));
       p.scene.push(...lette);
       p.salva();
     }
   }
-  // Le sezioni della sala d'armi aperte e non ancora annunciate. Quella delle substat si nomina solo se ha la sua pagina
+  // Le sezioni della sala d'armi aperte e non ancora annunciate.
   nuoveSezioni() {
     const { partita: p } = this;
-    return R.sezioniBottega(p.progressi).filter(({ id, aperta }) => aperta && !p.scene.includes(segnoSala(id)) && (id !== 'substat' || p.schermate?.substat)).map(({ id }) => id);
+    return R.sezioniBottega(p.progressi).filter(({ id, aperta }) => aperta && !p.scene.includes(segnoSala(id))).map(({ id }) => id);
   }
   // Un avviso solo, quante che siano: chi arriva da un salvataggio più avanti le legge tutte insieme
   annuncioSala() {
@@ -765,6 +777,7 @@ class Borgo extends Phaser.Scene {
     };
     this.input.on('pointerdown', p => {
       this.premuto = { id: p.id, dialogo: this.dialogo, x: p.x, y: p.y };
+      if (!this.dialogo) this.destinazione = null;
       if (this.dialogo || this.comandi.tocca(p.x, p.y)) return;
       if (this.croceVisibile && sulla(p)) { this.croce = { id: p.id, verso: sulla(p) }; this.premuto = null; return this.disegnaComandi(); }
       const [ax, ay, r] = this.misure.a;
@@ -781,7 +794,7 @@ class Borgo extends Phaser.Scene {
       const g = this.premuto;
       if (!g || g.id !== p.id) return;
       this.premuto = null;
-      const pulsante = !this.nota.aperta && this.comandi.tocca(p.x, p.y);
+      const pulsante = !this.nota.aperta && !this.dialogo && this.comandi.tocca(p.x, p.y);   // durante un dialogo un tocco va avanti, ovunque sia
       if (pulsante) return Effetti.tocco(pulsante.azione);
       if (this.dialogo) { if (g.dialogo !== this.dialogo) return; const s = this.riquadro.tocca(p.x, p.y); if (this.nota.aperta) return this.nota.chiudi(); const { scelte, finita, pagina, pagine } = this.dialogo; return s ? s.azione() : scelte && finita && pagina === pagine - 1 ? undefined : this.avanti(); }
       const [x, y, l, a] = this.misure.vista;
@@ -796,12 +809,14 @@ class Borgo extends Phaser.Scene {
       if (!this.attivo || schermate.tasto === e) return;   // lo stesso tasto ha appena chiuso una pagina
       schermate.tasto = e;
       if (e.repeat) return;
-      if (['Enter', ' ', 'z', 'Z', 'e', 'E'].includes(e.key)) { this.strada = null; return this.premiA(); }
+      if (['Enter', ' ', 'z', 'Z', 'e', 'E'].includes(e.key)) { if (!this.dialogo) this.strada = this.destinazione = null; return this.premiA(); }
       if (this.dialogo && ['i', 'I'].includes(e.key)) return Controller.nelDialogo('spiega', this);
       if (this.nota.aperta) return this.nota.chiudi();
       if (this.dialogo) { if (['ArrowUp', 'w'].includes(e.key)) this.cursore(-1); if (['ArrowDown', 's'].includes(e.key)) this.cursore(1); return; }
       if (e.key === 'Escape' && !this.bloccato) schermate.vai('menu');
-      if (['q', 'Q'].includes(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) this.alleQuest();
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (['q', 'Q'].includes(e.key)) this.alleQuest();
+      if (['m', 'M'].includes(e.key)) this.allaMappa();
     });
   }
   get tocca() { return this.dito.matches; }
@@ -844,16 +859,14 @@ class Borgo extends Phaser.Scene {
     c.ripulisci(0, 0, F.largo);
     if (B.pannello) { const [x, y, l, a] = B.pannello; g.fillStyle(C.spento); g.fillRect(x, y, l, a); g.fillStyle(C.bordo); g.fillRect(x, y, l, 2); }
     if (this.obiettivo?.mappa !== this.mappa) this.leggiQuest();
-    // Da destra: menu, quest, lingua e schermo intero
-    const menu = this.t('menu'), l = c.larga(menu) + 24, conQuest = l + 4 + this.largoQuest(), tasti = conQuest + (document.fullscreenEnabled ? 84 : 44);
+    // Da destra: la mappa in piccolo, nell'angolo, e il menu. Lingua e schermo intero stanno nel menu
+    const mappina = this.postoMappina(), tasti = mappina.l + 4 + 36 + 4;
     // Quelle che servono dove si è, su più righe se arriverebbero ai pulsanti. Cartello e lapide vengono sotto
     const valute = c.righeValute(Valute.posto(this.nome, p.progressi), F.largo - tasti - 28), alte = valute.length ? 26 + (valute.length - 1) * PASSO_VALUTE.riga : 0, sotto = Math.max(42, 4 + alte + 6);
     if (alte) c.scheda(4, 4, Math.max(...valute.map(r => r.largo)) + 16, alte, C.fondo, C.bordo);
     c.valute(12, 11, valute);
-    c.bottone(F.largo - l - 4, 4, l, 30, menu, () => { if (!this.bloccato) S.vai('menu'); }, { tasto: 'menu' });
-    this.bottoneQuest(F.largo - l - 8);
-    c.bottone(F.largo - conQuest - 44, 4, 36, 30, TESTI[p.lingua].sigla, () => p.cambiaLingua());
-    if (document.fullscreenEnabled) c.bottone(F.largo - conQuest - 84, 4, 36, 30, '', schermoIntero, { icona: 'schermo' });
+    this.bottoneMappina();
+    c.bottone(F.largo - tasti, 4, 36, 30, '', () => { if (!this.bloccato) S.vai('menu'); }, { icona: 'ingranaggio', tasto: 'menu' });
     const segui = this.disegnaSegui(alte ? 4 + alte + 4 : 4, F.largo - tasti);
     let detto = null;
     if (this.cartello) {
@@ -867,7 +880,7 @@ class Borgo extends Phaser.Scene {
       c.scheda(x, y, w, a, C.scheda, C.bordo, g, 2);
       righe.forEach(([testo, colore], i) => c.centrata(x, y + 8 + i * 16, w, testo, colore));
     }
-    this.occupati(segui, detto, { x: 4, y: 4, l: alte && Math.max(...valute.map(r => r.largo)) + 16, a: alte }, { x: F.largo - tasti, y: 4, l: tasti, a: 36 });
+    this.occupati(segui, detto, { x: 4, y: 4, l: alte && Math.max(...valute.map(r => r.largo)) + 16, a: alte }, { x: F.largo - tasti, y: 4, l: 36, a: 36 }, mappina);
     if (!this.croceVisibile || (this.dialogo && !B.pannello)) return;
     const [cx, cy, b] = B.croce, m = Math.floor(b / 2), verso = this.croce?.verso;
     c.scheda(cx - m - b, cy - m, b * 2 + m * 2, m * 2, C.scheda, C.testo, g, 2);

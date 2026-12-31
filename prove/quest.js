@@ -2,7 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const { ASPETTO, DATI, TESTI, R, Partita, schermata, dentro } = require('./schermata');
 const { MAPPE, mappaDi, caselleChiuse, CASELLA, TOMBE } = require('../grafica/mappe.js'), leggi = f => fs.readFileSync(path.join(__dirname, '../grafica', f), 'utf8');
-const Borgo = new Function('ASPETTO', 'DATI', 'D', 'R', 'TESTI', 'MAPPE', 'mappaDi', 'CASELLA', 'TOMBE', 'Phaser', 'Effetti', leggi('borgo.js') + leggi('quest.js') + '; return Borgo;')(ASPETTO, DATI, R.dati, R, TESTI, MAPPE, mappaDi, CASELLA, TOMBE, { Scene: class {} }, { fai() {} });
+const Borgo = new Function('ASPETTO', 'DATI', 'D', 'R', 'TESTI', 'MAPPE', 'mappaDi', 'CASELLA', 'TOMBE', 'Phaser', 'Effetti', leggi('borgo.js') + leggi('quest.js') + leggi('carro.js') + '; return Borgo;')(ASPETTO, DATI, R.dati, R, TESTI, MAPPE, mappaDi, CASELLA, TOMBE, { Scene: class {} }, { fai() {} });
 const { traduci } = require('./carica')(), LINGUE = Object.keys(TESTI), ALTRI = require('./carica').seiGilda(DATI).filter(id => id !== 'juan'), Q = DATI.gilda.quest;
 function progressi({ quest = 0, assunti = [], costruita = true } = {}) {
   const p = R.nuoviProgressi();

@@ -7,7 +7,7 @@ const ruolo = id => D.personaggi[id].ruolo, ids = s => s.eroi.map(e => e.id), ri
 function tutto(zona, p = R.nuoviProgressi()) {
   for (const m of [p.completate, p.vinti]) for (const id in m) m[id] = 1;
   if (zona) p.completate[zona] = 0;
-  Object.assign(p, { oro: 1e7, quest: 3 }); p.stampede.vinte = 1;
+  Object.assign(p, { oro: 1e7, quest: 3, ingaggi: [...R.capitoli] }); p.stampede.vinte = 1;
   p.reclute = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo);
   for (const id of ['chierica', 'pietra', 'gladiatrice', 'fuochista']) R.scegliRecluta(p, id);
   R.costruisciGilda(p); for (const id of GILDA) assert.ok(R.arruola(p, id), id);

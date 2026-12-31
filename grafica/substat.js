@@ -1,4 +1,4 @@
-/* SUBSTAT: la stat principale e le righe di ogni pezzo di gear e i tiri per cambiarle, e la porta della Vena, da dove vengono le rune.
+/* SUBSTAT: la stat principale e le righe di ogni pezzo di gear e i tiri per cambiarle, e la porta della Vena, da dove vengono le rune. È la pagina `nani`, la bottega nella miniera.
    Una tab per personaggio, i suoi pezzi in caselle uguali e un riquadro fermo per quello scelto: prima si dice quale riga cambiare e a che stat si punta, e si vede che cosa può uscire; poi si tira.
    Se esce un'altra stat il tiro aspetta (progressi.tiro) finché non si dice quale tenere, anche dopo aver ricaricato il gioco. Le regole (R.tiraSubstat, R.chiudiTiro, R.iniziaVena) sono in prototipo/index.html, i numeri in DATI.substat e DATI.vena, le misure in ASPETTO.substat. */
 Object.assign(Schermate.prototype, {
@@ -41,7 +41,11 @@ Object.assign(Schermate.prototype, {
     return gradi.map((_, g) => (g < minimo ? 0 : g > minimo ? gradi[g] : gradi.slice(0, g + 1).reduce((t, n) => t + n, 0)));
   },
 
-  // --- La sezione ------------------------------------------------------------
+  // --- La bottega dei nani, nella miniera ------------------------------------------------------------
+  nani(f, p) {
+    const area = {};
+    this.pagina(this.su('titolo'), () => Object.assign(area, this.substat(f, p, 37)), 'villaggio', area);
+  },
   // Tutto lo spazio da "cima" in giù. Restituisce dove scorre l'elenco dei pezzi
   substat(f, p, cima) {
     const pr = p.progressi, C = ASPETTO.colori, F = p.stanza.formato, c = this.cornice, M = ASPETTO.substat, verticale = F.alto > F.largo, eroi = this.presenti();
@@ -81,7 +85,7 @@ Object.assign(Schermate.prototype, {
   },
   casellaVena(f) {
     const { partita: p } = this, C = ASPETTO.colori, { icona, colore } = ASPETTO.valute.rune, sospesa = R.inCorso(p.stato) && p.stato.vena, [vl, va] = ASPETTO.negozio.vetrina;
-    this.casellaBase(f, { titolo: p.tVena('nome'), tinta: C.oro, sotto: sospesa ? [p.tVena('sospesa'), C.oro] : [this.su('rune', { numero: p.breve(p.progressi.rune) }), colore], bordo: C.bordo, disegna: (x, y) => f.icona(x + Math.floor((vl - 26) / 2), y + Math.floor((va - 26) / 2), icona, 2), azione: () => this.vai('vena'), tasto: [null, 'V'] });
+    this.casellaBase(f, { titolo: p.tVena('nome'), tinta: C.oro, sotto: sospesa ? [p.tVena('sospesa'), C.oro] : [this.su('rune', { numero: p.breve(p.progressi.rune) }), colore], bordo: C.bordo, disegna: (x, y) => f.icona(x + Math.floor((vl - 26) / 2), y + Math.floor((va - 26) / 2), icona, 2), azione: () => this.apriVena('nani'), tasto: [null, 'V'] });
   },
   senzaPezzi(c, eroe, { x, y, l }) {
     c.aCapo(this.su('vuoto', { chi: this.partita.nomeEroe(eroe) }), l - 24).forEach((r, i, { length }) => { c.testo(x + 12, y + 14 + i * 14, r); if (i === length - 1) c.bottone(x + 12, y + 14 + length * 14 + 12, Math.min(220, l - 24), ASPETTO.substat.tasto, this.su('negozio'), () => this.vai('negozio'), { vivo: true, icona: 'mischia' }); });
@@ -155,7 +159,7 @@ Object.assign(Schermate.prototype, {
     if (stat && !this.uscito) c.testo(X, Y, ...this.possibilita());
     // Il pulsante, sempre nello stesso posto
     const blocco = stat && R.bloccoTiro(pr, id, posto, stat), altrove = !!pr.tiro, senza = pr.rune < 1 && !salita, alto = verticale || !ampio ? fondo - M.tasto : Y + 28;
-    const [testo, azione, come] = altrove ? [this.su('vaiSospeso'), () => { this.alSospeso(); this.rifai(); }, { vivo: true }] : salita ? [this.su('vaiAzzera'), alPezzo, { vivo: true }] : senza ? [this.su('senzaRune'), () => this.vai('vena'), { vivo: true, icona: ASPETTO.valute.rune.icona }]
+    const [testo, azione, come] = altrove ? [this.su('vaiSospeso'), () => { this.alSospeso(); this.rifai(); }, { vivo: true }] : salita ? [this.su('vaiAzzera'), alPezzo, { vivo: true }] : senza ? [this.su('senzaRune'), () => this.apriVena('nani'), { vivo: true, icona: ASPETTO.valute.rune.icona }]
       : [this.su(stat ? 'tira' : 'scegliStat'), () => this.tiraStat(), { vivo: !!stat && !blocco, spento: !stat || !!blocco, icona: stat ? ASPETTO.valute.rune.icona : undefined }];
     c.bottone(X, alto, L, M.tasto, testo, azione, { ...come, tasto: 'sblocca' });
     this.prendiSubstat = come.spento ? () => Effetti.fai('no') : azione;
@@ -264,7 +268,7 @@ Object.assign(Schermate.prototype, {
   tastoSubstat(e) {
     if (!this.tastiSubstat || this.campo || this.spiegazione.aperta || this.tasto === e || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     const { pezzi, voci } = this.tastiSubstat, pr = this.partita.progressi, k = e.key.length === 1 ? e.key.toLowerCase() : e.key, { sub } = this, prendi = azione => { this.tasto = e; Effetti.tocco(azione); };
-    if (k === 'v') return prendi(() => this.vai('vena'));
+    if (k === 'v') return prendi(() => this.apriVena('nani'));
     if (!pezzi.length) return;
     const passo = { ArrowUp: -1, w: -1, ArrowDown: 1, s: 1 }[k], id = passo && pezzi[pezzi.indexOf(sub.id) + passo], verso = { a: -1, d: 1 }[k];
     if (id) return prendi(() => { this.sub = { id, posto: 0, stat: null }; this.velocita = 0; this.rifai(); this.seguiScelta(); });
@@ -282,7 +286,7 @@ Object.assign(Schermate.prototype, {
     this.pagina(p.tVena('nome'), () => {
       if (sospesa) {
         f.carta({ titolo: this.testoRun(p.stato), icona: 'mischia', scelta: true, righe: p.stato.vena ? [] : [{ testo: p.tVena('prima'), piana: true, colore: C.testo }] });
-        f.fila([{ testo: this.v('riprendi'), vivo: true, azione: () => p.piano() }, { testo: this.v('abbandona'), azione: () => { this.dopoAbbandono = 'vena'; this.vai('abbandona'); } }], 34);
+        f.fila([{ testo: this.v('riprendi'), vivo: true, azione: () => p.parti() }, { testo: this.v('abbandona'), azione: () => { this.dopoAbbandono = 'vena'; this.vai('abbandona'); } }], 34);
         f.y += 4;
       }
       f.colonne([
@@ -291,15 +295,14 @@ Object.assign(Schermate.prototype, {
       f.y += 4;
       if (this.puoSeconda('vena')) this.scegliTeam(f, p, 'vena', 'squadraVena'); else this.cartaSquadra(f, p, R.squadra(pr), 'squadraVena');
     }, 'villaggio', { x: 0, y: 37, l: F.largo, a: F.alto - 37 - piede });
-    this.indietro = () => this.apriSubstat();
+    this.indietro = () => this.vai(this.venaDa || 'villaggio');
     const l = Math.min(360, F.largo - 16);
     c.fondo.fillStyle(C.bordo); c.fondo.fillRect(0, F.alto - piede, F.largo, 1);
     c.bottone(Math.floor((F.largo - l) / 2), F.alto - piede + 6, l, piede - 12, p.tVena('entra'), () => this.entraVena(), { vivo: !sospesa, spento: sospesa, icona, tasto: 'entra' });
   },
   entraVena() { if (R.inCorso(this.partita.stato)) return Effetti.fai('no'); this.partita.entraVena(this.seconda('vena')); },
 
-  // --- Nella sala d'armi (bottega.js) ------------------------------------------------
-  apriSubstat() { this.vai('bottega'); this.parte = 'substat'; this.rifai(); },
-  // Il quadretto: c'è una runa da usare, o un tiro da decidere
-  substatPronta(pr) { return (pr.rune > 0 || !!pr.tiro) && ASPETTO.valute.rune.colore; },
+  // da: 'nani' se ci si arriva dalla loro bottega, niente dal filone nella miniera. È lì che si torna, anche dopo gli scontri
+  apriVena(da = null) { this.venaDa = da; this.vai('vena'); },
+  apriSubstat() { this.vai('nani'); },
 });

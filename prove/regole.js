@@ -19,6 +19,13 @@ function scontro(p, chi, piano = 1, seme = 1) {
 const turno = (s, chi) => { s.fase = 'azione'; s.attore = chi; };
 const unNemico = s => s.nemici[0];
 
+test('i costi: l\'attacco base dà 1 punto, la seconda skill di ognuno ne costa 2', () => {
+  for (const [D, chi] of [[DATI, 'storia'], [DATI.gilda, 'gilda']]) for (const [id, { skill: [base, , seconda] }] of Object.entries(D.personaggi)) {
+    const { costo, guadagno } = D.skill[base];
+    assert.deepEqual([costo, guadagno, D.skill[seconda].costo], [0, 1, 2], `${chi}, ${id}: ${base} e ${seconda}`);
+  }
+});
+
 test('nodo Affondo: restituisce 1 punto solo se uccide', () => {
   for (const [nodi, atteso] of [[[], 1], [['affondoLetale'], 2]]) {
     const s = scontro(con(nodi), 'lui');
@@ -203,7 +210,7 @@ test('skill tree: ordine nel ramo e rimborso completo', () => {
   assert.ok(R.accogli(p, 'prefica'));
   for (const id of Object.keys(DATI.nodi)) if (DATI.nodi[id].regione) assert.equal(R.sblocca(p, id), false, 'i nodi di una regione si aprono finendola');
   for (const r of Object.keys(p.completate)) p.completate[r] = 1;
-  Object.assign(p, { gilda: [], oro: 1e6 });
+  Object.assign(p, { gilda: [], oro: 1e6, ingaggi: [...R.capitoli] });
   for (const id of Object.keys(DATI.personaggi)) if (DATI.personaggi[id].comprabile) assert.ok(R.arruola(p, id));
   p.gilda = null;                             // le ulti della gilda hanno nodi loro, fuori da qui
   for (const r of R.rami(p)) for (const id of R.ramo(r)) sale(p, id);
@@ -380,9 +387,9 @@ const spostato = (prima, dopo, id) => { const dove = b => b.slice(1).findIndex(t
 
 test('la freccia delle anteprime dice di quanti posti si sposta il nemico, e tace se cade', () => {
   const visti = new Set();
-  for (const nodi of [[], ['geloProfondo']]) for (let seme = 1; seme <= 30; seme++) for (const attesa of [5, 30, 60, 90]) {
+  for (const nodi of [[], ['geloProfondo']]) for (let seme = 1; seme <= 30; seme++) for (const attesa of [5, 30, 60, 90]) for (const tenacia of [0, DATI.generali.tenacia.massimo]) {
     const s = scontro(con(nodi), 'lei', 1, seme), n = unNemico(s);
-    n.attesa = attesa;
+    Object.assign(n, { attesa, tenacia });
     const previsti = R.spostamentiPrevisti(s, 'frecciaGelida'), prima = R.barraTurni(s), { posti, verso } = previsti.find(x => x.id === n.id);
     const vero = spostato(prima, R.esegui(s, 'frecciaGelida', n.id).find(e => e.tipo === 'ritardo').turni, n.id);
     assert.equal(verso, 1);

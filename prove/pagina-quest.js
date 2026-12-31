@@ -11,14 +11,14 @@ const finite = fino => p => { for (const id of ZONE.slice(0, ZONE.indexOf(fino) 
 const metà = p => { finite('tribunale')(p); Object.assign(p, { reclute: PERSI, essenza: 500, oro: 5000, gilda: ['vera'].filter(id => id in DATI.gilda.personaggi), quest: 1, prove: 2 }); };
 function tutto(p) {
   finite('mezzanino')(p); for (const id of ZONE) p.completate[id] = 1;
-  Object.assign(p, { reclute: PERSI, oro: 1e9, essenza: 1e9, gilda: Object.keys(DATI.gilda.personaggi), quest: 3, liberato: 'lui', prove: D.strega.prova.livelli.length, finali: D.finali.map(x => x.id ?? x), tornati: [...R.riportabili], nodi: Object.keys(D.nodi), ultiComprate: [...R.ultiInVendita], tratti: Object.keys(D.tratti), sovratempra: Object.keys(p.livelli) });
+  Object.assign(p, { reclute: PERSI, oro: 1e9, essenza: 1e9, gilda: Object.keys(DATI.gilda.personaggi), quest: 3, ingaggi: [...R.capitoli], liberato: 'lui', prove: D.strega.prova.livelli.length, finali: D.finali.map(x => x.id ?? x), tornati: [...R.riportabili], nodi: Object.keys(D.nodi), ultiComprate: [...R.ultiInVendita], tratti: Object.keys(D.tratti), sovratempra: Object.keys(p.livelli) });
   p.stampede.vinte = 1; p.substat = { spada: { righe: [['critico', 0, 2], ...R.substatDi({ ...p, gear: { spada: 1 }, substat: {} }, 'spada').slice(1)], mancati: 0 } };
   for (const id of Object.keys(D.gear)) if (id in p.gear) p.gear[id] = D.gear[id].livelli.length;
   for (const id of Object.keys(p.tempra)) p.tempra[id] = D.forgia.livelli.length;
   for (const id of R.tombe) p.ombre[id] = 1;
   for (const { id } of Object.keys(D.personaggi).flatMap(id => R.temprePersonali(id))) p[id] = true;
 }
-const STATI = { inizio: [() => {}], metà: [metà, ['ottavia', 'cimitero', 'incontro', 'indizio']], rapito: [p => { metà(p); finite('giardino')(p); p.stampede.vinte = 1; p.rapito = 'lei'; }, ['pista', 'solchi']], cima: [p => { metà(p); finite('cima')(p); p.stampede.vinte = 1; p.liberato = 'lui'; p.finali = ['tetto']; p.quest = 2; }, ['pista', 'indizio']], tutto: [tutto, TUTTE_SCENE] };
+const STATI = { inizio: [() => {}], metà: [metà, ['ottavia', 'minatrice', 'cimitero', 'incontro', 'indizio']], rapito: [p => { metà(p); finite('giardino')(p); p.stampede.vinte = 1; p.rapito = 'lei'; }, ['pista', 'solchi']], cima: [p => { metà(p); finite('cima')(p); p.stampede.vinte = 1; p.liberato = 'lui'; p.finali = ['tetto']; p.quest = 2; }, ['pista', 'indizio']], tutto: [tutto, TUTTE_SCENE] };
 function apri(lingua, largo, alto, stato = 'inizio', { pausa = false, id = null } = {}) {
   const S = schermata(lingua, largo, alto, S => S[S.luogo]?.(S.corpo, S.partita)), p = S.partita, [prepara, scene = []] = STATI[stato];
   prepara(p.progressi);
