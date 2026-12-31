@@ -17,6 +17,8 @@ function progressi({ con = ['chierica', 'pietra'], forte = true } = {}) {
   }
   return p;
 }
+// Quanto è dura la cima lo dice simula-cima.js: qui si guarda come si gioca, e i nemici vanno più leggeri
+const leggera = t => { const { cima } = D.regioni, torre = cima.torre; cima.torre = { vita: 0.75, danno: 0.6 }; t.after(() => { cima.torre = torre; }); };
 const nuova = (seme = 1, p = progressi()) => R.iniziaRun(p, seme, false, 'cima');
 const eroe = (s, id) => s.eroi.find(e => e.id === id), sana = s => { for (const e of s.eroi) if (e.pv > 0) e.pv = e.pvMax; };
 function passo(s, paga = R.pagaAutomatica) {
@@ -360,7 +362,8 @@ test('la cima è fuori da animali, gilda, Sotterranei, clausole, cimitero e Stam
 test('fuori dalla cima non c\'è niente da pagare', () => {
   for (const id of ids.filter(id => id !== 'cima' && id !== 'casa')) { const s = R.iniziaRun(progressi(), 1, false, id); if (!s) continue; assert.equal(s.quote, null, id); assert.equal(R.pagaAutomatica(s), null); assert.equal(R.scegliPaga(s, ['lui']), null); }
 });
-test('Auto finisce una run da solo, e rispetta i turni quasi sempre', () => {
+test('Auto finisce una run da solo, e rispetta i turni quasi sempre', t => {
+  leggera(t);
   let vinte = 0, giusti = 0, tutti = 0;
   for (const seme of [11, 12, 13, 14, 15, 16]) {
     const s = nuova(seme);
@@ -372,7 +375,8 @@ test('Auto finisce una run da solo, e rispetta i turni quasi sempre', () => {
 
 // --- Il salvataggio ---
 const rilegge = (p, s) => R.leggiSalvataggio(R.scriviSalvataggio(p, {}, s));
-test('la run si salva in ogni fase, anche mentre si sceglie chi paga, e riprende uguale', () => {
+test('la run si salva in ogni fase, anche mentre si sceglie chi paga, e riprende uguale', t => {
+  leggera(t);
   const p = progressi(), s = nuova(21, p), fasi = new Set();
   for (let i = 0; i < 20000 && R.inCorso(s); i++) {
     sana(s); R.incassa(p, s);

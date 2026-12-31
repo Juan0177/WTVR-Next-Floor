@@ -37,6 +37,7 @@ function gioca(R, p, id, scelti, giocatore, conta) {
 function misura({ id, tappa, scelti, giocatore, solo, n }) {
   const R = creaRegole(DATI), p = progressi(R, tappa === 'tutto' ? 'giardino' : tappa), conta = { vinti: 0, giusti: 0, round: 0, durata: 0, errori: 0, arrivati: 0, piani: DATI.ingaggi.capitoli[id].piani.map(() => [0, 0]) };
   Object.assign(p, { gilda: p.gilda.filter(x => !R.capitoloDi(x)), reclute: p.reclute.filter(x => !R.capitoloDi(x)), ingaggi: R.capitoli.filter(x => R.capitoloDi(DATI.ingaggi.capitoli[x].chi?.[0])), rapito: solo ? 'lei' : null });
+  require('./maxati').seServe(R, p);   // SUBSTAT=alte: pg maxati
   for (let i = 0; i < n; i++) gioca(R, p, id, scelti, giocatore, conta);
   return conta;
 }
