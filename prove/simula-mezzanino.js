@@ -8,6 +8,7 @@
 // Per ogni riga: prove vinte ai piani 1, 2, dalla Guardarobiera e dall'Entità; dove si cade contro i capi (piano/barra); round; mosse finite su quelle che contano; quante volte il corrotto è andato in ginocchio, per run.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
 const { DATI, creaRegole } = require('./carica')({ animali: true });
+const premio = require('./premio');
 // Per tarare senza toccare i dati: MOLT='{"entita":[1.5,1.2,1]}' moltiplica vita, attacco e velocità di quei nemici, REGOLA='{"entita":{"cresce":0.5}}' cambia la loro regola, AZIONI='{"ultimoGancio":{"molt":2}}' le loro mosse
 for (const [id, [vita, attacco, velocita = 1]] of Object.entries(JSON.parse(process.env.MOLT || '{}'))) { const n = DATI.nemici[id], k = n.regola || n; n.vita *= vita; n.attacco *= attacco; n.velocita *= velocita; k.uguali *= attacco; }
 for (const [id, regola] of Object.entries(JSON.parse(process.env.REGOLA || '{}'))) Object.assign(DATI.nemici[id].regola, regola);
@@ -53,7 +54,7 @@ function gioca({ giocatore: chi, caso, squadra }, t) {
     else if (s.fase === 'avanza') ev = R.avanza(s);
     else if (s.fase === 'azione') { const m = r() < acaso ? mossaACaso(s) : R.sceltaAutomatica(vede(s)); ev = R.esegui(s, m.skill, m.bersaglio); if (!ev) throw new Error('mossa rifiutata ' + m.skill); }
     else if (s.fase === 'parata') ev = R.risolviParata(s, difende());
-    else if (s.fase === 'buff') R.scegliBuff(s, scegli(s.offerta));
+    else if (s.fase === 'buff') premio(R, s, scegli(s.offerta));
     else if (s.fase === 'riposo') R.riposa(s, 'cura');
     for (const x of ev) { if (x.tipo === 'chiusa') { t.mosse[0]++; t.mosse[1]++; } if (x.tipo === 'lasciata') t.mosse[1]++; if (x.tipo === 'sfuma') t.sfuma++; if (x.tipo === 'inginocchia') t.ginocchia++; }
     if (!lotta || LOTTA.includes(s.fase)) continue;

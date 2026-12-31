@@ -4,6 +4,7 @@
 // I nemici sono più forti o più deboli del vero (FORZA), quanto basta perché la squadra di sempre vinca circa metà delle volte: lì ogni differenza si vede. Per ogni caso: vinte su cento, e la media.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
 const { DATI, creaRegole } = require('./carica')({ animali: true }), { progressi, scontro } = require('./simula-stampede.js');
+const premio = require('./premio');
 const seme = () => Math.floor(Math.random() * 2 ** 31), scegli = l => l[Math.floor(Math.random() * l.length)];
 const FORZA = { castello: 1.5, osservatorio: 1.3, teatro: 1.55, tribunale: 1.1, pozzo: 1, stampede: 1.5, ...JSON.parse(process.env.FORZA || '{}') };
 const CONFRONTI = {   // con: chi occupa l'altro posto
@@ -40,7 +41,7 @@ function pozzo(R, p, giocatore) {
       }
     } else if (['avanza', 'azione', 'parata'].includes(s.fase)) scontro(R, s, giocatore);
     else if (s.fase === 'riposo') R.riposa(s, 'cura');
-    else R.scegliBuff(s, scegli(s.offerta));
+    else premio(R, s, scegli(s.offerta));
   }
   return s.fase === 'vittoria';
 }
@@ -52,7 +53,7 @@ function misura({ zona, squadra, giocatore, n }) {
       Object.assign(s.stampede, { ondata: k >> 1, meta: k % 2, prima: k % 2 });
       R.entraOndata(s);
       if (!s.eroi.some(e => e.id === squadra[3])) throw new Error('non tocca a loro');
-      R.scegliBuff(s, scegli(s.offerta));
+      premio(R, s, scegli(s.offerta));
       t[0] += scontro(R, s, giocatore); t[1]++;
       continue;
     }
@@ -62,7 +63,7 @@ function misura({ zona, squadra, giocatore, n }) {
       if (['avanza', 'azione', 'parata'].includes(s.fase)) scontro(R, s, giocatore);
       else if (s.fase === 'percorso') R.scegliStrada(s, 0);
       else if (s.fase === 'riposo') R.riposa(s, 'cura');
-      else R.scegliBuff(s, scegli(s.offerta));
+      else premio(R, s, scegli(s.offerta));
     }
     t[0] += s.fase === 'vittoria'; t[1]++;
   }
