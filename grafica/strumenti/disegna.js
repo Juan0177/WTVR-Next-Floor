@@ -4772,6 +4772,9 @@ const INGAGGI = {
   cottimoSbagliato: 'r...........r/rrr.dd.dd.rrr/.rrr.d.d.rrr./..rrr...rrr../.d.rrr.rrr.d./.dd.rrrrr.dd./.dd..rrr..dd./.dd.rrrrr.dd./.d.rrr.rrr.d./..rrr...rrr../.rrr.d.d.rrr./rrr.dd.dd.rrr/r...........r',
 };
 ICONE.push(...Object.values(INGAGGI).map(punti));
+// Le Fondamenta di Ribalta: chi tiene su il soffitto, e i sassi che cadono a toccarlo
+ICONE.push(...['xxxxxxxxxxxxx/ddddddddddddd/.w.........w/.w...www...w/.w...www...w/.ww..www..ww/..wwwwwwwww/....wwwww/....wwwww/....wwwww/...wwwwwww/...wwwwwww/.wwwwwwwwwww',
+  'ddddddddddddd/.d..ddd..dd./......d/...xx....w/..xxxd/..xxdd....xx/...dd....xxxd/.........xxdd/..w.......dd/.....xxx/....xxxxd..w/....xxxdd/.....ddd'].map(punti));
 ICONE.push(punti('./xxxx.....xxxx/xxxxoooooxrxr/xxxxoooooxxrx/xxbxoooooxrxr/xbbxogoooxxxx/xbxxoggooxxrx/xxxxoogooxrxx/xxrxooggorxxx/xxxrrororxxxx/xxxxoooooxxxx/xxxxoooooxxxx/....ooooo'));   // la mappa del villaggio
 // Il menu nel villaggio
 ICONE.push(punti('.....www/..w..www..w/.wwwwwwwwwww/..wwwwwwwww/..www...www/wwww.....wwww/wwww.....wwww/wwww.....wwww/..www...www/..wwwwwwwww/.wwwwwwwwwww/..w..www..w/.....www'));
@@ -4799,3 +4802,5 @@ require('./disegna-mezzanino.js')({ Tela, Scena, STILI, figura, salva, striscia,
 require('./disegna-quest.js')({ Tela, Scena, STILI, ARMI, ADDOSSO, figura, colpito, caduta, salva, salvaFoglio, striscia, dado, NERO, LARGO, ALTO, FONDO, PAVIMENTO, SOPRA, SINISTRA, TUTTA, LATO_STANZA });
 // La Vena, sotto al villaggio
 require('./disegna-vena.js')({ Scena, salva, dado, NERO, LARGO, ALTO, FONDO, PAVIMENTO, SOPRA, SINISTRA, TUTTA });
+// Le Fondamenta di Ribalta
+require('./disegna-ribalta-fondamenta.js')({ Tela, Scena, salva, dado, NERO, LARGO, ALTO, FONDO, PAVIMENTO, SOPRA, SINISTRA, TUTTA });

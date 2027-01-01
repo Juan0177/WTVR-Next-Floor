@@ -1033,6 +1033,7 @@ const ASPETTO = {
                   'mortaio', 'bengala', 'mortaioFinale', 'mortaioParata', 'giubba', 'giubbaSegnali', 'giubbaChiatta',
                   // gli otto da riprendere: la voce tra le quest, ogni capitolo con il suo id, la regola del Caporale e i suoi errori
                   'cartellino', 'galera', 'banco', 'bucato', 'botti', 'caporale', 'cottimo', 'cottimoSbagliato',
+                  'regge', 'sassi',   // le Fondamenta
                   'mappa', 'ingranaggio', 'intoccabile'] },
 
   // In cima alle pagine e nel borgo. Quali si vedono, e dove, lo dice valute.js
