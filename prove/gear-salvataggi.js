@@ -145,12 +145,12 @@ test('substat rovinate in un salvataggio di prima non fermano la lettura, e non 
 });
 
 // --- Dalla 66 ---
-test('dalla 66: il valore solo di prima diventa alto, e nessuna statistica cambia', () => {
-  for (const [stat, valore] of Object.entries(UNICO)) assert.equal(R.valoreSubstat(stat, ALTO), valore, `${stat}: chi l'aveva scelta aveva questo, e non deve perderlo`); assert.deepEqual(Object.keys(UNICO).sort(), [...voci].sort());
+test('dalla 66: il valore solo di prima diventa alto, e nessuna substat vale meno di prima', () => {
+  for (const [stat, valore] of Object.entries(UNICO)) assert.ok(R.valoreSubstat(stat, ALTO) >= valore, `${stat}: chi l'aveva scelta aveva questo, e non deve perderlo`); assert.deepEqual(Object.keys(UNICO).sort(), [...voci].sort());
   const p = progressi(), nude = Object.fromEntries(Object.keys(D.personaggi).map(e => [e, R.statistiche(p, e)])); PEZZI.forEach((id, k) => { if (p.gear[id] && k % 7) p.substat[id] = voci.map((_, i) => voci[(k + i * 3) % 16]).slice(0, k % 6).map(stat => [stat, ALTO]); if (!p.substat[id]?.length) delete p.substat[id]; }); Object.assign(p, { rune: 41, runeUsate: 320 });
   const v = comeNella(66, p), letto = leggi(v), q = letto.progressi; assert.ok(letto.convertito); assert.ok(Object.values(v.progressi.substat).flat().every(x => typeof x === 'string')); assert.deepEqual(conNomi(q.substat), v.progressi.substat); assert.deepEqual(copia(q), copia(p)); let conta = 0;
   for (const e of Object.keys(D.personaggi)) {
-    const attesa = Object.fromEntries(voci.map(k => [k, 0])); for (const id of Object.values(q.equip[e] || {})) for (const stat of v.progressi.substat[id] || []) attesa[stat] += UNICO[stat] / (R.substatFissa(stat) ? 1 : 100);
+    const attesa = Object.fromEntries(voci.map(k => [k, 0])); for (const id of Object.values(q.equip[e] || {})) for (const stat of v.progressi.substat[id] || []) attesa[stat] += R.valoreSubstat(stat, ALTO) / (R.substatFissa(stat) ? 1 : 100);
     const somma = R.sommaSubstat(q, e); for (const k of voci) assert.ok(Math.abs(somma[k] - attesa[k]) < 1e-9, `${e} ${k}`); assert.deepEqual(R.statistiche(q, e), R.statistiche(p, e)); conta += JSON.stringify(R.statistiche(q, e)) !== JSON.stringify(nude[e]);
   }
   assert.ok(conta > 10, String(conta));

@@ -6,7 +6,7 @@ Object.assign(Schermate.prototype, {
   nomeStat(stat) { return this.su('voci.' + stat); },
   // "+5%", o "+5" per quelle che sono punti
   valoreStat(stat, grado) { return `+${this.partita.cifra(R.valoreSubstat(stat, grado))}${R.substatFissa(stat) ? '' : '%'}`; },
-  // Dal valore più basso al più alto: "2-7%"
+  // Dal valore più basso al più alto: "3-10%"
   intervallo(stat) { const [da, a] = [0, D.substat.gradi.length - 1].map(g => this.partita.cifra(R.valoreSubstat(stat, g))); return `${da}-${a}${R.substatFissa(stat) ? '' : '%'}`; },
   // Le statistiche di un personaggio che vengono solo dalle substat, in parole: "+15% resistenza effetti". Niente per le altre
   effettoSubstat(campo, valore) {
