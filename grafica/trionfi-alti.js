@@ -328,3 +328,56 @@ Object.assign(TRIONFI, {
     },
   },
 });
+
+// Il treno: una locomotiva e i vagoni, tutti accesi e tutti vuoti. x: il muso; verso: da che parte va; salito: in fondo all'ultimo vagone c'è qualcuno
+function disegnaTreno(g, x, verso, vagoni, ms, salito = false) {
+  const { binario: [su, giu], vagone, treno: T } = ASPETTO.stazione, r = (da, l, y, a, c) => { g.fillStyle(c); g.fillRect(Math.round(verso > 0 ? x - da - l : x + da), y, l, a); };
+  const scossa = Math.floor(ms / 70) % 2;
+  for (let i = vagoni; i >= 0; i--) {
+    const da = i * (vagone + 6), y = su + (i % 2 ? scossa : 1 - scossa), alto = giu - 12 - su;
+    if (i) r(da - 8, 10, giu - 24, 5, T.orlo);              // il gancio
+    r(da, vagone, y, alto + 2, T.orlo);
+    r(da + 2, vagone - 4, y + 2, alto - 2, T.corpo); r(da + 2, vagone - 4, y + 2, 7, T.tetto);
+    r(da + 2, vagone - 4, y + alto - 18, 5, T.fascia);
+    if (!i) { r(da, 8, y, 14, T.orlo); r(da + 8, 34, y + 14, 22, T.orlo); r(da + 10, 30, y + 16, 18, T.vetro); r(da, 9, y + alto - 30, 11, T.orlo); r(da + 1, 7, y + alto - 29, 9, T.faro); }
+    for (let n = i ? 0 : 2; n < 5; n++) { const X = da + 9 + n * 31; r(X, 26, y + 14, 24, T.orlo); r(X + 2, 22, y + 16, 20, T.vetro); r(X + 5, 7, y + 26, 10, T.sedile); r(X + 15, 7, y + 26, 10, T.sedile); }   // i sedili si vedono, e sopra non c'è nessuno
+    if (salito && i === vagoni) { const X = da + 9 + 4 * 31; r(X + 8, 9, y + 27, 9, T.orlo); r(X + 9, 7, y + 20, 7, T.orlo); r(X + 6, 13, y + 19, 2, T.orlo); }
+    for (const X of [14, 34, vagone - 48, vagone - 28]) { r(da + X, 16, giu - 14, 14, T.orlo); r(da + X + 3, 10, giu - 11, 8, T.ferro); r(da + X + (scossa ? 4 : 9), 3, giu - 8, 2, T.faro); }
+  }
+}
+Object.assign(TRIONFI, {
+  // L'orologio del Capostazione si ferma. I globi si spengono da fuori verso il centro, i piccioni se ne vanno, e parte l'ultimo treno. Nell'ultimo vagone, stavolta, c'è qualcuno
+  stazione: {
+    tinte: [0x1c2340, 0x2e3a60, 0x10131f, 0xffd27a],
+    async scena({ G, S, capo, eroi, v }) {
+      const { binario: [su, giu], vagone } = ASPETTO.stazione, { fermi } = G, cx = Math.round(medio(eroi.map(a => a.x))), suolo = Math.round(medio(eroi.map(a => a.y)));
+      Effetti.fai('giro'); S.scossa(3);
+      // Il quadrante: gira all'indietro, sempre più piano, e si ferma a mezzanotte
+      const qx = Math.round(capo.x), qy = Math.round(capo.y - 78);
+      G.metti('davanti', 1500, (g, k) => {
+        const a = fermi ? -Math.PI / 2 : -Math.PI / 2 - (1 - frena(Math.min(1, k / 0.75))) * 22, r = 20;
+        Forme.disco(g, qx, qy, r + 3, 0x14111c); Forme.disco(g, qx, qy, r + 1, 0xb5762c); Forme.disco(g, qx, qy, r - 2, 0xf0e4d0);
+        for (let i = 0; i < 12; i++) tassello(g, qx + Math.cos(i * giro / 12) * (r - 6) - 1, qy + Math.sin(i * giro / 12) * (r - 6) - 1, 2, 2, 0x14111c);
+        for (const [q, l, w] of [[a, r - 8, 4], [-Math.PI / 2 + (a + Math.PI / 2) / 12, r - 14, 5]]) Forme.lama(g, qx, qy, qx + Math.cos(q) * l, qy + Math.sin(q) * l, w, [0x14111c]);
+        tassello(g, qx - 1, qy - 1, 3, 3, 0xa03b4a);
+      });
+      schiarisci(S, ['#565a84', '#4c5078', '#464a72'], 300);
+      [...(S.fisse || [])].sort((a, b) => Math.abs(b.dove.x - 320) - Math.abs(a.dove.x - 320)).slice(0, -2).forEach((l, i) => G.pausa(260 + i * 240).then(() => { Effetti.fai('lettera'); S.luci.spegni(l); }));
+      // I piccioni
+      const stormo = fermi ? [] : Array.from({ length: 11 }, (_, i) => ({ x: caso(v.x + 40, v.destra - 60), y: caso(196, 226), vx: caso(-60, 60), dopo: 300 + i * 50, f: caso(0, 6) }));
+      G.metti('davanti', 2400, (g, _, ms) => { for (const p of stormo) { const t = (ms - p.dopo) / 1000; if (t < 0) continue; const x = p.x + p.vx * t, y = p.y - 150 * t - 30 * t * t, batte = Math.round(Math.sin(t * 26 + p.f) * 4); if (y > v.y - 10) { tassello(g, x - 4, y, 9, 4, 0x14111c); tassello(g, x - 3, y + 1, 7, 2, 0x8a90a8); Forme.poli(g, [[x - 1, y + 1], [x - 7, y - batte - 2], [x + 2, y]], 0x6a708a); Forme.poli(g, [[x + 1, y + 1], [x + 7, y - batte - 2], [x - 1, y]], 0xb4bbcb); } } });
+      await G.pausa(620);
+      // L'ultimo treno: parte da dietro di loro, e prende velocità
+      Effetti.fai('fischietto');
+      await G.pausa(260);
+      Effetti.fai('treno'); S.scossa(5);
+      const lungo = 3 * (vagone + 6), strada = v.l + lungo + 60;
+      if (fermi) G.aggiungi('dietro', Infinity, g => disegnaTreno(g, v.x + 30, -1, 2, 0, true)); else G.metti('dietro', 1560, (g, k, ms) => disegnaTreno(g, v.destra + 20 - strada * (0.25 * k + 0.75 * k * k), -1, 2, ms, true));
+      S.luci.lampo(cx, su + 40, ASPETTO.luci.ulti, 'calda', 1500);
+      // Il vento si porta via i biglietti
+      const fogli = fermi ? [] : Array.from({ length: 30 }, () => ({ x: caso(v.x, v.destra + 120), y: caso(suolo - 60, suolo + 16), l: caso(0.6, 1.5), dopo: caso(250, 900), f: caso(0, 7) }));
+      G.metti('davanti', 1560, (g, _, ms) => { for (const f of fogli) { const t = (ms - f.dopo) / 1000; if (t < 0) continue; const x = f.x - 330 * f.l * t, y = f.y - 26 * Math.sin(t * 6 + f.f) - 20 * t, l = Math.max(2, Math.round(7 * Math.abs(Math.cos(t * 9 + f.f)))); tassello(g, x - 1, y - 1, l + 2, 6, 0x2a2c3e); tassello(g, x, y, l, 4, 0xf0e4d0); if (l > 4) tassello(g, x + 1, y + 1, 2, 1, 0xa03b4a); } });
+      await G.pausa(1500);
+    },
+  },
+});

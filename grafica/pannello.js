@@ -154,6 +154,7 @@ class Pannello extends Mattoni {
     this.disegnaPausa();
     this.disegnaTasti();
     this.disegnaEtichette();
+    this.partita.appendeTabellone?.();        // a Ribalta, nella Stazione
     this.disponiMosse();
     this.disponiUlti();
 

@@ -34,6 +34,8 @@ const VOCI_CONSIGLI = (() => {
     { id: 'morale', c: p => eroe(p, e => e.sconforto > 0), mostra: scheda },
     { id: 'furia', c: p => { const { stato: s } = p, manca = tempo => R.furia(s, s.tempo + tempo * D.generali.durataRound); return !s.stampede && manca(0) <= 1 && [1, 2, 3].find(n => manca(n) > 1); }, mostra: () => 'turni',
       valori: (n, p) => ({ roundFuria: R.round(p.stato) + n, moltFuria: R.furia(p.stato, p.stato.tempo + n * D.generali.durataRound) }) },
+    { id: 'coincidenza', zona: 'stazione', c: p => p.orario?.reazione && !p.orario.fatta && nemico(p, n => n.id === p.orario.id), mostra: (n, p) => ['regola', stati(n, p)], valori: (n, p) => p.valoriOrario() },
+    { id: 'valigia', zona: 'stazione', c: p => nemico(p, n => n.chiusa), mostra: stati, valori: ilNemico },
     { id: 'posa', zona: 'teatro', lezione: 'teatro', c: p => nemico(p, n => n.posa && !conRegola(p, n)), mostra: stati, valori: ilNemico },
     { id: 'scudoLuce', zona: 'osservatorio', lezione: 'scudi', c: p => nemico(p, n => n.scudo > 0 && !n.dono && !n.immune && !n.guscio), mostra: stati },
     { id: 'vetro', zona: 'castello', lezione: 'vetro', c: p => nemico(p, n => n.lastre > 0), mostra: stati },

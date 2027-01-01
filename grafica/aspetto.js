@@ -200,6 +200,21 @@ const ASPETTO = {
     caposquadra: { ...SEGNAPOSTO, foglio: 'segnaposto/caposquadra.png', modo: 'mischia', scia: 'polvere', largo: 84, alto: 84, piedi: [38, 72], testa: [27, 13, 24, 24], fianco: 24 },
     avventizio: { ...SEGNAPOSTO, foglio: 'segnaposto/avventizio.png', modo: 'mischia', scia: 'polvere', largo: 64, alto: 64, piedi: [30, 53], testa: [21, 11, 20, 20] },
 
+    // Ribalta, la Stazione. alta: quanto è alto da terra, se sopra alla testa il foglio resta vuoto. aperta: il foglio di chi ha perso la valigia (o il baule), e "apre" è come ci arriva. capostazione: chiama (fischia), alza (la paletta verde: il treno passa)
+    ...Object.fromEntries(Object.entries({
+      facchino: { largo: 104, alto: 96, piedi: [51, 87], alta: 61, testa: [38, 14, 24, 24], fianco: 30 },
+      pendolare: { largo: 72, alto: 62, piedi: [34, 49], testa: [23, 4, 20, 20], fianco: 22, scia: 'lutto' },
+      baule: { largo: 112, alto: 98, piedi: [54, 91], alta: 76, testa: [42, 40, 24, 24], fianco: 32, scia: 'lutto' },
+    }).flatMap(([id, a]) => [[id, { ...SEGNAPOSTO, modo: 'mischia', ...a, foglio: `segnaposto/ribalta-${id}.png`, aperta: id + 'Aperta', animazioni: { ...SEGNAPOSTO.animazioni, apre: { da: 24, quanti: 6, fps: 9 } } }],
+                             [id + 'Aperta', { ...SEGNAPOSTO, modo: 'mischia', ...a, foglio: `segnaposto/ribalta-${id}-aperta.png` }]])),
+    talpa:     { ...SEGNAPOSTO, foglio: 'segnaposto/ribalta-talpa.png', modo: 'mischia', scia: 'terra', largo: 84, alto: 64, piedi: [34, 58], alta: 37, testa: [30, 24, 20, 20], fianco: 25 },
+    lanternista: { ...SEGNAPOSTO, foglio: 'segnaposto/ribalta-lanternista.png', modo: 'tiro', bocca: [60, 34], proiettile: 'globo', tinta: 0x8fe08a, scia: 'verde', largo: 76, alto: 72, piedi: [34, 66], alta: 49, testa: [24, 12, 20, 20], fianco: 21 },
+    piccioni:  { ...SEGNAPOSTO, foglio: 'segnaposto/ribalta-piccioni.png', modo: 'mischia', scia: 'polvere', largo: 92, alto: 78, piedi: [44, 72], testa: [34, 30, 24, 24], fianco: 28 },
+    altoparlante: { ...SEGNAPOSTO, foglio: 'segnaposto/ribalta-altoparlante.png', modo: 'tiro', bocca: [74, 30], proiettile: 'globo', tinta: 0xffd27a, largo: 104, alto: 102, piedi: [42, 96], testa: [36, 14, 24, 24], fianco: 26 },
+    bigliettaia: { ...SEGNAPOSTO, foglio: 'segnaposto/ribalta-bigliettaia.png', modo: 'mischia', scia: 'rosso', largo: 136, alto: 118, piedi: [56, 111], alta: 80, testa: [44, 20, 24, 24], fianco: 36 },
+    ...Object.fromEntries([['capostazione', ''], ['capostazioneDue', '-due']].map(([id, f]) => [id, { ...SEGNAPOSTO, foglio: `segnaposto/ribalta-capostazione${f}.png`, modo: 'mischia', scia: 'acciaio', largo: 184, alto: 178, piedi: [76, 162], alta: 110, testa: [66, 58, 24, 24], fianco: 42, ...(!f && { barre: { 2: 'capostazioneDue' } }),
+      animazioni: { ...SEGNAPOSTO.animazioni, chiama: { da: 24, quanti: 6, fps: 8, colpo: 2 }, alza: { da: 30, quanti: 6, fps: 8, colpo: 3 } } }])),
+
     // Il branco dei Sotterranei
     randagio:  { ...SEGNAPOSTO, foglio: 'segnaposto/randagio.png',  modo: 'mischia', testa: [22, 13, 20, 20], fianco: 21 },
     caprone:   { ...SEGNAPOSTO, foglio: 'segnaposto/caprone.png',   modo: 'mischia', testa: [21, 9, 20, 20], fianco: 21 },
@@ -515,6 +530,20 @@ const ASPETTO = {
     penale:        { modo: 'schegge', luce: 'rossa', forte: true, scossa: 8, segno: 'dito', suono: 'soffio' },
     primoGiorno:   { luce: 'calda' },
     inciampo:      { luce: 'calda', scia: 'polvere' },
+    // Ribalta, la Stazione
+    siSpalanca:    { modo: 'posa', luce: 'rossa' },
+    inghiotte:     { luce: 'rossa', forte: true, scossa: 9 },
+    spintone:      { luce: 'calda' },
+    unghiata:      { luce: 'fredda', scia: 'terra' },
+    segnaleVerde:  { modo: 'aiuto', luce: 'calda' },
+    bricioleRubate: { luce: 'fredda', scia: 'polvere' },
+    annuncioCortese: { modo: 'boato', luce: 'calda', icona: 'campana' },
+    annuncioRitardo: { modo: 'boato', luce: 'rossa', icona: 'campana' },
+    obliterata:    { modo: 'infila', luce: 'rossa', filo: 'corsa', scia: 'rosso' },
+    resto:         { modo: 'schegge', luce: 'calda', segno: 'monete' },
+    chiamaPendolare: { modo: 'boato', luce: 'calda', icona: 'campana' },
+    fischio:       { modo: 'boato', luce: 'fredda', icona: 'campana' },
+    partenza:      { modo: 'schegge', luce: 'rossa', forte: true, scossa: 9, segno: 'macigni', suono: 'posa' },
   },
 
   /* Due formati, scelti dalla forma della finestra. Tutte le misure sono in pixel del gioco.
@@ -745,9 +774,23 @@ const ASPETTO = {
     pozzo: { voci: ['lui', 'lei', 'targa', 'lui', 'lei', 'lui', 'lei'], sagoma: { prima: 5, mossa: 'fermo', luce: 'fredda', scossa: 2 } },
     // Ci si entra sempre in uno solo: le voci sono di John, e se resta Jane sono le sue (grafica.introduzioniSole). accanto: chi è stato rapito, di fianco al boss, con la mossa che non finisce
     mezzanino: { voci: ['lui', 'lui', 'targa', 'lui', 'lui', 'lui', 'lui'], sagoma: { prima: 5, mossa: 'fermo', luce: 'fredda', scossa: 2, accanto: { lui: 'corrottoLui', lei: 'corrottoLei' } } },
+    // Ribalta: qui ci va solo la gilda. tubo: chi resta su con la lanterna e si sente dal tubo; qualunque regione "rovescio" lo ha
+    stazione: { voci: ['vera', 'marina', 'lui', 'targa', 'selva', 'vera', 'lei', 'marina'], sagoma: { prima: 5, mossa: 'chiama', luce: 'fredda', scossa: 4 } },
     casa: { voci: ['lui', 'lei', 'targa', 'targa', 'lui', 'lei', 'lui', 'lei'], sagoma: { prima: 6, mossa: 'fermo', luce: 'calda', scossa: 0 } },
     cima: { voci: ['lui', 'lei', 'targa', 'lui', 'lei', 'lui', 'lei'], sagoma: { prima: 5, mossa: 'fermo', luce: 'calda', scossa: 8 } },
   },
+
+  // La scena d'ingresso di un capo, la prima volta che lo si incontra: dice la sua regola, in piena luce (entraCapo). Le voci sono quelle di grafica.ingressi: "capo" è lui. mossa e luce: come compare
+  ingressi: {
+    bigliettaia: { voci: ['capo', 'capo', 'marina', 'capo'], mossa: 'fermo', luce: 'rossa', scossa: 2 },
+    capostazione: { voci: ['capo', 'capo', 'vera', 'capo', 'marina', 'capo', 'capo', 'lui', 'capo'], mossa: 'chiama', luce: 'fredda', scossa: 4 },
+  },
+
+  // La Stazione (ribalta-stazione.js). posto: dove pende il tabellone, in punti della stanza, in orizzontale e in verticale, o più giù se lì ci sono le targhe; cella: una lettera; lettere: quante ce ne stanno; gira: millisecondi tra un giro di palette e l'altro, e quanti
+  // binario: le altezze tra cui passa il treno; vagone: quanto è lungo; passa: millisecondi per attraversare la stanza
+  stazione: { posto: { orizzontale: [344, 38], verticale: [146, 52] }, cella: [8, 16], lettere: 11, gira: [45, 7],
+    colori: { cassa: 0x2c3350, orlo: 0x14111c, filo: 0x5a6f8f, cella: 0x171924, piega: 0x0b0c12, lettera: 0xffd27a, spenta: 0x8a90a8, catena: 0x3a3f58 },
+    binario: [92, 174], vagone: 168, passa: 1250, treno: { corpo: 0x2a3350, tetto: 0x1a1f34, orlo: 0x14111c, fascia: 0xa03b4a, vetro: 0xffd27a, sedile: 0xb5762c, ferro: 0x3a3f58, faro: 0xfff0b8 } },
 
   // Gli otto assunti dalla gilda (carro.js, ingaggi.js). ingressi: come introduzioni, una scena per capitolo; "capo" è chi comanda lì, e si vede in piena luce dalla battuta "prima"; segna: come si chiama tra le scene viste
   // riga: altezza di un capitolo nel registro, con lo spazio tra due (tra); tasto: del pulsante; faccia: quanto spazio prende uno degli otto da scegliere, largo e alto; icone: di dove si va, della regola e del premio
@@ -798,9 +841,9 @@ const ASPETTO = {
   // Tre strati, con x contato dal bordo della stanza: più "segue" è alto, più lo strato si sposta quando l'inquadratura si muove
   // fogli: uno per regione, tutti con le stesse misure
   sfondo: [
-    { fogli: { cripta: 'segnaposto/sfondo-lontano.png', cimitero: 'segnaposto/sfondo-lontano-cimitero.png', fucina: 'segnaposto/sfondo-lontano-fucina.png', arena: 'segnaposto/sfondo-lontano-arena.png', castello: 'segnaposto/sfondo-lontano-castello.png', osservatorio: 'segnaposto/sfondo-lontano-osservatorio.png', teatro: 'segnaposto/sfondo-lontano-teatro.png', tribunale: 'segnaposto/sfondo-lontano-tribunale.png', giardino: 'segnaposto/sfondo-lontano-giardino.png', giardinoInverno: 'segnaposto/sfondo-lontano-giardino-inverno.png', pozzo: 'segnaposto/sfondo-lontano-pozzo.png', pozzoFondo: 'segnaposto/sfondo-lontano-pozzo-fondo.png', casa: 'segnaposto/sfondo-lontano-casa.png', casa1: 'segnaposto/sfondo-lontano-casa-1.png', casa2: 'segnaposto/sfondo-lontano-casa-2.png', casa3: 'segnaposto/sfondo-lontano-casa-3.png', cima: 'segnaposto/sfondo-lontano-cima.png', cimaFondo: 'segnaposto/sfondo-lontano-cima-fondo.png', mezzanino: 'segnaposto/sfondo-lontano-mezzanino.png', mezzaninoFondo: 'segnaposto/sfondo-lontano-mezzanino-fondo.png', vena: 'segnaposto/sfondo-lontano-vena.png', venaFondo: 'segnaposto/sfondo-lontano-vena.png', ufficio: 'segnaposto/sfondo-lontano-ufficio.png' }, x: -420, y: -408, segue: 0.4, sopra: false },
-    { fogli: { cripta: 'segnaposto/sfondo-medio.png', cimitero: 'segnaposto/sfondo-medio-cimitero.png',   fucina: 'segnaposto/sfondo-medio-fucina.png',   arena: 'segnaposto/sfondo-medio-arena.png', castello: 'segnaposto/sfondo-medio-castello.png', osservatorio: 'segnaposto/sfondo-medio-osservatorio.png', teatro: 'segnaposto/sfondo-medio-teatro.png', tribunale: 'segnaposto/sfondo-medio-tribunale.png', giardino: 'segnaposto/sfondo-medio-giardino.png', giardinoInverno: 'segnaposto/sfondo-medio-giardino-inverno.png', pozzo: 'segnaposto/sfondo-medio-pozzo.png', pozzoFondo: 'segnaposto/sfondo-medio-pozzo-fondo.png', casa: 'segnaposto/sfondo-medio-casa.png', casa1: 'segnaposto/sfondo-medio-casa-1.png', casa2: 'segnaposto/sfondo-medio-casa-2.png', casa3: 'segnaposto/sfondo-medio-casa-3.png', cima: 'segnaposto/sfondo-medio-cima.png', cimaFondo: 'segnaposto/sfondo-medio-cima-fondo.png', mezzanino: 'segnaposto/sfondo-medio-mezzanino.png', mezzaninoFondo: 'segnaposto/sfondo-medio-mezzanino-fondo.png', vena: 'segnaposto/sfondo-medio-vena.png', venaFondo: 'segnaposto/sfondo-medio-vena-fondo.png', ufficio: 'segnaposto/sfondo-medio-ufficio.png' },   x: -420, y: -408, segue: 1,   sopra: false },
-    { fogli: { cripta: 'segnaposto/sfondo-vicino.png', cimitero: 'segnaposto/sfondo-vicino-cimitero.png',  fucina: 'segnaposto/sfondo-vicino-fucina.png',  arena: 'segnaposto/sfondo-vicino-arena.png', castello: 'segnaposto/sfondo-vicino-castello.png', osservatorio: 'segnaposto/sfondo-vicino-osservatorio.png', teatro: 'segnaposto/sfondo-vicino-teatro.png', tribunale: 'segnaposto/sfondo-vicino-tribunale.png', giardino: 'segnaposto/sfondo-vicino-giardino.png', giardinoInverno: 'segnaposto/sfondo-vicino-giardino-inverno.png', pozzo: 'segnaposto/sfondo-vicino-pozzo.png', pozzoFondo: 'segnaposto/sfondo-vicino-pozzo-fondo.png', ...Object.fromEntries(['casa', 'casa1', 'casa2', 'casa3'].map(k => [k, 'segnaposto/sfondo-vicino-casa.png'])), cima: 'segnaposto/sfondo-vicino-cima.png', cimaFondo: 'segnaposto/sfondo-vicino-cima-fondo.png', mezzanino: 'segnaposto/sfondo-vicino-mezzanino.png', mezzaninoFondo: 'segnaposto/sfondo-vicino-mezzanino-fondo.png', vena: 'segnaposto/sfondo-vicino-vena.png', venaFondo: 'segnaposto/sfondo-vicino-vena.png', ufficio: 'segnaposto/sfondo-vicino-ufficio.png' },  x: -30, y: -408, segue: 1.8, sopra: true },
+    { fogli: { stazione: 'segnaposto/sfondo-lontano-ribalta-stazione.png', cripta: 'segnaposto/sfondo-lontano.png', cimitero: 'segnaposto/sfondo-lontano-cimitero.png', fucina: 'segnaposto/sfondo-lontano-fucina.png', arena: 'segnaposto/sfondo-lontano-arena.png', castello: 'segnaposto/sfondo-lontano-castello.png', osservatorio: 'segnaposto/sfondo-lontano-osservatorio.png', teatro: 'segnaposto/sfondo-lontano-teatro.png', tribunale: 'segnaposto/sfondo-lontano-tribunale.png', giardino: 'segnaposto/sfondo-lontano-giardino.png', giardinoInverno: 'segnaposto/sfondo-lontano-giardino-inverno.png', pozzo: 'segnaposto/sfondo-lontano-pozzo.png', pozzoFondo: 'segnaposto/sfondo-lontano-pozzo-fondo.png', casa: 'segnaposto/sfondo-lontano-casa.png', casa1: 'segnaposto/sfondo-lontano-casa-1.png', casa2: 'segnaposto/sfondo-lontano-casa-2.png', casa3: 'segnaposto/sfondo-lontano-casa-3.png', cima: 'segnaposto/sfondo-lontano-cima.png', cimaFondo: 'segnaposto/sfondo-lontano-cima-fondo.png', mezzanino: 'segnaposto/sfondo-lontano-mezzanino.png', mezzaninoFondo: 'segnaposto/sfondo-lontano-mezzanino-fondo.png', vena: 'segnaposto/sfondo-lontano-vena.png', venaFondo: 'segnaposto/sfondo-lontano-vena.png', ufficio: 'segnaposto/sfondo-lontano-ufficio.png' }, x: -420, y: -408, segue: 0.4, sopra: false },
+    { fogli: { stazione: 'segnaposto/sfondo-medio-ribalta-stazione.png', cripta: 'segnaposto/sfondo-medio.png', cimitero: 'segnaposto/sfondo-medio-cimitero.png',   fucina: 'segnaposto/sfondo-medio-fucina.png',   arena: 'segnaposto/sfondo-medio-arena.png', castello: 'segnaposto/sfondo-medio-castello.png', osservatorio: 'segnaposto/sfondo-medio-osservatorio.png', teatro: 'segnaposto/sfondo-medio-teatro.png', tribunale: 'segnaposto/sfondo-medio-tribunale.png', giardino: 'segnaposto/sfondo-medio-giardino.png', giardinoInverno: 'segnaposto/sfondo-medio-giardino-inverno.png', pozzo: 'segnaposto/sfondo-medio-pozzo.png', pozzoFondo: 'segnaposto/sfondo-medio-pozzo-fondo.png', casa: 'segnaposto/sfondo-medio-casa.png', casa1: 'segnaposto/sfondo-medio-casa-1.png', casa2: 'segnaposto/sfondo-medio-casa-2.png', casa3: 'segnaposto/sfondo-medio-casa-3.png', cima: 'segnaposto/sfondo-medio-cima.png', cimaFondo: 'segnaposto/sfondo-medio-cima-fondo.png', mezzanino: 'segnaposto/sfondo-medio-mezzanino.png', mezzaninoFondo: 'segnaposto/sfondo-medio-mezzanino-fondo.png', vena: 'segnaposto/sfondo-medio-vena.png', venaFondo: 'segnaposto/sfondo-medio-vena-fondo.png', ufficio: 'segnaposto/sfondo-medio-ufficio.png' },   x: -420, y: -408, segue: 1,   sopra: false },
+    { fogli: { stazione: 'segnaposto/sfondo-vicino-ribalta-stazione.png', cripta: 'segnaposto/sfondo-vicino.png', cimitero: 'segnaposto/sfondo-vicino-cimitero.png',  fucina: 'segnaposto/sfondo-vicino-fucina.png',  arena: 'segnaposto/sfondo-vicino-arena.png', castello: 'segnaposto/sfondo-vicino-castello.png', osservatorio: 'segnaposto/sfondo-vicino-osservatorio.png', teatro: 'segnaposto/sfondo-vicino-teatro.png', tribunale: 'segnaposto/sfondo-vicino-tribunale.png', giardino: 'segnaposto/sfondo-vicino-giardino.png', giardinoInverno: 'segnaposto/sfondo-vicino-giardino-inverno.png', pozzo: 'segnaposto/sfondo-vicino-pozzo.png', pozzoFondo: 'segnaposto/sfondo-vicino-pozzo-fondo.png', ...Object.fromEntries(['casa', 'casa1', 'casa2', 'casa3'].map(k => [k, 'segnaposto/sfondo-vicino-casa.png'])), cima: 'segnaposto/sfondo-vicino-cima.png', cimaFondo: 'segnaposto/sfondo-vicino-cima-fondo.png', mezzanino: 'segnaposto/sfondo-vicino-mezzanino.png', mezzaninoFondo: 'segnaposto/sfondo-vicino-mezzanino-fondo.png', vena: 'segnaposto/sfondo-vicino-vena.png', venaFondo: 'segnaposto/sfondo-vicino-vena.png', ufficio: 'segnaposto/sfondo-vicino-ufficio.png' },  x: -30, y: -408, segue: 1.8, sopra: true },
   ],
   inquadratura: { eroi: -6, nemici: 6 },
 
@@ -929,6 +972,13 @@ const ASPETTO = {
     } },
     // L'ufficio del Caporale: le lampade verdi sopra a chi aspetta, e in mezzo la luce fredda del vetro
     ufficio: { buio: '#66688a', torcia: 'calda', senzaFiamma: true, evoca: 'rossa', luci: [-120, 100, 580, 800].map(x => [x, 104, [112, 78, 44]]), grani: [0xf6ecd0, 0xc0ae8c, 0x8a98a0], piani: {} },
+    // La Stazione: i globi del marciapiede, sempre accesi, e sotto la pensilina il buio del binario. Dal boss restano accesi solo quelli in mezzo
+    stazione: { buio: '#63688e', torcia: 'calda', senzaFiamma: true, evoca: 'fredda', luci: [-130, 200, 480, 810].map(x => [x, 77, [112, 78, 42]]), grani: [0xc4c6da, 0x8a90a8, 0xffe08a], piani: {
+      5:  { buio: '#585c84' },
+      8:  { buio: '#585c84' },
+      9:  { buio: '#7472a0' },
+      10: { buio: '#505484', torcia: 'fredda' },
+    } },
     // La cima: niente torcia, solo le lanterne sul parapetto e la porta lassù. stanza: a quel piano gli sfondi sono altri
     cima: { buio: '#646c9c', torcia: 'calda', senzaFiamma: true, evoca: 'fredda', luci: [-150, 60, 590, 800].map(x => [x, 132, [104, 72, 40]]), grani: [0xc9cdec, 0x9fb4d0, 0xffe08a], piani: {
       3: { buio: '#5c6292' },
@@ -1061,6 +1111,7 @@ const ASPETTO = {
   // Le icone degli stati, sotto ai nemici, sopra ai personaggi e nella legenda. colore: il bordo della targhetta. Quali ci sono in quel momento lo dice stati.js
   stati: {
     nemici: {
+      chiusa: { icona: 'catenaccio', colore: 0xc8963a },   // la valigia, il baule: Ribalta
       provoca: { icona: 'provocaNemico', colore: 0xf0603c }, regola: { icona: 'regola', colore: 0xffd27a }, toga: { icona: 'toga', colore: 0x8a90a8 }, togaGiu: { icona: 'togaGiu', colore: 0x5a9a58 }, radici: { icona: 'radici', colore: 0xa4683a },
       marchiato: { icona: 'marchio', colore: 0xc0473a }, sbilanciato: { icona: 'sbilanciato', colore: 0x4a86d8 }, fuoco: { icona: 'carica', colore: 0xd9702b }, braci: { icona: 'braci', colore: 0xb85424 },
       calore: { icona: 'calore', colore: 0x9a5a2a }, incandescente: { icona: 'rovente', colore: 0xf0603c }, vetro: { icona: 'vetro', colore: 0x4f9ab8 }, cupola: { icona: 'cupola', colore: 0xc8963a }, dono: { icona: 'dono', colore: 0x4a86d8 },

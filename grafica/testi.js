@@ -73,6 +73,7 @@ TESTI.en.grafica = {
   zona: {
     torre: 'Tower',
     regole: {
+      stazione: 'Shut cases stop half of every hit: any reaction opens them. The boss wants the one on the board.',
       fucina: 'Machines heat up and hit harder every turn.', arena: 'The crowd helps whoever puts on a show.', castello: 'Only critical hits break the enemies\' glass.',
       osservatorio: 'Each shield must fall to a single move.', teatro: 'Greasepaint drains health every turn. Poses strike back.', tribunale: 'Each round a law forbids one kind of move.', giardino: 'Two halves, two teams: pick who fights where.', pozzo: 'Two halves, one coin a round: the other team pays.', casa: 'Everyone is equally strong here. No Auto, no luck: one side a round.', cima: 'Each round one of you pays, and takes the single hits. Take it in turns.', mezzanino: 'Somebody starts a move each round. Finish it, or they all hit harder.', ondate: 'Leave or risk it all: stronger waves, no buffs. Fall and the loot is gone.',
     },
@@ -178,6 +179,7 @@ TESTI.en.grafica = {
     nome: 'Legend',
     senzaPosto: 'No room for the legend here. Tap a character or an enemy to read about them.',
     nemici: {
+      chiusa: ['Shut case', 'a reaction opens it.'],
       provoca: ['Taunting', 'single hits can only go to it.'],
       regola: ['Rule', 'the boss has one. Number: mistakes.'],
       toga: ['Robe', 'the most a single hit can take.'],
@@ -345,6 +347,8 @@ TESTI.en.grafica = {
       testo: '{chi} hits {calma}% softer against a team without debts. Every debt adds {perDebito}% attack, and every turn takes {ognuno}% of max health from whoever is paying, without knocking anyone out. Every wish leaves a debt to the other team, {tetto} at most.', ultima: 'Against the last health bar there is nobody left to leave it to: you pay, right away.', dopo: 'What you wish for in the second half is paid on the next floor.' },
     registro: { nome: 'Make some noise', breve: 'written down? No basic attacks.', conto: 'Graves', costo: 'his hits −{costa}% health', premio: 'Somebody is alive after all: {chi} strikes out the name!',
       testo: 'He writes down names, first of whoever last used a basic attack. On their next turn they have to use a move that costs points, or an ultimate, even before it: the name is struck out and he loses {premio}% of a health bar. After a basic attack the graves get deeper, and until the end of the fight his hits take an extra {primo}% of your max health ({primoTutti}% if they hit everyone), up to {tetto} times as much.' },
+    coincidenza: { nome: 'The connection', breve: 'the board\'s reaction, in time.', conto: 'Missed trains', costo: 'train −{costa}% health', premio: 'Right on time: {chi} pays the fare!', suLui: 'From the second health bar on, the reaction has to hit {chi}.', adesso: 'On the board now: {reazione}.',
+      testo: 'Every round the board announces a reaction, always one your team can make. Make it before the round ends, on any enemy, and {chi} loses {premio}% of a health bar and forgets one missed train. If you don\'t, the train goes through and takes {primo}% of everyone\'s max health, {passo}% more every time, up to {costaMassima}%. It never knocks anyone out. A round with fewer than {servono} turns of yours doesn\'t count.', esposto: 'Whoever pays the fare stays exposed until their turn: x{moltEsposto} damage.' },
     cottimo: { nome: 'Piecework', breve: 'exactly as many moves as he writes.', conto: 'Mistakes', costo: 'his hits −{costa}% health', premio: 'The count is exact: {chi} has to pay up!', adesso: 'This round he wants {quota}, and has had {fatti}. Turns you have left: {turni}.', poi: 'Next round he wants {prossima}.',
       testo: 'Every round he writes a number, and wants exactly that many moves on him. Skills and ultimates used on your turn count, once each even if they hit everyone. Follow-ups, counters and damage over time don\'t. If the count is exact, at the end of the round he loses {premio}% of a health bar and you gain a skill point. Every move too many is a mistake at once, too few are a single mistake at the end of the round: his hits take an extra {primo}% of your max health ({primoTutti}% if they hit everyone), more every time, up to {tetto} times as much. Give the blows left over to his helpers.' },
     lati: { nome: 'One side at a time', breve: 'alternate the sides, one at a time.', conto: 'Left behind', costo: 'to everyone, +{costa}%', premio: 'One side at a time: {chi} loses patience!',
@@ -354,6 +358,8 @@ TESTI.en.grafica = {
   },
   glossario: {
     regola: { nome: 'The boss rule', parole: [], testo: 'Every boss asks something of you, and their guardian teaches it on a smaller scale. Whoever respects the rule gets a reward, whoever ignores it pays more every time. The tag at the top keeps count of the mistakes.' },
+    coincidenza: { nome: 'The connection', parole: ['Connection', 'connection'], testo: 'At the Station the board announces a reaction every round. Made in time, it costs the boss health. Missed, the train goes through the whole team, heavier every time, without knocking anyone out. A round with fewer than {turniTreno} turns of yours doesn\'t count.' },
+    valigia: { nome: 'Shut case', parole: ['shut case', 'Shut case', 'shut cases'], testo: 'While the case is shut, only {percentoValigia}% of your hits gets through. Any elemental reaction that touches the enemy goes through in full, opens the case and leaves it exposed until its turn. Once open, it stays open.' },
     cottimo: { nome: 'Piecework', parole: ['Piecework', 'piecework', 'by the piece'], testo: 'Every round, exactly the number of moves on him that he asks for: a skill or an ultimate used on your turn, once each even if it hits everyone. The right number costs him health and gives you a skill point. One more or one less is a mistake, and he hits harder until the end of the fight.' },
     marchio: { nome: 'Marked', parole: ['marked', 'marks', 'mark', 'Marked'], testo: '{lei} marks an enemy. Lunge deals x{moltMarchiato} to them, and {fuoco} can only hit marked enemies. Each use spends 1 mark.' },
     sbilanciato: { nome: 'Staggered', parole: ['staggered', 'staggers'], testo: '{lui}\'s Sweep takes away all their defense, for the whole party. It lasts until {lei} hits them: that hit deals x{moltSbilanciato} damage and counts as a combo. So let the others strike first. Some ultimates stagger too.' },
@@ -930,7 +936,20 @@ TESTI.en.grafica = {
       ['Nobody has died here in weeks. I cry in advance, to keep in practice.', 'The gravedigger paid me by the grave. He owes me for the last one.', '{chierica} says good morning from the other side of the square. That\'s closer than yesterday.', 'I ring the bell once for each person. For you two I\'ve lost count.', 'I\'m not expensive. The people who complain about the price are usually still alive.']], dopo: { becchino: ['I cried for Egidio for real. I didn\'t send a bill.', 'I rang the bell for him just once. Nobody knocked back. That\'s how it should go.'] } },
   },
   // La prima volta in ogni zona: una frase per ogni voce di ASPETTO.introduzioni. L'indizio sul boss sta nella scritta e nessuno lo spiega
+  // La Stazione di Ribalta: il tabellone in campo e ciò che succede quando si prende o si perde la coincidenza (ribalta-stazione.js)
+  stazione: {
+    partenze: 'DEPARTURES', poi: 'then', soppresso: 'cancelled', presa: 'made it', conQuesta: 'like this!', suLui: 'ON THE BOSS', turni: 'turns: {numero}', ultimo: 'last one!', inArrivo: 'soon',
+    annuncia: 'On the board: {reazione} ({uno} and {due}).', annunciaLui: 'On the board: {reazione} ({uno} and {due}). It has to hit {chi}.', nessuna: 'On the board: cancelled. No train this round.', inCoincidenza: '{reazione}, on time. The train stops.',
+    treno: 'The connection is gone. The train isn\'t stopping.', aperta: '{chi}: the lock gives. It was full of other people\'s clothes.', apertaBreve: 'Open!',
+  },
+  dalTubo: '{chi}, from the pipe',   // John e Jane, che a Ribalta restano su
+  // Come un capo si presenta e dice la sua regola, la prima volta
+  ingressi: {
+    bigliettaia: ['Next, please. There is no next? Next, please.', 'It\'s on the board: one connection per round. Two elements, one reaction. Make it and I give you a discount. Miss it, and the train goes through. Through you.', 'A discount on what?', 'On me. A slice per ticket.'],
+    capostazione: ['Tickets. No tickets. Then you travel my way.', 'Every round the board announces a connection: two elements, one reaction. Make it before the round ends, and I pay for it. In health.', 'And if we miss it?', 'The train goes through. It doesn\'t stop. It comes straight across you, longer every time.', 'There\'s nobody on those trains.', 'They were late.', 'One more thing. When I blow the whistle the second time, I want that reaction on me. No making it on somebody else.', 'Ask if there\'s one that goes back up.', 'There is one. It always arrives empty.'],
+  },
   introduzioni: {
+    stazione: ['A train. Standing still, doors open. It\'s packed with luggage.', 'And with nobody. The seats are still warm. I touched one. Don\'t.', 'Can you hear me down there? There\'s a man up here, in the queue. He says you all left yesterday.', '"DEPARTURES. One connection per round: two elements, one reaction. Those who make it, travel. Those who miss it are not left behind."', 'The board only ever gives one destination. Down.', 'The one with the whistle is counting us. He got one more than we are.', 'Be back before dark. ...Never mind. Force of habit.', 'He checked his watch. The train is on time. It\'s us who are late.'],
     cripta: ['Dark, cold, and it smells like a cellar. Feels like home.', 'Home doesn\'t have gravestones. Look at this one.', '"HERE LIES THE KING. HERE LIES THE KING. HERE LIES THE KING. WHOEVER WANTS HIM GOES THROUGH HIS OWN FIRST."', 'Three kings?', 'One king. Three dates. And there\'s still room underneath.', '{lei}. Somebody just stood up over there.', 'Then it\'ll be four dates soon.'],
     fucina: ['Finally, somewhere warm.', 'There\'s nobody here. But the tools haven\'t gone cold yet.', '"ORDER NO. 1. One iron arm, as long as a house: delivered. Another arm, the same: delivered. One head: running late. WARNING: let it cool before use."', 'Who orders a head?', 'Usually someone who already has the rest.', 'Did you feel that? The floor is shaking.', 'The head just arrived.'],
     arena: ['It\'s night in here. And the stands are full.', 'They are clapping. Nobody is blinking.', '"YESTERDAY: the Champion vs everyone. TODAY: the Champion vs everyone. TOMORROW: the Champion vs {lui} and {lei}. THE CROWD DOES NOT CARE FOR REPEATS."', 'The paint is still wet. And they spelled our names right.', 'I told you we were famous.', '{lui}. The one over there is pointing her sword at you.', 'Maybe she\'s waving.'],
@@ -1115,6 +1134,7 @@ TESTI.it.grafica = {
   zona: {
     torre: 'Torre',
     regole: {
+      stazione: 'Le valigie chiuse fermano metà dei colpi: le apre una reazione. Il boss vuole quella del tabellone.',
       fucina: 'Le macchine si scaldano e colpiscono sempre più forte.', arena: 'Il pubblico aiuta chi dà spettacolo.', castello: 'Solo i critici rompono il vetro dei nemici.',
       osservatorio: 'Ogni scudo va tolto con una mossa sola.', teatro: 'Il cerone toglie vita a ogni turno. Le pose contrattaccano.', tribunale: 'A ogni round una legge vieta un tipo di mossa.', giardino: 'Due metà, due squadre: scegli chi va dove.', pozzo: 'Due metà, una moneta a round: paga l\'altra squadra.', casa: 'Qui siete tutti forti uguale. Niente Auto e niente fortuna: un lato a round.', cima: 'A ogni round uno di voi paga e prende i colpi singoli. Un po\' per uno.', mezzanino: 'A ogni round qualcuno comincia una mossa. Finitela, o colpiscono più forte.', ondate: 'Esci o rischia tutto: ondate più forti, senza buff. Chi cade perde il bottino.',
     },
@@ -1212,6 +1232,7 @@ TESTI.it.grafica = {
     nome: 'Legenda',
     senzaPosto: 'Qui la legenda non ci sta. Tocca un personaggio o un nemico per leggere di lui.',
     nemici: {
+      chiusa: ['Valigia chiusa', 'la apre una reazione.'],
       provoca: ['Provoca', 'i colpi singoli vanno solo a lui.'],
       regola: ['Regola', 'quella del boss. Numero: errori.'],
       toga: ['Toga', 'massimo tolto da un colpo.'],
@@ -1378,6 +1399,8 @@ TESTI.it.grafica = {
       testo: '{chi} colpisce il {calma}% più piano chi non ha debiti. Per ogni debito ha il {perDebito}% di attacco in più, e a ogni suo turno toglie il {ognuno}% della vita massima a chi sta pagando, senza far cadere nessuno. Ogni desiderio lascia un debito all\'altra squadra, {tetto} al massimo.', ultima: 'Contro l\'ultima barra di vita non resta nessuno a cui lasciarlo: pagate voi, subito.', dopo: 'Quello che chiedete nella seconda metà si paga al piano dopo.' },
     registro: { nome: 'Fatevi sentire', breve: 'chi è scritto non usi la base.', conto: 'Fosse', costo: 'suoi colpi −{costa}% vita', premio: 'Qui qualcuno è vivo: {chi} cancella il nome!',
       testo: 'Scrive dei nomi, e per primo chi ha appena usato l\'attacco base. Al suo prossimo turno chi è scritto deve usare una mossa che costa punti, oppure una ulti, anche prima: il nome si cancella e lui perde il {premio}% di una barra di vita. Con un attacco base le fosse diventano più profonde, e fino a fine scontro i suoi colpi vi tolgono in più il {primo}% della vita massima ({primoTutti}% quelli su tutti), fino a {tetto} volte tanto.' },
+    coincidenza: { nome: 'La coincidenza', breve: 'la reazione del tabellone, in orario.', conto: 'Treni persi', costo: 'treno −{costa}% vita', premio: 'In perfetto orario: il biglietto lo paga {chi}!', suLui: 'Dalla seconda barra di vita la reazione deve toccare {chi}.', adesso: 'Adesso sul tabellone: {reazione}.',
+      testo: 'A ogni round il tabellone annuncia una reazione, sempre una che la vostra squadra può fare. Fatela prima che il round finisca, su un nemico qualsiasi: {chi} perde il {premio}% di una barra di vita e dimentica un treno perso. Altrimenti passa il treno, e toglie a tutti il {primo}% della vita massima, ogni volta il {passo}% in più, fino al {costaMassima}%. Non fa cadere nessuno. Un round con meno di {servono} turni vostri non conta.', esposto: 'Chi paga resta esposto fino al suo turno: danni x{moltEsposto}.' },
     cottimo: { nome: 'Cottimo', breve: 'tante mosse quante ne scrive.', conto: 'Errori', costo: 'suoi colpi −{costa}% vita', premio: 'Il conto torna: {chi} deve pagare!', adesso: 'In questo round ne vuole {quota}, e ne ha avute {fatti}. Turni che vi restano: {turni}.', poi: 'Nel prossimo ne vuole {prossima}.',
       testo: 'A ogni round scrive un numero, e vuole esattamente quel numero di mosse su di sé. Contano le skill e le ulti usate nel vostro turno, una volta sola anche se colpiscono tutti. Follow-up, risposte e danni nel tempo no. Se il conto torna, a fine round perde il {premio}% di una barra di vita e voi prendete un punto abilità. Ogni mossa di troppo è subito un errore, troppo poche sono un errore solo a fine round: i suoi colpi vi tolgono in più il {primo}% della vita massima ({primoTutti}% quelli su tutti), ogni volta di più, fino a {tetto} volte tanto. I colpi che avanzano dateli ai suoi aiutanti.' },
     lati: { nome: 'Una volta per parte', breve: 'alternate i lati, uno per volta.', conto: 'Lasciato indietro', costo: 'per tutti, +{costa}%', premio: 'Un lato per volta: {chi} perde la pazienza!',
@@ -1387,6 +1410,8 @@ TESTI.it.grafica = {
   },
   glossario: {
     regola: { nome: 'La regola dei boss', parole: [], testo: 'Ogni boss vi chiede una cosa, e il suo guardiano la insegna in piccolo. Chi rispetta la regola ha un premio, chi la ignora paga ogni volta di più. La targa in alto conta gli errori.' },
+    coincidenza: { nome: 'La coincidenza', parole: ['Coincidenza', 'coincidenza', 'coincidenze'], testo: 'Nella Stazione il tabellone annuncia una reazione a ogni round. Fatta in tempo, costa vita al boss. Persa, il treno passa su tutta la squadra, ogni volta più pesante, senza far cadere nessuno. Un round con meno di {turniTreno} turni vostri non conta.' },
+    valigia: { nome: 'Valigia chiusa', parole: ['valigia chiusa', 'Valigia chiusa', 'valigie chiuse'], testo: 'Finché la valigia è chiusa passa solo il {percentoValigia}% dei vostri colpi. Una reazione elementale che tocca il nemico passa intera, apre la valigia e lo lascia esposto fino al suo turno. Una volta aperta, resta aperta.' },
     cottimo: { nome: 'Cottimo', parole: ['Cottimo', 'cottimo'], testo: 'A ogni round, su di lui, esattamente il numero di mosse che chiede: una skill o una ulti usata nel vostro turno, che conta una volta sola anche se colpisce tutti. Il numero giusto gli costa vita e vi dà un punto abilità. Una di più o una di meno è un errore, e colpisce più forte fino alla fine dello scontro.' },
     marchio: { nome: 'Marchiato', parole: ['marchiato', 'marchiati', 'marchia', 'marchio'], testo: '{lei} marchia un nemico. Affondo gli fa danno x{moltMarchiato}, e {fuoco} può colpire solo chi è marchiato. Ogni volta si consuma 1 marchio.' },
     sbilanciato: { nome: 'Sbilanciato', parole: ['sbilanciato', 'sbilancia'], testo: 'Spazzata di {lui} toglie ai nemici tutta la difesa, per tutta la squadra. Dura finché non li colpisce {lei}: quel colpo fa danno x{moltSbilanciato} e vale come combo. Quindi fai colpire prima gli altri. Sbilanciano anche alcune ulti.' },
@@ -1957,7 +1982,20 @@ TESTI.it.grafica = {
     prefica: { frasi: [
       ['Qui non muore nessuno da settimane. Piango in anticipo, per tenermi in esercizio.', 'Il becchino mi pagava a fossa. Mi deve ancora l\'ultima.', '{chierica} mi dà il buongiorno dall\'altra parte della piazza. Ieri era più lontana.', 'La campanella la suono una volta a testa. Per voi due ho perso il conto.', 'Non costo molto. Chi si lamenta del prezzo, di solito, è ancora vivo.']], dopo: { becchino: ['Per Egidio ho pianto davvero. Non gli ho chiesto niente.', 'La campanella l\'ho suonata una volta sola. Non ha bussato nessuno. È così che deve andare.'] } },
   },
+  // La Stazione di Ribalta: il tabellone in campo e ciò che succede quando si prende o si perde la coincidenza (ribalta-stazione.js)
+  stazione: {
+    partenze: 'PARTENZE', poi: 'poi', soppresso: 'soppresso', presa: 'presa', conQuesta: 'così sì!', suLui: 'SUL BOSS', turni: 'turni: {numero}', ultimo: 'ultimo!', inArrivo: 'in arrivo',
+    annuncia: 'Sul tabellone: {reazione} ({uno} e {due}).', annunciaLui: 'Sul tabellone: {reazione} ({uno} e {due}). Deve toccare {chi}.', nessuna: 'Sul tabellone: soppresso. Niente treno in questo round.', inCoincidenza: '{reazione}, in orario. Il treno si ferma.',
+    treno: 'La coincidenza è persa. Il treno non ferma.', aperta: '{chi}: la serratura cede. Era piena di vestiti di altri.', apertaBreve: 'Aperta!',
+  },
+  dalTubo: '{chi}, dal tubo',   // John e Jane, che a Ribalta restano su
+  // Come un capo si presenta e dice la sua regola, la prima volta
+  ingressi: {
+    bigliettaia: ['Avanti il prossimo. Non c\'è un prossimo? Avanti lo stesso.', 'È scritto sul tabellone: una coincidenza a round. Due elementi, una reazione. La prendete e vi faccio lo sconto. La perdete e passa il treno. Su di voi.', 'Uno sconto su che cosa?', 'Su di me. Una fetta a biglietto.'],
+    capostazione: ['Biglietti. Niente biglietti. Allora si viaggia a modo mio.', 'A ogni round il tabellone annuncia una coincidenza: due elementi, una reazione. Fatela prima che il round finisca, e pago io. In vita.', 'E se la perdiamo?', 'Passa il treno. Non ferma. Vi passa addosso, ogni volta con un vagone in più.', 'Su quei treni non c\'è nessuno.', 'Erano in ritardo.', 'Un\'altra cosa. Quando fischio la seconda volta, quella reazione la voglio su di me. Farla su qualcun altro non vale.', 'Chiedetegli se ce n\'è uno che torna su.', 'Uno c\'è. Arriva sempre vuoto.'],
+  },
   introduzioni: {
+    stazione: ['Un treno. Fermo, con le porte aperte. È pieno di bagagli.', 'E di nessuno. I sedili sono ancora caldi. Ne ho toccato uno. Non fatelo.', 'Mi sentite, laggiù? Quassù c\'è un signore in fila. Dice che siete partiti ieri.', '"PARTENZE. Una coincidenza a round: due elementi, una reazione. Chi la prende, viaggia. Chi la perde non resta a terra."', 'Sul tabellone la destinazione è sempre una sola. Giù.', 'Quello col fischietto ci sta contando. È arrivato a uno di troppo.', 'Tornate prima che faccia buio. ...Lasciate stare. Abitudine.', 'Ha guardato l\'orologio. Il treno è in orario. In ritardo siamo noi.'],
     cripta: ['Buio, freddo e odore di cantina. Sembra casa.', 'A casa non ci sono lapidi. Guarda questa.', '"QUI GIACE IL RE. QUI GIACE IL RE. QUI GIACE IL RE. CHI LO VUOLE, PASSI PRIMA DAI SUOI."', 'Tre re?', 'Un re solo. Tre date. E sotto c\'è ancora posto.', '{lei}. Laggiù si è appena alzato qualcuno.', 'Allora tra poco le date saranno quattro.'],
     fucina: ['Finalmente un posto caldo.', 'Non c\'è nessuno. Però gli attrezzi non si sono ancora raffreddati.', '"ORDINE N. 1. Un braccio di ferro, lungo come una casa: consegnato. Un altro braccio, uguale: consegnato. Una testa: in ritardo. AVVERTENZA: raffreddare prima dell\'uso."', 'E chi è che ordina una testa?', 'Di solito chi ha già tutto il resto.', 'Avete sentito? Trema il pavimento.', 'È arrivata la testa.'],
     arena: ['Qui dentro è notte. E gli spalti sono pieni.', 'Applaudono. Nessuno sbatte le palpebre.', '"IERI: la Campionessa contro tutti. OGGI: la Campionessa contro tutti. DOMANI: la Campionessa contro {lui} e {lei}. IL PUBBLICO NON AMA LE REPLICHE."', 'La vernice è ancora fresca. E i nostri nomi sono scritti giusti.', 'Te l\'avevo detto che siamo famosi.', '{lui}. Quella laggiù ti sta indicando con la spada.', 'Magari saluta.'],

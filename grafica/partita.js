@@ -98,7 +98,7 @@ class Partita {
     this.scoperte = Object.keys(D.regioni).filter(id => (Array.isArray(scoperte) && scoperte.includes(id)) || this.stato?.regione === id || vinta(id));
     const { riserve } = letto.altro, { gilda } = this.progressi;
     this.riserve = Array.isArray(riserve) && gilda?.some(id => !riserve.includes(id)) ? gilda.filter(id => riserve.includes(id)) : [];   // almeno uno viene
-    this.scene = Array.isArray(letto.altro.scene) ? letto.altro.scene.filter(s => s in ASPETTO.borgo.scene || s in ASPETTO.introduzioni || ASPETTO.borgo.segnate.includes(s)) : [];
+    this.scene = Array.isArray(letto.altro.scene) ? letto.altro.scene.filter(s => s in ASPETTO.borgo.scene || s in ASPETTO.introduzioni || ASPETTO.borgo.segnate.includes(s) || (s.startsWith('ingresso:') && s.slice(9) in ASPETTO.ingressi)) : [];
     // Fino al 29 dicembre 2026 "moneta" si perdeva a ogni ricarica: chi ha già assunto Juan il lancio l'ha visto
     if (gilda?.includes(DATI.gilda.quest.chi) && !this.scene.includes('moneta')) this.scene.push('moneta');
     this.lezioni = Array.isArray(letto.altro.lezioni) ? R.lezioni.filter(id => letto.altro.lezioni.includes(id)) : [];
@@ -266,7 +266,7 @@ class Partita {
   }
   // Mette in scena il piano attuale, dall'inizio o dal punto in cui la run era stata salvata
   piano() {
-    if (this.daRaccontare('portinaio')) return;
+    if (this.daRaccontare('portinaio') || this.entraCapo?.()) return;
     this.ferma();
     this.schermate.chiudi();
     this.prepara();
@@ -783,6 +783,7 @@ class Partita {
     this.quote = this.vistaQuote();
     this.apertura = this.vistaApertura?.() ?? null;
     this.cottimo = this.vistaCottimo?.() ?? null;
+    this.orario = this.vistaOrario?.() ?? null;
     for (const e of this.stato.conti ? this.stato.eroi : []) Object.assign(this.vista.get(e.id), { certo: +R.saraCritico(this.stato, e), conto: R.saraCritico(this.stato, e) ? 0 : R.contoCritico(this.stato, e) });
     this.nascosti = this.stato.eroi.filter(e => R.vitaNascosta(this.stato, e.id)).map(e => e.id);   // di chi non si legge la vita, finché le carte sono coperte
     // Mentre si anima un'azione le regole sono già oltre: la barra dei turni resta quella di prima

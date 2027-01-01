@@ -12,7 +12,7 @@ const Prova = {
   get ombra() { return new URLSearchParams(location.search).has('ombra'); },
   // Le scene si danno tutte per viste, tranne quelle che si vogliono provare
   scene() {
-    const { borgo, introduzioni, ingaggi } = ASPETTO, chiesto = new URLSearchParams(location.search), viste = [...Object.keys(borgo.scene), ...Object.keys(introduzioni), ...borgo.segnate];
+    const { borgo, introduzioni, ingaggi } = ASPETTO, chiesto = new URLSearchParams(location.search), viste = [...Object.keys(borgo.scene), ...Object.keys(introduzioni), ...borgo.segnate, ...Object.keys(ASPETTO.ingressi).map(id => 'ingresso:' + id)];
     if (this.ingaggi) return viste.filter(s => !(chiesto.has('finale') ? ['caporale', 'fineRapporto'] : ['carro', 'caporale', 'fineRapporto', ...Object.values(ingaggi.trovati)]).includes(s) && !s.startsWith('ingaggio'));
     return !this.becchino ? viste : viste.filter(s => (this.ombra || (s !== 'pista' && !(s in borgo.indizi))) && !['sepolti', 'ombra', 'battuto', 'riposo', 'pietra'].includes(s));
   },

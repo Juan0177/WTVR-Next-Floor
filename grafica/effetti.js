@@ -34,6 +34,12 @@ const RUMORI = {
   legno:     [{ hz: [170, 120], dura: 0.05, volume: 0.09 }, { rumore: [700], dura: 0.03, volume: 0.05 }],
   lettera:   [{ onda: 'quadra', hz: [440], dura: 0.035, volume: 0.045 }],
 
+  // La Stazione di Ribalta: le palette del tabellone, il fischietto, il treno che non ferma, una valigia che si apre
+  palette:   [0, 0.05, 0.1, 0.16, 0.21, 0.27, 0.34, 0.42].map(a => ({ rumore: [3200, 1400], dura: 0.03, volume: 0.13, a })),
+  fischietto: [{ onda: 'quadra', hz: [2093, 2217], dura: 0.16, volume: 0.07 }, { onda: 'quadra', hz: [2093, 2349], dura: 0.34, volume: 0.07, a: 0.2 }],
+  treno:     [{ onda: 'sega', hz: [233, 220], dura: 0.9, volume: 0.13 }, { onda: 'sega', hz: [277, 262], dura: 0.9, volume: 0.1 }, { rumore: [300, 1500], dura: 1.3, volume: 0.42, attacco: 0.35 }, ...[0.3, 0.42, 0.66, 0.78, 1.02, 1.14].map(a => ({ hz: [120, 52], scende: 0.06, dura: 0.12, volume: 0.34, a }))],
+  serratura: [{ metallo: [1480, 2210], dura: 0.05, volume: 0.1 }, { metallo: [1180, 1870], dura: 0.08, volume: 0.1, a: 0.09 }, { rumore: [900, 400], dura: 0.16, volume: 0.25, a: 0.16 }],
+
   // Come si attacca
   fendente:  [{ rumore: [900, 3600], dura: 0.13, volume: 0.3, attacco: 0.03 }],
   freccia:   [{ rumore: [4200, 1500], dura: 0.12, volume: 0.22 }, { onda: 'triangolo', hz: [720, 260], dura: 0.09, volume: 0.16 }],
@@ -110,6 +116,7 @@ const EVENTI = {
   desiderio: 'moneta', debito: 'debito',
   lato: 'giro', buffPorta: 'buff', ricordi: 'rabbia', ritrovato: 'cura',
   immune: 'regge', link: 'rabbia', premioRegola: 'sblocca', scritto: 'scritto', preso: 'maledici', liberato: 'scioglie', nonMorto: 'maledici', tornaVivo: 'cura',
+  tabellone: 'palette', inCoincidenza: 'fischietto', treno: 'treno', valigiaAperta: 'serratura',
   ceppi: 'catenaccio', incisione: 'stilla', lavato: 'bucato', respinto: 'bucato', lievito: 'cresce', arpionato: 'aggancio', risonanza: 'combo',
 };
 
