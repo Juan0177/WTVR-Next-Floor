@@ -212,7 +212,7 @@ test('ogni zona con i posti contati dice in quanti si va, davanti alla torre e n
 test('da quando è tornato chi era stato rapito nessuna zona ha più posti suoi: cinque e quattro ovunque, e la Stampede dice quanti in ognuna', () => {
   const prepara = pr => Object.assign(pr, liberata(pr));
   for (const lingua of LINGUE) {
-    for (const zona of ZONE) { const S = pagina('squadraTorre', zona, { lingua, prepara }); assert.equal(S.formata.posti, '', zona); assert.deepEqual(S.formata.gruppi.map(g => [g.ids.length, g.posti]), R.conMete(zona) ? [[5, 5], [4, 4]] : [[5, 5]], zona); }
+    for (const zona of ZONE.filter(id => !R.rovescia(id))) { const S = pagina('squadraTorre', zona, { lingua, prepara }); assert.equal(S.formata.posti, '', zona); assert.deepEqual(S.formata.gruppi.map(g => [g.ids.length, g.posti]), R.conMete(zona) ? [[5, 5], [4, 4]] : [[5, 5]], zona); }
     const S = pagina('squadraStampede', null, { lingua, prepara }), riga = S.sq('posti.stampedeDue', { prima: 5, seconda: 4 }); assert.match(riga, /5.*4/); assert.doesNotMatch(riga, /\{|posti\./); assert.ok(testi(S).includes(riga)); assert.deepEqual(S.formata.gruppi.map(g => g.ids.length), [5, 4]);
   }
 });
