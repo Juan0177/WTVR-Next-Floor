@@ -635,7 +635,7 @@ function colBoss([regione, tipo, piano], altro, segni = {}) {
   p.previsioni = {};                        // quelle di chi c'era prima di lui
   return { ...x, n: p.vista.get(n.id) };
 }
-const CON_TARGA = ['corte', 'calore', 'vetro', 'luce', 'posa', 'presi', 'lati', 'registro', 'quote', 'aperture'];
+const CON_TARGA = ['corte', 'calore', 'vetro', 'luce', 'posa', 'presi', 'lati', 'registro', 'quote', 'aperture', 'regge'];
 test('ogni boss dice la sua regola: targa, legenda, foglio e spiegazione, in tutte le lingue e misure', () => {
   assert.equal(CON_REGOLA.length, 29, String(CON_REGOLA.map(c => c.join(' '))));
   assert.deepEqual([...new Set(CON_REGOLA.map(([, t]) => D.nemici[t].regola.id))].sort(), Object.keys(TESTI.it.grafica.regole).filter(k => TESTI.it.grafica.regole[k].breve).sort());

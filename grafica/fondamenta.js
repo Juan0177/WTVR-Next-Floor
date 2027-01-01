@@ -17,13 +17,13 @@ Object.assign(Partita.prototype, {
   tFondamenta(chiave, valori) { return this.t('grafica.fondamenta.' + chiave, valori); },
   // Chi sta reggendo, com'è adesso in scena
   reggono() { return [...this.vista.values()].filter(u => u.regge && u.pv > 0); },
-  // Su chi andrebbe la mossa che si sta guardando
+  // Su chi andrebbe la mossa che si sta guardando, contando chi ci finisce sotto insieme a quello scelto
   suChi(id) {
     const vivi = R.vivi(this.stato.nemici), ids = this.bersagli();
     if (!ids.length || !mossaDi(id).molt) return [];
     if (this.prendeTutti(id) || !['nemico', undefined].includes(D.ulti[id]?.bersaglio)) return vivi;
-    const uno = this.scelta === id ? this.indicato() : this.indicato(this.daSinistra(ids), id);
-    return vivi.filter(n => n.id === uno);
+    const uno = this.scelta === id ? this.indicato() : this.indicato(this.daSinistra(ids), id), b = vivi.find(n => n.id === uno);
+    return b ? R.colpitiCon(this.stato, id, b) : [];
   },
   // I sassi che quella mossa farebbe cadere di sicuro: { chi, costa, danni: id -> quanto }, o niente. Da soli non fanno cadere nessuno
   sassiPrevisti(id = (this.mioTurno || this.staMirando) && this.mostrata) {
