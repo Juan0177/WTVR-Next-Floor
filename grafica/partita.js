@@ -27,6 +27,7 @@ class Partita {
     this.consigliVisti = [];                  // i loro id: ognuno si vede una volta (consigli.js)
     this.riserve = [];                        // chi della gilda, per scelta, resta nella sede
     this.quest = Quest.nuovo();               // quale si segue e quali si sono già lette (elenco-quest.js)
+    this.villaggio = 'borgo';                 // in quale dei due si è: 'borgo' o 'ribalta'
     this.scene = [];                          // quelle già viste: chiavi di ASPETTO.borgo.scene, di ASPETTO.introduzioni per le zone, o una di ASPETTO.borgo.segnate
     pannello.collega(this);
   }
@@ -67,7 +68,7 @@ class Partita {
   continua() { if (R.inCorso(this.stato)) this.parti(); else this.schermate.vai('villaggio'); }
   nuova() {
     this.autosave.scollega();                 // prima di salvare: quello su Drive non si copre
-    Object.assign(this, { progressi: R.nuoviProgressi(), stato: null, squadra: this.squadraNuova(), scene: [], scoperte: [], riserve: [], lezioni: [], consigliVisti: [], quest: Quest.nuovo() });
+    Object.assign(this, { progressi: R.nuoviProgressi(), stato: null, squadra: this.squadraNuova(), scene: [], scoperte: [], riserve: [], lezioni: [], consigliVisti: [], quest: Quest.nuovo(), villaggio: 'borgo' });
     this.schermate.avviso = null;
     this.salva();
     this.borgo.ricomincia();
@@ -75,7 +76,7 @@ class Partita {
   }
 
   // --- Progressi e salvataggio -----------------------------------------
-  testoSalvataggio() { return R.scriviSalvataggio(this.progressi, { lingua: this.lingua, squadra: this.squadra, scene: this.scene, scoperte: this.scoperte, riserve: this.riserve, lezioni: this.lezioni, consigli: this.consigliVisti, quest: this.quest }, this.stato); }
+  testoSalvataggio() { return R.scriviSalvataggio(this.progressi, { lingua: this.lingua, squadra: this.squadra, scene: this.scene, scoperte: this.scoperte, riserve: this.riserve, lezioni: this.lezioni, consigli: this.consigliVisti, quest: this.quest, villaggio: this.villaggio }, this.stato); }
   // Il gear addosso si vede sui personaggi, ovunque siano
   vesti() { Vestiti.aggiorna(this.stanza.textures, this.progressi); }
   salva() {
@@ -102,6 +103,7 @@ class Partita {
     if (gilda?.includes(DATI.gilda.quest.chi) && !this.scene.includes('moneta')) this.scene.push('moneta');
     this.lezioni = Array.isArray(letto.altro.lezioni) ? R.lezioni.filter(id => letto.altro.lezioni.includes(id)) : [];
     this.quest = Quest.letto(letto.altro.quest);
+    this.villaggio = letto.altro.villaggio === 'ribalta' && this.ciSiVa && this.scene.includes('ribalta') ? 'ribalta' : 'borgo';   // i salvataggi di prima non lo dicono: erano tutti a casa
     this.consigliVisti = letto.altro.consigli ? Consigli.letti(letto.altro.consigli) : [];
     this.squadra.scelta = !!q?.scelta;
     this.guida(this.squadra.protagonista);
@@ -123,6 +125,18 @@ class Partita {
   // Chi della gilda va in squadra: tutti quelli assunti, meno chi si è lasciato nella sede. Se sono più dei posti le regole ne propongono sei, e gli altri aspettano lì
   get squadraGilda() { return R.propostaGilda(this.progressi, (this.progressi.gilda || []).filter(id => !this.riserve.includes(id))); }
   get nellaSede() { const ci = this.squadraGilda; return (this.progressi.gilda || []).filter(id => !ci.includes(id)); }
+  // In quale dei due villaggi si è: 'borgo' o 'ribalta'. Lo segna il borgo quando cambia mappa
+  get aRibalta() { return this.villaggio === 'ribalta'; }
+  // La corriera parte: è arrivata la lettera, e ci sono tutti e due
+  get ciSiVa() { return R.ribaltaAperta(this.progressi) && !this.progressi.rapito; }
+  // Ci si è già stati, e i suoi disegni sono arrivati
+  get ribaltaVista() { return this.ciSiVa && this.scene.includes('ribalta') && (typeof Disegni === 'undefined' || Disegni.pronti); }
+  // Di chi, o di quale ramo, ci si occupa qui. Finché la gilda è in trasferta sta solo a Ribalta, e a Ribalta c'è solo lei
+  quiCe(id) { const { progressi: pr } = this; return !pr.gilda || R.conSede(pr) || R.dellaGilda(id) === this.aRibalta; }
+  // Le zone in cui si entra da questo villaggio: quelle della torre che scende si aprono solo da Ribalta
+  zoneQui() { return R.regioniAperte(this.progressi).filter(id => R.rovescia(id) === this.aRibalta); }
+  // La run è nella torre che scende: la gioca la gilda, e si torna a Ribalta
+  giu(s = this.stato) { return !!s && R.rovescia(s.regione) && !['tomba', 'vena', 'ondata', 'ingaggio', 'saggio', 'sfida', 'scuola'].some(k => s[k]); }
   // Si va dove porta la run, e all'arrivo comincia il piano. Il viaggio che si vede lo aggiunge viaggio.js
   parti(dopo = () => this.piano()) { dopo(); }
   // seconda: va la squadra della gilda, che non tocca la run salvata al guardiano

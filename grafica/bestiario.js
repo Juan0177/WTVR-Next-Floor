@@ -151,7 +151,7 @@ Object.assign(Schermate.prototype, {
     f.y += 3;
   },
   particolariBestia(f, tipo) {
-    const d = D.nemici[tipo], p = this.partita, stati = Bestie.stati(tipo, !!p.progressi.gilda).filter(([id]) => !NEI_NUMERI.includes(id) || id === 'cupola'), sue = Object.keys(TESTI[p.lingua].grafica.bestiario.particolari).filter(k => d[k]);
+    const d = D.nemici[tipo], p = this.partita, stati = Bestie.stati(tipo, R.conSede(p.progressi) || p.aRibalta).filter(([id]) => !NEI_NUMERI.includes(id) || id === 'cupola'), sue = Object.keys(TESTI[p.lingua].grafica.bestiario.particolari).filter(k => d[k]);
     if (!stati.length && !sue.length) return;
     this.sezione(f, this.be('particolarita'));
     stati.forEach(s => this.rigaStato(f, s));
@@ -159,7 +159,7 @@ Object.assign(Schermate.prototype, {
     f.y += 4;
   },
   mosseBestia(f, tipo) {
-    const p = this.partita, gilda = !!p.progressi.gilda, fasi = Bestie.fasi(tipo), diverse = m => (m ? [['difesa', Math.round(R.difesa(Bestie.finto(tipo, m)) * 100) + '%'], ...Bestie.stati(tipo, gilda, m).filter(([id]) => RESISTE.test(id))] : []);
+    const p = this.partita, gilda = R.conSede(p.progressi) || p.aRibalta, fasi = Bestie.fasi(tipo), diverse = m => (m ? [['difesa', Math.round(R.difesa(Bestie.finto(tipo, m)) * 100) + '%'], ...Bestie.stati(tipo, gilda, m).filter(([id]) => RESISTE.test(id))] : []);
     fasi.forEach(({ quando, valori, momento, mosse }, i) => {
       this.sezione(f, quando ? this.be('fasi.' + quando, valori) : this.be('mosse'));
       const prima = i && diverse(fasi[i - 1].momento || {}).join('|');

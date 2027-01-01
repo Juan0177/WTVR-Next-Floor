@@ -6,7 +6,7 @@ Object.assign(Borgo.prototype, {
   // Assunti tutti gli altri, manca solo lui
   daCercare() {
     const { gilda } = this.partita.progressi, { chi } = DATI.gilda.quest;
-    return !!gilda && !R.nellaGilda(this.partita.progressi, chi) && R.primiGilda.every(id => gilda.includes(id));
+    return R.conSede(this.partita.progressi) && !R.nellaGilda(this.partita.progressi, chi) && R.primiGilda.every(id => gilda.includes(id));
   },
   segnaScena(nome) { const { partita: p } = this; if (!p.scene.includes(nome)) { p.scene.push(nome); p.salva(); } },
 

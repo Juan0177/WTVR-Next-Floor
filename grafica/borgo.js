@@ -79,7 +79,7 @@ class Borgo extends Phaser.Scene {
   get livello() { const { progressi } = this.partita; const v = R.livelloVillaggio(progressi); return v > 2 ? v + 1 : Math.max(v, R.forgiaAperta(progressi) ? 3 : 1); }
 
   // La gilda: 0 non se ne parla ancora, 1 c'è il cantiere, 2 è costruita
-  get sede() { const { progressi } = this.partita; return progressi.gilda ? 2 : R.gildaAperta(progressi) ? 1 : 0; }
+  get sede() { const { progressi } = this.partita; return R.conSede(progressi) ? 2 : R.gildaAperta(progressi) ? 1 : 0; }
 
   // La sala d'armi: il cortile di Ottavia, da quando si è finita la prima zona che vende qualcosa
   get salaAperta() { return R.bottegaAperta(this.partita.progressi); }

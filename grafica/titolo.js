@@ -13,7 +13,7 @@ class Titolo extends Phaser.Scene {
     this.attivo = true;
     this.scene.setVisible(true);
     this.scene.get('stanza').scene.setVisible(false);   // coperta del tutto: inutile disegnarla
-    const { progressi, scoperte, scene } = this.scene.get('stanza').partita, noti = Dintorni.noti(progressi, scene), come = JSON.stringify([this.gruppo(), progressi.vinti, scoperte, R.livelloVillaggio(progressi), noti, progressi.gilda, progressi.finale]);
+    const { progressi, scoperte, scene } = this.scene.get('stanza').partita, noti = Dintorni.noti(progressi, scene), come = JSON.stringify([this.gruppo(), progressi.vinti, scoperte, R.livelloVillaggio(progressi), noti, progressi.gilda, R.conSede(progressi), progressi.finale]);
     if (this.formato === formato && this.come === come) return;   // è cambiata solo la lingua o la voce scelta
     Object.assign(this, { formato, come, progressi, scoperte, noti, spenta: progressi.finale === 'meta' });   // spenta: le due monete sono state ridate, e nella torre non c'è più nessuna luce
     this.costruisci();

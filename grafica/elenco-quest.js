@@ -16,12 +16,12 @@ const Quest = {
   prossima: (p, regioni) => Object.keys(D.regioni).find(id => regioni.has(id) && !Quest.finita(p, id)),
   eroi: p => Object.keys(D.personaggi).filter(id => !R.dellaGilda(id) && R.disponibile(p.progressi, id)),
   // Chi si assume alla sede: quelli della gilda e, più avanti, chi viene con i due della storia, dopo averli trovati. attesi: ce ne sono ancora da trovare. Il capitano no, ha una quest sua
-  daAssumere: p => (p.progressi.gilda ? R.inVendita(p.progressi) : R.primiGilda).filter(id => id !== DATI.gilda.quest.chi),
+  daAssumere: p => (R.conSede(p.progressi) ? R.inVendita(p.progressi) : R.primiGilda).filter(id => id !== DATI.gilda.quest.chi),
   attesi: p => R.inAttesa(p.progressi).length > 0,
   assunto: ({ progressi: q }, id) => !!(R.comprabile(id) ? q.reclute : q.gilda)?.includes(id),
   // Ha già usato delle rune dai nani
   haUsatoRune: q => q.runeUsate > 0,
-  gilda: p => (p.progressi.gilda ? { chi: 'capogilda', luogo: 'gilda' } : { apri: 'gilda', luogo: 'cantiere' }),
+  gilda: p => (R.conSede(p.progressi) ? { chi: 'capogilda', luogo: 'gilda' } : { apri: 'gilda', luogo: 'cantiere' }),
 
   // Ogni zona della torre è una quest della storia
   zona(id) {
@@ -30,11 +30,11 @@ const Quest = {
       gruppo: 'storia', testi: 'zona', icona: 'zona', valori: p => ({ zona: p.nomeRegione(id) }), meta: () => ({ torre: true, luogo: 'torre' }),
       c: p => R.regioneAperta(p.progressi, id) || Quest.finita(p, id),
       passi(p) {
-        const { progressi: q } = p, fine = Quest.finita(p, id), chi = q.gilda?.length || 0, posti = R.postiGilda(q, id);
+        const { progressi: q } = p, fine = Quest.finita(p, id), chi = R.conSede(q) ? q.gilda.length : 0, posti = R.postiGilda(q, id);
         const capi = Quest.capiDi(id), ultimo = D.regioni[id].capo, nomi = lista => lista.map(x => p.t(`nemici.${x}.nome`)).join(p.t('grafica.elencoQuest.e')), noto = lista => lista.every(x => R.conosciuto(q, x));
         const capo = (passo, lista) => { const piano = R.pianiDi(id).findIndex(x => x.gruppi?.some(g => g.nemici.some(n => lista.includes(n)))) + 1; return { id: passo + (noto(lista) ? 'Noto' : ''), fatto: fine || lista.every(x => q.vinti[x] > 0), valori: { piano, chi: nomi(lista) } }; };
         return [
-          ...(stagioni && !fine ? [{ id: 'sede', fatto: !!q.gilda, valori: { costo: DATI.gilda.costo }, meta: Quest.gilda(p) }, { id: 'persone', conta: [Math.min(chi, posti), posti], meta: Quest.gilda(p) }] : []),
+          ...(stagioni && !fine ? [{ id: 'sede', fatto: R.conSede(q), valori: { costo: DATI.gilda.costo }, meta: Quest.gilda(p) }, { id: 'persone', conta: [Math.min(chi, posti), posti], meta: Quest.gilda(p) }] : []),
           capo('guardiano', capi.filter(x => x !== ultimo)), { ...capo('boss', [ultimo]), fatto: fine },
         ];
       },
@@ -72,7 +72,7 @@ const Quest = {
     albero: {
       gruppo: 'secondarie', c: p => p.progressi.essenza > 0 || p.progressi.nodi.length > 0, meta: () => ({ apri: 'albero', luogo: 'albero' }),
       passi(p) {
-        const { progressi: q } = p, tutti = R.rami(q).flatMap(R.ramo), aperti = tutti.filter(id => R.nodoAperto(q, id)), presi = aperti.filter(id => q.nodi.includes(id));
+        const { progressi: q } = p, tutti = R.rami(q).filter(ramo => R.conSede(q) || !R.dellaGilda(ramo)).flatMap(R.ramo), aperti = tutti.filter(id => R.nodoAperto(q, id)), presi = aperti.filter(id => q.nodi.includes(id));
         const manca = Quest.prossima(p, new Set(tutti.map(id => D.nodi[id].regione).filter(Boolean)));
         return [{ id: 'primo', fatto: presi.length > 0 }, { id: 'tutti', conta: [presi.length, aperti.length] }, ...(manca ? [{ id: 'altri', fatto: false, chiuso: manca }] : [])];
       },
@@ -121,9 +121,9 @@ const Quest = {
       gruppo: 'secondarie', c: p => R.gildaAperta(p.progressi), meta: p => Quest.gilda(p),
       passi(p) {
         const chi = Quest.daAssumere(p), tutti = Object.keys(D.personaggi).filter(id => R.comprabile(id) || R.dellaGilda(id)), manca = Quest.prossima(p, new Set(tutti.map(id => D.personaggi[id].dopo).filter(Boolean)));
-        return [{ id: 'sede', fatto: !!p.progressi.gilda, valori: { costo: DATI.gilda.costo } }, { id: 'assumi', conta: [chi.filter(id => Quest.assunto(p, id)).length, chi.length] }, ...(Quest.attesi(p) ? [{ id: 'attesi', fatto: false, chiuso: true }] : []), ...(manca ? [{ id: 'altri', fatto: false, chiuso: manca }] : [])];
+        return [{ id: 'sede', fatto: R.conSede(p.progressi), valori: { costo: DATI.gilda.costo } }, { id: 'assumi', conta: [chi.filter(id => Quest.assunto(p, id)).length, chi.length] }, ...(Quest.attesi(p) ? [{ id: 'attesi', fatto: false, chiuso: true }] : []), ...(manca ? [{ id: 'altri', fatto: false, chiuso: manca }] : [])];
       },
-      attesa: p => p.progressi.gilda && Quest.attesi(p) && Quest.daAssumere(p).every(id => Quest.assunto(p, id)) && 'carro',
+      attesa: p => R.conSede(p.progressi) && Quest.attesi(p) && Quest.daAssumere(p).every(id => Quest.assunto(p, id)) && 'carro',
     },
     // Gli otto che non sono mai arrivati (carro.js, ingaggi.js): un passo per capitolo. L'ultimo si vede quando il Caporale è venuto a riscuotere
     ingaggi: {
@@ -133,7 +133,7 @@ const Quest = {
     },
     // Il sesto della gilda. Come si trova si legge solo dopo che il capogilda l'ha detto, e il suo nome solo dopo che l'ha detto lui
     mancante: {
-      gruppo: 'secondarie', c: p => !!p.progressi.gilda, meta: p => Quest.gilda(p),
+      gruppo: 'secondarie', c: p => R.conSede(p.progressi), meta: p => Quest.gilda(p),
       valori: p => ({ nome: p.scene.includes('moneta') ? p.nomeEroe(DATI.gilda.quest.chi) : p.t('grafica.elencoQuest.voci.mancante.ignoto') }),
       passi(p) {
         const { progressi: q } = p, { quest } = q, { chi, prima, poi } = DATI.gilda.quest, primi = R.primiGilda, preso = !!q.gilda?.includes(chi), saputo = preso || p.scene.includes('indizio') || p.scene.includes('passante') || quest > 2;

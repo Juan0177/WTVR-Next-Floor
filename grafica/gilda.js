@@ -13,7 +13,7 @@ Object.assign(Schermate.prototype, {
   assunto(id) { const { progressi: pr } = this.partita; return R.comprabile(id) ? pr.reclute.includes(id) : pr.gilda.includes(id); },
   // La bacheca: tutti, divisi per dove vanno. Toccandone uno si apre la sua pagina
   gilda(f, p) {
-    if (!p.progressi.gilda) return this.cantiere(f, p);
+    if (!R.conSede(p.progressi)) return this.cantiere(f, p);
     const C = ASPETTO.colori;
     const gruppi = this.gruppiGilda(), attesi = R.inAttesa(p.progressi), dopo = gruppi.flatMap(g => g.chiusi).filter(id => !attesi.includes(id));
     this.pagina(this.sede('nome'), () => {
@@ -51,7 +51,7 @@ Object.assign(Schermate.prototype, {
   },
   // La pagina di uno solo. In cima ci sono gli altri del suo gruppo
   assumi(f, p) {
-    if (!p.progressi.gilda) return this.cantiere(f, p);
+    if (!R.conSede(p.progressi)) return this.cantiere(f, p);
     const vero = p.progressi, G = DATI.gilda, C = ASPETTO.colori, gruppi = this.gruppiGilda(), { id: gruppo, chi: tutti } = gruppi.find(g => g.chi.includes(this.ramo)) || gruppi[1], storia = gruppo === 'storia';
     const pr = R.tuttaLaGilda(vero), segreto = id => !storia && !R.nellaGilda(vero, id), suo = id => this.assunto(id);
     if (storia) pr.reclute = [...new Set([...pr.reclute, ...tutti])];
@@ -157,12 +157,13 @@ Object.assign(Schermate.prototype, {
   // contro le ombre del cimitero. Non alla prova della strega, che sveglia i tratti della squadra della storia
   puoSeconda(dove) {
     const { progressi } = this.partita;
-    return !!progressi.gilda?.length && (['ondate', 'vena'].includes(dove) || R.tombe.includes(dove) || (progressi.completate[dove] > 0 && !R.conMete(dove) && !R.conBravura(dove)));
+    if (R.rovescia(dove)) return !!progressi.gilda?.length;
+    return R.conSede(progressi) && progressi.gilda.length > 0 && (['ondate', 'vena'].includes(dove) || R.tombe.includes(dove) || (progressi.completate[dove] > 0 && !R.conMete(dove) && !R.conBravura(dove)));
   },
-  seconda(zona) { return !!this.conGilda && this.puoSeconda(zona); },
+  seconda(zona) { return (!!this.conGilda || R.rovescia(zona)) && this.puoSeconda(zona); },   // nella torre che scende va solo la gilda
   // cambia: la pagina che si apre toccando quella già scelta
   scegliTeam(f, p, zona, cambia) {
-    if (!this.puoSeconda(zona)) return;
+    if (!this.puoSeconda(zona) || R.rovescia(zona)) return;
     const { progressi } = p, totale = R.postiGilda(progressi);
     f.carte([false, true].map(gilda => {
       const scelta = this.seconda(zona) === gilda, apre = scelta && cambia;
@@ -179,7 +180,7 @@ Object.assign(Schermate.prototype, {
     const sospesa = R.inCorso(p.stato), con = azione => () => { this.conGilda = true; azione(); };
     this.paginaSquadra({ ...this.diGilda(), sotto: () => {
       f.paragrafo(sospesa ? this.sede('sospesa') : this.doveGilda(), sospesa ? ASPETTO.colori.male : undefined);
-      f.fila([{ testo: this.sede('allaTorre'), icona: 'mischia', vivo: !sospesa, spento: sospesa, azione: con(() => { this.porta('borgo', 'torre'); this.regioneScelta = R.regioniAperte(p.progressi).findLast(id => this.puoSeconda(id)) || null; this.vai('torre'); }) },
+      f.fila([{ testo: this.sede('allaTorre'), icona: 'mischia', vivo: !sospesa, spento: sospesa, azione: con(() => { this.porta('borgo', 'torre'); this.regioneScelta = p.zoneQui().findLast(id => this.puoSeconda(id)) || null; this.vai('torre'); }) },
         R.cimiteroAperto(p.progressi) && (p.scene.includes('cimitero') || R.stampedeArrivata(p.progressi)) && { testo: this.sede('alCimitero'), icona: 'essenza', spento: sospesa, azione: con(() => { this.porta('cimitero', 'porta'); this.vai('villaggio'); }) }], 36);
     } }, 'gilda');
   },

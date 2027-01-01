@@ -279,7 +279,8 @@ class Schermate extends Phaser.Scene {
   }
   // I piani della torre dal basso: le zone aperte, quelle che si sono chiuse perché uno dei due è stato rapito e, in cima, quelle in lavorazione
   zoneTorre() {
-    const { progressi, scoperte } = this.partita, aperte = R.regioniAperte(progressi), senza = R.chiusePerAssenza(progressi, scoperte);
+    const { progressi, scoperte } = this.partita, aperte = this.partita.zoneQui(), senza = R.chiusePerAssenza(progressi, scoperte);
+    if (this.partita.aRibalta) return aperte.map(id => ({ id }));
     return [...Object.keys(D.regioni).filter(id => aperte.includes(id) || senza.includes(id)).map(id => ({ id, senza: !aperte.includes(id) })), ...R.regioniProssime(progressi).map(id => ({ id, prossima: true }))];
   }
   // Davanti alla torre le frecce salgono e scendono di un piano, Invio entra
@@ -583,8 +584,8 @@ class Schermate extends Phaser.Scene {
     this.rifai();
   }
 
-  // Chi ha una tab
-  presenti() { return Object.keys(D.personaggi).filter(id => R.disponibile(this.partita.progressi, id)); }
+  // Chi ha una tab: chi c'è dove si è. Finché la gilda è in trasferta sta solo a Ribalta, e là ci si occupa solo di lei
+  presenti() { return Object.keys(D.personaggi).filter(id => R.disponibile(this.partita.progressi, id) && this.partita.quiCe(id)); }
   // Un effetto del gear in parole. I testi cominciano con un più: sotto lo zero diventa un meno
   effettoGear(k, valore) { return this.partita.t(`effettiGear.${k}`, { valore: k.startsWith('resa') ? this.tondaResa(valore) : valore }).replace('+-', '−'); }
   // Il gear per le ulti: che cosa fa alla sua, in parole. Vuoto per gli altri pezzi, e per chi ha il suo effetto già tra quelli normali. perso: detto di ciò che ci si toglie. corto: con il nome breve della ulti, se ce l'ha
@@ -626,10 +627,10 @@ class Schermate extends Phaser.Scene {
   fabbro(f, p) {
     const pr = p.progressi, C = ASPETTO.colori, massimo = D.forgia.livelli.length;
     this.paginaTab(this.v('fabbro'), { segno: C.oro, pronta: eroe => R.prossimaTempra(pr, eroe)?.prezzo <= pr.oro || !R.bloccoSovratempra(pr, eroe) || R.temprePersonali(eroe).some(x => !x.blocco(pr)) }, eroe => {
-      const livello = pr.tempra[eroe], prossima = R.prossimaTempra(pr, eroe), manca = prossima ? prossima.prezzo - pr.oro : 0;
+      const livello = pr.tempra[eroe], prossima = R.prossimaTempra(pr, eroe), area = R.areaPer(pr, eroe, D.forgia.dopo), manca = prossima ? prossima.prezzo - pr.oro : 0;
       const dice = l => this.v('critico', R.criticoDi(pr, eroe, l));
       f.carta({ titolo: this.v('tempra'), righe: [this.v('livello', { livello, massimo }), this.v('ora', { effetti: dice(livello) }), ...(prossima ? [this.v('prossimo', { effetti: dice(livello + 1) })] : [])],
-        spenta: manca > 0, fatta: !prossima, stato: !prossima ? this.v('preso') : manca > 0 ? this.v('manca', { prezzo: prossima.prezzo, manca }) : this.v('compra', prossima),
+        spenta: manca > 0 || !!area, fatta: !prossima && !area, stato: area ? this.v('richiedeRegione', { regione: p.nomeRegione(area) }) : !prossima ? this.v('preso') : manca > 0 ? this.v('manca', { prezzo: prossima.prezzo, manca }) : this.v('compra', prossima),
         azione: () => { if (R.tempra(pr, eroe)) { Effetti.fai('compra'); p.salva(); this.rifai(); } } });
       const blocco = R.bloccoSovratempra(pr, eroe), sovra = R.valoriSovratempra();
       f.carta({ titolo: this.v('sovratempra'), righe: [this.v('sovratempraTesto', sovra)], spenta: !!blocco && blocco !== 'presa', fatta: blocco === 'presa',
@@ -723,7 +724,7 @@ class Schermate extends Phaser.Scene {
   // Una tab per personaggio più quella delle skill combinate. Le tab, la spiegazione del nodo scelto e il rimborso restano fermi; l'albero scorre solo dove non ci sta.
   // In verticale la spiegazione sta sotto all'albero, in orizzontale a destra
   albero(f, p) {
-    const pr = p.progressi, F = p.stanza.formato, c = this.cornice, rami = R.rami(pr), tab = 41 + this.altoTab(), largo = this.postoAlbero(0).l;
+    const pr = p.progressi, F = p.stanza.formato, c = this.cornice, rami = R.rami(pr).filter(ramo => p.quiCe(ramo)), tab = 41 + this.altoTab(), largo = this.postoAlbero(0).l;
     this.sceltoAlbero(rami);
     const spento = !R.ramoAcceso(pr, this.ramo), avviso = spento ? c.aCapo(p.t('rapimento.coppia', { chi: p.rapito }), largo - 16) : pr.rimborso > 0 ? c.aCapo(this.v('rimborsato', { essenza: pr.rimborso }), largo - 16) : [], area = this.postoAlbero(tab + (avviso.length ? avviso.length * 14 + 8 : 0));
     this.pagina(this.v('albero'), () => {
@@ -909,7 +910,7 @@ class Schermate extends Phaser.Scene {
     const { partita: p } = this, pr = p.progressi, { costo, regione, ramo, su } = D.nodi[id], prima = R.nodoPrecedente(id), fatta = pr.nodi.includes(id), chiuso = prima && !pr.nodi.includes(prima), manca = costo - pr.essenza, pronto = R.sbloccabile(pr, id), serve = this.ultiDaComprare(id);
     const dove = D.bottega.rami[ramo] ? (su ? this.sa('nodoDi', { ulti: p.nomeMossa(su) }) : this.sa('nodoTutte')) : regione ? this.v('nodoZona', { regione: p.nomeRegione(regione) }) : this.v('nodoSempre');
     f.carta({ titolo: p.t(`nodi.${id}.nome`), mosse: true, chi: su || ramo, righe: [dove, { testo: p.t(`nodi.${id}.testo`, R.valoriNodo(id)), colore: ASPETTO.colori.testo }], icona: this.iconaNodo(id), fatta, spenta: !fatta && !pronto,
-      stato: fatta ? this.v('sbloccato') : serve ? '' : !R.nodoAperto(pr, id) ? this.v('richiedeRegione', { regione: p.nomeRegione(regione) }) : chiuso ? this.v('richiede', { nodo: p.t(`nodi.${prima}.nome`) }) : manca > 0 ? this.v('mancaEssenza', { costo, manca }) : '' });
+      stato: fatta ? this.v('sbloccato') : serve ? '' : !R.nodoAperto(pr, id) ? this.v('richiedeRegione', { regione: p.nomeRegione(R.areaPer(pr, ramo, regione) || regione) }) : chiuso ? this.v('richiede', { nodo: p.t(`nodi.${prima}.nome`) }) : manca > 0 ? this.v('mancaEssenza', { costo, manca }) : '' });
     if (pronto) f.bottone(f.x, f.y, f.largo, 36, this.v('sblocca', { costo }), () => this.sbloccaNodo(id), { vivo: true, icona: 'essenza', tasto: 'sblocca' });
     else if (serve && !fatta) f.bottone(f.x, f.y, f.largo, 36, this.sa('allaUlti'), () => this.sbloccaNodo(id), { vivo: true, icona: 'oro', tasto: 'sblocca' });
   }
@@ -952,7 +953,7 @@ class Schermate extends Phaser.Scene {
   torre(f, p) {
     const { progressi } = p, { ripartenza: da } = progressi, zone = this.zoneTorre(), F = p.stanza.formato, M = ASPETTO.torre, C = ASPETTO.colori, c = this.cornice;
     const sotto = p.sotterranei;
-    if (!zone.some(z => z.id === this.regioneScelta) && !(sotto && this.regioneScelta === 'ondate') && this.regioneScelta !== 'scuola') { if (this.maiSalito()) this.regioneScelta = 'scuola'; else { const aperte = R.regioniAperte(progressi); this.dalGuardiano = aperte.includes(da?.regione); this.regioneScelta = this.dalGuardiano ? da.regione : aperte.at(-1); } }
+    if (!zone.some(z => z.id === this.regioneScelta) && !(sotto && this.regioneScelta === 'ondate') && this.regioneScelta !== 'scuola') { if (this.maiSalito()) this.regioneScelta = 'scuola'; else { const aperte = p.zoneQui(); this.dalGuardiano = aperte.includes(da?.regione); this.regioneScelta = this.dalGuardiano ? da.regione : aperte.at(-1); } }
     const zona = this.regioneScelta, riparte = this.riparte(), qui = zone.find(z => z.id === zona), { senza, prossima } = qui || {}, chiusa = senza || prossima;
     const largo = F.alto > F.largo ? M.largo.verticale : Math.max(M.largo.minimo, Math.min(M.largo.massimo, Math.floor(F.largo * M.largo.orizzontale))), alto = F.alto - 37, lato = F.largo - largo;
     const primo = R.daMiniboss(progressi, zona) ? R.pianoMiniboss : 1;   // persa la Stampede, il Giardino riparte dai guardiani
@@ -1033,7 +1034,7 @@ class Schermate extends Phaser.Scene {
     return pr.rapito ? (D.ulti[sua]?.sola ? sua : R.portataDi(pr, guida, R.squadra(pr))) || pr.ulti : (salvata || pr).ulti;
   }
   squadraZona(f, p) {
-    const { progressi } = p, C = ASPETTO.colori, riparte = this.riparte(), zona = this.regioneScelta, posti = R.postiContati(progressi, zona), libero = !riparte && progressi.reclute.length > R.postiCompagni(progressi, zona) && R.postoLibero(progressi, zona), gilda = (posti || progressi.liberato) && R.conMete(zona) && progressi.gilda?.length ? (riparte ? R.gildaRipartenza(progressi) : R.squadraGilda(progressi, zona)) : [];   // dove i posti sono contati si vede anche chi si è scelto della gilda
+    const { progressi } = p, C = ASPETTO.colori, riparte = this.riparte(), zona = this.regioneScelta, posti = R.postiContati(progressi, zona), libero = !riparte && progressi.reclute.length > R.postiCompagni(progressi, zona) && R.postoLibero(progressi, zona), gilda = (posti || progressi.liberato) && R.conMete(zona) && R.conSede(progressi) && progressi.gilda.length ? (riparte ? R.gildaRipartenza(progressi) : R.squadraGilda(progressi, zona)) : [];   // dove i posti sono contati si vede anche chi si è scelto della gilda
     f.carta({ titolo: p.t('grafica.zona.squadra'), conto: posti ? p.t('grafica.zona.posti', { posti }) : '', squadra: this.squadraDiZona(), righe: [...(gilda.length ? [{ testo: `${this.sede('squadra')}: ${gilda.map(id => p.nomeEroe(id)).join(', ')}.`, piana: true }] : []), { testo: p.t('grafica.zona.ulti', { ulti: p.nomeMossa(this.ultiInCampo()) }), piana: true }, ...(libero ? [{ testo: this.v('postoLibero'), colore: C.oro, piana: true }] : [])],
       stato: p.t('grafica.zona.' + (riparte ? 'vedi' : 'cambia')), azione: () => this.vai('squadraTorre') });
   }
@@ -1118,7 +1119,7 @@ class Schermate extends Phaser.Scene {
   riparte() { const { progressi: q } = this.partita; return (this.dalGuardiano || (R.daMiniboss(q, this.regioneScelta) && q.ripartenza?.piano === R.pianoMiniboss)) && !this.seconda(this.regioneScelta) && this.partita.progressi.ripartenza?.regione === this.regioneScelta; }
   scegliZona(id) { if (id === this.regioneScelta) return; this.regioneScelta = id; this.dalGuardiano = true; this.regoleAperte = false; this.scorre = 0; this.rifai(); }
   // Senza gilda la porta sembra aperta come le altre, ma poi butta fuori: lo racconta il borgo
-  cacciati() { return !this.partita.progressi.gilda && this.manca() > 0; }
+  cacciati() { return !R.conSede(this.partita.progressi) && this.manca() > 0; }
   // Quanti della gilda mancano, dove servono due squadre
   manca() { return this.regioneScelta === 'ondate' || !D.regioni[this.regioneScelta] ? 0 : R.mancaGilda(this.partita.progressi, this.regioneScelta); }
   // Chi non è mai entrato nella torre trova scelto il piano terra, finché non ha finito una lezione o non è salito
@@ -1150,6 +1151,7 @@ class Schermate extends Phaser.Scene {
       p.scene = [];
       p.scoperte = [];
       p.consigliVisti = [];
+      p.villaggio = 'borgo';
       this.avviso = null;
       p.salva();
       p.borgo.arriva();

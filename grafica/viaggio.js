@@ -9,7 +9,7 @@ const Fila = {
   // Di una run, o di chi ci andrebbe adesso: prima la squadra in cui sta la guida, poi l'altra
   squadre({ stato, progressi, squadraGilda }) {
     const altra = stato && (stato.schiera || stato.stampede)?.altra, ids = eroi => eroi.map(e => e.id), storia = R.squadra(progressi);
-    const due = stato ? [ids(stato.eroi), ids(altra?.eroi || [])] : [storia, progressi.gilda ? squadraGilda.filter(id => !storia.includes(id)) : []];
+    const due = stato ? [ids(stato.eroi), ids(altra?.eroi || [])] : [storia, R.conSede(progressi) ? squadraGilda.filter(id => !storia.includes(id)) : []];
     const davanti = ids => ids.filter(id => ASPETTO.borgo.passi[id]).sort((a, b) => (b === progressi.guida) - (a === progressi.guida));
     return due.map(davanti).filter(s => s.length).sort((a, b) => b.includes(progressi.guida) - a.includes(progressi.guida));
   },
