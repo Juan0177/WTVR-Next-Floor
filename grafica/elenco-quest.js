@@ -136,7 +136,7 @@ const Quest = {
       },
     },
     gilda: {
-      gruppo: 'secondarie', c: p => R.gildaAperta(p.progressi), meta: p => Quest.gilda(p),
+      gruppo: 'secondarie', c: p => R.gildaAperta(p.progressi) || R.conSede(p.progressi), meta: p => Quest.gilda(p),
       passi(p) {
         const chi = Quest.daAssumere(p), tutti = Object.keys(D.personaggi).filter(id => R.comprabile(id) || R.dellaGilda(id)), manca = Quest.prossima(p, new Set(tutti.map(id => D.personaggi[id].dopo).filter(Boolean)));
         return [{ id: 'sede', fatto: R.conSede(p.progressi), valori: { costo: DATI.gilda.costo } }, { id: 'assumi', conta: [chi.filter(id => Quest.assunto(p, id)).length, chi.length] }, ...(Quest.attesi(p) ? [{ id: 'attesi', fatto: false, chiuso: true }] : []), ...(manca ? [{ id: 'altri', fatto: false, chiuso: manca }] : [])];

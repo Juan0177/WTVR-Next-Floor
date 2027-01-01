@@ -646,7 +646,7 @@ const ASPETTO = {
   torre: { largo: { verticale: 132, orizzontale: 0.34, minimo: 224, massimo: 400 }, suolo: 14, terra: 84, piano: 56, margine: 6, finestre: [-24, 12], targa: 92, targaTerra: 4, fila: 20,
            luna: [34, 46], nubi: [[0.62, 0.07], [-0.2, 0.34], [0.7, 0.5]], piede: 50,   // piede: spazio per il pulsante con cui si entra
            // Il buco di Ribalta (ribalta.js): si scende. cima: fin dove arriva la città; piano: quanto è alta un'area; pozzo: metà larghezza dello scavo; terra, sasso, parete e buio: i colori, per ogni area sempre più scuri; cavo: del montacarichi
-           buco: { cima: 84, piano: 92, pozzo: 70, scala: 15, targa: 8, suolo: 0x434660, terra: [0x2b2738, 0x231f30, 0x1b1826, 0x12101a], sasso: [0x3c3850, 0x322d44, 0x282436, 0x1a1824], parete: 0x6a667e, buio: [0x1c1b2c, 0x171624, 0x12111c, 0x0b0a12], gradino: 0x8a86a0, cavo: 0x8a8fa8, ferro: 0x565a74, lume: 0xe0a84c },
+           buco: { cima: 84, piano: 88, pozzo: 60, scala: 14, targa: 8, suolo: 0x434660, terra: [0x2b2738, 0x231f30, 0x1b1826, 0x12101a], sasso: [0x3c3850, 0x322d44, 0x282436, 0x1a1824], parete: 0x6a667e, buio: [0x1c1b2c, 0x171624, 0x12111c, 0x0b0a12], gradino: 0x8a86a0, cavo: 0x8a8fa8, ferro: 0x565a74, lume: 0xe0a84c },
            cantiere: { palo: 0x7a5236, asse: 0xb07a45 },   // l'impalcatura davanti a una zona in lavorazione
            frecce: { l: 40, a: 36, stacco: 8 },   // i pulsanti con cui si sale e si scende di un piano
            // sotto: i Sotterranei, scavati nella terra. targa: dove sta il loro nome

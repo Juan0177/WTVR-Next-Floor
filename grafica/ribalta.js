@@ -3,13 +3,6 @@
    In quale dei due villaggi si è lo sa Partita.villaggio, che si salva. John e Jane scendono solo fino alla balaustra: sotto va la gilda.
    I suoi disegni arrivano con quelli degli scontri: ci si arriva sempre passando da un viaggio, che li aspetta. Aggiunto a Borgo e Schermate, va caricato dopo viaggio.js */
 Object.assign(Borgo.prototype, {
-  // Chi la sede nel borgo ce l'aveva già legge un'altra versione della stessa scena, se c'è
-  comeGia(nome) { return R.conSede(this.partita.progressi) && ASPETTO.borgo.scene[nome + 'Gia'] ? nome + 'Gia' : nome; },
-  // Che cosa c'è da vedere a Ribalta: chi si è unito alla fine di un'area, e la fine di tutto
-  daDireRibalta() {
-    const { progressi: q, scene } = this.partita, ce = id => !!q.gilda?.includes(id), finito = this.partita.areeFatte > 2;
-    return [['ribalta', true], ['arrivaTullio', ce('tullio')], ['arrivaNerina', ce('nerina')], ['crollo', finito], ['proposta', finito]].filter(([s, vale]) => vale && !scene.includes(s)).map(([s]) => s);
-  },
   // Si arriva, o si risale: una scena dopo l'altra, davanti al buco. Chi parla è già lì che aspetta
   async raccontaRibalta() {
     const { partita: p } = this;

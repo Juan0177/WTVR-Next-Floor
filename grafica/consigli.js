@@ -104,7 +104,7 @@ Object.assign(Partita.prototype, {
   // La prima volta che si apre una pagina: il riquadro delle spiegazioni, che si chiude con un tocco qualsiasi
   consigliaPagina(luogo, nota) {
     const id = 'pagina.' + luogo;
-    if (!nota?.apri || !Consigli.accesi || !Consigli.PAGINE.includes(luogo) || this.consigliVisti?.includes(id)) return;
+    if (!nota?.apri || !Consigli.accesi || !Consigli.PAGINE.includes(luogo) || (luogo === 'squadraTorre' && this.aRibalta) || this.consigliVisti?.includes(id)) return;
     this.vistoConsiglio(id);
     const di = 'grafica.consigli.pagine.' + luogo;
     nota.apri(id, this, { nome: this.t(di + '.nome'), testo: this.t(di + '.testo') });

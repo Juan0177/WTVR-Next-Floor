@@ -123,13 +123,13 @@ class QuadroBuco extends QuadroTorre {
   // Restituisce i riquadri da toccare, come QuadroTorre
   mostra(inquadra, largo, alto, aree, { chiuse, sopra, gruppo }) {
     this.pulisci();
-    const B = ASPETTO.torre.buco, M = ASPETTO.torre, C = ASPETTO.colori, T = ASPETTO.viaggio.mete.citta, centro = Math.floor(largo / 2), { cima, da, su } = QuadroBuco.misura(alto, aree), fondo = Math.max(alto + su, da(aree.length + 1));
+    const B = ASPETTO.torre.buco, M = ASPETTO.torre, C = ASPETTO.colori, T = ASPETTO.viaggio.mete.citta, { l, a, stacco } = M.frecce, accanto = aree.length > 1 && largo >= (B.pozzo + 2) * 2 + l + 12, centro = Math.floor((largo - (accanto ? l + 4 : 0)) / 2), { cima, da, su } = QuadroBuco.misura(alto, aree), fondo = Math.max(alto + su, da(aree.length + 1));
     inquadra.setBackgroundColor(T.fondo).setScroll(0, su);
     const g = this.tela().fillStyle(T.schegge);
     for (let i = 1; i * 900 < largo * cima; i++) g.fillRect(Math.floor(i * 0.61803 % 1 * largo), Math.floor(i * 0.75488 % 1 * (cima - 30)), 1, 1);
     this.striscia('ribalta-skyline', largo, cima, 1);
     // La terra, tagliata di netto: ogni area ha il suo strato
-    const scavo = this.tela(), strato = i => Math.min(i, B.terra.length - 1), p = B.pozzo;
+    const scavo = this.tela(), strato = i => Math.min(i, B.terra.length - 1), p = B.pozzo;   // le frecce stanno di lato, e il pozzo si sposta per far loro posto
     scavo.fillStyle(B.suolo).fillRect(0, cima - 3, largo, 5);
     for (let i = 0; i <= aree.length; i++) {
       const y = i ? da(i) : cima + 2, a = i < aree.length ? da(i + 1) - y : fondo - y;
@@ -140,7 +140,7 @@ class QuadroBuco extends QuadroTorre {
     aree.forEach(({ id }, i) => { this.dentro(id, centro, da(i), B, strato(i)); this.scala(centro, da(i), i, B, chiuse); });
     if (chiuse) this.macerie(centro, cima, B); else this.pezzo('ribalta-ingresso', centro, cima - 42, 0.5);
     const scelta = aree.findIndex(a => a.scelto), persona = (id, x, y, verso) => this.pezzi.add(this.scena.add.image(x, y, ASPETTO.borgo.passi[id], verso).setOrigin(0.5, 1));
-    sopra.forEach((id, i) => persona(id, centro - 50 - i * 15, cima - 1, 0));
+    sopra.forEach((id, i) => persona(id, Math.max(centro - 48, 24) - i * 15, cima - 1, 0));
     if (chiuse) {                             // il montacarichi sta all'altezza dell'area scelta
       const x = centro + p - 20;
       scavo.fillStyle(B.cavo).fillRect(x - 5, cima, 1, Math.max(0, da(scelta) + B.piano - 52 - cima)).fillRect(x + 5, cima, 1, Math.max(0, da(scelta) + B.piano - 52 - cima));
@@ -156,8 +156,8 @@ class QuadroBuco extends QuadroTorre {
       this.scheda(centro - Math.floor(l / 2), y + B.targa, l, 16, scelto ? C.scelta : C.scheda, scelto ? C.bordoVivo : 0x8a93bd, t);
       this.testo(centro - Math.floor(this.larga(nome) / 2), y + B.targa + 3, nome, scelto ? C.oro : C.testo);
     });
-    const { l, a, stacco } = M.frecce, diLato = centro + p + 4 + stacco + l <= largo, mezzo = Math.floor(alto / 2), giu = Math.min(alto - a - 4, da(aree.length) + 8 - su);
-    const frecce = aree.length < 2 ? [] : [1, -1].map((passo, i) => ({ passo, id: aree[scelta - passo]?.id, l, a, ...(diLato ? { x: centro + p + 4 + stacco, y: mezzo - a - stacco / 2 + i * (a + stacco) } : { x: centro - l - stacco / 2 + i * (l + stacco), y: giu }) }));
+    const X = centro + p + Math.floor((largo - centro - p - l) / 2), mezzo = Math.floor(alto / 2), giu = Math.min(alto - a - 4, da(aree.length) + 8 - su);
+    const frecce = aree.length < 2 ? [] : [1, -1].map((passo, i) => ({ passo, id: aree[scelta - passo]?.id, l, a, ...(accanto ? { x: X, y: mezzo - a - stacco / 2 + i * (a + stacco) } : { x: centro - l - stacco / 2 + i * (l + stacco), y: giu }) }));
     for (const f of frecce) this.freccia(f.x, su + f.y, f);
     return [...frecce.filter(f => f.id), ...aree.map(({ id }, i) => ({ id, x: centro - p, y: da(i) - su, l: p * 2, a: B.piano }))];
   }
@@ -193,10 +193,10 @@ class QuadroBuco extends QuadroTorre {
   // Finite le Fondamenta il buco è pieno di pietre. Sotto, una luce
   macerie(centro, cima, B) {
     const g = this.tela(), p = B.pozzo;
-    for (let i = 0; i < 26; i++) {
-      const l = 14 + i * 7 % 13, a = 8 + i * 5 % 7, x = centro - p + 2 + Math.floor(i * 0.61803 % 1 * (p * 2 - l - 4)), y = cima - 8 + Math.floor(i * 0.75488 % 1 * 20);
+    for (let i = 0; i < 44; i++) {            // un mucchio, più alto in mezzo
+      const l = 12 + i * 7 % 13, a = 7 + i * 5 % 7, riga = Math.floor(i / 11), mezza = p - 4 - (3 - riga) * 13, x = centro - mezza + Math.floor(i * 0.61803 % 1 * (mezza * 2 - l)), y = cima - 24 + riga * 8 + i % 3;
       g.fillStyle(0x14111c).fillRect(x, y, l, a).fillStyle(i % 3 ? B.parete : B.gradino).fillRect(x + 1, y + 1, l - 2, a - 2).fillStyle(B.sasso[0]).fillRect(x + 1, y + a - 3, l - 2, 2);
     }
-    g.fillStyle(B.lume).fillRect(centro - 6, cima + 9, 7, 3).fillRect(centro - 4, cima + 12, 3, 2);
+    g.fillStyle(B.lume).fillRect(centro - 6, cima - 5, 8, 4).fillRect(centro - 3, cima - 1, 4, 2);
   }
 }

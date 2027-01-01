@@ -592,6 +592,13 @@ class Borgo extends Phaser.Scene {
     const { partita: p } = this, { liberato } = p.progressi;
     return [['inDue', !!liberato], ['cresciuto', this.livello > 1], ['forgia', R.forgiaAperta(p.progressi)], ['ricco', this.livello > 3], ['squadra', !liberato && p.progressi.completate[D.generali.squadraGrande.dopo] > 0], ['sesto', !liberato && p.progressi.completate[D.generali.squadraPiena.dopo] > 0], ['lettera', this.partita.ciSiVa], ['cantiere', this.sede > 0], ['sede', this.sede > 1], ['carro', this.carroArrivato], ['strega', R.stregaAperta(p.progressi)], ['miniera', R.substatAperte(p.progressi)], ['sala', this.nuoveSezioni().length > 0]].filter(([s, vale]) => vale && !p.scene.includes(s)).map(([s]) => s);
   }
+  // Chi la sede nel borgo ce l'aveva già legge un'altra versione della stessa scena, se c'è
+  comeGia(nome) { return R.conSede(this.partita.progressi) && ASPETTO.borgo.scene[nome + 'Gia'] ? nome + 'Gia' : nome; }
+  // Che cosa c'è da vedere a Ribalta: chi si è unito alla fine di un'area, e la fine di tutto
+  daDireRibalta() {
+    const { progressi: q, scene } = this.partita, ce = id => !!q.gilda?.includes(id), finito = this.partita.areeFatte > 2;
+    return [['ribalta', true], ['arrivaTullio', ce('tullio')], ['arrivaNerina', ce('nerina')], ['crollo', finito], ['proposta', finito]].filter(([s, vale]) => vale && !scene.includes(s)).map(([s]) => s);
+  }
   async cresciuto() {
     const { partita: p } = this;
     for (const nuova of this.daDire()) {

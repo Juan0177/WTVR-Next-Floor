@@ -1578,3 +1578,4 @@ class Partita {
     return this.stanza.pausa(D.tempi.azione);
   }
 }
+Partita.prototype.villaggio = 'borgo';        // finché non lo dice il salvataggio

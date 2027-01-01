@@ -38,7 +38,7 @@ Valute.PAGINE = {
 };
 Valute.LUOGHI = {
   negozio: Valute.solo('oro'), emporio: Valute.solo('oro'), gilda: Valute.solo('oro'), casa: Valute.solo('medaglie', 'pergamene'), casetta: NESSUNA,
-  ribaltaMagazzini: Valute.solo('oro'), ribaltaOfficina: Valute.solo('oro'), ribaltaAccademia: Valute.solo('essenza'), ribaltaSede: Valute.solo('medaglie', 'pergamene'), ribaltaPalestra: NESSUNA,
+  ribalta: Valute.tutte, ribaltaMagazzini: Valute.solo('oro'), ribaltaOfficina: Valute.solo('oro'), ribaltaAccademia: Valute.solo('essenza'), ribaltaSede: Valute.solo('medaglie', 'pergamene'), ribaltaPalestra: NESSUNA,
   cimitero: Valute.solo('essenza', 'lacrime'), casaStrega: Valute.solo('lacrime'), miniera: Valute.solo('rune'), vena: Valute.solo('rune'),
 };
 

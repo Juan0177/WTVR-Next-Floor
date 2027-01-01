@@ -56,7 +56,7 @@ test('una zona va avanti battendo guardiano e boss, poi tocca a quella dopo', ()
   assert.equal(Quest.seguita(p).id, 'zona.fucina');
 });
 test('i posti che ha chiesto Juan ci sono tutti da quando aprono, non prima', () => {
-  const da = { albero: null, negozio: null, sala: 'cripta', vena: DATI.substat.dopo, cimitero: 'fucina', fabbro: 'arena', strega: 'castello', gilda: 'tribunale' };
+  const da = { albero: null, negozio: null, sala: 'cripta', vena: DATI.substat.dopo, cimitero: 'fucina', fabbro: 'arena', strega: 'castello', gilda: DATI.gilda.dopo };
   for (const [id, zona] of Object.entries(da)) {
     if (!zona) continue;
     const prima = ZONE[ZONE.indexOf(zona) - 1];
@@ -144,9 +144,12 @@ test('il becchino: prima gli indizi, uno alla volta, poi lo scavo, poi la sua om
   p.scene.push('battuto', 'riposo');
   assert.equal(una(p, 'becchino').stato, 'finita');
 });
-test('per le zone a due squadre prima serve la gilda', () => {
+test('per le zone a due squadre prima serve la gilda, che lavora a Ribalta', () => {
   const p = partita(q => { finite('tribunale')(q); });
+  assert.deepEqual(una(p, 'zona.giardino').meta, { verso: ['ribalta'], luogo: 'corriera' });
+  p.progressi.completate.fondamenta = 1;
   assert.deepEqual(una(p, 'zona.giardino').meta, { apri: 'gilda', luogo: 'cantiere' });
+  delete p.progressi.completate.fondamenta;
   p.progressi.gilda = [];
   assert.deepEqual(una(p, 'zona.giardino').passi[1].conta, [0, R.postiGilda(p, 'giardino')]);
   p.progressi.gilda = Object.keys(DATI.gilda.personaggi);

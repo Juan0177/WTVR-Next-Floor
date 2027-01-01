@@ -525,7 +525,7 @@ BRANI.vena = { tempo: 60, misura: 8, forma: 'A B',
   } };
 
 // Ribalta: una città che non dorme e non sa perché. La fisarmonica non c'è, resta l'organo che tiene, sotto cammina un pizzicato, e in alto un carillon suona una canzone di cui nessuno ricorda le parole. In B si sente la corriera che parte
-BRANI.ribalta = { tempo: 84, misura: 8, forma: 'A A B A',
+BRANI.ribalta = { tempo: 84, misura: 8, forma: 'A B A',
   strumenti: { voce: { suono: 'carillon', volume: 0.95 }, corno: { suono: 'corno', volume: 0.55 }, archi: { suono: 'tappeto', da: 'f3', volume: 0.55 }, sotto: { suono: 'pizzico', da: 'f3', volume: 0.7 }, basso: { suono: 'basso', da: 'f2', volume: 1 } },
   parti: {
     A: { accordi: 'Fm | Fm | Db | C | Fm | Bbm | C | Fm', archi: '135/8', basso: '1/3 5 1/2 5/2', sotto: './2 3 5 ./2 5 3', colpi: { goccia: '............x...' },

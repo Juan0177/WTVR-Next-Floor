@@ -65,6 +65,7 @@ test('dintorni: ognuno della gilda ha il suo posto attorno al fuoco, e si vede c
   for (const { caso, F } of schermi) for (const { id, x, y } of disegna(F, p, tutti).eroi) assert.ok(x >= 0 && x <= F.largo && y <= F.alto, `${caso}: ${id} è a ${x}, ${y}`);
 });
 test('dintorni: una lapide per ogni zona che lascia una tomba, e nessuna per il Mezzanino, la casa e la cima', () => {
+  const regioni = Object.keys(DATI.regioni).filter(id => !R.rovescia(id));   // chi sta sotto Ribalta è sepolto già lì
   assert.deepEqual(regioni.filter(id => !R.tombe.includes(DATI.regioni[id].capo)), regioni.filter(R.soloStoria));
   assert.deepEqual([...lapidi].sort(), regioni.filter(id => !R.soloStoria(id)).map(id => DATI.regioni[id].capo).sort());
   assert.equal(file.length, lapidi.length);

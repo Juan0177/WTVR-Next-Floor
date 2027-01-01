@@ -978,7 +978,7 @@ class Schermate extends Phaser.Scene {
 
     this.torreVista.setViewport(0, 37, largo, alto);
     const { titolo: T } = ASPETTO, capo = id => T.torreCapi.find(t => t.regione === id && t.stendardo && progressi.vinti[t.capo] > 0);
-    (giu ? this.quadro : this.quadroBuco).pulisci();
+    (giu ? this.quadro : this.quadroBuco)?.pulisci();
     const tocchi = giu ? this.quadroBuco.mostra(this.torreVista, largo, alto, zone.map(({ id }) => ({ id, nome: p.t(`regioni.${id}.breve`), scelto: id === zona })).reverse(), { chiuse: p.areeFatte > 2, sopra: p.squadra.protagonista === 'lei' ? ['lei', 'lui'] : ['lui', 'lei'], gruppo: riparte ? R.gildaRipartenza(progressi) : p.squadraGilda }) : this.quadro.mostra(this.torreVista, largo, alto, zone.map(({ id, senza, prossima }) => (prossima ? { id, nome: p.t(`prossime.${id}.breve`), cantiere: true, scelto: id === zona } : { id, nome: p.t(`regioni.${id}.breve`), foglio: p.scoperte.includes(id) && T.pianiRegione[id], stendardo: capo(id)?.stendardo, chiusa: senza, scelto: id === zona })),
       sotto && { id: 'ondate', nome: p.t('ondate.breve'), scelto: zona === 'ondate' }, { id: 'scuola', nome: this.scuola('breve'), scelto: zona === 'scuola' },
       this.seconda(zona) ? p.squadraGilda : this.squadraDiZona(true), R.livelloVillaggio(progressi));
