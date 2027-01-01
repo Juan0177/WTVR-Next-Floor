@@ -278,6 +278,7 @@ const BRANI = {
       casa: { trasponi: -4, tempo: 140, strumenti: { voce: { suono: 'carillon', volume: 1.4 } }, colpi: { tamburo: 'x.....o.x...o...' } },
       cima: { trasponi: -6, tempo: 132, strumenti: { voce: { suono: 'organo', volume: 1.15 }, sotto: { suono: 'corno', da: 'd3', volume: 0.45 } }, colpi: { moneta: 'x...............' } },
       mezzanino: { trasponi: 5, tempo: 142, strumenti: { voce: { suono: 'ocarina', volume: 1.1 }, sotto: { suono: 'pizzico', da: 'g3', volume: 1 } }, colpi: { ticchettio: 'x.o.x.o.x.o.x.o.' } },
+      fondamenta: { trasponi: -7, tempo: 134, strumenti: { voce: { suono: 'corno', volume: 1.15 }, sotto: { suono: 'organo', da: 'c3', volume: 0.5 } }, colpi: { incudine: 'x.......o...x...' } },
     } },
 
   bossCripta: { tempo: 156, misura: 8, forma: 'A A B', daCapo: true,
@@ -524,6 +525,29 @@ BRANI.vena = { tempo: 60, misura: 8, forma: 'A B',
       filone: 'eb5/2 c5/2 ab4/4 | g4/6 bb4/2 | c5/2 ab4/2 f4/4 | eb4/6 ./2 | c5/2 eb5/2 g5/4 | f5/4 d5/4 | b4/2 d5/2 g4/4 | ./8' },
   } };
 
+// Ribalta: Le Fondamenta. Un passo pesante e lento, in Do minore: il peso sta sempre sul primo tempo, e la voce prova a salire di un gradino e torna giù. Sotto qualcuno batte sulla pietra, da dentro al muro
+BRANI.fondamenta = { tempo: 84, misura: 8, forma: 'A A B',
+  strumenti: { voce: { suono: 'corno', volume: 0.8 }, muro: { suono: 'pozzo', da: 'c4', volume: 0.9 }, archi: { suono: 'tappeto', da: 'g3', volume: 1 }, basso: { suono: 'basso', da: 'c2', volume: 1.1 } },
+  parti: {
+    A: { accordi: 'Cm | Cm | Ab | G | Cm | Fm | Ddim | G', muro: './2 5 3 ./4 | ./6 5 3', archi: '135/8', basso: '1/3 1 1/4', colpi: { tamburo: 'x.......o.......', incudine: '......o.......o.........o.......', goccia: '..................x.............' },
+      voce: 'c4/3 d4 eb4/4 | d4/2 c4/2 g3/4 | c4/3 d4 eb4/2 f4/2 | d4/6 ./2 | eb4/3 f4 g4/4 | ab4/2 g4/2 f4/4 | d4/3 eb4 f4/2 ab4/2 | g4/4 b3/2 ./2' },
+    B: { accordi: 'Ab | Eb | Fm | Cm | Db | Ab | Ddim | G', muro: '8 5 3 5 8 5 3 .', archi: '135/8', basso: '1/3 1 5/2 1/2', colpi: { tamburo: 'x...o...x.....o.', incudine: 'o...............' },
+      voce: 'eb4/3 f4 ab4/4 | g4/3 f4 eb4/4 | f4/2 ab4/2 c5/4 | bb4/2 g4/2 eb4/4 | f4/3 ab4 db5/4 | c5/3 bb4 ab4/4 | f4/2 d4/2 ab4/2 f4/2 | g4/6 ./2' },
+  } };
+// La Cariatide. In T tira su il soffitto: le quattro note della torre, una per battuta, sempre più in alto. In A regge: sotto si corre e lei tiene una nota lunga sola. In B posa, e si sente il fiato
+BRANI.bossFondamenta = { tempo: 138, misura: 8, forma: 'T A A B', daCapo: true,
+  strumenti: { lei: { suono: 'organo', volume: 1.35 }, sotto: { suono: 'violino', volume: 1.5 }, canne: { suono: 'organo', da: 'c3', volume: 0.45 }, clave: { suono: 'pizzico', da: 'c4', volume: 0.75 }, basso: { suono: 'bassoDuro', da: 'c2', volume: 1.15 } },
+  parti: {
+    T: { accordi: 'Cm | Cm | Ab | G | Cm | Fm | Ddim | G', canne: '135/6 ./2', basso: '1/2 1 1 1/2 1/2', colpi: { cassa: 'x.......x.......', rullante: '............x.xx', piatto: 'x...............', incudine: 'x...............' },
+      lei: 'g3/2 c4/2 c4/4 | g3/2 c4/2 d4/4 | ab3/2 c4/2 eb4/4 | b3/2 d4/2 g4/4 | g4/2 c5/2 c5/4 | ab4/2 c5/2 f5/4 | d5/2 f5/2 ab5/4 | g5/8' },
+    A: { accordi: 'Cm | Cm | Ab | Ab | Fm | Cm | Ddim | G', canne: '135/1 ./3 135/1 ./3', clave: '1 5 3 5 8 5 3 5', basso: '1 1 8 1 1 5 1 8', colpi: { cassa: 'x...x...x...x...', rullante: '....x.......x..o', piatto: 'x.o.o.o.o.o.o.o.' },
+      lei: 'g4/8 | ./8 | ab4/8 | ./8 | c5/8 | ./8 | ab4/8 | g4/4 b4/4',
+      sotto: './2 eb5 d5 c5/2 g4/2 | c5 d5 eb5 g5 eb5/2 d5/2 | ./2 c5 bb4 ab4/2 eb5/2 | c5 eb5 f5 ab5 g5/2 eb5/2 | ./2 ab5 g5 f5/2 c5/2 | eb5 d5 c5 g4 c5/2 eb5/2 | f5 ab5 g5 f5 d5/2 f5/2 | d5/4 g5/4' },
+    B: { accordi: 'Ab | Eb | Fm | Cm | Db | Ab | Ddim | G7', canne: '135/8', clave: '8 5 3 5 8 5 3 5', basso: '1 1 8 1 5 1 8 1', colpi: { cassa: 'x.....x.x.....x.', rullante: '....x.......x.xx', piatto: 'x.o.o.o.x.o.o.o.' },
+      lei: 'eb5/4 c5/4 | bb4/3 ab4 g4/4 | ab4/2 c5/2 f5/4 | eb5/3 d5 c5/4 | db5/4 f5/4 | eb5/3 db5 c5/4 | d5/2 f5/2 ab5/2 f5/2 | g5/2 d5/2 b4/4',
+      sotto: './4 ab5/2 eb5/2 | ./4 g5/2 eb5/2 | ./4 c6/2 ab5/2 | ./4 g5/2 eb5/2 | ./4 ab5/2 f5/2 | ./4 ab5/2 eb5/2 | f5 d5 ab4 d5 f5/2 ab5/2 | b5/2 g5/2 f5/2 d5/2' },
+  } };
+
 const SCALETTA = {
   luoghi: { borgo: 'borgo', negozio: 'negozio', emporio: 'negozio', casa: 'casa', casetta: 'casetta', cimitero: 'cimitero', casaStrega: 'strega', gilda: 'negozio', miniera: 'vena', vena: 'vena' },
   pagine: { titolo: 'titolo', nuova: 'titolo', negozio: 'negozio', bottega: 'negozio', fabbro: 'fabbro', strega: 'strega', gilda: 'negozio', albero: 'albero', torre: 'porta', daUno: 'porta', vena: 'vena', nani: 'vena', riposo: 'riposo', potenzia: 'riposo', finale: 'finale', titoli: 'finale' },
@@ -536,6 +560,7 @@ const SCALETTA = {
     mezzanino: { scontro: 'mezzanino', boss: 'bossMezzanino' },
     casa: { scontro: 'vuoto', boss: 'bossVuoto' },
     cima: { scontro: 'cima', boss: 'bossCima' },
+    fondamenta: { scontro: 'fondamenta', boss: 'bossFondamenta' },
   },
   tombe: { becchino: 'bossCimitero' },       // le ombre suonano la musica della loro zona, tranne chi una zona non ce l'ha
   ondate: 'ondate',                          // i Sotterranei, da qualunque zona arrivino i nemici
