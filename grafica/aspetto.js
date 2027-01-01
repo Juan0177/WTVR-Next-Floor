@@ -1270,4 +1270,45 @@ ASPETTO.albero.colonne = (largo, alto, nodi, nome = 0) => {
   return prova(raggi.at(-1), false, true);
 };
 
+/* --- Ribalta: La Centrale -------------------------------------------------------------------------------------------------
+   Tutto ciò che riguarda questa zona sta qui. I disegni li fa strumenti/disegna-ribalta-centrale.js; ciò che succede nello scontro è in centrale.js */
+{
+  const foglio = (nome, piu) => ({ ...SEGNAPOSTO, foglio: `segnaposto/ribalta-${nome}.png`, modo: 'mischia', ...piu }), chiama = { da: 24, quanti: 6, fps: 8, colpo: 2 };
+  Object.assign(ASPETTO.unita, {
+    turbina:      foglio('turbina', { scia: 'acciaio', largo: 104, alto: 104, piedi: [51, 101], testa: [36, 36, 32, 32], fianco: 40 }),
+    operaio:      foglio('operaio', { scia: 'fuoco', largo: 80, alto: 80, piedi: [37, 70], testa: [27, 13, 24, 24], fianco: 24 }),
+    cavoScoperto: foglio('cavo-scoperto', { scia: 'fulmine', largo: 84, alto: 88, piedi: [38, 83], testa: [42, 10, 28, 28], fianco: 28 }),
+    lampadina:    foglio('lampadina', { modo: 'tiro', bocca: [46, 28], proiettile: 'globo', tinta: 0xffe08a, largo: 68, alto: 80, piedi: [33, 74], testa: [18, 12, 30, 30], fianco: 22 }),
+    condensatore: foglio('condensatore', { scia: 'fulmine', largo: 120, alto: 96, piedi: [57, 92], testa: [42, 50, 32, 32], fianco: 30 }),
+    manutentore:  foglio('manutentore', { scia: 'polvere', largo: 66, alto: 66, piedi: [31, 57], testa: [22, 12, 20, 20] }),
+    isolatore:    foglio('isolatore', { scia: 'acciaio', largo: 104, alto: 94, piedi: [50, 91], testa: [38, 12, 26, 26], fianco: 28 }),
+    trasformatore: foglio('trasformatore', { scia: 'fulmine', largo: 148, alto: 142, piedi: [66, 136], testa: [50, 58, 40, 40], fianco: 42, animazioni: { ...SEGNAPOSTO.animazioni, chiama } }),
+    // siSpegne: il circuito si è chiuso, e per un momento non ha più niente da dare
+    dinamo:       foglio('dinamo', { scia: 'fulmine', largo: 208, alto: 186, piedi: [92, 181], testa: [78, 24, 36, 36], fianco: 58, animazioni: { ...SEGNAPOSTO.animazioni, chiama, siSpegne: { da: 30, quanti: 6, fps: 5 } } }),
+  });
+  Object.assign(ASPETTO.mosse, {
+    chiaveInglese: { luce: 'calda', forte: true, scossa: 4, scia: 'acciaio' },
+    abbaglia:      { modo: 'tiro', luce: 'calda', forte: true },
+    ronzio:        { modo: 'scarica', luce: 'fredda', scossa: 3 },
+    scaricaTotale: { modo: 'scarica', luce: 'fredda', forte: true, scossa: 9 },
+    arcoVoltaico:  { modo: 'infila', luce: 'fredda', forte: true, filo: 'arco', scia: 'fulmine' },
+  });
+  ['lontano', 'medio', 'vicino'].forEach((strato, i) => { for (const [id, coda] of [['centrale', ''], ['centraleFondo', '-fondo']]) ASPETTO.sfondo[i].fogli[id] = `segnaposto/sfondo-${strato}-ribalta-centrale${coda}.png`; });
+  // Le lampade del soffitto, e tra una e l'altra il blu delle macchine. Dalla Dinamo la luce è di rame
+  ASPETTO.ambienti.centrale = { buio: '#5e6a8c', torcia: 'calda', senzaFiamma: true, evoca: 'fredda', luci: [-94, 22, 660, 772].map(x => [x, 74, [108, 76, 42]]), grani: [0xffe08a, 0x8fe8ff, 0xc08a50], piani: {
+    5:  { buio: '#566288' },
+    9:  { buio: '#4c5680' },
+    10: { buio: '#64507c', stanza: 'centraleFondo', luci: [[20, 74, [108, 76, 42]], [340, 110, [150, 104, 58]], [660, 74, [108, 76, 42]]] },
+  } };
+  ASPETTO.introduzioni.centrale = { voci: ['vera', 'lui', 'targa', 'selva', 'tullio', 'lei', 'marina', 'tullio', 'lui'], sagoma: { prima: 6, mossa: 'chiama', luce: 'fredda', scossa: 6 } };
+  // accumulo: la corrente che un nemico si è preso dalle reazioni ripetute
+  ASPETTO.stati.nemici.accumulo = { icona: 'sovraccarico', colore: 0x4f9ab8 };
+  for (const n of ['piano', 'stendardo']) ASPETTO.titolo.fogli[`${n}-ribalta-centrale`] = `segnaposto/titolo-${n}-ribalta-centrale.png`;
+  ASPETTO.titolo.pianiRegione.centrale = 'piano-ribalta-centrale';
+  ASPETTO.titolo.torreCapi.push({ capo: 'trasformatore', regione: 'centrale' }, { capo: 'dinamo', regione: 'centrale', stendardo: 'stendardo-ribalta-centrale' });
+  Object.assign(ASPETTO.bestiario.alte, { trasformatore: 118, dinamo: 168, turbina: 92, condensatore: 90, isolatore: 88 });
+  // Il circuito sulla targa. lampada: lato di ognuna, filo: quanto è lungo il filo tra due; elementi: il colore di metà lampada, perché ogni reazione ne ha due
+  ASPETTO.circuito = { lampada: 15, filo: 5, spenta: 0x4a4438, filoSpento: 0x5c6278, filoAcceso: 0xffe08a, corto: 0xf0603c, buio: '#14122a', elementi: { fuoco: 0xf0603c, acqua: 0x3a8fe0, fulmine: 0xffe14a, natura: 0x5ab04e } };
+}
+
 if (typeof module !== 'undefined') module.exports = ASPETTO;

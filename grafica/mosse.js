@@ -59,6 +59,12 @@ const FILI = {
     const p = s.dove(a), c = Math.cos(p.a), d = Math.sin(p.a), verso = c < 0 ? -1 : 1;
     for (const [col, m] of [[0x14111c, 2], [0xc4d0e4, 0], [0xffffff, -1.6]]) for (const forma of [[[-10, -3 - m], [8, -3 - m], [14 + m, 3], [10, 10 + m], [2 - m, 11 + m], [6, 6 - m], [7, 2 + m], [-10, 2 + m]]]) Forme.poli(g, forma.map(([u, v]) => [p.x + u * c - v * verso * d, p.y + u * d + v * verso * c]), col);   // il gancio
   },
+  // La Dinamo: una saetta che passa da uno all'altro e non si stacca più
+  arco(g, s, da, a) {
+    const seme = Math.floor(a / 9), punti = []; for (let x = da, i = 0; x < a; x += 15, i++) { const q = s.dove(x), d = i ? Math.sin(i * 12.9 + seme * 4.1) * 11 : 0; punti.push([q.x - Math.sin(q.a) * d, q.y + Math.cos(q.a) * d]); }
+    const p = s.dove(a); punti.push([p.x, p.y]);
+    for (const [c, l] of [[0x14111c, 11], [0x3f88c8, 8], [0x8fe8ff, 5], [0xffffff, 2]]) punti.forEach((q, i) => i && Forme.lama(g, punti[i - 1][0], punti[i - 1][1], q[0], q[1], l, [c]));
+  },
   arpione(g, s, da, a) {
     for (let x = da; x < a - 40; x += 4) { const q = s.dove(x), y = q.y + Math.sin(x / 13) * 3; g.fillStyle(0x7a5a34); g.fillRect(Math.round(q.x), Math.round(y) + 1, 4, 2); g.fillStyle(0xe8d0a0); g.fillRect(Math.round(q.x), Math.round(y), 4, 1); }     // la corda, molle
     const p = s.dove(a), c = Math.cos(p.a), d = Math.sin(p.a), gira = f => f.map(([u, v]) => [p.x + u * c - v * d, p.y + u * d + v * c]);
@@ -240,6 +246,18 @@ const MODI = {
     }
     if (m.ferma) { Effetti.fai('parato'); G.bagliore(...[ultimo.x - lato * 14, ultimo.petto.y], 32, C.blu, { dura: 260, punte: 6 }); S.scossa(3); }
     if (m.forte) await G.fermo(40);
+  },
+  // La corrente che esce da una macchina: chi la dà resta dov'è, e una saetta arriva a ognuno
+  async scarica({ G, S, chi, bersagli, m }) {
+    const da = chi.petto;
+    if (chi.a.animazioni.chiama) chi.anima('chiama'); else chi.anima('attacco');
+    await G.pausa(260);
+    Effetti.fai('carica');
+    G.bagliore(da.x, da.y, m.forte ? 70 : 40, C.fulmine, { dura: 300, punte: 8 });
+    for (const [i, b] of bersagli.entries()) for (let n = 0; n < (m.forte ? 2 : 1); n++) folgora(G, da.x, da.y, b.petto.x, b.petto.y, { largo: m.forte ? 13 : 6, dura: 230, dopo: i * 40 + n * 90 });
+    await G.pausa(120);
+    for (const b of bersagli) { lampo(S, b, m.luce, m.forte, 420); G.sprizza(b.petto.x, b.petto.y, { quanti: m.forte ? 12 : 5, colori: C.fulmine, forza: 190, dura: 420, suolo: b.y + 2 }); }
+    await G.pausa(150);
   },
   async rete({ G, S, chi, b, m }) {
     await G.attacca(chi);
