@@ -345,7 +345,7 @@ TRIONFI.fondamenta = {
     }
     massi.sort((a, b) => b.y - a.y || a.x - b.x);
     // Qualche trave di traverso
-    for (let i = 0; i < 4; i++) { const n = Math.round(massi.length * (0.2 + i * 0.2)), { x, y } = massi[n]; massi.splice(n + 4, 0, { trave: true, x: Math.max(da + 20, x), y, a: [-0.5, 0.35, -0.2, 0.7][i], l: 62, vicino: 999, dopo: 760 + i * 220 }); }
+    for (let i = 0; i < 4; i++) { const n = Math.round(massi.length * (0.2 + i * 0.2)), { x, y } = massi[n]; if (massi[n].vicino > 75) massi.splice(n + 4, 0, { trave: true, x: Math.max(da + 20, x), y, a: [-0.5, 0.35, -0.2, 0.7][i], l: 62, vicino: 999, dopo: 760 + i * 220 }); }
     const luce = { k: 0 }, masso = (g, o, y) => {
       const [c, l, s] = !luce.k ? PIETRE[o.c] : o.vicino < 27 ? ACCESE[0] : o.vicino < 46 ? ACCESE[1] : SPENTE[o.c], f = (q, dx = 0, dy = 0) => o.punti.map(([X, Y]) => [o.x + X * q + dx, y + Y * q + dy]);
       Forme.poli(g, f(1 + 1.6 / o.m), ORLO_ALTI); Forme.poli(g, f(1), s); Forme.poli(g, f(0.86, -1, -1.5), c); Forme.poli(g, f(0.5, -o.m * 0.12, -o.m * 0.22), l);
