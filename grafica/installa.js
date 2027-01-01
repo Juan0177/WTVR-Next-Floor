@@ -10,8 +10,8 @@ const Installa = {
     addEventListener('appinstalled', () => this.segna(null));
   },
   segna(offerta) { this.offerta = offerta; this.cambiata?.(); },
-  // 'browser': lo chiede lui; 'mano': servono le istruzioni; null: non si può, o è già installata. navigator.standalone c'è solo su iPhone e iPad, e dentro all'app è vero
-  come() { return this.offerta ? 'browser' : navigator.standalone === false ? 'mano' : null; },
+  // 'browser': lo chiede lui; 'mano': servono le istruzioni; null: non si può, o è già installata. navigator.standalone c'è solo in Safari, e dentro all'app è vero; il tocco distingue iPhone e iPad da un Mac
+  come() { return this.offerta ? 'browser' : navigator.standalone === false && navigator.maxTouchPoints > 0 ? 'mano' : null; },
   async chiedi() {
     const { offerta } = this;
     if (!offerta) return;

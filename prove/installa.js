@@ -5,11 +5,11 @@ const { Controller, TESTI, schermata } = require('./schermata'), { leggi } = req
 const grafica = path.join(__dirname, '../grafica'), pagina = fs.readFileSync(path.join(grafica, 'index.html'), 'utf8');
 const collegato = rel => pagina.match(new RegExp(`<link rel="${rel}"[^>]* href="([^"]+)"`))?.[1];
 
-// Un browser finto: eventi che si fanno arrivare a mano. iphone: navigator.standalone c'è solo lì
-function browser(iphone) {
+// Un browser finto: eventi che si fanno arrivare a mano. standalone: c'è solo in Safari, e dentro all'app è vero; dita: quante ne sente lo schermo, zero su un Mac
+function browser(standalone, dita = 5) {
   const ascolta = {};
   global.addEventListener = (tipo, f) => { ascolta[tipo] = f; };
-  Object.defineProperty(global, 'navigator', { configurable: true, value: iphone === undefined ? {} : { standalone: iphone } });
+  Object.defineProperty(global, 'navigator', { configurable: true, value: standalone === undefined ? {} : { standalone, maxTouchPoints: dita } });
   const file = require.resolve('../grafica/installa.js');
   delete require.cache[file];
   const { Installa } = require(file);
@@ -59,6 +59,7 @@ test('Installa: si può solo quando lo offre il browser, una volta per offerta, 
 test('Installa: su iPhone si fa a mano, e dentro all\'app non si propone', () => {
   assert.equal(browser(false).Installa.come(), 'mano');
   assert.equal(browser(true).Installa.come(), null);
+  assert.equal(browser(false, 0).Installa.come(), null, 'Safari su Mac non ha la schermata Home');
 });
 
 global.Suono = { zitto: false };
