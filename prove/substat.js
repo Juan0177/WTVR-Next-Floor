@@ -1,4 +1,4 @@
-// Le substat del gear: si aggiungono e si sostituiscono dai nani con le rune, e la Vena le dà. I numeri si leggono dai DATI. node --test prove/substat.js
+// Le substat del gear: si aggiungono, si sostituiscono e si ritirano dai nani con le rune, e la Vena le dà. I numeri si leggono dai DATI. node --test prove/substat.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, creaRegole } = require('./carica')(), { gildaCresciuta } = require('./carica'), R = creaRegole(DATI), D = R.dati, SB = DATI.substat, V = DATI.vena;
 const TUTTI = Object.keys(D.personaggi), PEZZI = Object.keys(D.gear), ZONE = Object.keys(DATI.regioni), SEI = R.primiGilda.concat(DATI.gilda.quest.chi), COMPAGNI = ['chierica', 'pietra', 'gladiatrice', 'fuochista', 'assassino'];
@@ -16,8 +16,8 @@ function progressi(fino = 'tribunale', { gilda = false } = {}) {
   return p;
 }
 const arma = id => ({ lui: 'spada', lei: 'arco', chierica: 'bastone' }[id]);
-// Mette sul pezzo proprio queste stat
-const metti = (p, id, stat) => { p.substat[id] = stat; };
+// I quattro valori: basso, normale, alto, extra alto. Mette sul pezzo proprio queste stat, tutte con quello
+const ALTO = 2, EXTRA = 3, conGrado = (stat, grado = ALTO) => stat.map(k => [k, grado]), metti = (p, id, stat, grado) => { p.substat[id] = conGrado(stat, grado); }, nomi = (p, id) => R.substatDi(p, id).map(([k]) => k);
 const leggi = (p, s = null) => R.leggiSalvataggio(R.scriviSalvataggio(p, {}, s));
 // Uno scontro giocato con l'Auto, senza aiuti
 function passo(s) {
@@ -52,63 +52,112 @@ function finoA(s, basta) { for (let i = 0; i < 20000 && R.inCorso(s) && !basta(s
 // Che una mossa non si può fare: dice perché, non fa niente e non costa niente
 function no(p, atteso, id, stat, posto) {
   const com = copia(p), dove = JSON.stringify([id, stat, posto]);
-  assert.equal(R.bloccoSubstat(p, id, stat, posto), atteso, dove); assert.equal(R.mettiSubstat(p, id, stat, posto), false, dove); assert.deepEqual(copia(p), com, `${dove}: non tocca niente`);
+  assert.equal(R.bloccoSubstat(p, id, stat, posto), atteso, dove); assert.equal(R.mettiSubstat(p, id, stat, posto, 1), null, dove); assert.deepEqual(copia(p), com, `${dove}: non tocca niente`);
 }
-test('i numeri: cinque posti, cinque rune l\'una, un valore solo per ognuna delle sedici stat', () => {
-  assert.deepEqual([SB.posti, SB.costo, Object.keys(SB.voci).length, V.rune % SB.costo], [5, 5, 16, 0]); assert.deepEqual(R.vociSubstat(), Object.keys(SB.voci));
-  for (const [stat, valore] of Object.entries(SB.voci)) { assert.ok(Number.isInteger(valore) && valore > 0, stat); assert.equal(R.valoreSubstat(stat), valore); assert.equal(R.substatFissa(stat), SB.fisse.includes(stat)); }
-  for (const k of ['slot', 'gradi', 'scegli', 'ritira', 'rimborso', 'base']) assert.ok(!(k in SB), k);
+// Solo qui i costi sono scritti a mano: le altre prove li leggono dai DATI
+test('i numeri: cinque posti, dieci rune per metterne una, cinque per ritirarne il valore, e quattro valori che salgono per ognuna delle sedici stat', () => {
+  assert.deepEqual([SB.posti, SB.costo, SB.ritira, SB.gradi.length, Object.keys(SB.voci).length], [5, 10, 5, 4, 16]); assert.ok(V.rune >= SB.costo, 'una discesa nella Vena basta per metterne una'); assert.deepEqual(R.vociSubstat(), Object.keys(SB.voci));
+  vicino(SB.gradi.reduce((a, b) => a + b, 0), 1, 'le probabilità'); assert.ok(SB.gradi.every(x => x > 0)); assert.equal(Math.min(...SB.gradi), SB.gradi[EXTRA], 'il più alto è il più raro');
+  for (const [stat, valori] of Object.entries(SB.voci)) {
+    assert.equal(valori.length, 4, stat); valori.forEach((x, i) => { assert.ok(Number.isInteger(x) && x > (valori[i - 1] || 0), `${stat} ${i}`); assert.equal(R.valoreSubstat(stat, i), x); }); assert.equal(R.substatFissa(stat), SB.fisse.includes(stat));
+  }
 });
+// Il primo seme che dà quel valore
+const semeDi = grado => { for (let x = 1; x < 1000; x++) { const p = progressi(); if (R.mettiSubstat(p, 'spada', 'vita', 0, x).grado === grado) return x; } assert.fail(`${grado} non esce mai`); }, SEMI = SB.gradi.map((_, g) => semeDi(g));
 test('un pezzo non ha substat finché non gliele si aggiunge, e alzarlo, comprarlo o trovarlo non gliene dà', () => {
   const p = progressi('casa', { gilda: true }); p.oro = 1e8; assert.deepEqual(p.substat, {});
-  for (const id of PEZZI) { assert.deepEqual(R.substatDi({ ...p, gear: { [id]: 1 } }, id), []); assert.deepEqual(R.substatDi({ ...p, gear: { [id]: 0 }, substat: { [id]: ['vita'] } }, id), [], `${id} non è suo`); }
-  p.gear.spada = 1; assert.ok(R.mettiSubstat(p, 'spada', 'critico')); while (R.compra(p, 'spada')); assert.equal(p.gear.spada, D.gear.spada.livelli.length); assert.deepEqual(p.substat, { spada: ['critico'] }, 'e quelle che ha restano');
+  for (const id of PEZZI) { assert.deepEqual(R.substatDi({ ...p, gear: { [id]: 1 } }, id), []); assert.deepEqual(R.substatDi({ ...p, gear: { [id]: 0 }, substat: { [id]: [['vita', 1]] } }, id), [], `${id} non è suo`); }
+  p.gear.spada = 1; assert.ok(R.mettiSubstat(p, 'spada', 'critico', 0, SEMI[1])); while (R.compra(p, 'spada')); assert.equal(p.gear.spada, D.gear.spada.livelli.length); assert.deepEqual(p.substat, { spada: [['critico', 1]] }, 'e quelle che ha restano');
 });
-test('aggiungere: cinque rune l\'una, una dopo l\'altra, fino a cinque, su ogni pezzo e con ogni stat', () => {
+test('aggiungere: ognuna costa le sue rune, una dopo l\'altra, fino a cinque, su ogni pezzo, con ogni stat e con ogni valore', () => {
   const voci = R.vociSubstat();
   PEZZI.forEach((id, k) => {
-    const p = progressi(), sue = [0, 1, 2, 3, 4].map(i => voci[(k + i * 3) % 16]); p.gear[id] = 1; p.rune = 27;
-    sue.forEach((stat, i) => { assert.equal(R.bloccoSubstat(p, id, stat), null); assert.equal(R.mettiSubstat(p, id, stat), true); assert.deepEqual([p.substat[id], p.rune, p.runeUsate], [sue.slice(0, i + 1), 27 - 5 * (i + 1), 5 * (i + 1)], id); });
-    p.rune = 100; no(p, 'piena', id, voci.find(x => !sue.includes(x))); assert.deepEqual(Object.keys(p.substat), [id]);
+    const p = progressi(), sue = [0, 1, 2, 3, 4].map(i => [voci[(k + i * 3) % 16], (k + i) % 4]); p.gear[id] = 1; const avute = p.rune = 5 * SB.costo + 2;
+    sue.forEach(([stat, grado], i) => { assert.equal(R.bloccoSubstat(p, id, stat), null); assert.deepEqual(R.mettiSubstat(p, id, stat, undefined, SEMI[grado]), { stat, grado, prima: null }); assert.deepEqual([p.substat[id], p.rune, p.runeUsate], [sue.slice(0, i + 1), avute - SB.costo * (i + 1), SB.costo * (i + 1)], id); });
+    p.rune = 10 * SB.costo; no(p, 'piena', id, voci.find(x => !sue.some(([y]) => y === x))); assert.deepEqual(Object.keys(p.substat), [id]);
   });
 });
-test('sostituire: la nuova va al posto di quella, le altre non si muovono, e costa uguale', () => {
-  for (let posto = 0; posto < 5; posto++) {
-    const p = progressi(), sue = ['vita', 'critico', 'cure', 'velocita', 'ricarica'], prima = p.substat.spada = [...sue]; const { rune } = p;
-    assert.equal(R.bloccoSubstat(p, 'spada', 'attacco', posto), null); assert.ok(R.mettiSubstat(p, 'spada', 'attacco', posto)); assert.deepEqual([p.substat.spada, rune - p.rune, p.runeUsate], [sue.with(posto, 'attacco'), 5, 5]); assert.deepEqual(prima, sue, 'la lista di prima non cambia sotto a chi la guarda');
-    assert.ok(R.mettiSubstat(p, 'spada', sue[posto], posto), 'quella tolta si può rimettere'); assert.deepEqual(p.substat.spada, sue);
-    no(p, 'uguale', 'spada', sue[posto], posto); no(p, 'doppia', 'spada', sue[(posto + 1) % 5], posto);
+test('sostituire: la nuova va al posto di quella con il suo valore, anche più basso, le altre non si muovono, e costa uguale', () => {
+  for (let posto = 0; posto < 5; posto++) for (let grado = 0; grado < 4; grado++) {
+    const p = progressi(), sue = ['vita', 'critico', 'cure', 'velocita', 'ricarica'].map((k, i) => [k, (i + posto) % 4]), prima = p.substat.spada = copia(sue); const { rune } = p;
+    assert.equal(R.bloccoSubstat(p, 'spada', 'attacco', posto), null); assert.deepEqual(R.mettiSubstat(p, 'spada', 'attacco', posto, SEMI[grado]), { stat: 'attacco', grado, prima: sue[posto] });
+    assert.deepEqual([p.substat.spada, rune - p.rune, p.runeUsate], [sue.with(posto, ['attacco', grado]), SB.costo, SB.costo]); assert.deepEqual(prima, sue, 'la lista di prima non cambia sotto a chi la guarda');
+    no(p, 'uguale', 'spada', 'attacco', posto); no(p, 'doppia', 'spada', sue[(posto + 1) % 5][0], posto);
+    assert.ok(R.mettiSubstat(p, 'spada', sue[posto][0], posto, SEMI[1]), 'quella tolta si può rimettere'); assert.deepEqual(p.substat.spada, sue.with(posto, [sue[posto][0], 1]), 'ma il valore di prima è perso');
   }
-  const p = progressi(); p.substat.arco = ['vita', 'critico']; assert.ok(R.mettiSubstat(p, 'arco', 'cure', 2), 'il posto dopo l\'ultima aggiunge'); assert.deepEqual(p.substat.arco, ['vita', 'critico', 'cure']); no(p, 'doppia', 'arco', 'vita'); no(p, 'piena', 'arco', 'attacco', 4);
+  const p = progressi(); metti(p, 'arco', ['vita', 'critico']); assert.ok(R.mettiSubstat(p, 'arco', 'cure', 2, 1), 'il posto dopo l\'ultima aggiunge'); assert.deepEqual(nomi(p, 'arco'), ['vita', 'critico', 'cure']); no(p, 'doppia', 'arco', 'vita'); no(p, 'piena', 'arco', 'attacco', 4);
 });
 test('perché non si può: la bottega chiusa, una stat che non esiste, un pezzo che non si ha, un posto che non c\'è, le rune', () => {
   const prima = progressi(ZONE[ZONE.indexOf(SB.dopo) - 1]), p = progressi(SB.dopo), id = 'spada';
   assert.deepEqual([R.substatAperte(prima), R.substatAperte(p)], [false, true]); assert.equal(R.iniziaVena(prima, 1), null); no(prima, 'chiusa', id, 'critico');
-  for (const stat of ['boh', 'toString', 'constructor', '__proto__', '', null, undefined, 0, ['critico']]) no(p, 'chiusa', id, stat);
+  for (const stat of ['boh', 'toString', 'constructor', '__proto__', '', null, undefined, 0, ['critico'], ['critico', 2]]) no(p, 'chiusa', id, stat);
   for (const x of ['zannaRe', 'boh', '', null, undefined]) no(p, 'pezzo', x, 'critico'); no({ ...p, gear: { ...p.gear, [id]: 0 } }, 'pezzo', id, 'critico', 0);
   for (const posto of [-1, 1, 5, 1.5, NaN, null, '0', 'length']) no(p, 'piena', id, 'critico', posto);
-  for (const rune of [4, 0, -1, -1000]) no({ ...p, rune }, 'rune', id, 'critico');
-  p.rune = 5; assert.ok(R.mettiSubstat(p, id, 'critico')); assert.deepEqual([p.rune, p.runeUsate], [0, 5]); no(p, 'rune', id, 'vita'); no(p, 'uguale', id, 'critico', 0); no(p, 'doppia', id, 'critico');
-  p.rune = 5; assert.ok(R.mettiSubstat(p, 'corazza', 'critico'), 'su un altro pezzo si può');
+  for (const rune of [SB.costo - 1, 0, -1, -1000]) no({ ...p, rune }, 'rune', id, 'critico');
+  p.rune = SB.costo; assert.ok(R.mettiSubstat(p, id, 'critico')); assert.deepEqual([p.rune, p.runeUsate], [0, SB.costo]); no(p, 'rune', id, 'vita'); no(p, 'uguale', id, 'critico', 0); no(p, 'doppia', id, 'critico');
+  p.rune = SB.costo; assert.ok(R.mettiSubstat(p, 'corazza', 'critico'), 'su un altro pezzo si può');
+});
+
+// --- Il valore a caso ---
+test('ognuno dei quattro valori esce quanto dicono i dati, mettendola e ritirandola, con semi in fila o sparsi', () => {
+  const p = progressi(), N = 20000, sparsi = i => Math.imul(i + 1, 0x9E3779B9), conta = (esce, semi) => { const volte = [0, 0, 0, 0]; for (let i = 0; i < N; i++) { p.rune = SB.costo + SB.ritira; volte[esce(semi(i))]++; } return volte.map(n => n / N); };
+  const messa = x => { delete p.substat.spada; return R.mettiSubstat(p, 'spada', 'critico', 0, x).grado; }, ritirata = x => { metti(p, 'spada', ['critico'], 0); return R.ritiraSubstat(p, 'spada', 0, x).uscito; };
+  for (const [nome, esce] of Object.entries({ messa, ritirata })) for (const semi of [i => i, sparsi, i => -i]) conta(esce, semi).forEach((parte, g) => vicino(parte, SB.gradi[g], `${nome}: ${g}`, 0.015));
+});
+test('lo stesso seme dà lo stesso valore, a chiunque, su ogni pezzo e con ogni stat, e non tocca altro', () => {
+  const voci = R.vociSubstat();
+  for (let x = 0; x < 60; x++) {
+    const usciti = new Set([['spada', 'vita'], ['corazza', voci[x % 16]], ['arco', voci[(x * 7) % 16]]].flatMap(([id, stat]) => { const p = progressi('teatro'), q = copia(p), uno = R.mettiSubstat(p, id, stat, 0, x * 7919); assert.deepEqual(R.mettiSubstat(q, id, stat, 0, x * 7919), uno); assert.deepEqual(copia(p), copia(q)); metti(q, id, [stat], 0); return [uno.grado, R.ritiraSubstat(q, id, 0, x * 7919).uscito]; }));
+    assert.equal(usciti.size, 1, String(x)); assert.ok([0, 1, 2, 3].includes([...usciti][0]));
+  }
+  for (const x of [undefined, null, NaN, 1.5, -3, 2 ** 31, 2 ** 40]) { const p = progressi(); assert.ok([0, 1, 2, 3].includes(R.mettiSubstat(p, 'spada', 'vita', 0, x).grado), String(x)); }
+});
+// Che un valore non si può ritirare: dice perché, non fa niente e non costa niente
+function noRitiro(p, atteso, id, posto) {
+  const com = copia(p), dove = JSON.stringify([id, posto]);
+  assert.equal(R.bloccoRitiro(p, id, posto), atteso, dove); assert.equal(R.ritiraSubstat(p, id, posto, SEMI[EXTRA]), null, dove); assert.deepEqual(copia(p), com, `${dove}: non tocca niente`);
+}
+test('ritirare: costa le sue rune, cambia solo il valore di quella, e non scende mai', () => {
+  for (let da = 0; da < EXTRA; da++) for (let esce = 0; esce < 4; esce++) for (let posto = 0; posto < 5; posto++) {
+    const p = progressi(), sue = ['vita', 'critico', 'cure', 'velocita', 'ricarica'].map((k, i) => [k, i === posto ? da : (i + esce) % 4]), prima = p.substat.spada = copia(sue), altro = p.substat.arco = [['vita', 0]], { rune } = p, resta = Math.max(da, esce);
+    assert.equal(R.bloccoRitiro(p, 'spada', posto), null); assert.deepEqual(R.ritiraSubstat(p, 'spada', posto, SEMI[esce]), { stat: sue[posto][0], uscito: esce, grado: resta, prima: sue[posto] });
+    assert.deepEqual(p.substat, { spada: sue.with(posto, [sue[posto][0], resta]), arco: altro }); assert.deepEqual([rune - p.rune, p.runeUsate], [SB.ritira, SB.ritira], 'anche quando resta com\'era'); assert.deepEqual(prima, sue, 'la lista di prima non cambia sotto a chi la guarda');
+  }
+});
+test('perché non si può ritirare: la bottega chiusa, un posto vuoto, un pezzo che non si ha, un valore che è già il massimo, le rune', () => {
+  const prima = progressi(ZONE[ZONE.indexOf(SB.dopo) - 1]), p = progressi(SB.dopo), id = 'spada'; for (const q of [prima, p]) q.substat[id] = [['vita', 0], ['critico', EXTRA]];
+  noRitiro(prima, 'chiusa', id, 0); noRitiro(p, 'massimo', id, 1); noRitiro({ ...p, rune: 0 }, 'massimo', id, 1);
+  for (const posto of [2, 5, -1, 0.5, NaN, null, undefined, 'length', 'map', '0']) noRitiro(p, 'vuoto', id, posto);
+  for (const x of ['arco', 'zannaRe', 'boh', '', null, undefined]) noRitiro(p, 'vuoto', x, 0); noRitiro({ ...p, gear: { ...p.gear, [id]: 0 } }, 'vuoto', id, 0);
+  for (const rune of [SB.ritira - 1, 0, -1, -1000]) noRitiro({ ...p, rune }, 'rune', id, 0);
+  p.rune = SB.ritira; assert.ok(R.ritiraSubstat(p, id, 0, SEMI[0])); assert.deepEqual([p.rune, p.runeUsate, p.substat[id]], [0, SB.ritira, [['vita', 0], ['critico', EXTRA]]]); noRitiro(p, 'rune', id, 0);
 });
 test('a caso per migliaia di mosse: mai doppie, mai più di cinque, e ogni runa è in tasca o spesa', () => {
-  let caso = 4321; const dado = n => { caso = Math.imul(caso ^ (caso >>> 15), 0x2C1B3C6D) + 0x9E3779B9 | 0; return (caso >>> 0) % n; }, voci = R.vociSubstat();
+  let caso = 4321; const dado = n => { caso = Math.imul(caso ^ (caso >>> 15), 0x2C1B3C6D) + 0x9E3779B9 | 0; return (caso >>> 0) % n; }, voci = R.vociSubstat(); let ritirate = 0;
   for (let giro = 0; giro < 30; giro++) {
-    const p = progressi('teatro'), pezzi = ['spada', 'corazza', 'bastone', 'zannaRe', 'lamaPozzo']; p.rune = 300; p.gear.zannaRe = 1;
-    for (let i = 0; i < 200; i++) {
-      const id = pezzi[dado(5)], stat = voci[dado(16)], posto = dado(3) ? undefined : dado(6), blocco = R.bloccoSubstat(p, id, stat, posto), { rune } = p;
-      assert.equal(R.mettiSubstat(p, id, stat, posto), !blocco); assert.equal(rune - p.rune, blocco ? 0 : 5); assert.ok(p.rune >= 0); assert.equal(p.rune + p.runeUsate, 300);
-      const sue = R.substatDi(p, id); assert.ok(sue.length <= 5 && new Set(sue).size === sue.length && sue.every(x => voci.includes(x)));
+    const p = progressi('teatro'), pezzi = ['spada', 'corazza', 'bastone', 'zannaRe', 'lamaPozzo']; const avute = p.rune = 60 * SB.costo; p.gear.zannaRe = 1;
+    for (let i = 0; i < 250; i++) {
+      const id = pezzi[dado(5)], { rune } = p, prima = copia(R.substatDi(p, id)), ritira = dado(5) < 2, stat = voci[dado(16)], posto = ritira ? dado(6) : dado(3) ? undefined : dado(6), blocco = ritira ? R.bloccoRitiro(p, id, posto) : R.bloccoSubstat(p, id, stat, posto);
+      const fatto = ritira ? R.ritiraSubstat(p, id, posto, dado(1e9)) : R.mettiSubstat(p, id, stat, posto, dado(1e9)), sue = R.substatDi(p, id); ritirate += ritira && !blocco;
+      assert.equal(!fatto, !!blocco); assert.equal(rune - p.rune, blocco ? 0 : ritira ? SB.ritira : SB.costo); assert.ok(p.rune >= 0); assert.equal(p.rune + p.runeUsate, avute);
+      assert.ok(sue.length <= 5 && new Set(sue.map(x => x[0])).size === sue.length && sue.every(x => x.length === 2 && voci.includes(x[0]) && [0, 1, 2, 3].includes(x[1])));
+      if (ritira) { assert.deepEqual(sue.map(x => x[0]), prima.map(x => x[0])); assert.ok(sue.every(([, g], k) => g >= prima[k][1])); } if (blocco) assert.deepEqual(copia(sue), prima);
     }
     assert.deepEqual(leggi(p).progressi, copia(p));
   }
+  assert.ok(ritirate > 200, String(ritirate));
+});
+test('un valore più alto alza davvero la statistica, per ogni stat e a ogni gradino', () => {
+  const p = progressi('tribunale');
+  for (const stat of R.vociSubstat()) for (let g = 0; g < 4; g++) { metti(p, p.equip.lui.arma, [stat], g); metti(p, p.equip.lui.armatura, [stat], EXTRA - g); vicino(R.sommaSubstat(p, 'lui')[stat], (SB.voci[stat][g] + SB.voci[stat][EXTRA - g]) / (R.substatFissa(stat) ? 1 : 100), `${stat} ${g}`); }
+  p.substat = {}; for (const [stat, campo] of [['attacco', 'attacco'], ['vita', 'vita'], ['critico', 'critico'], ['ricarica', 'ricarica'], ['difesa', 'difesaPiu'], ['attaccoFisso', 'attacco']]) { const valori = [0, 1, 2, 3].map(g => { metti(p, p.equip.lui.arma, [stat], g); return R.statistiche(p, 'lui')[campo]; }); assert.ok(valori.every((x, i) => !i || x > valori[i - 1]), `${stat}: ${valori}`); }
 });
 
 // --- Che cosa cambiano ---
 test('le statistiche salgono di quanto dice ogni substat, e solo con i pezzi indossati', () => {
   const p = progressi(), righe = { arma: ['attacco', 'critico', 'ricarica'], armatura: ['vita', 'velocita', 'cure'] };
   for (const [slot, stat] of Object.entries(righe)) metti(p, p.equip.chierica[slot], stat);
-  const somma = R.sommaSubstat(p, 'chierica'), con = R.statistiche(p, 'chierica', 1), senza = R.statistiche({ ...p, substat: null }, 'chierica', 1), v = k => SB.voci[k];
+  const somma = R.sommaSubstat(p, 'chierica'), con = R.statistiche(p, 'chierica', 1), senza = R.statistiche({ ...p, substat: null }, 'chierica', 1), v = k => SB.voci[k][ALTO];
   for (const k of Object.values(righe).flat()) vicino(somma[k], v(k) / 100, k);
   assert.equal(somma.critDanno, 0);
   for (const k of ['vita', 'velocita']) vicino(con[k], senza[k] * (1 + v(k) / 100), k, 1);
@@ -127,13 +176,13 @@ test('le statistiche salgono di quanto dice ogni substat, e solo con i pezzi ind
 test('ogni stat, su ognuno, alza solo quello che dice: chi scala su vita o difesa ci guadagna anche nei colpi, e dall\'attacco niente', () => {
   const g = progressi('casa', { gilda: true }), p = { ...g, equip: { ...R.nuoviProgressi().equip, ...g.equip } }, CAMPI = { critico: 'critico', critDanno: 'critDanno', velocita: 'velocita', ricarica: 'ricarica', cure: 'piuCure', cureRicevute: 'cureRicevute', danniSkill: 'danniSkill', danniUlti: 'danniUlti', resistenza: 'resistenza', rottura: 'rottura' };
   for (const e of TUTTI) {
-    const { scala, ruolo } = D.personaggi[e], sulPezzo = stat => R.statistiche({ ...p, substat: { [p.equip[e].armatura]: [stat] } }, e, 10), nudo = R.statistiche({ ...p, substat: {} }, e, 10), diversi = (a, da = nudo) => Object.keys(da).filter(k => !['vitaFissa', 'attaccoFisso', 'difesaFissa', 'difesaPiu'].includes(k) && a[k] !== da[k]).sort();
+    const { scala, ruolo } = D.personaggi[e], sulPezzo = stat => R.statistiche({ ...p, substat: { [p.equip[e].armatura]: [[stat, ALTO]] } }, e, 10), nudo = R.statistiche({ ...p, substat: {} }, e, 10), diversi = (a, da = nudo) => Object.keys(da).filter(k => !['vitaFissa', 'attaccoFisso', 'difesaFissa', 'difesaPiu'].includes(k) && a[k] !== da[k]).sort();
     for (const [stat, campo] of Object.entries(CAMPI)) assert.deepEqual(diversi(sulPezzo(stat)), [campo], `${e} ${stat}`);
     assert.deepEqual(diversi(sulPezzo('attacco')), scala ? [] : ['attacco'], e); assert.deepEqual(diversi(sulPezzo('attaccoFisso')), scala ? [] : ['attacco'], e);
     const conVita = scala === 'vita' ? ['attacco', 'vita'] : ['vita'], conDifesa = scala === 'difesa' ? ['attacco', 'difesa'] : [];
-    assert.deepEqual(diversi(sulPezzo('vita')), [...conVita, ...(scala === 'vita' && ruolo === 'healer' ? ['piuCure'] : [])].sort(), e); assert.deepEqual(diversi(sulPezzo('vitaFissa')), conVita, e); assert.equal(sulPezzo('vitaFissa').vita - nudo.vita, SB.voci.vitaFissa, e);
+    assert.deepEqual(diversi(sulPezzo('vita')), [...conVita, ...(scala === 'vita' && ruolo === 'healer' ? ['piuCure'] : [])].sort(), e); assert.deepEqual(diversi(sulPezzo('vitaFissa')), conVita, e); assert.equal(sulPezzo('vitaFissa').vita - nudo.vita, SB.voci.vitaFissa[ALTO], e);
     assert.deepEqual(diversi(sulPezzo('difesa')), [...conDifesa, ...(scala === 'difesa' ? ['para', ...(ruolo === 'healer' ? ['piuCure'] : [])] : [])].sort(), e); assert.deepEqual(diversi(sulPezzo('difesaFissa')), conDifesa, e);
-    vicino(sulPezzo('difesa').difesaPiu, SB.voci.difesa / 100, `${e}: la difesa in percento`);
+    vicino(sulPezzo('difesa').difesaPiu, SB.voci.difesa[ALTO] / 100, `${e}: la difesa in percento`);
   }
 });
 test('in campo si cura di più con le cure', () => {
@@ -141,7 +190,7 @@ test('in campo si cura di più con le cure', () => {
   // le righe di vita dei suoi pezzi contano in parte anche per le cure: qui si toglie quella dell'arma, e si contano le due insieme
   metti(p, p.equip.chierica.arma, ['critico']);
   metti(p, p.equip.chierica.armatura, ['vita', 'critico', 'cure']);
-  const base = R.statistiche({ ...p, substat: null }, 'chierica').piuCure, piu = SB.voci.cure + SB.voci.vita * DATI.scale.cure;
+  const base = R.statistiche({ ...p, substat: null }, 'chierica').piuCure, piu = SB.voci.cure[ALTO] + SB.voci.vita[ALTO] * DATI.scale.cure;
   vicino(cura(p), senza * (1 + (base + piu) / 100) / (1 + base / 100), 'cura', 1);
 });
 // Quanta energia arriva con molti attacchi base di quel personaggio, senza mai riempirla
@@ -155,7 +204,7 @@ function energia(p, chi, skill, di) {
   return tot;
 }
 test('la ricarica dà tutta l\'energia che promette, anche quando a ogni colpo è meno di uno', () => {
-    const p = progressi('tribunale'), P = DATI.generali.energiaPropria.base, r = SB.voci.ricarica, sue = ['ricarica', 'attacco', 'critDanno'];
+    const p = progressi('tribunale'), P = DATI.generali.energiaPropria.base, r = SB.voci.ricarica[ALTO], sue = ['ricarica', 'attacco', 'critDanno'];
   const nudo = { ...p, substat: null }, chierica = s => R.unita(s, 'chierica');
   metti(p, p.equip.chierica.arma, sue); metti(p, p.equip.chierica.armatura, ['vita', 'critico', 'cure']);
   assert.equal(energia(nudo, 'chierica', 'luce', chierica), 200 * P);
@@ -290,18 +339,19 @@ test('una Vena a metà si salva e si riprende uguale, in ogni zona e a ogni scon
 });
 
 // --- Salvataggi ---
-test('substat e rune si salvano e si ritrovano, anche a metà di una run', () => {
-  const p = progressi(); p.gear.zannaRe = 1; for (const [id, stat] of [['spada', 'vita'], ['spada', 'critico'], ['zannaRe', 'cure'], ['corazza', 'difesaFissa']]) assert.ok(R.mettiSubstat(p, id, stat)); assert.ok(R.mettiSubstat(p, 'spada', 'ricarica', 0));
-  assert.equal(JSON.parse(R.scriviSalvataggio(p, {})).versione, 66);
-  const letto = leggi(p); assert.deepEqual(letto.progressi, copia(p)); assert.ok(!('convertito' in letto)); assert.deepEqual([p.substat.spada, p.runeUsate], [['ricarica', 'critico'], 25]);
+test('substat, valori e rune si salvano e si ritrovano, anche a metà di una run', () => {
+  const p = progressi(); p.gear.zannaRe = 1; [['spada', 'vita'], ['spada', 'critico'], ['zannaRe', 'cure'], ['corazza', 'difesaFissa']].forEach(([id, stat], g) => assert.ok(R.mettiSubstat(p, id, stat, undefined, SEMI[g]))); assert.ok(R.mettiSubstat(p, 'spada', 'ricarica', 0, SEMI[0])); assert.ok(R.ritiraSubstat(p, 'spada', 0, SEMI[EXTRA]));
+  assert.equal(JSON.parse(R.scriviSalvataggio(p, {})).versione, 67);
+  const letto = leggi(p); assert.deepEqual(letto.progressi, copia(p)); assert.ok(!('convertito' in letto)); assert.deepEqual([p.substat, p.runeUsate], [{ spada: [['ricarica', 3], ['critico', 1]], zannaRe: [['cure', 2]], corazza: [['difesaFissa', 3]] }, 5 * SB.costo + SB.ritira]);
   for (const s of [R.iniziaRun(p, 4, false, 'arena'), R.iniziaVena(p, 4)]) { for (let i = 0; i < 12; i++) avanti(s, false); const x = leggi(p, s); assert.deepEqual(x.progressi, copia(p)); assert.deepEqual(R.tutti(x.run).map(e => [e.attacco, e.pvMax]), R.tutti(s).map(e => [e.attacco, e.pvMax])); }
 });
 test('substat rovinate: il pezzo perde le sue, ma quelle degli altri e il resto si leggono', () => {
-  const p = progressi('teatro'), id = 'spada', altro = ['ricarica', 'vita'], buone = ['critico', 'vita', 'cure', 'velocita', 'attacco'];
+  const p = progressi('teatro'), id = 'spada', altro = [['ricarica', 0], ['vita', 3]], buone = [['critico', 0], ['vita', 1], ['cure', 2], ['velocita', 3], ['attacco', 0]];
   const letto = (substat, cambia = () => {}) => { const x = JSON.parse(R.scriviSalvataggio(p)); x.progressi.substat = substat; cambia(x.progressi); const q = R.leggiSalvataggio(JSON.stringify(x))?.progressi; assert.ok(q, JSON.stringify(substat)); assert.equal(q.oro, p.oro); return q; };
-  assert.deepEqual(letto({ [id]: buone, arco: altro }).substat, { [id]: buone, arco: altro });
-  for (const sue of [null, 'critico', 3, {}, [], ['critico', 'critico'], [...buone, 'ricarica'], ['boh'], ['critico', 'toString'], ['constructor'], [null], ['critico', null], [['critico', 1]], [0], ['']]) {
-    const q = letto({ [id]: sue, arco: altro }); assert.deepEqual(q.substat, { arco: altro }, JSON.stringify(sue)); assert.ok(R.mettiSubstat(q, id, 'critico'));
+  assert.deepEqual(letto({ [id]: buone, arco: altro }).substat, { [id]: buone, arco: altro }); assert.deepEqual(letto({ [id]: [['critico', 2, 9]] }).substat, { [id]: [['critico', 2]] }, 'quello che c\'è in più si perde');
+  for (const sue of [null, 'critico', 3, {}, [], [['critico', 1], ['critico', 2]], [...buone, ['ricarica', 1]], [['boh', 1]], [['critico', 1], ['toString', 1]], [['constructor', 0]], [null], [['critico', 1], null], [0], [''], [[]], ['critico', 'vita'],
+    ...[4, -1, 0.5, 1e300, '1', null, [1], true].map(g => [['vita', 1], ['critico', g]]), [['critico']], [[['critico'], 1]], [{ stat: 'critico', grado: 1 }]]) {
+    const q = letto({ [id]: sue, arco: altro }); assert.deepEqual(q.substat, { arco: altro }, JSON.stringify(sue)); assert.ok(R.mettiSubstat(q, id, 'critico')); assert.ok(Object.values(R.statistiche(q, 'lui')).every(x => typeof x !== 'number' || Number.isFinite(x)));
   }
   for (const niente of [null, undefined, [], 'x', { boh: buone }, { constructor: buone }, { zannaRe: buone }]) assert.deepEqual(letto(niente).substat, {}, JSON.stringify(niente));
   assert.deepEqual(letto({ [id]: buone }, v => { v.gear[id] = 0; }).substat, {}, 'un pezzo che non si ha');
@@ -340,7 +390,7 @@ test('versione 54: una run a metà si riprende in ogni forma, e si finisce', () 
 // --- Le stat che solo le substat danno ---
 test('ogni stat nuova fa quello che dice, su chi la porta e su nessun altro', () => {
   const p = progressi('teatro'), pulito = () => { const q = copia(p); q.substat = null; return q; }, con = stat => { const q = copia(p); for (const id of Object.values(q.equip.lui)) metti(q, id, []); metti(q, 'spada', [stat]); for (const [e, x] of Object.entries(q.equip)) if (e !== 'lui') for (const id of Object.values(x)) metti(q, id, []); return q; };
-  const vuoto = R.statistiche(pulito(), 'lui'), v = stat => R.valoreSubstat(stat);
+  const vuoto = R.statistiche(pulito(), 'lui'), v = stat => R.valoreSubstat(stat, ALTO);
   assert.equal(R.statistiche(con('vitaFissa'), 'lui').vita, vuoto.vita + v('vitaFissa'), 'punti veri, che il livello non moltiplica');
   assert.equal(R.statistiche(con('attaccoFisso'), 'lui').attacco, vuoto.attacco + v('attaccoFisso'));
   const run = q => R.nuovaRun(3, q), base = run(pulito()), danno = (s, skill) => { Object.assign(s, { attore: 'lui' }); Object.assign(s.nemici[0], { scudo: 0, lastre: 0, pv: 1e9, pvMax: 1e9 }); return R.dannoPrevisto(s, skill, s.nemici[0]); };

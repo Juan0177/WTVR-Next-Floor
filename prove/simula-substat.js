@@ -1,8 +1,8 @@
 // Bilanciamento delle substat del gear e della Vena: node prove/simula-substat.js [tabella] [run per caso] [solo queste righe] [solo queste colonne] [numeri da provare]
 // Tabelle: zone (la prima volta), finite (le zone già battute, che seguono la squadra), cimitero, stampede, vena (vittorie e durata).
-// Colonne: senza substat; una, dopo una discesa nella Vena a testa (tre substat, due sull'arma e una sull'armatura); piene, con cinque substat volute su ogni pezzo.
+// Colonne: senza substat; una, dopo una discesa nella Vena a testa (tre substat, due sull'arma e una sull'armatura, col valore normale); normali, piene ed extra, con cinque substat volute su ogni pezzo col valore normale, alto o extra alto.
 // Righe: solo quelle il cui nome corrisponde a questa espressione, per esempio "arena|castello.*tutto" o "tribunale.*gilda"; "-" le prende tutte. Nella Vena il nome comincia dall'ultima zona finita, e DOVE=1 dice anche com'è andata in ogni zona. Tra parentesi quadre in ogni riga ci sono gli scontri contati per la prima colonna.
-// numeri: JSON da mettere al posto di quelli di DATI, per provare senza toccare il gioco: '{"substat":{"voci":{"attacco":3}},"vena":{"vita":0.8}}'. Con GIOCATORE=attento, per zone e finite, si cambia giocatore; con PROCESSI=2 si usano meno processori.
+// numeri: JSON da mettere al posto di quelli di DATI, per provare senza toccare il gioco: '{"substat":{"voci":{"attacco":[1,2,3,4]}},"vena":{"vita":0.8}}'. Con GIOCATORE=attento, per zone e finite, si cambia giocatore; con PROCESSI=2 si usano meno processori.
 // Ogni run di una riga ha lo stesso seme in tutte le colonne, e lo stesso a ogni lancio: due lanci con numeri diversi si possono confrontare. Il rumore scritto in fondo a ogni riga è due volte l'errore standard della differenza tra la prima colonna e l'ultima.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
 
@@ -21,11 +21,11 @@ const R = creaRegole(DATI), D = R.dati, ZONE = Object.keys(DATI.regioni);
 // --- Le substat di chi gioca -------------------------------------------
 const { vuole: voglie } = require('./maxati'), vuole = id => voglie(D.personaggi[id]), SB = D.substat;
 const pezziDi = (p, id) => ['arma', 'armatura'].map(slot => p.equip[id]?.[slot]).filter(g => p.gear[g] > 0);
-const COLONNE = { senza: () => 0, una: posto => [2, 1][posto], piene: () => SB.posti };
+const COLONNE = { senza: () => 0, una: posto => [2, 1][posto], normali: () => SB.posti, piene: () => SB.posti, extra: () => SB.posti }, GRADO = { una: 1, normali: 1, piene: 2, extra: 3 };
 function vesti(p, ids, colonna) {
   if (!COLONNE[colonna]) throw new Error('colonna che non esiste: ' + colonna);
   p.substat = {};
-  for (const id of ids) pezziDi(p, id).forEach((g, i) => { const sue = vuole(id).slice(0, COLONNE[colonna](i)); if (sue.length) p.substat[g] = sue; });
+  for (const id of ids) pezziDi(p, id).forEach((g, i) => { const sue = vuole(id).slice(0, COLONNE[colonna](i)).map(k => [k, GRADO[colonna]]); if (sue.length) p.substat[g] = sue; });
   return p;
 }
 

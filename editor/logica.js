@@ -49,18 +49,20 @@ function creaEditor({ DATI, R }) {
     p.gear[id] = n;
     if (!n) delete p.substat[id];
   }
-  // Mette una substat in quel posto di un pezzo, al posto di quella che c'è. Senza stat la toglie, e quelle dopo scalano
-  function substat(p, id, posto, stat) {
-    const sue = [...R.substatDi(p, id)];
-    if (stat) sue[Math.min(posto, sue.length)] = stat; else sue.splice(posto, 1);
+  // Mette una substat in quel posto di un pezzo, al posto di quella che c'è. Senza grado tiene il valore che c'era lì, e una nuova parte da alto. Senza stat la toglie, e quelle dopo scalano
+  const ALTO = 2, ULTIMO = D.substat.gradi.length - 1;
+  function substat(p, id, posto, stat, grado) {
+    const sue = R.substatDi(p, id).map(riga => [...riga]);
+    if (stat) sue[Math.min(posto, sue.length)] = [stat, grado ?? sue[posto]?.[1] ?? ALTO]; else sue.splice(posto, 1);
     if (sue.length) p.substat[id] = sue; else delete p.substat[id];
   }
   // Le cinque che servono a chi porta quel pezzo. Chi colpisce in base a vita o difesa prende quella al posto dell'attacco
   const SENSATE = { healer: ['ricarica', 'cure', 'vita', 'velocita', 'difesa'], tank: ['vita', 'ricarica', 'velocita', 'difesa', 'cureRicevute'], altri: ['critico', 'critDanno', 'attacco', 'velocita', 'danniSkill'] };
   const sensate = id => { const { ruolo, scala } = D.personaggi[D.gear[id].per]; return (SENSATE[ruolo] || SENSATE.altri).map(k => (k === 'attacco' && scala) || k); };
-  // Quelle che un pezzo ha già, e le sensate che mancano finché c'è posto
-  const piene = (p, id) => [...new Set([...R.substatDi(p, id), ...sensate(id), ...R.vociSubstat()])].slice(0, D.substat.posti);
-  // Un pezzo al massimo: il livello più alto e, se i nani sono aperti, tutti i posti pieni
+  // Quelle che un pezzo ha già, e le sensate che mancano finché c'è posto, tutte al valore più alto
+  const piene = (p, id) => [...new Set([...R.substatDi(p, id).map(([stat]) => stat), ...sensate(id), ...R.vociSubstat()])].slice(0, D.substat.posti).map(stat => [stat, ULTIMO]);
+  const righe = p => Object.values(p.substat).flatMap(sue => sue);   // le substat di tutti i pezzi, [stat, grado]
+  // Un pezzo al massimo: il livello più alto e, se i nani sono aperti, tutti i posti pieni e ogni valore al più alto
   function massimo(p, id) {
     pezzo(p, id, limiti.gear(id));
     if (R.substatAperte(p)) p.substat[id] = piene(p, id);
@@ -178,7 +180,8 @@ function creaEditor({ DATI, R }) {
       for (const pezzo of vende) {
         ricco();
         fino(v.gear[pezzo] ?? 0, () => p.gear[pezzo] || 0, () => R.compra(p, pezzo));
-        for (const stat of massimo ? piene(v, pezzo) : R.substatDi(v, pezzo)) R.mettiSubstat(p, pezzo, stat);   // senza i nani o senza il pezzo la regola dice di no
+        // Senza i nani o senza il pezzo la regola dice di no. Il valore che le esce a caso lascia il posto a quello che c'era
+        for (const [stat, grado] of massimo ? piene(v, pezzo) : R.substatDi(v, pezzo)) if (R.mettiSubstat(p, pezzo, stat)) p.substat[pezzo].at(-1)[1] = grado;
       }
       for (const pezzo of Object.values(v.equip[id] || {})) if (D.gear[pezzo] && R.possiede(p, pezzo)) R.equipaggia(p, pezzo);
     }
@@ -212,7 +215,7 @@ function creaEditor({ DATI, R }) {
 
     // In tasca
     const cap = tasche(p, fatte.at(-1)), quanto = (n, k) => (indietro ? (massimo ? cap[k] : Math.min(n, cap[k])) : massimo || avanti ? Math.max(n, cap[k]) : n);
-    Object.assign(p, { oro: quanto(v.oro, 'oro'), essenza: quanto(v.essenza, 'essenza'), rune: quanto(v.rune, 'rune'), runeUsate: !R.substatAperte(p) ? 0 : massimo ? Math.max(v.runeUsate, Object.values(p.substat).flat().length * D.substat.costo) : v.runeUsate, rimborso: indietro ? 0 : v.rimborso, ripartenza: null,
+    Object.assign(p, { oro: quanto(v.oro, 'oro'), essenza: quanto(v.essenza, 'essenza'), rune: quanto(v.rune, 'rune'), runeUsate: !R.substatAperte(p) ? 0 : massimo ? Math.max(v.runeUsate, righe(p).length * D.substat.costo) : v.runeUsate, rimborso: indietro ? 0 : v.rimborso, ripartenza: null,
                        materiali: Object.fromEntries(R.MATERIALI.map(k => [k, quanto(v.materiali[k], k)])),
                        lacrime: Object.fromEntries(Object.keys(p.lacrime).map(id => [id, R.tombaAperta(p, id) ? quanto(v.lacrime[id], 'lacrime') : 0])) });
 
@@ -232,7 +235,7 @@ function creaEditor({ DATI, R }) {
       zone: { finite: finite(p).length, ombre: Object.values(p.ombre).reduce((t, n) => t + n, 0), stampede: p.stampede.vinte, prove: p.prove, ingaggi: p.ingaggi.length, finali: p.finali.length },
       valute: { oro: p.oro, essenza: p.essenza, medaglie: p.materiali.medaglie, pergamene: p.materiali.pergamene, rune: p.rune, lacrime: Object.values(p.lacrime).reduce((t, n) => t + n, 0) },
       personaggi: Object.fromEntries(eroi.map(id => [id, protagonisti.includes(id) || R.disponibile(p, id) ? { livello: p.livelli[id], skill: Math.max(...D.personaggi[id].skill.map(k => R.livelloSkill(p, id, k))), tempra: p.tempra[id] || 0 } : null])),
-      gear: { pezzi: Object.values(p.gear).filter(n => n > 0).length, livello: Math.max(0, ...Object.values(p.gear)), substat: Object.values(p.substat).flat().length },
+      gear: { pezzi: Object.values(p.gear).filter(n => n > 0).length, livello: Math.max(0, ...Object.values(p.gear)), substat: righe(p).length, substatMassime: righe(p).filter(([, grado]) => grado === ULTIMO).length },
       altro: { nodi: p.nodi.length, tratti: p.tratti.length, ulti: p.ultiComprate.length, sovratempra: p.sovratempra.length, votiva: +p.votiva, inRosso: +p.inRosso, bestiario: Object.keys(p.bestiario.volte).length, ripartenza: +!!p.ripartenza, run: +!!run },
     });
     const x = uno(a), y = uno(b);

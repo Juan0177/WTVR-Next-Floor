@@ -98,7 +98,7 @@ test('usare una runa: comprare gear non conta; una substat aggiunta sì, anche s
   assert.equal(fatto(), false);
   R.compraMax(q, 'spada'); assert.equal(fatto(), false);
   assert.ok(R.mettiSubstat(q, 'spada', 'critico')); assert.equal(fatto(), true);
-  assert.ok(R.mettiSubstat(q, 'spada', 'vita', 0)); assert.deepEqual(R.substatDi(q, 'spada'), ['vita']); assert.equal(fatto(), true);
+  assert.ok(R.mettiSubstat(q, 'spada', 'vita', 0)); assert.equal(R.substatDi(q, 'spada')[0][0], 'vita'); assert.equal(fatto(), true);
 });
 test('la Vena: si conosce Betta, si vince, si usa una runa; chi ci era già andato la trova al punto giusto', () => {
   const fino = finite(DATI.substat.dopo), nuova = (prepara = () => {}, scene = []) => una(partita(q => { fino(q); prepara(q); }, { scene }), 'vena');

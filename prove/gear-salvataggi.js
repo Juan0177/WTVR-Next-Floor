@@ -1,5 +1,5 @@
-// I salvataggi delle versioni dalla 54 alla 65 letti da quella di adesso: un livello di gear per zona, le substat scelte, l'oro dei refine e le rune che tornano, e la run in corso. node --test prove/gear-salvataggi.js
-// salvataggi-vecchi.json.gz tiene sei salvataggi veri, scritti dalle regole di allora, e i numeri di ogni pezzo ai 28 livelli che aveva dalla 61 alla 65. Non si può rifare: quelle regole non ci sono più
+// I salvataggi delle versioni dalla 54 alla 66 letti da quella di adesso: un livello di gear per zona, le substat scelte con il valore "alto", l'oro dei refine e le rune che tornano, e la run in corso. node --test prove/gear-salvataggi.js
+// salvataggi-vecchi.json.gz tiene sette salvataggi veri, scritti dalle regole di allora, e i numeri di ogni pezzo ai 28 livelli che aveva dalla 61 alla 65. Non si può rifare: quelle regole non ci sono più
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path'), zlib = require('zlib');
 const { DATI, creaRegole } = require('./carica')(), { gildaCresciuta } = require('./carica'), R = creaRegole(DATI), D = R.dati, ZONE = Object.keys(DATI.regioni), PEZZI = Object.keys(D.gear), voci = R.vociSubstat();
 const { salvataggi, tabelle } = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(__dirname, 'salvataggi-vecchi.json.gz')))), copia = x => JSON.parse(JSON.stringify(x));
@@ -7,6 +7,9 @@ const { salvataggi, tabelle } = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.
 const FINE = [1, 3, 5, 10, 15, 20, 25, 26, 27, 28], REFINE = [80, 160, 320, 640, 1280, 2500, 5000, 10000], somma = l => l.reduce((a, b) => a + b, 0);
 // La prima tappa di un pezzo: quelli che arrivano più avanti hanno meno livelli, e finiscono tutti insieme
 const DOPO = [undefined, undefined, 'cripta', 'fucina', 'castello', 'osservatorio', 'teatro', 'tribunale', 'giardino', 'casa'], tappe = id => { const { livelli } = D.gear[id], i = livelli.findIndex(l => l.dopo), prima = DOPO.indexOf(livelli[i].dopo) - i; return FINE.slice(prima, prima + livelli.length); };
+// Fino alla 66 una substat aveva un valore solo: è quello che adesso si chiama alto
+const ALTO = 2, UNICO = { vitaFissa: 25, vita: 8, attaccoFisso: 5, attacco: 5, difesaFissa: 5, difesa: 5, critico: 5, critDanno: 12, ricarica: 12, velocita: 5, danniSkill: 8, danniUlti: 10, resistenza: 15, rottura: 10, cure: 10, cureRicevute: 10 };
+const conNomi = substat => Object.fromEntries(Object.entries(substat).map(([id, sue]) => [id, sue.map(([stat, grado]) => { assert.equal(grado, ALTO, `${id} ${stat}`); return stat; })]));
 const diAdesso = (id, n) => tappe(id).findIndex(fine => fine >= n) + 1, diAllora = (id, livello) => tappe(id)[livello - 1];
 // Le cinque substat che ogni pezzo aveva da solo fino alla 64
 const SERIE = { spada: ['attacco', 'vita', 'ricarica', 'difesaFissa', 'resistenza'], corazza: ['vita', 'velocita', 'critDanno', 'attaccoFisso', 'cureRicevute'], bastone: ['vitaFissa', 'critDanno', 'vita', 'difesaFissa', 'rottura'], veste: ['vita', 'critico', 'cure', 'vitaFissa', 'resistenza'] };
@@ -22,10 +25,11 @@ function progressi(fino = 'casa') {
   for (const id of Object.keys(p.gear)) p.gear[id] = D.gear[id].iniziale ? R.livelloMassimo(p, id) : 1;
   return p;
 }
-// Riporta un salvataggio scritto adesso a com'era in quella versione, dalla 54 alla 65: ogni passaggio toglie o rimette quello che la versione dopo ha cambiato
+// Riporta un salvataggio scritto adesso a com'era in quella versione, dalla 54 alla 66: ogni passaggio toglie o rimette quello che la versione dopo ha cambiato
 function comeNella(versione, p, s = null) {
   const v = JSON.parse(R.scriviSalvataggio(p, {}, s)), q = v.progressi, eroi = f => { if (v.run) for (const e of eroiDi(v.run)) f(e); }, senza = (...k) => eroi(e => { for (const x of [e, e.basi]) for (const y of k) delete x[y]; });
-  if (versione >= 61) { for (const [id, n] of Object.entries(q.gear)) if (n) q.gear[id] = diAllora(id, n); q.refine = {}; eroi(e => { e.refineUlti = e.perUlti.map(() => 0); }); }
+  if (versione <= 66) q.substat = Object.fromEntries(Object.entries(q.substat).map(([id, sue]) => [id, sue.map(([stat]) => stat)]));
+  if (versione >= 61 && versione <= 65) { for (const [id, n] of Object.entries(q.gear)) if (n) q.gear[id] = diAllora(id, n); q.refine = {}; eroi(e => { e.refineUlti = e.perUlti.map(() => 0); }); }
   if (versione <= 64) { q.rune = Math.floor(q.rune / 5); delete q.runeUsate; Object.assign(q, { tiro: null, substat: {} }); if (versione >= 61) q.spesa = {}; }
   if (versione <= 63) { eroi(e => { e.basi.attacco = e.attacco; }); senza('scala', 'resa', 'difesa', 'para'); }
   if (versione <= 62) eroi(e => { delete e.intoccabile; });
@@ -35,18 +39,20 @@ function comeNella(versione, p, s = null) {
   v.versione = versione;
   return v;
 }
-const VERSIONI = [54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65], A28 = VERSIONI.filter(v => v >= 61);
+const VERSIONI = [54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66], A28 = VERSIONI.filter(v => v >= 61 && v <= 65), DA10 = VERSIONI.filter(v => !A28.includes(v));
 
 // --- Salvataggi veri ---
 for (const { nome, eroi, salvataggio } of salvataggi) test(`un salvataggio vero, versione ${nome}: si apre, la run continua con i suoi numeri, oro e rune tornano`, () => {
   const { versione, progressi: v } = salvataggio, letto = leggi(salvataggio); assert.ok(letto?.convertito); const { progressi: q, run } = letto;
   assert.ok(run); assert.deepEqual(eroiDi(run).map(e => [e.id, e.attacco, e.pvMax, e.velocita]), eroi); assert.ok(eroiDi(run).every(e => !('refineUlti' in e)));
   assert.equal(!!q.ripartenza, !!v.ripartenza); assert.ok(!['refine', 'tiro', 'spesa', 'perZona'].some(k => k in q));
-  let oro = v.oro, rune = versione === 65 ? v.rune : (v.rune + (v.tiro ? 1 : 0)) * 5;
+  if (versione === 66) { assert.deepEqual(conNomi(q.substat), v.substat); assert.deepEqual(copia({ ...q, substat: 0 }), { ...v, substat: 0 }, 'e tutto il resto è com\'era'); }
+  let oro = v.oro, rune = versione >= 65 ? v.rune : (v.rune + (v.tiro ? 1 : 0)) * 5;
   for (const [id, n] of Object.entries(v.gear)) {
     if (!n) { assert.ok(!q.gear[id] && !(id in q.substat), id); continue; }
-    assert.equal(q.gear[id], versione > 60 ? diAdesso(id, n) : n, `${id} al ${n}`); oro += somma(REFINE.slice(0, v.refine?.[id] || 0));
-    const { righe = [], rune: spese, mancati } = v.substat[id] || {}, sue = R.substatDi(q, id), scelte = righe.filter(([stat, grado]) => stat && grado > 0).map(([stat]) => stat);
+    assert.equal(q.gear[id], A28.includes(versione) ? diAdesso(id, n) : n, `${id} al ${n}`); oro += somma(REFINE.slice(0, v.refine?.[id] || 0));
+    if (versione === 66) continue;
+    const { righe = [], rune: spese, mancati } = v.substat[id] || {}, sue = conNomi(q.substat)[id] || [], scelte = righe.filter(([stat, grado]) => stat && grado > 0).map(([stat]) => stat);
     assert.deepEqual(sue.filter(k => !righe.some(([x]) => x === k)).filter(k => !(versione < 64 && D.personaggi[D.gear[id].per].scala && k.startsWith(D.personaggi[D.gear[id].per].scala))), [], `${id}: nessuna che non aveva`);
     if (versione >= 64) assert.deepEqual(scelte.filter(k => !sue.includes(k)), [], `${id}: quelle scelte restano`);
     rune += versione === 65 ? Math.max(0, (spese || 0) - sue.length * 5) : mancati > 0 && !sue.length ? 1 : 0;
@@ -56,7 +62,7 @@ for (const { nome, eroi, salvataggio } of salvataggi) test(`un salvataggio vero,
 });
 test('i salvataggi veri provano quello che serve: pezzi per le ulti, due squadre, Stampede, chi è stato dimenticato, ripartenza, tiro in sospeso, refine, slot vuoti', () => {
   const c = f => assert.ok(salvataggi.some(({ salvataggio: { progressi: p, run } }) => f(p, run)), String(f));
-  for (const f of [(p, s) => eroiDi(s).some(e => e.refineUlti?.some(n => n > 0)), (p, s) => s.schiera?.altra.eroi.length, (p, s) => s.stampede?.altra.eroi.length, (p, s) => s.dimenticati.some(x => x.eroe), p => p.ripartenza, p => p.tiro, p => Object.values(p.refine || {}).includes(8), p => Object.values(p.substat).some(x => x.righe.some(r => r[0] === null && r.length > 2)), p => Object.values(p.substat).some(x => x.mancati > 0)]) c(f);
+  for (const f of [(p, s) => eroiDi(s).some(e => e.refineUlti?.some(n => n > 0)), (p, s) => s.schiera?.altra.eroi.length, (p, s) => s.stampede?.altra.eroi.length, (p, s) => s.dimenticati.some(x => x.eroe), p => p.ripartenza, p => p.tiro, p => Object.values(p.refine || {}).includes(8), p => Object.values(p.substat).some(x => Array.isArray(x) && x.length === 5), p => Object.values(p.substat).some(x => Array.isArray(x) && x.length < 5), p => Object.values(p.substat).some(x => x.righe?.some(r => r[0] === null && r.length > 2)), p => Object.values(p.substat).some(x => x.mancati > 0)]) c(f);
 });
 function passo(s) {
   for (const n of s.nemici) if (n.pv > 1) Object.assign(n, { pv: 1, scudo: 0, lastre: 0, barra: D.nemici[n.tipo].barre || 1 }); for (const e of s.eroi) if (e.pv > 0) e.pv = e.pvMax;
@@ -77,11 +83,11 @@ test('ogni pezzo, a ognuno dei 28 livelli di allora, va al primo livello di ades
     }
   }
 });
-test('fino alla 60 il gear era già a un livello per zona, e resta dov\'è', () => {
-  for (const versione of VERSIONI.filter(v => v <= 60)) for (let n = 1; n <= 10; n++) { const p = progressi(), v = comeNella(versione, p); for (const id of PEZZI) v.progressi.gear[id] = Math.min(n, D.gear[id].livelli.length); assert.deepEqual(leggi(v).progressi.gear, v.progressi.gear, `${versione} ${n}`); }
+test('fino alla 60, e nella 66, il gear era già a un livello per zona, e resta dov\'è', () => {
+  for (const versione of DA10) for (let n = 1; n <= 10; n++) { const p = progressi(), v = comeNella(versione, p); for (const id of PEZZI) v.progressi.gear[id] = Math.min(n, D.gear[id].livelli.length); assert.deepEqual(leggi(v).progressi.gear, v.progressi.gear, `${versione} ${n}`); }
 });
 test('un livello che non esisteva non si legge', () => {
-  for (const [versione, n] of [[65, 29], [65, 1.5], [65, -1], [65, 'x'], [61, 1e300], [60, 11], [60, 28]]) { const v = comeNella(versione, progressi()); v.progressi.gear.spada = n; assert.equal(leggi(v), null, `${versione} ${n}`); }
+  for (const [versione, n] of [[65, 29], [65, 1.5], [65, -1], [65, 'x'], [61, 1e300], [60, 11], [60, 28], [66, 11], [66, -1]]) { const v = comeNella(versione, progressi()); v.progressi.gear.spada = n; assert.equal(leggi(v), null, `${versione} ${n}`); }
   const v = comeNella(65, progressi()); v.progressi.gear.boh = 28; v.progressi.refine.boh = 3; v.progressi.substat.boh = { righe: [], rune: 50 }; assert.ok(leggi(v)); assert.ok(!('boh' in leggi(v).progressi.gear));
 });
 test('l\'oro dei refine torna tutto, per ogni pezzo che si ha', () => {
@@ -91,7 +97,7 @@ test('l\'oro dei refine torna tutto, per ogni pezzo che si ha', () => {
 });
 
 // --- Substat e rune ---
-const conSubstat = (versione, substat, altro = {}) => { const v = comeNella(versione, { ...progressi(), rune: 0 }); Object.assign(v.progressi, { substat, rune: 7 }, altro); const { progressi: q } = leggi(v); return { sue: q.substat, rune: q.rune, usate: q.runeUsate }; }, diSerie = (id, piu = {}) => SERIE[id].map((k, i) => piu[i] || [k, 0]);
+const conSubstat = (versione, substat, altro = {}) => { const v = comeNella(versione, { ...progressi(), rune: 0 }); Object.assign(v.progressi, { substat, rune: 7 }, altro); const { progressi: q } = leggi(v); return { sue: conNomi(q.substat), rune: q.rune, usate: q.runeUsate }; }, diSerie = (id, piu = {}) => SERIE[id].map((k, i) => piu[i] || [k, 0]);
 test('dalla 55 alla 64: quelle di serie mai toccate spariscono, quelle scelte restano, le rune valgono cinque', () => {
   for (const versione of [60, 61, 62, 63, 64]) {
     for (const id of Object.keys(SERIE)) assert.deepEqual(conSubstat(versione, { [id]: { righe: diSerie(id), mancati: 0 } }), { sue: {}, rune: 35, usate: 0 }, `${versione} ${id}`);
@@ -118,14 +124,42 @@ test('dalla 65: gli slot vuoti non lasciano niente, e le rune spese oltre cinque
   ];
   for (const [righe, rune, sue, tornano] of casi) assert.deepEqual(conSubstat(65, { spada: { righe, rune } }, { runeUsate: 80 }), { sue: sue ? { spada: sue } : {}, rune: 7 + tornano, usate: 80 }, JSON.stringify(righe));
 });
+test('dalla 64 e dalla 65 le rune tornano contando cinque per substat, quanto costava allora, qualunque sia il costo di adesso', () => {
+  const tre = [['critico', 1], ['cure', 2], ['rottura', 1]], v64 = comeNella(64, progressi()), v65 = comeNella(65, progressi());
+  Object.assign(v64.progressi, { rune: 7, substat: { spada: { righe: [...tre, ['vita', 0], ['ricarica', 0]], mancati: 0 }, corazza: { righe: diSerie('corazza'), mancati: 2 } }, tiro: { id: 'arco', posto: 0, stat: 'critico', grado: 1 } });
+  Object.assign(v65.progressi, { rune: 7, runeUsate: 90, substat: { spada: { righe: [...tre, [null, 0], [null, 0]], rune: 40 }, corazza: { righe: [['critico', 0], [null, 0], [null, 0], [null, 0], [null, 0]], rune: 5 }, arco: { righe: [[null, 0]], rune: 8 } } });
+  for (const [costo, ritira] of [[DATI.substat.costo, DATI.substat.ritira], [5, 1], [1, 1], [10, 5], [37, 20]]) {
+    const allora = creaRegole({ ...DATI, substat: { ...DATI.substat, costo, ritira } }), dopo = v => { const { rune, runeUsate, substat } = allora.leggiSalvataggio(JSON.stringify(v)).progressi; return [rune, runeUsate, conNomi(substat)]; }; assert.equal(allora.dati.substat.costo, costo);
+    assert.deepEqual(dopo(v64), [7 * 5 + 5 + 1, 16, { spada: ['critico', 'cure', 'rottura'] }], `64, ${costo}: sette in tasca, il tiro da decidere e la runa andata a vuoto`);
+    assert.deepEqual(dopo(v65), [7 + (40 - 3 * 5) + 8, 90, { spada: ['critico', 'cure', 'rottura'], corazza: ['critico'] }], `65, ${costo}: quelle spese oltre cinque per substat`);
+  }
+});
 test('substat rovinate in un salvataggio di prima non fermano la lettura, e non danno rune dal niente', () => {
   const buona = { righe: [['critico', 2], ...diSerie('corazza').slice(1)], mancati: 0, rune: 5 };
-  for (const versione of VERSIONI.filter(v => v >= 55)) for (const x of [null, 3, 'x', {}, [], { righe: null }, { righe: 'x' }, { righe: [] }, { righe: [null, 1] }, { righe: [[]] }, { righe: [['boh', 2]] }, { righe: [['toString', 2]] }, { righe: [['critico', 'x']] }, { righe: [[{}, 1]] }]) {
+  for (const versione of VERSIONI.filter(v => v >= 55 && v <= 65)) for (const x of [null, 3, 'x', {}, [], { righe: null }, { righe: 'x' }, { righe: [] }, { righe: [null, 1] }, { righe: [[]] }, { righe: [['boh', 2]] }, { righe: [['toString', 2]] }, { righe: [['critico', 'x']] }, { righe: [[{}, 1]] }]) {
     const { sue, rune } = conSubstat(versione, { spada: x, corazza: buona }, versione === 65 ? { runeUsate: 5 } : {}); assert.ok(sue.corazza.includes('critico'), `${versione} ${JSON.stringify(x)}`); assert.ok(!sue.spada || sue.spada.every(k => voci.includes(k))); assert.equal(rune, versione === 65 ? 7 : 35);
   }
   const doppie = conSubstat(65, { spada: { righe: [['critico', 1], ['critico', 2], ['vita', 1], ['cure', 1], ['cure', 1]], rune: 25 } }, { runeUsate: 25 }); assert.deepEqual([doppie.sue.spada, doppie.rune], [['critico', 'vita', 'cure'], 17]);
   for (const rune of [-50, 1.5, 1e300, 'x', null, undefined]) assert.equal(conSubstat(65, { spada: { righe: [['critico', 1]], rune } }, { runeUsate: 5 }).rune, 7, `rune spese: ${rune}`);
   for (const substat of [null, undefined, 'x', []]) for (const versione of [60, 64, 65]) assert.deepEqual(conSubstat(versione, substat, versione === 65 ? { runeUsate: 5 } : {}).sue, {}, `${versione} ${substat}`);
+});
+
+// --- Dalla 66 ---
+test('dalla 66: il valore solo di prima diventa alto, e nessuna statistica cambia', () => {
+  for (const [stat, valore] of Object.entries(UNICO)) assert.equal(R.valoreSubstat(stat, ALTO), valore, `${stat}: chi l'aveva scelta aveva questo, e non deve perderlo`); assert.deepEqual(Object.keys(UNICO).sort(), [...voci].sort());
+  const p = progressi(), nude = Object.fromEntries(Object.keys(D.personaggi).map(e => [e, R.statistiche(p, e)])); PEZZI.forEach((id, k) => { if (p.gear[id] && k % 7) p.substat[id] = voci.map((_, i) => voci[(k + i * 3) % 16]).slice(0, k % 6).map(stat => [stat, ALTO]); if (!p.substat[id]?.length) delete p.substat[id]; }); Object.assign(p, { rune: 41, runeUsate: 320 });
+  const v = comeNella(66, p), letto = leggi(v), q = letto.progressi; assert.ok(letto.convertito); assert.ok(Object.values(v.progressi.substat).flat().every(x => typeof x === 'string')); assert.deepEqual(conNomi(q.substat), v.progressi.substat); assert.deepEqual(copia(q), copia(p)); let conta = 0;
+  for (const e of Object.keys(D.personaggi)) {
+    const attesa = Object.fromEntries(voci.map(k => [k, 0])); for (const id of Object.values(q.equip[e] || {})) for (const stat of v.progressi.substat[id] || []) attesa[stat] += UNICO[stat] / (R.substatFissa(stat) ? 1 : 100);
+    const somma = R.sommaSubstat(q, e); for (const k of voci) assert.ok(Math.abs(somma[k] - attesa[k]) < 1e-9, `${e} ${k}`); assert.deepEqual(R.statistiche(q, e), R.statistiche(p, e)); conta += JSON.stringify(R.statistiche(q, e)) !== JSON.stringify(nude[e]);
+  }
+  assert.ok(conta > 10, String(conta));
+});
+test('dalla 66: substat rovinate o con una stat che non c\'è si perdono solo su quel pezzo, e nella 67 i nomi senza valore non si leggono', () => {
+  const dalla = (versione, substat) => { const v = JSON.parse(R.scriviSalvataggio(progressi(), {})); Object.assign(v, { versione }); v.progressi.substat = substat; const letto = leggi(v); assert.ok(letto, JSON.stringify(substat)); return letto.progressi.substat; };
+  for (const sue of [null, 3, 'vita', {}, [], ['boh'], ['vita', 'vita'], ['toString'], [null], [3], [['vita']], ['vita', 'critico', 'cure', 'velocita', 'ricarica', 'attacco']]) assert.deepEqual(dalla(66, { spada: sue, arco: ['critico', 'vita'] }), { arco: [['critico', ALTO], ['vita', ALTO]] }, JSON.stringify(sue));
+  for (const niente of [null, undefined, [], 'x', { boh: ['vita'] }, { lamaPozzo: null }]) assert.deepEqual(dalla(66, niente), {}, JSON.stringify(niente));
+  assert.deepEqual(dalla(67, { spada: ['vita', 'critico'], arco: [['critico', 0]] }), { arco: [['critico', 0]] });
 });
 
 // --- La run in corso ---

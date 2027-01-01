@@ -15,7 +15,7 @@ function progressi(guida = 'lui', { libero = false, con = ['chierica', 'pietra',
   for (const id of libero ? con.slice(0, 2) : con) assert.ok(R.scegliRecluta(p, id), id);
   for (const id of Object.keys(DATI.personaggi)) { p.livelli[id] = Z.livelloMassimo; for (const k of D.personaggi[id].skill) p.livelliSkill[k] = R.massimoSkill(p.livelli[id]); }
   // Chi arriva qui ha riempito il gear dai nani. Senza, contro i corrotti si cade prima di vederne tutte le mosse
-  for (const id in DATI.gear) if (D.gear[id].iniziale) { p.gear[id] = R.livelloMassimo(p, id); p.substat[id] = ['vita', 'attacco', 'difesa', 'velocita', 'resistenza']; }
+  for (const id in DATI.gear) if (D.gear[id].iniziale) { p.gear[id] = R.livelloMassimo(p, id); p.substat[id] = ['vita', 'attacco', 'difesa', 'velocita', 'resistenza'].map(stat => [stat, 2]); }
   return p;
 }
 const eroe = (s, id) => s.eroi.find(e => e.id === id), capo = s => s.nemici.find(n => DATI.nemici[n.tipo].regola), corrotto = s => s.nemici.find(n => DATI.nemici[n.tipo].corrotto), sana = s => { for (const e of s.eroi) if (e.pv > 0) e.pv = e.pvMax; };

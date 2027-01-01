@@ -1,6 +1,6 @@
 // Chi colpisce in base alla vita o alla difesa invece che all'attacco: quanto fa male, che cosa gli serve, la sua difesa e i salvataggi della 63. node --test prove/scale.js
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
-const { gildaCresciuta } = require('./carica'), { DATI, creaRegole } = require('./carica')({ difese: false }), R = creaRegole(DATI), D = R.dati, SB = DATI.substat, MEZZO = 5;   // a che livello di gear si guarda, se uno vale l'altro
+const { gildaCresciuta } = require('./carica'), { DATI, creaRegole } = require('./carica')({ difese: false }), R = creaRegole(DATI), D = R.dati, SB = DATI.substat, ALTO = 2, MEZZO = 5;   // a che livello di gear si guarda, se uno vale l'altro
 const TUTTI = Object.keys(D.personaggi), CHI = TUTTI.filter(id => D.personaggi[id].scala), ALTRI = TUTTI.filter(id => !CHI.includes(id)), scala = id => D.personaggi[id].scala, ZONE = Object.keys(DATI.regioni);
 const copia = x => JSON.parse(JSON.stringify(x)), pezzi = (id, slot) => Object.keys(D.gear).filter(g => D.gear[g].per === id && D.gear[g].slot === slot), iniziale = (id, slot) => pezzi(id, slot).find(g => D.gear[g].iniziale), livelliDi = g => D.gear[g].livelli.map((_, i) => i + 1), LIVELLI = livelliDi('spada'), MASSIMO = DATI.generali.livelli.costi.length + 1;
 // Le stesse regole, ma con tutti che colpiscono in base all'attacco: è la tabella da cui vengono le rese
@@ -14,7 +14,7 @@ const daAttacco = (() => {
 function con(id, { arma = iniziale(id, 'arma'), armatura = iniziale(id, 'armatura'), gear = 1, corazza = gear, livello = 1, righe = null, nodi = [] }, regole = R) {
   const p = regole.nuoviProgressi();
   p.equip[id] = { arma, armatura }; p.gear[arma] = gear; p.gear[armatura] = corazza; p.nodi = nodi;
-  p.substat = righe && { [arma]: righe };
+  p.substat = righe && { [arma]: righe.map(stat => [stat, ALTO]) };
   return regole.statistiche(p, id, livello);
 }
 // Chi ha finito tutto, con la gilda al completo
@@ -54,7 +54,7 @@ test('la vita o la difesa in percento alza i danni di chi scala su quella, l\'at
     const attacco = (...righe) => con(id, { gear: MEZZO, livello: MASSIMO, righe }).attacco, niente = attacco(), sua = scala(id) || 'attacco', fisse = { attacco: 'attaccoFisso', vita: 'vitaFissa', difesa: 'difesaFissa' };
     for (const stat of ['attacco', 'vita', 'difesa']) {
       const piu = attacco(stat) / niente - 1;
-      if (stat === sua) assert.ok(Math.abs(piu - SB.voci[stat] / 100) < 0.01, `${id} ${stat}: ${piu}`); else   // la statistica è un numero intero: a chi ne ha poca un punto pesa quasi l'1%
+      if (stat === sua) assert.ok(Math.abs(piu - SB.voci[stat][ALTO] / 100) < 0.01, `${id} ${stat}: ${piu}`); else   // la statistica è un numero intero: a chi ne ha poca un punto pesa quasi l'1%
         assert.equal(piu, 0, `${id} ${stat}`);
       const fissa = attacco(fisse[stat]);
       assert.equal(fissa > niente, stat === sua, `${id} ${fisse[stat]}`);
@@ -92,7 +92,7 @@ test('la difesa toglie davvero la sua parte da ogni colpo, e la previsione è qu
     if (scala(id) === 'difesa') { const pieno = colpo(0); assert.ok(pieno > 100); assert.equal(colpo(), Math.round(pieno * (1 - DATI.scale.para)), id); } else colpo();
   }
   const piu = con('pietra', { righe: ['difesa'] }).para;
-  assert.ok(Math.abs(piu - DATI.scale.para * (1 + SB.voci.difesa / 100)) < 1e-9, 'cresce con la difesa in percento');
+  assert.ok(Math.abs(piu - DATI.scale.para * (1 + SB.voci.difesa[ALTO] / 100)) < 1e-9, 'cresce con la difesa in percento');
 });
 test('salire di livello in una run alza anche l\'attacco di chi scala', () => {
   const p = R.nuoviProgressi();
@@ -149,7 +149,7 @@ const della63 = (p, s = null, cambia = () => {}) => {
 test('versione 63: le substat d\'attacco scelte da chi scala passano alla sua statistica, senza doppie', () => {
   const p = finita(), S = ['attacco', 'attaccoFisso'];
   for (const id of TUTTI) for (const slot of ['arma', 'armatura']) for (const prima of [['attacco', 'critico', 'attaccoFisso', 'velocita', 'cure'], ['critico', 'attacco', 'vita', 'difesa', 'cure'], ['attaccoFisso', 'vitaFissa', 'difesaFissa', 'cure', 'critico'], ['attacco', 'vita', 'vitaFissa', 'difesa', 'difesaFissa']]) {
-    const g = iniziale(id, slot), dopo = della63(p, null, v => { v.substat = { [g]: { righe: prima.map((k, i) => [k, 1 + i % 2, 0]), mancati: 3 } }; }).progressi.substat[g], sue = { vita: ['vita', 'vitaFissa'], difesa: ['difesa', 'difesaFissa'] }[scala(id)];
+    const g = iniziale(id, slot), dopo = della63(p, null, v => { v.substat = { [g]: { righe: prima.map((k, i) => [k, 1 + i % 2, 0]), mancati: 3 } }; }).progressi.substat[g].map(([k]) => k), sue = { vita: ['vita', 'vitaFissa'], difesa: ['difesa', 'difesaFissa'] }[scala(id)];
     assert.equal(dopo.length, 5, g); assert.equal(new Set(dopo).size, 5, g);
     if (!sue) { assert.deepEqual(dopo, prima); continue; }
     prima.forEach((k, i) => { if (!S.includes(k)) assert.equal(dopo[i], k); else assert.ok(sue.includes(dopo[i]) || (dopo[i] === k && sue.every(x => prima.includes(x))), `${g}: ${k} -> ${dopo[i]}`); });
