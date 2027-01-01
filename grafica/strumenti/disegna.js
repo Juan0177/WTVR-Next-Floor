@@ -4799,3 +4799,5 @@ require('./disegna-mezzanino.js')({ Tela, Scena, STILI, figura, salva, striscia,
 require('./disegna-quest.js')({ Tela, Scena, STILI, ARMI, ADDOSSO, figura, colpito, caduta, salva, salvaFoglio, striscia, dado, NERO, LARGO, ALTO, FONDO, PAVIMENTO, SOPRA, SINISTRA, TUTTA, LATO_STANZA });
 // La Vena, sotto al villaggio
 require('./disegna-vena.js')({ Scena, salva, dado, NERO, LARGO, ALTO, FONDO, PAVIMENTO, SOPRA, SINISTRA, TUTTA });
+// Ribalta, la torre che scende: un file per area, con dietro i suoi sfondi
+require('./disegna-ribalta-stazione.js')({ Tela, Scena, STILI, ARMI, ADDOSSO, figura, colpito, caduta, salva, salvaFoglio, striscia, dado, NERO, LARGO, ALTO, FONDO, PAVIMENTO, SOPRA, SINISTRA, TUTTA, LATO_STANZA });
