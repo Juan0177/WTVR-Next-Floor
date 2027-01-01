@@ -198,7 +198,6 @@ TESTI.en.grafica = {
       ferita: ['Bleeding', 'this much damage on its turn.'],
       maledetto: ['Cursed', '−{percentoMaledetto}% defense. Number: turns left.'],
       carico: ['Charged', 'its next hit is much stronger.'],
-      accumulo: ['Live', 'hits harder once, then it\'s spent.'],
       barra: ['Health bars', 'current one, out of the total.'],
       fase2: ['Phase 2', 'same health, new moves, faster.'],
       rinasce: ['Not time yet', 'left under {percentoSotto}%, heals to {percentoFino}%.'],
@@ -252,6 +251,7 @@ TESTI.en.grafica = {
       ruoloDot: ['DoT', 'leaves damage over time.'],
       ruoloParata: ['Parry', 'answers your hits.'],
       ruoloControllo: ['Control', 'gets in the way of your moves.'],
+      accumulo: ['Live', 'hits harder once, then it\'s spent.'],
     },
     eroi: {
       cerone: ['Greasepaint', '−{percentoCerone}% health a turn per layer.'],
@@ -335,7 +335,7 @@ TESTI.en.grafica = {
   regole: {
     titolo: '{chi}. {nome}', punto: '{conto} {errori}/{tetto}. The next one: {costo}.', e: ' and ', errore: 'Mistake {errori}/{tetto}', radice: 'Roots {errori}/{tetto}', premio: 'Reward!',
     radici: 'roots −{danno}', interessi: 'bill −{danno} to all', stringono: 'The roots tighten: whoever is left loses health.', riscuote: '{chi} collects: every debt takes health.',
-    corrente: { nome: 'Circuit', breve: 'different reactions, never the last one again.', conto: 'Short circuits', costo: 'its hits −{costa}% health', ora: 'its hits −{adesso}% health', premio: 'The circuit closes: {chi} goes dark!',
+    corrente: { nome: 'Circuit', breve: 'never repeat the last reaction.', conto: 'Short circuits', costo: 'its hits −{costa}% health', ora: 'its hits −{adesso}% health', premio: 'The circuit closes: {chi} goes dark!',
       testo: 'Every reaction lights a bulb. {serve} different ones in a row close the circuit: {chi} loses {premio}% of a health bar and forgets the short circuits. Repeat the last one and it short-circuits: the count starts again from there, and its hits take an extra {primo}% of your max health ({primoTutti}% if they hit everyone), more every time, up to {tetto} times as much. An older one is no mistake, but puts out the bulbs before it.', esposto: 'When the circuit closes it is exposed: x{moltEsposto} damage until its turn.' },
     corte: { nome: 'His own first', breve: 'with helpers, {coperto}% of hits land.', conto: 'Mistakes', costo: 'his hits −{costa}% health', premio: '{chi} has nobody left beside him: he\'s wide open!',
       testo: 'His helpers first. While he has one, only {coperto}% of your damage gets through, and his hits take an extra {primo}% of your max health ({primoTutti}% if they hit everyone), more every time, up to {tetto} times as much.', esposto: 'When the last one falls he is exposed: x{moltEsposto} damage until his turn.' },
@@ -1256,7 +1256,6 @@ TESTI.it.grafica = {
       ferita: ['Sanguina', 'perde questa vita al suo turno.'],
       maledetto: ['Maledetto', 'difesa −{percentoMaledetto}%. Numero: turni.'],
       carico: ['Carico', 'il prossimo colpo è molto più forte.'],
-      accumulo: ['Corrente', 'danno in più, poi si scarica.'],
       barra: ['Barre di vita', 'quella di adesso, sul totale.'],
       fase2: ['Fase 2', 'stessa vita, mosse nuove.'],
       rinasce: ['Non è ancora ora', 'dal {percentoSotto}% torna al {percentoFino}%.'],
@@ -1310,6 +1309,7 @@ TESTI.it.grafica = {
       ruoloDot: ['DoT', 'lascia danni nel tempo.'],
       ruoloParata: ['Parata', 'risponde ai vostri colpi.'],
       ruoloControllo: ['Controllo', 'vi intralcia turni e mosse.'],
+      accumulo: ['Corrente', 'danno in più, poi si scarica.'],
     },
     eroi: {
       cerone: ['Cerone', '−{percentoCerone}% vita a turno per strato.'],
@@ -1391,7 +1391,7 @@ TESTI.it.grafica = {
   regole: {
     titolo: '{chi}. {nome}', punto: '{conto} {errori}/{tetto}. Il prossimo: {costo}.', e: ' e ', errore: 'Errore {errori}/{tetto}', radice: 'Radici {errori}/{tetto}', premio: 'Premio!',
     radici: 'radici −{danno}', interessi: 'conto −{danno} a tutti', stringono: 'Le radici stringono: chi è rimasto perde vita.', riscuote: '{chi} riscuote: ogni debito toglie vita.',
-    corrente: { nome: 'Circuito', breve: 'reazioni diverse, mai di nuovo l\'ultima.', conto: 'Corto circuiti', costo: 'suoi colpi −{costa}% vita', ora: 'suoi colpi −{adesso}% vita', premio: 'Il circuito si chiude: {chi} resta al buio!',
+    corrente: { nome: 'Circuito', breve: 'mai ripetere l\'ultima reazione.', conto: 'Corto circuiti', costo: 'suoi colpi −{costa}% vita', ora: 'suoi colpi −{adesso}% vita', premio: 'Il circuito si chiude: {chi} resta al buio!',
       testo: 'Ogni reazione accende una lampadina. {serve} diverse di fila chiudono il circuito: {chi} perde il {premio}% di una barra di vita e dimentica i corto circuiti. Se ripetete l\'ultima va in corto: il conto riparte da lì, e i suoi colpi tolgono un altro {primo}% della vostra vita massima ({primoTutti}% se colpiscono tutti), ogni volta di più, fino a {tetto} volte tanto. Una più vecchia non è un errore, ma spegne le lampadine prima di lei.', esposto: 'Quando il circuito si chiude è scoperto: x{moltEsposto} danni fino al suo turno.' },
     corte: { nome: 'Prima i suoi', breve: 'con aiutanti passa il {coperto}% dei colpi.', conto: 'Errori', costo: 'suoi colpi −{costa}% vita', premio: '{chi} non ha più nessuno accanto: adesso è scoperto!',
       testo: 'Prima i suoi aiutanti. Finché ne ha uno passa solo il {coperto}% dei vostri colpi, e i suoi vi tolgono in più il {primo}% della vita massima ({primoTutti}% quelli su tutti), ogni volta di più, fino a {tetto} volte tanto.', esposto: 'Caduto l\'ultimo resta esposto: danni x{moltEsposto} fino al suo turno.' },

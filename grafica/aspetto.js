@@ -1033,7 +1033,9 @@ const ASPETTO = {
                   'mortaio', 'bengala', 'mortaioFinale', 'mortaioParata', 'giubba', 'giubbaSegnali', 'giubbaChiatta',
                   // gli otto da riprendere: la voce tra le quest, ogni capitolo con il suo id, la regola del Caporale e i suoi errori
                   'cartellino', 'galera', 'banco', 'bucato', 'botti', 'caporale', 'cottimo', 'cottimoSbagliato',
-                  'mappa', 'ingranaggio', 'intoccabile'] },
+                  'mappa', 'ingranaggio', 'intoccabile',
+                  'batteria',   // la Centrale di Ribalta
+                 ] },
 
   // In cima alle pagine e nel borgo. Quali si vedono, e dove, lo dice valute.js
   valute: { oro: { icona: 'oro', colore: 0xffd27a }, essenza: { icona: 'essenza', colore: 0xc4b4ff }, medaglie: { icona: 'medaglia', colore: 0xffa07a }, pergamene: { icona: 'pergamena', colore: 0xeadfc0 }, lacrime: { icona: 'lacrima', colore: 0x7fe0d0 }, rune: { icona: 'runa', colore: 0x8fc8ff } },
@@ -1307,7 +1309,7 @@ ASPETTO.albero.colonne = (largo, alto, nodi, nome = 0) => {
     dinamo: { segna: 'ingressoDinamo', voci: ['marina', 'capo', 'tullio', 'capo', 'lei', 'lui'], sagoma: { prima: 1, mossa: 'chiama', luce: 'fredda', scossa: 6, vero: 'dinamo' } },
   };
   // accumulo: la corrente che un nemico si è preso dalle reazioni ripetute
-  ASPETTO.stati.nemici.accumulo = { icona: 'sovraccarico', colore: 0x4f9ab8 };
+  ASPETTO.stati.nemici.accumulo = { icona: 'batteria', colore: 0x4f9ab8 };
   for (const n of ['piano', 'stendardo']) ASPETTO.titolo.fogli[`${n}-ribalta-centrale`] = `segnaposto/titolo-${n}-ribalta-centrale.png`;
   ASPETTO.titolo.pianiRegione.centrale = 'piano-ribalta-centrale';
   ASPETTO.titolo.torreCapi.push({ capo: 'trasformatore', regione: 'centrale' }, { capo: 'dinamo', regione: 'centrale', stendardo: 'stendardo-ribalta-centrale' });

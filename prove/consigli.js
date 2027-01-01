@@ -6,7 +6,7 @@ const ASPETTO = require('../grafica/aspetto.js'), larghe = Object.fromEntries(JS
 const memoria = new Map(), localStorage = { getItem: k => memoria.get(k) ?? null, setItem: (k, v) => memoria.set(k, v) };
 const finto = () => new Proxy({ input: {} }, { get: (o, k, io) => o[k] ?? (() => io) });
 const { Partita, Guida, VOCI_CONSIGLI, Consigli, Controller, R } = new Function('ASPETTO', 'DATI', 'TESTI', 'traduci', 'creaRegole', 'Phaser', 'Effetti', 'PIANI', 'location', 'Vestiti', 'Salvataggio', 'localStorage', 'Schermate', 'Pannello', 'ETICHETTE', 'SEGNI_SCHEDA',
-  ['mattoni.js', 'glossario.js'].map(leggi).join('\n') + leggi('schermate.js').match(/^class Foglio[\s\S]*?^}/m)[0] + ['elenco-quest.js', 'partita.js', 'scontro/insieme.js', 'scuola.js', 'consigli.js', 'casa.js', 'cima.js', 'finale.js', 'mezzanino.js', 'controller.js'].map(leggi).join('\n') + '; return { Partita, Guida, VOCI_CONSIGLI, Consigli, Controller, R };')(
+  ['mattoni.js', 'glossario.js'].map(leggi).join('\n') + leggi('schermate.js').match(/^class Foglio[\s\S]*?^}/m)[0] + ['elenco-quest.js', 'partita.js', 'scontro/insieme.js', 'scuola.js', 'consigli.js', 'casa.js', 'cima.js', 'finale.js', 'mezzanino.js', 'centrale.js', 'controller.js'].map(leggi).join('\n') + '; return { Partita, Guida, VOCI_CONSIGLI, Consigli, Controller, R };')(
   ASPETTO, DATI, TESTI, traduci, creaRegole, { Scene: class {} }, { fai() {}, tocco: f => f() }, { pannello: 0 }, { search: '' }, { aggiorna() {} }, { salva: () => true }, localStorage, class {}, class {}, [], []);
 const D = R.dati, ZONE = Object.keys(DATI.regioni);
 
@@ -17,7 +17,7 @@ function comincia(regione, squadra = [], attore = 'lui', gilda = false) {
   if (['giardino', 'pozzo'].includes(regione)) q = R.tuttaLaGilda(q);
   if (regione === 'mezzanino') { Object.assign(q, { guida: attore }); q.stampede.vinte = 1; R.rapisci?.(q); }   // ci si va solo quando ne manca uno
   for (const id of squadra) { if (!q.reclute.includes(id)) q.reclute.push(id); R.scegliRecluta(q, id); }
-  const s = gilda ? R.iniziaOndate(R.tuttaLaGilda(Object.assign(q, { vinti: { ...q.vinti, [D.ondate.dopo]: 1 } })), 5, 'cripta', require('./carica').seiGilda(DATI)) : R.iniziaRun(q, 5, false, regione);
+  const s = gilda && R.rovescia(regione) ? R.iniziaSeconda(R.tuttaLaGilda(q), 5, regione, require('./carica').seiGilda(DATI).slice(0, 4)) : gilda ? R.iniziaOndate(R.tuttaLaGilda(Object.assign(q, { vinti: { ...q.vinti, [D.ondate.dopo]: 1 } })), 5, 'cripta', require('./carica').seiGilda(DATI)) : R.iniziaRun(q, 5, false, regione);
   if (s.fase === 'schieramento') { R.entraMeta(s); q.lezioni = []; }
   Object.assign(s, { fase: 'azione', attore: s.eroi.some(e => e.id === attore) ? attore : s.eroi[0].id, energia: 0, punti: 1 });
   for (const n of s.nemici) Object.assign(n, { immune: 0, guscio: false, legame: 0, scudo: 0, lastre: 0 });
@@ -63,6 +63,8 @@ const SITUAZIONI = {
   gazza: ['castello', [], 'lui', s => { s.nemici[0].tipo = 'gazza'; }],
   caprone: ['castello', [], 'lui', s => { s.nemici[0].tipo = 'caprone'; }],
   randagio: ['castello', [], 'lui', s => { s.nemici[0].tipo = 'randagio'; }],
+  circuito: ['centrale', [], '', s => { Object.assign(s.nemici[0], { tipo: 'dinamo', barra: 1, serie: ['vapore', 'rogo'] }); }, true],
+  accumulo: ['centrale', [], '', s => { Object.assign(s.nemici[0], { tipo: 'operaio', carico: 2 }); }, true],
   turnoInDue: ['cripta', [], 'lui', s => { s.turnoUnico = { attesa: 0, lento: 0, chi: ['lui', 'lei'], passo: { lui: 100, lei: 110 } }; }],
 };
 // fine delle situazioni
@@ -98,7 +100,7 @@ for (const lingua of ['en', 'it']) test('i testi ci sono, non hanno buchi e stan
     assert.ok(T.voci[id].nome && T.voci[id].testo, id);
     assert.deepEqual(Object.keys(T.voci[id]), Object.keys(TESTI.en.grafica.consigli.voci[id]), id);
     for (const quale of Object.keys(T.voci[id]).slice(1)) {
-      const suoi = { chi: 'Fosca', altro: 'Clara', uno: 'Clara', due: 'Rocco', serveUno: 100, serveDue: 100, nemico: 'Guardastelle B', quale: 'Benedizione', strati: 3, punti: 5, regola: 'Una volta per parte', roundFuria: 15, moltFuria: 2 };
+      const suoi = { chi: 'Fosca', altro: 'Clara', uno: 'Clara', due: 'Rocco', serveUno: 100, serveDue: 100, nemico: 'Guardastelle B', quale: 'Benedizione', strati: 3, punti: 5, regola: 'Una volta per parte', roundFuria: 15, moltFuria: 2, reazione: 'Conduzione', percento: 90 };
       const testo = Consigli.testo(p, id, quale, suoi), righe = [''];
       assert.doesNotMatch(testo, /[{}]|undefined/, id);
       assert.doesNotMatch(T.voci[id][quale], /[—→]|\btocca (il|la|lo|i|un)\b|\btap\b/i, id);
@@ -115,7 +117,7 @@ for (const { id } of VOCI_CONSIGLI) test(`${id}: scatta nella sua situazione, si
   assert.equal(await x.aspetta(), id);
   assert.ok(g.attende && p.occupato && p.salvati && p.consigliVisti.includes(id));
   assert.match(g.voce.testo, /^.{40,}$/); assert.doesNotMatch(g.voce.testo + g.voce.titolo, /[{}]|undefined|null/);
-  assert.ok([g.voce.mostra].flat().every(m => /^(punti|turni|mosse|favore|leggi|moneta|quote|apertura|regola|insieme|cambio|(mossa|ulti|scheda|nemico|intenzione|stati):\w+)$/.test(m)), [g.voce.mostra].join());
+  assert.ok([g.voce.mostra].flat().every(m => /^(punti|turni|mosse|favore|leggi|moneta|quote|corrente|apertura|regola|insieme|cambio|(mossa|ulti|scheda|nemico|intenzione|stati):\w+)$/.test(m)), [g.voce.mostra].join());
   await x.letto();
   assert.ok(!p.occupato && !g.attende);
   p.consigliQui = { round: 0, quanti: 0 };
