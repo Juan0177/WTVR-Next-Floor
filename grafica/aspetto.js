@@ -1284,7 +1284,7 @@ ASPETTO.albero.colonne = (largo, alto, nodi, nome = 0) => {
     isolatore:    foglio('isolatore', { scia: 'acciaio', largo: 104, alto: 94, piedi: [50, 91], testa: [38, 12, 26, 26], fianco: 28 }),
     trasformatore: foglio('trasformatore', { scia: 'fulmine', largo: 148, alto: 142, piedi: [66, 136], testa: [50, 58, 40, 40], fianco: 42, animazioni: { ...SEGNAPOSTO.animazioni, chiama } }),
     // siSpegne: il circuito si è chiuso, e per un momento non ha più niente da dare
-    dinamo:       foglio('dinamo', { scia: 'fulmine', largo: 208, alto: 186, piedi: [92, 181], testa: [78, 24, 36, 36], fianco: 58, animazioni: { ...SEGNAPOSTO.animazioni, chiama, siSpegne: { da: 30, quanti: 6, fps: 5 } } }),
+    dinamo:       foglio('dinamo', { scia: 'fulmine', largo: 156, alto: 137, piedi: [68, 134], testa: [57, 17, 28, 28], fianco: 44, animazioni: { ...SEGNAPOSTO.animazioni, chiama, siSpegne: { da: 30, quanti: 6, fps: 5 } } }),
   });
   Object.assign(ASPETTO.mosse, {
     chiaveInglese: { luce: 'calda', forte: true, scossa: 4, scia: 'acciaio' },
@@ -1301,12 +1301,18 @@ ASPETTO.albero.colonne = (largo, alto, nodi, nome = 0) => {
     10: { buio: '#64507c', stanza: 'centraleFondo', luci: [[20, 74, [108, 76, 42]], [340, 110, [150, 104, 58]], [660, 74, [108, 76, 42]]] },
   } };
   ASPETTO.introduzioni.centrale = { voci: ['vera', 'lui', 'targa', 'selva', 'tullio', 'lei', 'marina', 'tullio', 'lui'], sagoma: { prima: 6, mossa: 'chiama', luce: 'fredda', scossa: 6 } };
+  // Il Trasformatore e la Dinamo si presentano, una volta sola: qui la regola si dice per intero. "capo" è lui, e si vede in piena luce dalla battuta "prima"
+  ASPETTO.ingressiCapi = {
+    trasformatore: { segna: 'ingressoTrasformatore', voci: ['targa', 'tullio', 'vera', 'tullio'], sagoma: { prima: 1, mossa: 'chiama', luce: 'fredda', scossa: 4, vero: 'trasformatore' } },
+    dinamo: { segna: 'ingressoDinamo', voci: ['marina', 'capo', 'tullio', 'capo', 'lei', 'lui'], sagoma: { prima: 1, mossa: 'chiama', luce: 'fredda', scossa: 6, vero: 'dinamo' } },
+  };
   // accumulo: la corrente che un nemico si è preso dalle reazioni ripetute
   ASPETTO.stati.nemici.accumulo = { icona: 'sovraccarico', colore: 0x4f9ab8 };
   for (const n of ['piano', 'stendardo']) ASPETTO.titolo.fogli[`${n}-ribalta-centrale`] = `segnaposto/titolo-${n}-ribalta-centrale.png`;
   ASPETTO.titolo.pianiRegione.centrale = 'piano-ribalta-centrale';
   ASPETTO.titolo.torreCapi.push({ capo: 'trasformatore', regione: 'centrale' }, { capo: 'dinamo', regione: 'centrale', stendardo: 'stendardo-ribalta-centrale' });
-  Object.assign(ASPETTO.bestiario.alte, { trasformatore: 118, dinamo: 168, turbina: 92, condensatore: 90, isolatore: 88 });
+  Object.assign(ASPETTO.bestiario.alte, { trasformatore: 118, dinamo: 124, turbina: 92, condensatore: 90, isolatore: 88 });
+  ASPETTO.borgo.segnate.push(...Object.values(ASPETTO.ingressiCapi).map(v => v.segna));
   // Il circuito sulla targa. lampada: lato di ognuna, filo: quanto è lungo il filo tra due; elementi: il colore di metà lampada, perché ogni reazione ne ha due
   ASPETTO.circuito = { lampada: 15, filo: 5, spenta: 0x4a4438, filoSpento: 0x5c6278, filoAcceso: 0xffe08a, corto: 0xf0603c, buio: '#14122a', elementi: { fuoco: 0xf0603c, acqua: 0x3a8fe0, fulmine: 0xffe14a, natura: 0x5ab04e } };
 }

@@ -222,10 +222,16 @@ module.exports = kit => {
     ]);
   }
 
+  /* La Dinamo è pensata alta 181 punti, e sullo schermo sopra a 133 la sua vita finirebbe sotto ai comandi. Questa tela riceve le misure grandi e disegna già in piccolo: così i contorni restano di un punto e niente si sfoca */
+  const ridotta = (t, k) => {
+    const n = v => v * k, spessa = s => Math.max(1, Math.round(s * (k + 0.1)));
+    return { rett: (x, y, l, a, c) => t.rett(Math.round(n(x)), Math.round(n(y)), Math.max(1, Math.round(n(l))), Math.max(1, Math.round(n(a))), c), ellisse: (x, y, a, b, c) => t.ellisse(Math.round(n(x)), Math.round(n(y)), n(a), n(b), c),
+      linea: (a, b, c, d, tinta, s = 1) => t.linea(n(a), n(b), n(c), n(d), tinta, spessa(s)), poligono: (punti, c) => t.poligono(punti.map(p => p.map(n)), c), punto: (x, y, c) => t.punto(Math.round(n(x)), Math.round(n(y)), c), pezzo: (bordo, fa) => t.pezzo(bordo, q => fa(ridotta(q, k))), intera: t, k };
+  };
   /* --- La Dinamo: la regina della Centrale. Una corona di lampade, una maschera d'ottone, e al posto del cuore la ruota di chi cammina ------ */
   {
-    const L = 208, T = 178, CX = 92, dinamo = ({ destra = [162, 128], sinistra = [22, 132], su = 0, giro = 0, accese = 4, acceso, chiusi, crepa, testa = [0, 0], passo = 0, apre = 0 }) => {
-      const t = new Tela(L, 186), cy = 112 - su, buia = accese === 0;
+    const K = 0.735, L = 156, A = 137, T = 131, dinamo = ({ destra = [162, 128], sinistra = [22, 132], su = 0, giro = 0, accese = 4, acceso, chiusi, crepa, testa = [0, 0], passo = 0, apre = 0 }) => {
+      const vera = new Tela(L, A), t = ridotta(vera, K), T = 178, CX = 92, cy = 112 - su, buia = accese === 0;
       // i cavi che le escono dalla schiena: vanno tutti di sopra, ma passano da terra
       for (const [a, b, c] of [[[CX - 30, cy - 30], [18, cy - 64], [10, T - 2]], [[CX - 34, cy - 14], [30, cy - 40], [26, T]], [[CX + 26, cy - 34], [CX + 78, cy - 50], [CX + 84, T - 1]]]) { const P = curva(a, b, c, 14); cavo(t, P, 7); if (!buia) for (const k of acceso ? [3, 7, 11] : [(giro / 10 | 0) % 4 + 4]) { const [x, y] = P[k]; t.rett(x - 1, y - 1, 4, 4, acceso ? '#ffffff' : ACCESO); } }
       const mano = ([x, Y], v) => { t.pezzo(NERO, q => { q.ellisse(x, Y, 9, 8, FERRO[0]); for (const [d, e] of [[-7, 2], [0, 5], [7, 2]]) { const k = d * (1 + apre * 0.5); q.linea(x + d, Y + 4, x + k, Y + 13 + e, RAME[0], 4); q.linea(x + k, Y + 13 + e, x + k + v * 2, Y + 18 + e, '#2a2434', 4); } }); t.rett(x - 4, Y - 5, 5, 2, FERRO[2]); if (acceso) arco(t, [[x - 9, Y + 20], [x - 3, Y + 25], [x + 2, Y + 20], [x + 9, Y + 26]]); };
@@ -237,7 +243,7 @@ module.exports = kit => {
       for (let i = 0; i < 12; i++) { const g = i * 30 + 15, P = (r, k) => [CX + C(g + k) * r, cy + S(g + k) * r]; t.poligono([P(36, -11), P(50, -11), P(50, 11), P(36, 11)], RAME[0]); for (const k of [-7, -1, 5]) t.linea(...P(37, k), ...P(50, k), RAME[1], 1); t.linea(...P(50, -9), ...P(50, 9), acceso ? VIVA : RAME[2], 2); }
       t.pezzo(NERO, q => q.ellisse(CX, cy, 35, 35, OTTONE[0])); t.ellisse(CX, cy, 32, 32, buia ? '#14111c' : acceso ? '#3c5c74' : '#2a2030');
       for (let i = 0; i < 8; i++) { const g = giro + i * 45; t.linea(CX + C(g) * 7, cy + S(g) * 7, CX + C(g) * 31, cy + S(g) * 31, OTTONE[1], 2); }
-      for (const [d, k] of [[-15, 0], [0, 1], [15, 2]]) { const y = cy + Math.sqrt(Math.max(0, 31 * 31 - d * d)) | 0; t.pezzo(NERO, q => omino(q, CX + d, y, (passo + k) % 3, buia ? '#6a5a58' : '#f0d8b0')); }
+      for (const [d, k] of [[-15, 0], [0, 1], [15, 2]]) { const y = cy + Math.sqrt(Math.max(0, 31 * 31 - d * d)) | 0; vera.pezzo(NERO, q => omino(q, Math.round((CX + d) * K), Math.round(y * K), (passo + k) % 3, buia ? '#6a5a58' : '#f0d8b0')); }
       t.pezzo(NERO, q => q.ellisse(CX, cy, 8, 8, OTTONE[0])); t.ellisse(CX, cy, 5, 5, buia ? SPENTO : acceso ? '#ffffff' : ACCESO);
       if (crepa) for (const [a, b, c, d] of [[-44, -22, -30, -12], [-30, -12, -34, 4], [30, 30, 42, 20], [18, -48, 26, -30]]) t.linea(CX + a, cy + b, CX + c, cy + d, NERO, 3);
       // le spalle, il collo e la maschera
@@ -251,14 +257,14 @@ module.exports = kit => {
       for (let i = 0; i < 5; i++) { const g = 200 + i * 35; bulbo(t, hx + C(g) * 27, hy - 5 + S(g) * 25, 6, i < accese + (accese > 3 ? 1 : 0), acceso ? '#ffffff' : ACCESO); }
       braccio(t, [CX + 42, cy - 30], [destra[0], destra[1] - 6], [(CX + 42 + destra[0]) / 2 + 12, (cy - 30 + destra[1]) / 2 - 12], RAME, 12); mano(destra, 1);
       if (acceso) { arco(t, [[hx - 25, hy - 16], [hx - 20, hy - 30], [hx - 9, hy - 28], [hx, hy - 36]], 2); arco(t, [[hx, hy - 36], [hx + 12, hy - 27], [hx + 20, hy - 30], [hx + 25, hy - 14]], 2); }
-      return t;
+      return vera;
     };
-    const d = dinamo, rovina = (k, v) => { const t = steso(d({ accese: 0, chiusi: true, crepa: true, destra: [150, 150], sinistra: [36, 150], testa: [4, 10] }), k, CX, 150, 183); if (v) for (const [i, x] of [[0, 150], [1, 164], [2, 178]]) t.pezzo(NERO, q => omino(q, x + v * 4, 182, (v + i) % 3, '#f0d8b0')); return t; };
-    foglio('dinamo', L, 186, [
+    const d = dinamo, rovina = (k, v) => { const t = steso(d({ accese: 0, chiusi: true, crepa: true, destra: [150, 150], sinistra: [36, 150], testa: [4, 10] }), k, 68, 110, 135); if (v) for (const [i, x] of [[0, 112], [1, 124], [2, 136]]) t.pezzo(NERO, q => omino(q, x + v * 4, 134, (v + i) % 3, '#f0d8b0')); return t; };
+    foglio('dinamo', L, A, [
       [0, 1, 2, 1].map((k, i) => d({ su: k, giro: i * 11.25, passo: i % 3, testa: [0, -(k > 1)], destra: [162, 128 - k], sinistra: [22, 132 - k] })),
       [pende(d({ giro: 10, destra: [152, 92], testa: [-1, 0], passo: 1 }), -0.05, T), pende(d({ giro: 30, destra: [136, 48], testa: [-3, 1], acceso: true, apre: 1, passo: 2 }), -0.08, T, -3), pende(d({ giro: 60, destra: [172, 66], testa: [1, 0], acceso: true, apre: 1 }), 0.05, T, 2), pende(d({ giro: 90, destra: [180, 146], testa: [4, 3], acceso: true, apre: 1.4, su: -2, passo: 1 }), 0.09, T, 4), pende(d({ giro: 110, destra: [180, 148], testa: [4, 3], su: -2, passo: 2 }), 0.08, T, 4), pende(d({ giro: 125, destra: [170, 136], testa: [1, 1] }), 0.03, T, 1)],
-      [pende(d({ chiusi: true, accese: 2, testa: [-4, 2], destra: [152, 112], sinistra: [18, 116] }), -0.09, T, -3), pende(d({ chiusi: true, accese: 3, testa: [-2, 1] }), -0.04, T, -1)],
-      [pende(d({ chiusi: true, accese: 2, testa: [-4, 2], destra: [152, 112], sinistra: [18, 116] }), -0.09, T, -3), d({ crepa: true, acceso: true, accese: 4, testa: [0, -2], destra: [168, 84], sinistra: [20, 88], giro: 20 }), d({ crepa: true, chiusi: true, accese: 1, testa: [3, 6], destra: [152, 148], sinistra: [32, 148], su: -3 }), rovina(6, 0), rovina(10, 1), rovina(10, 2)],
+      [pende(d({ chiusi: true, accese: 2, testa: [-4, 2], destra: [152, 112], sinistra: [22, 116] }), -0.07, T, 1), pende(d({ chiusi: true, accese: 3, testa: [-2, 1] }), -0.04, T, -1)],
+      [pende(d({ chiusi: true, accese: 2, testa: [-4, 2], destra: [152, 112], sinistra: [22, 116] }), -0.07, T, 1), d({ crepa: true, acceso: true, accese: 4, testa: [0, -2], destra: [168, 84], sinistra: [20, 88], giro: 20 }), d({ crepa: true, chiusi: true, accese: 1, testa: [3, 6], destra: [152, 148], sinistra: [32, 148], su: -3 }), rovina(6, 0), rovina(10, 1), rovina(10, 2)],
       // chiama: alza le due mani e si riempie. Serve per la carica, il ronzio e la scena d'ingresso
       [d({ giro: 8 }), d({ giro: 24, destra: [172, 96], sinistra: [14, 98], testa: [0, -1], passo: 1 }), d({ giro: 50, destra: [174, 52], sinistra: [16, 56], testa: [0, -3], acceso: true, apre: 1, passo: 2, su: 2 }), d({ giro: 80, destra: [174, 48], sinistra: [16, 52], testa: [0, -4], acceso: true, apre: 1.5, su: 3 }), d({ giro: 110, destra: [172, 70], sinistra: [16, 74], testa: [0, -2], acceso: true, apre: 1, passo: 1, su: 1 }), d({ giro: 130, destra: [166, 110], sinistra: [18, 114], passo: 2 })],
       // sispegne: il circuito si è chiuso. Le lampade se ne vanno, la ruota si ferma, poi qualcuno riprende a camminare
