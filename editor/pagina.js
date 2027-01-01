@@ -363,7 +363,7 @@ const SEZIONI = {
   },
 };
 
-// Un pezzo di gear: il livello e le sue substat. Oltre a quelle che ha si vede un posto vuoto, finché ce n'è
+// Un pezzo di gear: il livello e le sue substat, ognuna con il suo valore. Oltre a quelle che ha si vede un posto vuoto, finché ce n'è
 const Pezzo = {
   riga(p, id, conChi) {
     const n = p.gear[id], { iniziale, per, slot } = D.gear[id], aperto = S.pezzi.has(id), quante = R.substatDi(p, id).length, come = x => (x ? t('gear.livelloN', { livello: x }) : t(iniziale ? 'gear.base' : 'gear.manca'));
@@ -372,9 +372,10 @@ const Pezzo = {
         n > 0 && this.substat(p, id)));
   },
   substat(p, id) {
-    const sue = R.substatDi(p, id), nomi = T().grafica.substat, voce = stat => `${nomi.voci[stat].replace(/ ?%$/, '')} +${R.valoreSubstat(stat)}${R.substatFissa(stat) ? '' : '%'}`;
-    return el('div', { 'data-k': 'substat' }, el('h3', null, t('gear.substat')), el('div', { class: 'campi' }, [...sue, null].slice(0, E.limiti.substat).map((stat, i) =>
-      scelta('stat' + i, t('gear.stat', { numero: i + 1 }), stat || '', [['', t('gear.vuoto')], ...R.vociSubstat().filter(x => x === stat || !sue.includes(x)).map(x => [x, voce(x)])], v => cambia(q => E.substat(q, id, i, v || null))))));
+    const sue = R.substatDi(p, id), { voci, gradi } = T().grafica.substat, prese = sue.map(([stat]) => stat), valore = (stat, grado) => `${gradi[grado]} +${R.valoreSubstat(stat, grado)}${R.substatFissa(stat) ? '' : '%'}`;
+    return el('div', { 'data-k': 'substat' }, el('h3', null, t('gear.substat')), el('div', { class: 'campi coppie' }, [...sue, [null]].slice(0, E.limiti.substat).map(([stat, grado], i) => el('div', { class: 'coppia', 'data-k': 's' + i },
+      scelta('stat', t('gear.stat', { numero: i + 1 }), stat || '', [['', t('gear.vuoto')], ...R.vociSubstat().filter(x => x === stat || !prese.includes(x)).map(x => [x, voci[x]])], v => cambia(q => E.substat(q, id, i, v || null))),
+      stat && scelta('valore', t('gear.valore'), grado, gradi.map((_, g) => [g, valore(stat, g)]), v => cambia(q => E.substat(q, id, i, stat, +v)))))));
   },
 };
 

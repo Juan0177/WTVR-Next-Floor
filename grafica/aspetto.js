@@ -1171,9 +1171,10 @@ const ASPETTO = {
 
   // Le substat. riquadro: quanto è largo in orizzontale quello fermo; sinistra: la parte che va al pezzo e a quelle che ha, il resto è di quelle da mettere; colonne: in quante stanno le stat; con: spazio che serve oltre alla sigla per metterci anche l'icona; alto: da che altezza dello schermo in verticale c'è posto;
   // misure: voce e scelta sono le altezze di una riga e di una stat da scegliere, tra lo spazio tra due righe. In orizzontale [stretto, con posto], in verticale [basso, alto]; tasto: altezza del pulsante con il prezzo; palco: da che larghezza e altezza del riquadro si vede il pezzo in grande;
-  // vena: la fascia con le rune e la porta della Vena, in orizzontale e in verticale; quadretto: il lato di quelli che dicono quante ne ha un pezzo
-  substat: { riquadro: largo => Math.max(456, Math.min(660, Math.floor(largo * 0.55))), sinistra: 0.45, colonne: 4, con: 24, alto: 720,
-    misure: { orizzontale: [{ voce: 22, tra: 3, scelta: 30 }, { voce: 28, tra: 4, scelta: 36 }], verticale: [{ voce: 19, tra: 2, scelta: 28 }, { voce: 24, tra: 3, scelta: 34 }] }, tasto: 36, palco: [560, 375], vena: [60, 44], quadretto: 9,
+  // vena: la fascia con le rune e la porta della Vena, in orizzontale e in verticale; quadretto: il lato di quelli che dicono quante ne ha un pezzo; valori: altezza delle quattro caselle con un valore l'una; intero: da quanto è larga una riga il grado ha il nome intero; gradi: colore pieno dal valore più basso al più alto, e della scritta sopra; quiete: millisecondi dopo un tiro in cui i pulsanti non valgono, per chi li preme due volte
+  substat: { riquadro: largo => Math.max(456, Math.min(660, Math.floor(largo * 0.55))), sinistra: 0.43, colonne: 4, con: 24, alto: 720,
+    misure: { orizzontale: [{ voce: 22, tra: 3, scelta: 28 }, { voce: 28, tra: 4, scelta: 36 }], verticale: [{ voce: 18, tra: 2, scelta: 26 }, { voce: 24, tra: 3, scelta: 32 }] }, tasto: 36, palco: [560, 375], vena: [60, 44], quadretto: 9, valori: 46, intero: 230, quiete: 450,
+    gradi: [{ fondo: 0x5a607a, testo: 0xf4f1e6 }, { fondo: 0x2f6fc4, testo: 0xf4f1e6 }, { fondo: 0x8e44b8, testo: 0xf4f1e6 }, { fondo: 0xffc04a, testo: 0x14111c }],
     icone: { vitaFissa: 'cura', vita: 'cura', attaccoFisso: 'mischia', attacco: 'mischia', difesaFissa: 'scudo', difesa: 'scudo', critico: 'marchio', critDanno: 'carica', ricarica: 'fulmine', velocita: 'turno', danniSkill: 'stella', danniUlti: 'sovraccarico', resistenza: 'ignifugo', rottura: 'breccia', cure: 'benedizione', cureRicevute: 'dono' } },
 
   // Lo skill tree è un ventaglio di archi, uno per anello: il primo in basso, al centro. tab: altezza delle tab, anche nel negozio e dalla strega, larghezza minima di una in verticale e delle frecce ai lati;

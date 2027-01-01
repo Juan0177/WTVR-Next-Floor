@@ -1,8 +1,8 @@
-// La pagina delle substat e la Vena nella versione grafica: tutto dentro al suo riquadro, aggiungere, sostituire, tocco, tastiera e controller: node --test prove/pagina-substat.js
+// La pagina delle substat e la Vena nella versione grafica: tutto dentro al suo riquadro, aggiungere, ritirare il valore, cambiare, tocco, tastiera e controller: node --test prove/pagina-substat.js
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const { Controller, ASPETTO, DATI, TESTI, R, schermata, dentro } = require('./schermata'), D = R.dati, TUTTI = Object.keys(D.personaggi), REGIONI = Object.keys(DATI.regioni), SB = D.substat, FORMATI = [[640, 360], [851, 424], [960, 540], [1276, 636], [1440, 760], [360, 640], [400, 860], [412, 747], [412, 915], [541, 981]];
-const VOCI = R.vociSubstat(), POSTI = SB.posti;
-function progressi(quante = REGIONI.length, rune = 50) {
+const VOCI = R.vociSubstat(), POSTI = SB.posti, ULTIMO = SB.gradi.length - 1, RUNE = (SB.costo + SB.ritira) * 6;
+function progressi(quante = REGIONI.length, rune = RUNE) {
   const p = R.nuoviProgressi();
   p.reclute = TUTTI.filter(id => DATI.personaggi[id] && DATI.personaggi[id].ruolo !== 'protagonista');
   REGIONI.slice(0, quante).forEach(r => { p.completate[r] = 1; });
@@ -20,14 +20,19 @@ function apri(pr, ramo = 'lui', [largo, alto] = [640, 360], lingua = 'it', luogo
   return S;
 }
 const premi = (S, tasto) => S.cornice.tocchi.find(t => t.tasto === tasto), tutto = S => [...S.corpo.scritte, ...S.cornice.scritte].map(t => t.t).join(' ');
-const metti = (pr, id, stat) => { pr.substat[id] = [...stat]; };
-const scegli = (S, id, altro = {}) => { S.sub = { id, posto: null, stat: null, nuova: null, ...altro }; S.rifai(); };
-const vivi = S => S.cornice.tocchi.filter(t => t.bottone && t.vivo), righe = S => S.cornice.tocchi.filter(t => t.riga !== undefined), voci = S => S.cornice.tocchi.filter(t => t.stat), tocca = (S, stat) => voci(S).find(t => t.stat === stat).azione();
+// Le stat, tutte con lo stesso grado, o già [stat, grado]
+const metti = (pr, id, sue, grado = 0) => { pr.substat[id] = sue.map(k => (Array.isArray(k) ? [...k] : [k, grado])); };
+const scegli = (S, id, altro = {}) => { S.sub = { id, posto: null, stat: null, cambia: false, uscito: null, ...altro }; S.rifai(); };
+const conSeme = (seme, fai) => { const m = Math.random; Math.random = () => seme / 2 ** 31; try { return fai(); } finally { Math.random = m; } };
+// Il primo seme con cui esce il grado che si vuole. Lo stesso seme dà lo stesso grado aggiungendo e ritirando
+const SEMI = SB.gradi.map((_, g) => { const p = R.nuoviProgressi(); p.completate[SB.dopo] = 1; p.gear.spada = 1; for (let k = 0; ; k++) { p.rune = 99; p.substat = {}; if (R.mettiSubstat(p, 'spada', 'vita', 0, k).grado === g) return k; } });
+const tira = (S, grado) => { S.quietaTiro = 0; conSeme(SEMI[grado], () => premi(S, 'sblocca').azione()); };
+const vivi = S => S.cornice.tocchi.filter(t => t.bottone && t.vivo), righe = S => S.cornice.tocchi.filter(t => t.riga !== undefined), cambia = S => S.cornice.tocchi.find(t => t.tasto?.[1] === 'C'), voci = S => S.cornice.tocchi.filter(t => t.stat), tocca = (S, stat) => voci(S).find(t => t.stat === stat).azione();
 const letto = (S, frase) => tutto(S).replace(/\s+/g, ' ').includes(frase);
 
 function controlla(S, caso) {
   const { corpo: f, cornice: c, taglio: t } = S, { largo, alto } = S.partita.stanza.formato, verticale = alto > largo, scritte = `${caso}: ${tutto(S)}`;
-  assert.ok(!/undefined|\{|NaN|grafica\.|villaggio\.|Infinity|null/.test(tutto(S)), scritte);
+  assert.ok(!/undefined|\{|NaN|grafica\.|villaggio\.|Infinity|\bnull\b/.test(tutto(S)), scritte);
   const titoli = ['arma', 'armatura'].map(k => S.b(k));   // i due titoli stanno fuori dalle caselle
   for (const q of f.scritte) { if (titoli.includes(q.t)) { assert.ok(q.x >= 0 && q.x + q.l <= t.width); continue; } const sua = f.schede.filter(r => q.x >= r.x && q.x < r.x + r.l && q.y >= r.y && q.y < r.y + r.a); assert.ok(sua.length && sua.every(r => dentro(q, r)), `${caso}: "${q.t}" esce dalla casella`); }
   assert.ok(vivi(S).length <= 1, `${caso}: più di un pulsante vivo`);
@@ -38,18 +43,22 @@ function controlla(S, caso) {
     assert.ok(dentro(b, r), `${caso}: un riquadro esce, ${JSON.stringify(b)} da ${JSON.stringify(r)}`);
     for (const o of riquadri) if (o !== b && !dentro(o, b) && !dentro(b, o)) assert.ok(!(o.x < b.x + b.l && b.x < o.x + o.l && o.y < b.y + b.a && b.y < o.y + o.a), `${caso}: due riquadri si coprono, ${JSON.stringify([b, o])}`);
   }
-  for (const t of righe(S)) assert.ok(t.a >= 18, `${caso}: riga alta ${t.a}`);
+  for (const t of righe(S)) {
+    assert.ok(t.a >= 18, `${caso}: riga alta ${t.a}`);
+    const [nome, valore, grado] = c.scritte.filter(q => dentro(q, t)); if (grado) assert.ok(valore.x - nome.x - nome.l >= 4 && grado.x - valore.x - valore.l >= 4, `${caso}: "${nome.t}" "${valore.t}" "${grado.t}" sono attaccati`);
+  }
   for (const q of suoi) {
     assert.ok(dentro(q, r), `${caso}: "${q.t}" esce dal riquadro`);
     for (const b of riquadri) assert.ok(dentro(q, b) || !(b.x < q.x + q.l && q.x < b.x + b.l && b.y < q.y + q.a && q.y < b.y + b.a), `${caso}: "${q.t}" sta a metà di un riquadro`);
     for (const o of suoi) assert.ok(o === q || !(o.x < q.x + q.l && q.x < o.x + o.l && o.y < q.y + q.a && q.y < o.y + o.a), `${caso}: "${q.t}" sopra a "${o.t}"`);
   }
   for (const b of tasti) {
-    assert.ok(b.t === '' || b.t === S.su('negozio'), `${caso}: il pulsante "${b.t}" non dovrebbe esserci`);
+    assert.ok(['', S.su('negozio'), S.v('annulla')].includes(b.t), `${caso}: il pulsante "${b.t}" non dovrebbe esserci`);
     for (const o of tasti) assert.ok(o === b || !(o.x < b.x + b.l && b.x < o.x + o.l && o.y < b.y + b.a && b.y < o.y + o.a), `${caso}: due pulsanti si coprono`);
-    if (b.t === '') { const sue = suoi.filter(q => dentro(q, b)).map(q => q.t); assert.ok(sue.length === 2 && sue[1] === S.quanteRune(SB.costo), `${caso}: un pulsante senza prezzo`); }
+    if (b.t === '') { const sue = suoi.filter(q => dentro(q, b)).map(q => q.t); assert.ok(sue.length === 2 && [SB.costo, SB.ritira].some(n => sue[1] === S.quanteRune(n)), `${caso}: un pulsante senza prezzo`); }
   }
-  assert.ok(tasti.length === 1, `${caso}: un pulsante solo`);
+  assert.ok(tasti.length <= 2, `${caso}: troppi pulsanti`);
+  assert.equal(righe(S).filter(t => riquadri.some(b => b.x === t.x && b.y === t.y)).length, righe(S).length);
   // Le rune e la porta della Vena ci sono sempre, fuori dall'elenco e dal riquadro
   const v = c.pulsanti.find(b => b.t === S.su('vena') || b.t === S.partita.tVena('sospesa')); assert.ok(v && !dentro(v, r) && !dentro(v, { x: t.x, y: t.y, l: t.width, a: t.height }), `${caso}: la Vena`);
   assert.ok(c.scritte.some(q => q.t === S.su('rune', { numero: S.partita.breve(S.partita.progressi.rune) })), `${caso}: le rune`);
@@ -59,16 +68,19 @@ function fraseAttesa(S, stat) {
   const { scala, ruolo } = D.personaggi[D.gear[S.sub.id].per], sue = scala && TESTI[S.partita.lingua].grafica.substat.frasiScala[scala];
   return ruolo === 'healer' && sue?.[stat + 'Cura'] || sue?.[stat] || S.su('frasi.' + stat);
 }
-// Le caselle della scelta si toccano col dito, in ognuna ci sono sigla e valore, e di quella scelta si leggono nome intero, valore e frase
+// I quattro valori possibili, con il loro grado e quanto spesso escono
+function valoriLetti(S, stat) { SB.gradi.forEach((n, g) => { const ha = t => S.cornice.scritte.some(q => q.t === t); assert.ok(ha(S.su('gradi.' + g)) || ha(S.su('gradiCorti.' + g)), `${stat}: manca il grado ${g}`); for (const t of [S.valoreStat(stat, g), `${S.partita.cifra(Math.round(n * 100))}%`]) assert.ok(ha(t), `${stat}: manca ${t}`); }); }
+// Le caselle della scelta si toccano col dito, in ognuna ci sono sigla e valori, e di quella scelta si leggono nome intero, frase e valori
 function sceltaLetta(S, stat) {
-  const caselle = voci(S), sue = R.substatDi(S.partita.progressi, S.sub.id);
+  const caselle = voci(S), sue = R.substatDi(S.partita.progressi, S.sub.id).map(([k]) => k);
   assert.deepEqual(caselle.map(t => t.stat), VOCI); assert.deepEqual(caselle.filter(t => t.ferma).map(t => t.stat).sort(), [...sue].sort(), 'spente solo quelle già sul pezzo');
   for (const t of caselle) {
-    assert.ok(t.a >= 28 && t.l >= 30, `${t.stat}: ${t.l}x${t.a}`);
-    const dentroLei = S.cornice.scritte.filter(q => dentro(q, t)); assert.deepEqual(dentroLei.map(q => q.t), [S.su('sigle.' + t.stat), S.valoreStat(t.stat)]);
+    assert.ok(t.a >= 26 && t.l >= 30, `${t.stat}: ${t.l}x${t.a}`);
+    const dentroLei = S.cornice.scritte.filter(q => dentro(q, t)); assert.deepEqual(dentroLei.map(q => q.t), [S.su('sigle.' + t.stat), S.intervallo(t.stat)]);
     for (const q of dentroLei) assert.ok(q.x - t.x >= 4 && t.x + t.l - q.x - q.l >= 4, `${t.stat}: "${q.t}" tocca il bordo`);
   }
-  for (const detto of [`${S.senzaSegno(S.nomeStat(stat))} ${S.valoreStat(stat)}`, fraseAttesa(S, stat)]) assert.ok(letto(S, detto), `${stat}: manca "${detto}"`);
+  for (const detto of [S.senzaSegno(S.nomeStat(stat)), fraseAttesa(S, stat)]) assert.ok(letto(S, detto), `${stat}: manca "${detto}"`);
+  valoriLetti(S, stat);
 }
 
 for (const formato of FORMATI) for (const lingua of Object.keys(TESTI)) test(`${formato.join('x')} ${lingua}: ci sta tutto, con un pezzo vuoto, a metà e pieno, e in ogni momento`, () => {
@@ -79,13 +91,24 @@ for (const formato of FORMATI) for (const lingua of Object.keys(TESTI)) test(`${
     for (const id of S.pezziSubstat(ramo)) { scegli(S, id); controlla(S, `${ramo} ${id}`); assert.ok(letto(S, S.su('quante', { numero: 0, posti: POSTI }))); }
     const [id] = S.pezziSubstat(ramo);
     for (const [i, stat] of VOCI.entries()) {
+      const altre = n => Array.from({ length: n }, (_, k) => [VOCI[(i + k + 1) % VOCI.length], (i + k) % SB.gradi.length]);
       metti(pr, id, []); scegli(S, id, { stat }); controlla(S, `${ramo} vuoto ${stat}`); sceltaLetta(S, stat);
-      // A metà, e poi pieno: una qualsiasi al posto di una qualsiasi
-      metti(pr, id, [1, 2].map(k => VOCI[(i + k) % VOCI.length])); scegli(S, id, { stat, nuova: 1 }); controlla(S, `${ramo} a metà ${stat}`); sceltaLetta(S, stat);
-      metti(pr, id, Array.from({ length: POSTI }, (_, k) => VOCI[(i + k + 1) % VOCI.length])); scegli(S, id); controlla(S, `${ramo} pieno ${i}`); assert.ok(letto(S, S.su('pieno')) && letto(S, S.su('quante', { numero: POSTI, posti: POSTI })));
-      scegli(S, id, { posto: i % POSTI, stat }); controlla(S, `${ramo} ${stat} al posto di un'altra`); sceltaLetta(S, stat);
+      metti(pr, id, altre(2)); scegli(S, id, { stat }); controlla(S, `${ramo} a metà ${stat}`); sceltaLetta(S, stat);
+      // Pieno: una qualsiasi al posto di una qualsiasi, e poi ognuna guardata
+      metti(pr, id, altre(POSTI)); S.scegliPezzo(id); S.rifai(); controlla(S, `${ramo} pieno ${i}`); assert.ok(S.sub.posto === 0 && letto(S, S.su('quante', { numero: POSTI, posti: POSTI })));
+      scegli(S, id, { posto: i % POSTI, cambia: true }); controlla(S, `${ramo} cambia ${i}`);
+      scegli(S, id, { posto: i % POSTI, cambia: true, stat }); controlla(S, `${ramo} ${stat} al posto di un'altra`); sceltaLetta(S, stat);
+      metti(pr, id, [[stat, i % SB.gradi.length], ...altre(POSTI - 1)]); scegli(S, id, { posto: 0 }); controlla(S, `${ramo} guarda ${stat}`); valoriLetti(S, stat); assert.ok(letto(S, fraseAttesa(S, stat)));
+      if (ramo !== 'lui') continue;
+      // Che cosa è uscito, per ogni stat e ogni grado
+      for (let g = 0; g <= ULTIMO; g++) {
+        metti(pr, id, [[stat, g], ...altre(POSTI - 1)]);
+        for (const prima of [null, [VOCI[(i + 7) % VOCI.length], ULTIMO]]) { scegli(S, id, { posto: 0, uscito: { stat, uscito: g, grado: g, prima, sale: true, messa: true } }); controlla(S, `messa ${stat} ${g}`); }
+        for (let uscito = 0; uscito <= g; uscito++) for (const sale of g ? [false, uscito === g] : [false]) { scegli(S, id, { posto: 0, uscito: { stat, uscito, grado: g, prima: [stat, sale ? g - 1 : g], sale } }); controlla(S, `ritirata ${stat} ${uscito} ${g}`); }
+      }
     }
-    for (const rune of [0, 1, SB.costo - 1]) for (const altro of [{}, { posto: 0, stat: VOCI[0] }]) { pr.rune = rune; scegli(S, id, altro); controlla(S, `${ramo} con ${rune} rune`); }
+    metti(pr, id, [[VOCI[0], 1]]);
+    for (const rune of [0, SB.ritira - 1, SB.ritira, SB.costo - 1]) for (const altro of [{}, { posto: 0 }, { posto: 0, cambia: true, stat: VOCI[1] }]) { pr.rune = rune; scegli(S, id, altro); controlla(S, `${ramo} con ${rune} rune`); }
     for (const g of Object.keys(pr.gear)) if (D.gear[g].per === ramo) pr.gear[g] = 0;
     S.rifai(); controlla(S, `${ramo} senza pezzi`);
     assert.ok(letto(S, S.su('nessuno', { chi: S.partita.nomeEroe(ramo) }).split(' ').slice(-4).join(' ')));
@@ -114,33 +137,50 @@ test('prima si sceglie la substat, poi si aggiunge; toccare non spende niente, e
   assert.ok(premi(S, 'sblocca').ferma && !vivi(S).length, 'senza una stat scelta non si aggiunge'); premi(S, 'sblocca').azione(); S.prendiSubstat();
   tocca(S, 'critico'); assert.equal(S.sub.stat, null, 'c\'è già');
   tocca(S, 'ricarica'); assert.equal(S.sub.stat, 'ricarica'); assert.deepEqual(pr, prima); assert.ok(letto(S, S.su('aggiungi')) && vivi(S)[0] === premi(S, 'sblocca'));
-  premi(S, 'sblocca').azione();
-  assert.deepEqual([R.substatDi(pr, 'spada'), pr.rune, pr.runeUsate, S.partita.salvati], [['critico', 'ricarica'], prima.rune - SB.costo, SB.costo, 1]);
-  assert.deepEqual([S.sub.stat, S.sub.nuova, righe(S).length], [null, 1, 2], 'quella nuova si vede');
-  premi(S, 'sblocca').azione(); assert.equal(pr.rune, prima.rune - SB.costo);
-  const pezzi = S.pezziSubstat('lui'); S.corpo.tocchi[1].azione(); assert.deepEqual([S.sub.id, S.sub.nuova], [pezzi[1], null]);
+  const qui = premi(S, 'sblocca'); tira(S, 2);
+  assert.deepEqual([R.substatDi(pr, 'spada'), pr.rune, pr.runeUsate, S.partita.salvati], [[['critico', 0], ['ricarica', 2]], prima.rune - SB.costo, SB.costo, 1]);
+  assert.deepEqual([S.sub.stat, S.sub.posto], [null, 1], 'resta scelta quella nuova');
+  assert.ok(letto(S, S.su('uscito', { grado: S.su('gradi.2') })) && letto(S, `Energia ${S.valoreStat('ricarica', 2)}`) && letto(S, S.su('ritira')) && letto(S, S.quanteRune(SB.ritira)), tutto(S));
+  // Il secondo tocco, in qualunque pulsante cada, non fa niente
+  for (const t of S.cornice.tocchi.filter(t => t.bottone && t.tasto?.[1] !== 'V' && t.y > 60)) t.azione(); qui.azione(); S.prendiSubstat(); assert.equal(pr.rune, prima.rune - SB.costo); assert.ok(!S.sub.cambia && S.sub.uscito);
+  // Toccando un posto libero si torna ad aggiungere, da qualunque riga
+  assert.equal(righe(S).length, POSTI); for (const i of [2, 4]) { righe(S)[0].azione(); assert.equal(S.sub.posto, 0); righe(S)[i].azione(); assert.ok(S.sub.posto === null && voci(S).length); }
+  const pezzi = S.pezziSubstat('lui'); S.corpo.tocchi[1].azione(); assert.deepEqual([S.sub.id, S.sub.posto], [pezzi[1], null]);
 });
-test('toccando una riga la si sostituisce, toccandola ancora ci si ripensa; costa come aggiungere e il posto resta quello', () => {
-  const pr = progressi(), S = apri(pr); metti(pr, 'spada', ['critico', 'vita', 'velocita']); scegli(S, 'spada'); const prima = structuredClone(pr);
-  righe(S)[1].azione(); assert.equal(S.sub.posto, 1); assert.ok(letto(S, S.su('alPosto', { stat: 'Vita' })) && letto(S, S.su('sostituisci', { stat: 'Vita' })) && premi(S, 'sblocca').ferma);
-  righe(S)[1].azione(); assert.equal(S.sub.posto, null); assert.ok(letto(S, S.su('aggiungi')));
-  righe(S)[1].azione(); tocca(S, 'ricarica'); assert.deepEqual(pr, prima); premi(S, 'sblocca').azione();
-  assert.deepEqual([R.substatDi(pr, 'spada'), pr.rune, S.sub.posto, S.sub.nuova], [['critico', 'ricarica', 'velocita'], prima.rune - SB.costo, null, 1]);
+test('ritirare il valore costa meno di una substat nuova, non scende mai, e si legge se è salito o no', () => {
+  const pr = progressi(), S = apri(pr), g = n => S.su('gradi.' + n), sale = quando => letto(S, S.su('sale', { percento: Math.round(SB.gradi.slice(quando + 1).reduce((a, b) => a + b, 0) * 100) }));
+  metti(pr, 'spada', [['critico', 1]]); scegli(S, 'spada'); righe(S)[0].azione(); assert.ok(sale(1) && !voci(S).length && letto(S, S.su('frasi.critico')) && letto(S, S.su('cambia')));
+  tira(S, 0); assert.deepEqual([R.substatDi(pr, 'spada'), pr.rune, S.partita.salvati], [[['critico', 1]], RUNE - SB.ritira, 1]);
+  assert.ok(letto(S, S.su('fermo', { grado: g(0) })) && letto(S, S.su('resta', { grado: g(1), valore: S.valoreStat('critico', 1) })), tutto(S));
+  premi(S, 'sblocca').azione(); S.prendiSubstat(); assert.equal(pr.rune, RUNE - SB.ritira, 'subito dopo non vale');
+  tira(S, 1); assert.ok(letto(S, S.su('fermo', { grado: g(1) })));
+  tira(S, 2); assert.deepEqual([R.substatDi(pr, 'spada'), pr.rune], [[['critico', 2]], RUNE - 3 * SB.ritira]);
+  assert.ok(letto(S, S.su('salito', { grado: g(2) })) && letto(S, `${S.valoreStat('critico', 1)} → ${S.valoreStat('critico', 2)}`) && sale(2), tutto(S));
+  tira(S, ULTIMO); assert.ok(letto(S, S.su('massimo')) && premi(S, 'sblocca').ferma && !vivi(S).length); const rune = pr.rune;
+  tira(S, ULTIMO); S.quietaTiro = 0; S.prendiSubstat(); assert.equal(pr.rune, rune, 'al massimo non si spende più');
 });
-test('a pezzo pieno si deve dire quale togliere, in qualunque ordine si scelga', () => {
-  const pr = progressi(), S = apri(pr), cinque = VOCI.slice(0, POSTI); metti(pr, 'spada', cinque); scegli(S, 'spada'); const nuova = VOCI[POSTI];
-  assert.ok(letto(S, S.su('pieno')) && letto(S, S.su('sostituisciNulla')));
-  tocca(S, nuova); assert.ok(premi(S, 'sblocca').ferma); S.prendiSubstat(); assert.equal(pr.rune, 50);
-  righe(S)[4].azione(); assert.ok(!premi(S, 'sblocca').ferma); premi(S, 'sblocca').azione();
-  assert.deepEqual([R.substatDi(pr, 'spada'), pr.rune], [[...cinque.slice(0, 4), nuova], 50 - SB.costo]);
+test('cambiare una substat apre la stessa scelta, costa come aggiungere, si può rinunciare, e il posto resta quello', () => {
+  const pr = progressi(), S = apri(pr); metti(pr, 'spada', [['critico', 3], ['vita', 2], ['velocita', 1]]); scegli(S, 'spada', { posto: 1 }); const prima = structuredClone(pr);
+  cambia(S).azione(); assert.ok(S.sub.cambia && letto(S, S.su('alPosto', { stat: 'Vita' })) && voci(S).find(t => t.stat === 'vita').ferma && premi(S, 'sblocca').ferma);
+  cambia(S).azione(); assert.ok(!S.sub.cambia && !voci(S).length); assert.deepEqual(pr, prima, 'annullato');
+  cambia(S).azione(); tocca(S, 'ricarica'); assert.deepEqual(pr, prima); tira(S, 0);
+  assert.deepEqual([R.substatDi(pr, 'spada'), pr.rune, S.sub.posto, S.sub.cambia], [[['critico', 3], ['ricarica', 0], ['velocita', 1]], prima.rune - SB.costo, 1, false]);
+  const freccia = k => `${k('vita')} ${S.valoreStat('vita', 2)} → ${k('ricarica')} ${S.valoreStat('ricarica', 0)}`; assert.ok(letto(S, freccia(x => S.senzaSegno(S.nomeStat(x)))) || letto(S, freccia(x => S.senzaSegno(S.su('sigle.' + x)))), tutto(S));
+});
+test('a pezzo pieno non si aggiunge: è già scelta una riga, da ritirare o cambiare', () => {
+  const pr = progressi(), S = apri(pr), cinque = VOCI.slice(0, POSTI); metti(pr, 'spada', cinque); S.scegliPezzo('spada'); S.rifai();
+  assert.ok(S.sub.posto === 0 && !letto(S, S.su('nuova')) && !voci(S).length);
+  righe(S)[4].azione(); cambia(S).azione(); tocca(S, VOCI[POSTI]); tira(S, 1);
+  assert.deepEqual([R.substatDi(pr, 'spada').map(([k]) => k), pr.rune], [[...cinque.slice(0, 4), VOCI[POSTI]], RUNE - SB.costo]);
 });
 test('senza rune si legge quante ne mancano, e si accende la porta della Vena', () => {
   const pr = progressi(REGIONI.length, 0), S = apri(pr), vena = () => S.cornice.tocchi.find(t => t.tasto?.[1] === 'V');
-  for (const [rune, sue, altro, detto] of [[SB.costo - 3, [], { stat: 'vita' }, ['mancano', 3]], [SB.costo - 1, [], {}, ['mancaUna', 1]], [0, ['critico'], { posto: 0, stat: 'vita' }, ['mancano', SB.costo]]]) {
-    pr.rune = rune; metti(pr, 'spada', sue); scegli(S, 'spada', altro);
+  for (const [rune, sue, altro, detto] of [[SB.costo - 3, [], { stat: 'vita' }, ['mancano', 3]], [SB.costo - 1, [], {}, ['mancaUna', 1]], [SB.ritira - 1, ['critico'], { posto: 0 }, ['mancaUna', 1]], [0, ['critico'], { posto: 0 }, ['mancano', SB.ritira]], [SB.ritira, ['critico'], { posto: 0, cambia: true, stat: 'vita' }, ['mancano', SB.costo - SB.ritira]]]) {
+    pr.rune = rune; metti(pr, 'spada', sue); scegli(S, 'spada', altro); const prima = structuredClone(pr);
     assert.ok(letto(S, S.su(detto[0], { numero: detto[1] })), tutto(S)); assert.ok(premi(S, 'sblocca').ferma); assert.deepEqual(vivi(S), [vena()]);
-    S.prendiSubstat(); assert.deepEqual([pr.rune, R.substatDi(pr, 'spada')], [rune, sue]);
+    S.prendiSubstat(); assert.deepEqual(pr, prima);
   }
+  pr.rune = SB.ritira; scegli(S, 'spada', { posto: 0 }); assert.ok(!premi(S, 'sblocca').ferma && !vena().vivo, 'per ritirare ne servono meno');
   pr.rune = SB.costo; scegli(S, 'spada'); assert.ok(!vena().vivo); vena().azione(); assert.equal(S.luogo, 'vena');
 });
 test('il quadretto su una tab: rune che bastano, e un pezzo addosso con del posto', () => {
@@ -154,26 +194,31 @@ const vero = S => {
   Object.assign(S.partita.stanza, { introduzione: {}, parata: {} }); S.partita.schermate = S;
   return Object.assign(io, { partita: S.partita, fuoco: null, attivo: false, quieta: 0 });
 };
-test('dalla tastiera: su e giù il pezzo, F la riga da sostituire, A e D la stat, Spazio aggiunge o sostituisce, V la Vena', () => {
-  const pr = progressi(), S = apri(pr), io = vero(S), batti = key => { S.tasto = null; const e = { key, target: {} }; S.tastoSubstat(e); io.daTastiera(e); }, pezzi = S.pezziSubstat('lui'), sue = () => R.substatDi(pr, S.sub.id);
+test('dalla tastiera: su e giù il pezzo, F la riga, A e D la stat, Spazio aggiunge o ritira, C cambia o rinuncia, V la Vena', () => {
+  const pr = progressi(), S = apri(pr), io = vero(S), batti = (key, grado = 0) => conSeme(SEMI[grado], () => { S.quietaTiro = 0; S.tasto = null; const e = { key, target: {} }; S.tastoSubstat(e); io.daTastiera(e); }), pezzi = S.pezziSubstat('lui'), sue = () => R.substatDi(pr, S.sub.id);
   S.taglio.height = 200; S.massimo = 1e4;
   batti('ArrowDown'); assert.equal(S.sub.id, pezzi[1]); batti('w'); assert.equal(S.sub.id, pezzi[0]);
-  batti('f'); assert.equal(S.sub.posto, null, 'non c\'è niente da sostituire');
-  batti(' '); assert.equal(pr.rune, 50, 'senza una stat Spazio non mette niente');
+  batti('f'); batti('c'); assert.ok(S.sub.posto === null && !S.sub.cambia, 'non c\'è niente da cambiare');
+  batti(' '); assert.equal(pr.rune, RUNE, 'senza una stat Spazio non mette niente');
   batti('d'); assert.equal(S.sub.stat, VOCI[0]); batti('d'); assert.equal(S.sub.stat, VOCI[1]); batti('a'); assert.equal(S.sub.stat, VOCI[0]);
-  batti(' '); assert.deepEqual([sue(), pr.rune], [[VOCI[0]], 50 - SB.costo]);
-  batti('d'); assert.equal(S.sub.stat, VOCI[1], 'quella che c\'è si salta');
-  batti('f'); assert.deepEqual([S.sub.posto, S.sub.stat], [0, VOCI[1]]); batti('f'); assert.equal(S.sub.posto, null); batti('f'); batti(' '); assert.deepEqual([sue(), pr.rune], [[VOCI[1]], 50 - 2 * SB.costo]);
-  metti(pr, S.sub.id, VOCI.slice(0, POSTI)); S.rifai(); for (const n of [0, 1, 2, 3, 4, 0]) { batti('f'); assert.equal(S.sub.posto, n, 'pieno, una riga è sempre scelta'); }
+  batti(' '); assert.deepEqual([sue(), pr.rune, S.sub.posto], [[[VOCI[0], 0]], RUNE - SB.costo, 0]);
+  batti('d'); assert.equal(S.sub.stat, null, 'qui non c\'è niente da scegliere');
+  batti(' ', 1); assert.deepEqual([sue(), pr.rune], [[[VOCI[0], 1]], RUNE - SB.costo - SB.ritira]);
+  batti('c'); assert.ok(S.sub.cambia); batti('d'); assert.equal(S.sub.stat, VOCI[1], 'quella che c\'è si salta'); batti('c'); assert.ok(!S.sub.cambia);
+  batti('c'); batti('d'); batti(' '); assert.deepEqual([sue(), pr.rune], [[[VOCI[1], 0]], RUNE - 2 * SB.costo - SB.ritira]);
+  batti('f'); assert.equal(S.sub.posto, null, 'il posto libero'); batti('f'); assert.equal(S.sub.posto, 0);
+  metti(pr, S.sub.id, VOCI.slice(0, POSTI)); S.scegliPezzo(S.sub.id); S.rifai(); for (const n of [1, 2, 3, 4, 0]) { batti('f'); assert.equal(S.sub.posto, n, 'pieno, una riga è sempre scelta'); }
   batti('v'); assert.equal(S.luogo, 'vena');
 });
-test('con il controller: si sceglie e si conferma con il cursore', () => {
-  const pr = progressi(), S = apri(pr), io = vero(S), su = t => io.vaiSu(io.voci().find(v => v.t === t)), { id } = S.sub;
+test('con il controller: si sceglie con il cursore, che dopo aver aggiunto sta già su Ritira', () => {
+  const pr = progressi(), S = apri(pr), io = vero(S), su = t => io.vaiSu(io.voci().find(v => v.t === t)), { id } = S.sub, fai = grado => { S.quietaTiro = 0; conSeme(SEMI[grado], () => io.premi('conferma')); };
   io.attivo = true; S.taglio.height = 200; S.massimo = 1e4; Object.defineProperty(Controller, 'fuoco', { get: () => io.fuoco, set() {}, configurable: true });
-  su(voci(S).find(t => t.stat === 'critico')); io.premi('conferma'); assert.equal(S.sub.stat, 'critico'); assert.equal(pr.rune, 50);
-  su(premi(S, 'sblocca')); io.premi('conferma'); assert.deepEqual([R.substatDi(pr, id), pr.rune], [['critico'], 50 - SB.costo]);
-  io.premi('conferma'); assert.equal(pr.rune, 50 - SB.costo, 'premuto due volte non spende ancora');
-  su(righe(S)[0]); io.premi('conferma'); assert.equal(S.sub.posto, 0); su(voci(S).find(t => t.stat === 'vita')); io.premi('conferma'); su(premi(S, 'sblocca')); io.premi('conferma'); assert.deepEqual(R.substatDi(pr, id), ['vita']);
+  su(voci(S).find(t => t.stat === 'critico')); fai(0); assert.equal(S.sub.stat, 'critico'); assert.equal(pr.rune, RUNE);
+  su(premi(S, 'sblocca')); fai(0); assert.deepEqual([R.substatDi(pr, id), pr.rune], [[['critico', 0]], RUNE - SB.costo]);
+  io.premi('conferma'); assert.equal(pr.rune, RUNE - SB.costo, 'premuto due volte non spende ancora');
+  fai(2); assert.deepEqual([R.substatDi(pr, id), pr.rune], [[['critico', 2]], RUNE - SB.costo - SB.ritira]);
+  su(cambia(S)); fai(0); assert.ok(S.sub.cambia); su(voci(S).find(t => t.stat === 'vita')); fai(0); su(premi(S, 'sblocca')); fai(1); assert.deepEqual(R.substatDi(pr, id), [['vita', 1]]);
+  su(righe(S)[1]); fai(0); assert.equal(S.sub.posto, null);
   Object.defineProperty(Controller, 'fuoco', { value: null, writable: true, configurable: true });
 });
 
@@ -183,8 +228,8 @@ test('le substat si leggono anche nella scheda e, dove ci stanno, nel negozio', 
     const arma = pr.equip.lui.arma, N = schermata(lingua, 1276, 636, S => S.negozio(S.corpo, S.partita)); N.partita.progressi = pr; Object.assign(N, { ramo: 'lui', pezzo: arma });
     assert.ok(!tutto(S).includes(inizio), 'senza substat niente riga');
     for (let i = 0; i < VOCI.length; i += POSTI) {
-      metti(pr, arma, VOCI.slice(i, i + POSTI)); S.rifai(); N.rifai();
-      for (const [dove, X] of [['scheda', S], ['negozio', N]]) { assert.ok(letto(X, inizio.trim()), dove); for (const k of R.substatDi(pr, arma)) assert.ok(letto(X, `${S.su('sigle.' + k).replace('%', '')} ${S.valoreStat(k)}`), `${dove} ${k}: ${tutto(X)}`); }
+      metti(pr, arma, VOCI.slice(i, i + POSTI).map((k, n) => [k, n % SB.gradi.length])); S.rifai(); N.rifai();
+      for (const [dove, X] of [['scheda', S], ['negozio', N]]) { assert.ok(letto(X, inizio.trim()), dove); for (const [k, g] of R.substatDi(pr, arma)) assert.ok(letto(X, `${S.su('sigle.' + k).replace('%', '')} ${S.valoreStat(k, g)}`), `${dove} ${k}: ${tutto(X)}`); }
     }
     pr.gear[arma] = 0; assert.equal(N.rigaSubstat(arma), '');
   }
@@ -192,9 +237,9 @@ test('le substat si leggono anche nella scheda e, dove ci stanno, nel negozio', 
 test('ogni substat indossata si legge nelle statistiche della scheda, e nei confronti', () => {
   for (const lingua of Object.keys(TESTI)) for (const stat of VOCI) {
     const pr = progressi(), S = schermata(lingua, 412, 915, S => S.schedaStatistiche(S.corpo, 'lui')), { arma, armatura } = pr.equip.lui, sue = [stat, ...VOCI.filter(k => k !== stat).slice(0, POSTI - 1)];
-    S.partita.progressi = pr; metti(pr, arma, sue); metti(pr, armatura, sue);
+    S.partita.progressi = pr; metti(pr, arma, sue, ULTIMO); metti(pr, armatura, sue, ULTIMO);
     S.rifai(); assert.ok(!/undefined|NaN/.test(tutto(S)), tutto(S));
-    const nome = S.su('voci.' + stat).replace(/ %$/, '').toLowerCase(), numero = `+${S.partita.cifra(SB.voci[stat] * 2)}${SB.fisse.includes(stat) ? '' : '%'}`;
+    const nome = S.su('voci.' + stat).replace(/ %$/, '').toLowerCase(), numero = `+${S.partita.cifra(SB.voci[stat][ULTIMO] * 2)}${SB.fisse.includes(stat) ? '' : '%'}`;
     if (['difesaFissa', 'difesa', 'danniSkill', 'danniUlti', 'resistenza', 'rottura', 'cureRicevute'].includes(stat)) assert.ok(letto(S, `${numero} ${nome}`) || letto(S, `${numero} ${S.maiuscola(nome)}`), `${numero} ${nome}: ${tutto(S)}`);
     for (const g of S.pezziSubstat('lui').filter(g => !R.effettiUlti(g))) for (const q of S.confrontoGear('lui', g)) assert.ok(!/undefined|NaN/.test(q.testo), q.testo);
   }
@@ -212,7 +257,13 @@ test('chi scala su vita o difesa: la pagina dice che le substat d\'attacco non g
 });
 test('le stat che sono punti si scrivono senza "%", le altre con; e la pagina dice i valori veri', () => {
   assert.ok(SB.fisse.length); assert.equal(VOCI.length, 16);
-  for (const lingua of Object.keys(TESTI)) { const S = apri(progressi(), 'lui', [640, 360], lingua); for (const [stat, n] of Object.entries(SB.voci)) assert.equal(S.valoreStat(stat), `+${S.partita.cifra(n)}${SB.fisse.includes(stat) ? '' : '%'}`); }
+  for (const lingua of Object.keys(TESTI)) {
+    const S = apri(progressi(), 'lui', [640, 360], lingua);
+    for (const [stat, valori] of Object.entries(SB.voci)) { const segno = SB.fisse.includes(stat) ? '' : '%'; valori.forEach((n, g) => assert.equal(S.valoreStat(stat, g), `+${S.partita.cifra(n)}${segno}`)); assert.equal(S.intervallo(stat), `${S.partita.cifra(valori[0])}-${S.partita.cifra(valori[ULTIMO])}${segno}`); }
+    // Ogni grado ha una parola e un colore pieno suoi
+    const parole = SB.gradi.map((_, g) => S.su('gradi.' + g)), corte = SB.gradi.map((_, g) => S.su('gradiCorti.' + g)), colori = ASPETTO.substat.gradi.map(g => g.fondo);
+    for (const x of [parole, corte, colori]) assert.equal(new Set(x).size, SB.gradi.length);
+  }
 });
 test('ogni stat ha nome, sigla, frase e icona, in tutte e due le lingue', () => {
   const voci = R.vociSubstat(), S = apri(progressi()), nomi = ASPETTO.icone.nomi;
@@ -275,7 +326,7 @@ test('dalla Vena si torna da dove si era venuti: dai nani, o nella miniera se ci
 });
 test('chiuse finché non si finisce la zona giusta', () => {
   const pr = progressi(REGIONI.indexOf(SB.dopo)), S = apri(pr); S.sub.stat = 'critico';
-  const prima = JSON.stringify(pr); S.mettiStat();
+  const prima = JSON.stringify(pr); S.mettiStat(); S.sub.posto = 0; S.ritiraStat();
   assert.ok(!R.substatAperte(pr)); assert.equal(JSON.stringify(pr), prima); assert.equal(R.iniziaVena(pr, 1), null);
 });
 test('se l\'ultimo nemico cade nel suo turno, la stanza del secondo scontro si rifà lo stesso', async () => {

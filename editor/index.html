@@ -47,7 +47,11 @@
   .tasti { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   .barra .tasti button { flex: 1 1 auto; }
 
+  .coppia { display: flex; flex-wrap: wrap; gap: 8px; }
+  .coppia > :first-child { flex: 1 1 180px; min-width: 0; }
+  .coppia > :last-child { flex-grow: 1; }
   .campi { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 12px; margin: 12px 0; align-items: end; }
+  .coppie { align-items: start; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); }
   .voce { display: block; min-width: 0; } .voce > span { display: block; margin-bottom: 4px; font-size: 14px; color: var(--tenue); }
   .con { display: flex; gap: 8px; } .con > :first-child { flex: 1; min-width: 0; } .con button { flex: none; padding: 6px 10px; }
   .spunta { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 0; cursor: pointer; }

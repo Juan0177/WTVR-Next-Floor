@@ -2,12 +2,14 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, creaRegole } = require('./carica')(), R = creaRegole(DATI), D = R.dati, A = require('../grafica/aspetto.js');
 const E = require('../editor/logica.js')({ DATI, R }), ZONE = E.zone, DOVE = [...ZONE, null], VALUTE = ['oro', 'essenza', 'rune', 'materiali', 'lacrime'];
+const ALTO = 2, EXTRA = D.substat.gradi.length - 1;   // il valore da cui parte una substat nuova, e il più alto
 const copia = x => JSON.parse(JSON.stringify(x)), testo = x => JSON.stringify(x), posto = zona => (zona === null ? ZONE.length : ZONE.indexOf(zona)), SCENE = [...Object.keys(A.borgo.scene), ...Object.keys(A.introduzioni), ...A.borgo.segnate];
 const senza = (p, chiavi) => Object.fromEntries(Object.entries(p).filter(([k]) => !chiavi.includes(k)));
 const ricco = p => Object.assign(p, { oro: 1e12, essenza: 1e12, rune: 1e6, materiali: { medaglie: 1e12, pergamene: 1e12 }, lacrime: Object.fromEntries(Object.keys(p.lacrime).map(id => [id, 1e9])) });
 const daVendere = (p, id) => [...R.inNegozio(p, id), ...R.inBottega(p, id)];
 
 // Chi ha giocato le prime n zone, comprando a ogni zona con le regole. quanto: che parte prende di quello che potrebbe
+let semeSubstat = 0;   // ognuna esce con un valore suo, e ogni volta gli stessi
 function gioca(n, { quanto = 1, volte = 1, guida = 'lui' } = {}) {
   const p = Object.assign(R.nuoviProgressi(), { guida }), parte = x => Math.floor(x * quanto), tutto = quanto === 1;
   for (const id of ZONE.slice(0, n)) {
@@ -34,7 +36,7 @@ function gioca(n, { quanto = 1, volte = 1, guida = 'lui' } = {}) {
       while (p.tempra[chi] < parte(D.forgia.livelli.length) && R.tempra(p, chi));
       for (const g of daVendere(p, chi)) {
         while (p.gear[g] < parte(R.livelloMassimo(p, g)) && R.compra(p, g));
-        if (tutto) for (const stat of E.sensate(g)) R.mettiSubstat(p, g, stat);
+        if (tutto) for (const stat of E.sensate(g)) R.mettiSubstat(p, g, stat, undefined, ++semeSubstat);
         if (tutto) R.equipaggia(p, g);
       }
       if (tutto) R.sovratempra(p, chi);
@@ -49,7 +51,7 @@ function gioca(n, { quanto = 1, volte = 1, guida = 'lui' } = {}) {
     for (const chi of E.eroi) if (R.disponibile(p, chi) && R.ultiAperteDi(p, chi).length) R.scegliPropria(p, chi, R.ultiAperteDi(p, chi).at(-1));
     R.scegliUlti(p, R.ultiAperte(p).at(-1));
   }
-  if (tutto && R.substatAperte(p)) assert.ok(Object.values(p.substat).flat().length > 20);
+  if (tutto && R.substatAperte(p)) assert.deepEqual([...new Set(Object.values(p.substat).flat().map(([, grado]) => grado))].sort(), [0, 1, 2, 3]);
   Object.assign(p, { oro: 123456, essenza: 23456, rune: 55, materiali: { medaglie: 7777, pergamene: 8888 }, dono: R.stregaAperta(p) });
   for (const id of Object.keys(p.lacrime)) p.lacrime[id] = 9;
   R.salvaSquadra(p, 'storia');
@@ -102,7 +104,7 @@ test('riporta: niente di più di quello che lì si può avere', () => {
     for (const g of Object.keys(p.gear).filter(x => p.gear[x])) {
       assert.ok(ce(D.gear[g].per) && p.gear[g] <= R.livelloMassimo({ ...p, gear: { ...p.gear, [g]: 0 } }, g) && fatta(D.gear[g].unico), `${dove}: ${g}`);
     }
-    for (const [g, sue] of Object.entries(p.substat)) assert.ok(R.substatAperte(p) && p.gear[g] > 0 && sue.length > 0 && sue.length <= D.substat.posti && new Set(sue).size === sue.length, `${dove}: substat di ${g}`);
+    for (const [g, sue] of Object.entries(p.substat)) assert.ok(R.substatAperte(p) && p.gear[g] > 0 && sue.length > 0 && sue.length <= D.substat.posti && new Set(sue.map(([stat]) => stat)).size === sue.length && (!massimo || sue.every(([, grado]) => grado === EXTRA)), `${dove}: substat di ${g}`);
     assert.ok(R.substatAperte(p) || !p.runeUsate && !p.rune, `${dove}: rune`);
     for (const id of p.nodi) assert.ok(R.nodoAperto(p, id) && (!D.nodi[id].su || p.ultiComprate.includes(D.nodi[id].su)), `${dove}: ${id}`);
     for (const id of p.ultiComprate) assert.ok(fatta(D.ulti[id].dopo) && R.sezioneAperta(p, 'ulti'), `${dove}: ${id}`);
@@ -156,7 +158,7 @@ test('riporta: chi è a metà del Teatro torna a prima di entrarci', () => {
 });
 
 test('riporta: le substat restano dove i nani sono aperti, sui pezzi che si hanno ancora; prima se ne vanno, con le rune usate', () => {
-  const { progressi: v, altro } = copia(FINITO), sue = ['cure', 'rottura', 'vita']; v.substat.spada = sue; v.runeUsate = 100;
+  const { progressi: v, altro } = copia(FINITO), sue = [['cure', 0], ['rottura', EXTRA], ['vita', 1]]; v.substat.spada = sue; v.runeUsate = 100;
   const stato = letto(v, altro);
   for (const zona of DOVE) {
     const p = E.riporta(stato, zona).progressi, aperti = posto(zona) > ZONE.indexOf(D.substat.dopo), dove = String(zona);
@@ -214,7 +216,7 @@ test('massimo: non resta niente da comprare, e non si ha mai meno che senza', ()
     const { progressi } = E.riporta(stato, zona, { massimo: true }), dove = `${nome}, ${zona}`, no = (cosa, fai) => assert.ok(!fai(ricco(copia(progressi))), `${dove}: ${cosa}`);
     for (const id of E.eroi.filter(x => R.disponibile(progressi, x))) {
       no(id, p => R.alzaEroe(p, id) || D.personaggi[id].skill.some(k => R.alzaSkill(p, id, k)) || R.tempra(p, id) || R.sovratempra(p, id));
-      for (const g of daVendere(progressi, id)) no(g, p => R.compra(p, g) || R.vociSubstat().some(stat => R.mettiSubstat(p, g, stat)));
+      for (const g of daVendere(progressi, id)) no(g, p => R.compra(p, g) || R.vociSubstat().some(stat => R.mettiSubstat(p, g, stat)) || R.substatDi(p, g).some((_, i) => R.ritiraSubstat(p, g, i)));
     }
     no('nodi', p => Object.keys(D.nodi).some(id => R.sblocca(p, id)));
     no('tratti', p => Object.keys(D.tratti).some(id => R.svegliaTratto(p, id)));
@@ -260,20 +262,22 @@ test('cambia: il livello di un pezzo non tocca le sue substat, ma a 0 se ne vann
   assert.equal(E.cambia(FINITO, p => E.pezzo(p, 'spada', E.limiti.gear('spada') + 1)), null);
 });
 test('cambia: le substat si mettono, si cambiano e si tolgono, e non sono mai doppie', () => {
-  let stato = E.cambia(E.partenza(), p => E.pezzo(p, 'spada', 1)).stato; const nudo = stato.progressi, fai = (i, stat) => { stato = E.cambia(stato, p => E.substat(p, 'spada', i, stat)).stato; return stato.progressi.substat.spada; };
-  assert.deepEqual(fai(0, 'vita'), ['vita']); assert.deepEqual(fai(4, 'critico'), ['vita', 'critico'], 'si aggiunge in fondo, senza buchi'); assert.deepEqual(fai(2, 'cure'), ['vita', 'critico', 'cure']);
-  assert.deepEqual(fai(1, 'difesa'), ['vita', 'difesa', 'cure']); assert.deepEqual(fai(0, null), ['difesa', 'cure']); assert.deepEqual(fai(1, null), ['difesa']); assert.equal(fai(0, null), undefined); assert.equal(fai(0, null), undefined);
+  let stato = E.cambia(E.partenza(), p => E.pezzo(p, 'spada', 1)).stato; const nudo = stato.progressi, fai = (i, stat, grado) => { stato = E.cambia(stato, p => E.substat(p, 'spada', i, stat, grado)).stato; return stato.progressi.substat.spada; };
+  assert.deepEqual(fai(0, 'vita'), [['vita', ALTO]], 'una nuova parte da alto'); assert.deepEqual(fai(4, 'critico', 0), [['vita', ALTO], ['critico', 0]], 'si aggiunge in fondo, senza buchi'); assert.deepEqual(fai(2, 'cure'), [['vita', ALTO], ['critico', 0], ['cure', ALTO]]);
+  assert.deepEqual(fai(1, 'difesa'), [['vita', ALTO], ['difesa', 0], ['cure', ALTO]], 'cambiando la stat il valore di quel posto resta'); assert.deepEqual(fai(0, null), [['difesa', 0], ['cure', ALTO]]); assert.deepEqual(fai(1, null), [['difesa', 0]]); assert.equal(fai(0, null), undefined); assert.equal(fai(0, null), undefined);
+  for (const grado of [0, 1, 2, EXTRA]) assert.deepEqual(fai(0, 'vita', grado), [['vita', grado]]); for (const grado of [-1, EXTRA + 1, 0.5]) { const q = E.cambia(stato, p => E.substat(p, 'spada', 0, 'vita', grado)).stato; assert.deepEqual(q.progressi.substat, {}, 'un valore che non esiste il gioco non lo legge'); }
   for (const [i, stat] of ['vita', 'critico', 'cure', 'difesa', 'velocita'].entries()) fai(i, stat);
   assert.equal(stato.progressi.substat.spada.length, E.limiti.substat); assert.equal(R.statistiche(stato.progressi, 'lui').vita > R.statistiche(nudo, 'lui').vita, true);
+  const prima = testo(FINITO); E.cambia(FINITO, p => E.substat(p, 'spada', 0, 'cure', 0)); assert.equal(testo(FINITO), prima, 'chi lo chiama ritrova il suo');
 });
-test('massimo: un pezzo va al livello più alto e, se i nani sono aperti, ha cinque substat che servono a chi lo porta', () => {
+test('massimo: un pezzo va al livello più alto e, se i nani sono aperti, ha cinque substat che servono a chi lo porta, tutte al valore più alto', () => {
   for (const g of Object.keys(D.gear)) {
     const { scala } = D.personaggi[D.gear[g].per], sue = E.sensate(g);
     assert.ok(sue.length === D.substat.posti && new Set(sue).size === sue.length && sue.every(x => R.vociSubstat().includes(x)), g); if (scala) assert.ok(sue.includes(scala) && !sue.includes('attacco'), g);
   }
   const { stato: { progressi: p } } = E.cambia(FINITO, q => { for (const g of Object.keys(q.gear)) { delete q.substat[g]; E.massimo(q, g); } });
-  for (const g of Object.keys(p.gear)) assert.deepEqual([p.gear[g], p.substat[g]], [D.gear[g].livelli.length, E.sensate(g)], g);
-  const tiene = E.cambia(FINITO, q => { q.substat.spada = ['cure', 'critico']; E.massimo(q, 'spada'); }).stato.progressi.substat.spada; assert.deepEqual(tiene, ['cure', 'critico', 'critDanno', 'attacco', 'velocita'], 'quelle che ha restano');
+  for (const g of Object.keys(p.gear)) assert.deepEqual([p.gear[g], p.substat[g]], [D.gear[g].livelli.length, E.sensate(g).map(stat => [stat, EXTRA])], g);
+  const tiene = E.cambia(FINITO, q => { q.substat.spada = [['cure', 0], ['critico', EXTRA]]; E.massimo(q, 'spada'); }).stato.progressi.substat.spada; assert.deepEqual(tiene, ['cure', 'critico', 'critDanno', 'attacco', 'velocita'].map(stat => [stat, EXTRA]), 'quelle che ha restano, e salgono');
   const chiusi = E.cambia(E.partenza(), q => E.massimo(q, 'spada')).stato.progressi; assert.deepEqual([chiusi.gear.spada, chiusi.substat], [D.gear.spada.livelli.length, {}]);
 });
 
@@ -298,6 +302,7 @@ test('differenze: solo ciò che cambia, nei due versi', () => {
   assert.deepEqual(voce('zone', 'finite'), { gruppo: 'zone', id: 'finite', prima: ZONE.length, dopo: 5 });
   assert.equal(voce('personaggi', 'vera').dopo, null);
   assert.deepEqual(voce('personaggi', 'lui').dopo, { livello: D.regioni.teatro.livelloMassimo, skill: R.massimoSkill(D.regioni.teatro.livelloMassimo), tempra: 3 });
+  const conta = substat => Object.fromEntries(E.differenze(E.cambia(FINITO, p => { p.substat = {}; }).stato, E.cambia(FINITO, p => { p.substat = substat; }).stato).map(x => [x.id, x.dopo])); assert.deepEqual(conta({ spada: [['vita', 0], ['cure', EXTRA]], arco: [['critico', EXTRA]] }), { substat: 3, substatMassime: 2 }); assert.deepEqual(conta({ spada: [['vita', 1]] }), { substat: 1 });
   assert.deepEqual(E.differenze(teatro, FINITO), lista.map(x => ({ ...x, prima: x.dopo, dopo: x.prima })));
 });
 
