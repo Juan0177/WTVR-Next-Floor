@@ -22,6 +22,20 @@ Finché non c'è il titolo si vede una barra. È scritta in `index.html` (stile,
 
 `node --test prove/avvio.js` controlla la barra in una pagina vera (vuole Playwright, altrimenti quelle prove si saltano), che si scarichino meno di 2200 KB compressi prima del titolo e di 3200 in tutto, che i disegni in `generati/` siano identici ai PNG di partenza e che il gioco vada avanti anche quando quelli degli scontri tardano o non arrivano.
 
+## L'app da installare
+
+Dal sito il gioco si installa come app: `app.webmanifest` ha nome, icone, colori e pagina di avvio, `installa.js` il pulsante "Installa", che sta nel titolo accanto alla musica e nelle Impostazioni (o nel Menu del villaggio) accanto a Schermo intero.
+
+- Chrome ed Edge dicono da soli quando si può, di solito dopo un tocco e mezzo minuto sulla pagina: il pulsante compare allora, e sparisce a gioco installato. Firefox non lo dice mai, quindi non c'è.
+- Su iPhone e iPad si fa a mano, da Condividi: il pulsante apre le istruzioni. Lì l'app ha un salvataggio suo, separato da quello del browser: per portarsi dietro la partita serve il file. Con Chrome ed Edge il salvataggio è lo stesso.
+- In Safari su Mac il pulsante non c'è: si può fare dal menu del browser, con Aggiungi al Dock.
+- Sul telefono si apre a schermo intero, sul computer in una finestra sua.
+- Non c'è nessun service worker: serve la rete, e si gioca sempre la versione che sta sul sito.
+- Nel manifest manca `id` apposta: conterebbe dall'inizio di `juan0177.github.io`, non da questo sito. Senza, vale l'indirizzo di avvio: se cambia `start_url`, chi ha già installato il gioco si ritrova un'app diversa.
+- Le icone in `icone/` le scrive `node grafica/strumenti/disegna-icone.js`. Quella da 512 serve anche ai telefoni che la ritagliano: ciò che conta sta entro 25 pixel dal centro, su 64.
+
+`node --test prove/installa.js` controlla manifest, icone e pulsante, anche in una pagina vera.
+
 ## I viaggi
 
 Quando si parte per una zona della torre, i Sotterranei, la Vena, una lezione, una tomba, la prova della strega, la Stampede o uno scontro alla gilda, e quando se ne torna, si vede la squadra che cammina sopra alla barra (`viaggio.js`). Se le squadre sono due camminano tutte e due. In fondo c'è dove si va: la torre con il piano di quella zona, il cancello del cimitero, la casa della strega, la gilda o il paese.

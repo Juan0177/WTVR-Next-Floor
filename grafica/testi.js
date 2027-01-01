@@ -8,6 +8,8 @@ TESTI.en.grafica = {
   valute: { oro: 'Gold {numero}', essenza: 'Essence {numero}', medaglie: 'Medals {numero}', pergamene: 'Scrolls {numero}', lacrime: 'Tears {numero}', rune: 'Runes {numero}' },
   quante: { oro: '{numero} gold', essenza: '{numero} essence', medaglie: '{numero} medals', pergamene: '{numero} scrolls' }, finora: 'This run so far: {elenco}.',
   titolo: 'Next Floor',
+  // Il gioco come app. iphone: tra virgolette i nomi dei due pulsanti del Menu, da tenere uguali a quelli veri
+  installa: { voce: 'Install', iphone: 'Tap Share in the browser, then "Add to Home Screen". The app starts with an empty save: to bring yours, use "Save to a file" here and "Load from a file" there.' },
   iniziale: {
     logo: ['NEXT', 'FLOOR'], continua: 'Continue', nuova: 'New game', impostazioni: 'Settings', alPiano: '{regione}, floor {piano}', alVillaggio: 'At the village', torna: 'Back to title screen',
     nuovaTitolo: 'Start a new game?', nuovaTesto: 'You start from scratch: gold, essence, gear, skill tree, saved buffs, names and the run in progress are erased for good. To keep them, save them to a file first.',
@@ -1064,6 +1066,7 @@ TESTI.it.grafica = {
   valute: { oro: 'Oro {numero}', essenza: 'Essenza {numero}', medaglie: 'Medaglie {numero}', pergamene: 'Pergamene {numero}', lacrime: 'Lacrime {numero}', rune: 'Rune {numero}' },
   quante: { oro: '{numero} oro', essenza: '{numero} essenza', medaglie: '{numero} medaglie', pergamene: '{numero} pergamene' }, finora: 'Finora in questa run: {elenco}.',
   titolo: 'Next Floor',
+  installa: { voce: 'Installa', iphone: 'Tocca Condividi nel browser, poi "Aggiungi alla schermata Home". L\'app parte con un salvataggio vuoto: per portarti dietro il tuo usa "Salva su file" qui e "Carica da file" lì.' },
   iniziale: {
     logo: ['NEXT', 'FLOOR'], continua: 'Continua', nuova: 'Nuova partita', impostazioni: 'Impostazioni', alPiano: '{regione}, piano {piano}', alVillaggio: 'Al villaggio', torna: 'Torna al titolo',
     nuovaTitolo: 'Nuova partita?', nuovaTesto: 'Si riparte da zero: oro, essenza, gear, skill tree, buff salvati, nomi e run in corso si cancellano per sempre. Se vuoi tenerli, prima salvali su file.',

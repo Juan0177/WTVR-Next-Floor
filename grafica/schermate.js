@@ -199,6 +199,7 @@ class Schermate extends Phaser.Scene {
     for (const c of [this.cameras.main, this.taglio, this.sopra]) c.ignore([this.quadro.fondo, this.quadro.pezzi]);
     this.creaTocchi();
     Suono.cambiato = () => { if (['titolo', 'menu', 'pausa'].includes(this.luogo)) this.rifai(); };   // accesa o spenta con il tasto 0
+    Installa.cambiata = () => { if (['titolo', 'menu'].includes(this.luogo)) this.daRifare = true; };
     this.partita.avvia(this);
   }
 
@@ -459,6 +460,8 @@ class Schermate extends Phaser.Scene {
       righe.forEach((r, i) => c.centrata(x, Y + 7 + i * 14, largo, r, detto.male ? C.male : C.bene));
     }
     c.bottone(F.largo - 40, 4, 36, 30, '', () => this.commutaSuono(), { icona: Suono.zitto ? 'muto' : 'musica' });
+    const app = this.tastoInstalla(p);
+    if (app) { const l = c.larga(app.testo) + 20; c.bottone(F.largo - 46 - l, 4, l, 30, app.testo, app.azione); }
     this.taglia(0, 0, 1, 1, 0);
   }
   nuova(f, p) {
@@ -492,7 +495,7 @@ class Schermate extends Phaser.Scene {
       f.y += 4;
       f.paragrafo(p.t('grafica.schermoLingua'), undefined, true);   // le prime: fuori da qui non ci sono
       f.fila([...Object.keys(TESTI).map(id => ({ testo: TESTI[id].grafica.nomeLingua, vivo: id === p.lingua, azione: () => { if (id !== p.lingua) p.cambiaLingua(id); } })),
-        document.fullscreenEnabled && { testo: p.t('grafica.schermoIntero'), icona: 'schermo', azione: schermoIntero }]);
+        document.fullscreenEnabled && { testo: p.t('grafica.schermoIntero'), icona: 'schermo', azione: schermoIntero }, this.tastoInstalla(p)]);
       f.y += 4;
       this.volumi(f, p);
       f.y += 4;
@@ -514,6 +517,11 @@ class Schermate extends Phaser.Scene {
         !!navigator.getGamepads && { testo: p.t('grafica.controller.titolo'), azione: () => this.vai('controlli') },
         !dalTitolo && { testo: p.t('grafica.iniziale.torna'), azione: () => this.vai('titolo') }]);
     }, this.base);
+  }
+  // Null dove non si può, o se è già installata. Su iPhone si spiega nel menu, accanto al file di salvataggio che serve per portarsi dietro la partita
+  tastoInstalla(p) {
+    const come = Installa.come();
+    return come && { testo: p.t('grafica.installa.voce'), azione: () => { if (come === 'mano') this.vai('menu', { chiave: 'grafica.installa.iphone' }); else if (!Controller.negato()) Installa.chiedi(); } };
   }
   tastoConsigli(p) { return { testo: p.t('grafica.consigli.' + (Consigli.accesi ? 'si' : 'no')), azione: () => p.cambiaConsigli() }; }
   volumi(f, p) {
