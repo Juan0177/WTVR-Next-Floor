@@ -73,6 +73,7 @@ TESTI.en.grafica = {
   zona: {
     torre: 'Tower',
     regole: {
+      centrale: 'The same reaction twice in a row charges the enemies. Always change.',
       fucina: 'Machines heat up and hit harder every turn.', arena: 'The crowd helps whoever puts on a show.', castello: 'Only critical hits break the enemies\' glass.',
       osservatorio: 'Each shield must fall to a single move.', teatro: 'Greasepaint drains health every turn. Poses strike back.', tribunale: 'Each round a law forbids one kind of move.', giardino: 'Two halves, two teams: pick who fights where.', pozzo: 'Two halves, one coin a round: the other team pays.', casa: 'Everyone is equally strong here. No Auto, no luck: one side a round.', cima: 'Each round one of you pays, and takes the single hits. Take it in turns.', mezzanino: 'Somebody starts a move each round. Finish it, or they all hit harder.', ondate: 'Leave or risk it all: stronger waves, no buffs. Fall and the loot is gone.',
     },
@@ -197,6 +198,7 @@ TESTI.en.grafica = {
       ferita: ['Bleeding', 'this much damage on its turn.'],
       maledetto: ['Cursed', '−{percentoMaledetto}% defense. Number: turns left.'],
       carico: ['Charged', 'its next hit is much stronger.'],
+      accumulo: ['Live', 'hits harder once, then it\'s spent.'],
       barra: ['Health bars', 'current one, out of the total.'],
       fase2: ['Phase 2', 'same health, new moves, faster.'],
       rinasce: ['Not time yet', 'left under {percentoSotto}%, heals to {percentoFino}%.'],
@@ -316,12 +318,25 @@ TESTI.en.grafica = {
   camerinoPorte: 'Twelve doors, twelve names scratched off. On the thirteenth the paint is still wet.',
   // Parole sottolineate: come compaiono nei testi, titolo e spiegazione
   parata: { perfetta: 'Perfect!', blocco: 'Blocked', fallita: 'Missed', difenditi: 'Defend!', punta: '{chi} goes for {altro}. He sees it coming!' },
+  // The Power Plant (centrale.js). corto, accesa, manca, chiuso: what a reaction does to the circuit. avviso: before using a move. targa: the sign at the top. ingressi: what is said before the guardian and the boss, where the rule is announced
+  centrale: {
+    corto: 'Short circuit! {reazione} again: {chi} keeps it, and hits harder.', accesa: '{reazione}: bulb {fatte} of {serve} is on.', manca: '{reazione}: bulb {fatte} of {serve} is on. One more, a different one!', chiuso: 'The circuit is closed. The lights go out.',
+    accumula: 'The same reaction again: {chi} takes the charge. Next move +{percento}%.', pieno: '{chi} is fully charged: next move +{percento}%.', scarico: 'Spent', fatte: 'Done so far: {elenco}. Not to repeat: {ultima}.', nessuna: 'No bulb is on yet: any reaction will do.',
+    avviso: { corto: '{mossa}: {reazione} again. Short circuit, its hits −{costa}% health.', chiude: '{mossa}: {reazione} closes the circuit, −{parte}% of a health bar!', accende: '{mossa}: {reazione} lights a bulb.', torna: '{mossa}: {reazione} is already on. It puts out the bulbs before it.', carica: '{mossa}: {reazione} again. The enemies charge up, up to +{percento}%.' },
+    targa: { corto: 'Short circuit!', chiude: 'Closes!', torna: '{reazione}: old one', non: 'not {ultima}', inizio: '{serve} different reactions' },
+    ingressi: {
+      trasformatore: ['"TRANSFORMER. Takes two currents, one different from the other. DO NOT give it the same one twice in a row."', 'Watch the needle. One reaction wakes it up. A different one, right after, and it blows.', 'And if it\'s the same one?', 'It keeps it. Then it gives it back.'],
+      dinamo: ['There are three people in there. Walking in circles. One of them waved at me.', 'Thirty years without a blackout. Upstairs they\'re dancing. Will you go and tell them?', 'Three different reactions in a row, and the circuit closes. When it\'s on its last legs, it\'ll want four.', 'And never the same one twice in a row. That one I keep, and I give it back to all of you. With interest.', 'If you close it, it goes dark up here too. All of it.', 'We\'ve got a lantern. Close it.'],
+    },
+  },
   // Every boss has a rule, and their guardian has a small version of it. nome: on the tag. breve: in the key. testo and the other pieces: in full, each only for those who have it.
   // costo: the next mistake. ora and quanto: for those shown on a tag that was already there. premio: when it pays off. ...SenzaToga: in its place, for whoever sets the laws without wearing the robe
   registro: { scritto: '{chi} writes in the ledger: {eroi}.', cancellato: '{chi} makes some noise: the name is struck out!', affonda: 'Not a sound from {chi}. The graves get deeper.', mossa: 'names in the ledger: {quanti}' },
   regole: {
     titolo: '{chi}. {nome}', punto: '{conto} {errori}/{tetto}. The next one: {costo}.', e: ' and ', errore: 'Mistake {errori}/{tetto}', radice: 'Roots {errori}/{tetto}', premio: 'Reward!',
     radici: 'roots −{danno}', interessi: 'bill −{danno} to all', stringono: 'The roots tighten: whoever is left loses health.', riscuote: '{chi} collects: every debt takes health.',
+    corrente: { nome: 'Circuit', breve: 'different reactions, never the last one again.', conto: 'Short circuits', costo: 'its hits −{costa}% health', ora: 'its hits −{adesso}% health', premio: 'The circuit closes: {chi} goes dark!',
+      testo: 'Every reaction lights a bulb. {serve} different ones in a row close the circuit: {chi} loses {premio}% of a health bar and forgets the short circuits. Repeat the last one and it short-circuits: the count starts again from there, and its hits take an extra {primo}% of your max health ({primoTutti}% if they hit everyone), more every time, up to {tetto} times as much. An older one is no mistake, but puts out the bulbs before it.', esposto: 'When the circuit closes it is exposed: x{moltEsposto} damage until its turn.' },
     corte: { nome: 'His own first', breve: 'with helpers, {coperto}% of hits land.', conto: 'Mistakes', costo: 'his hits −{costa}% health', premio: '{chi} has nobody left beside him: he\'s wide open!',
       testo: 'His helpers first. While he has one, only {coperto}% of your damage gets through, and his hits take an extra {primo}% of your max health ({primoTutti}% if they hit everyone), more every time, up to {tetto} times as much.', esposto: 'When the last one falls he is exposed: x{moltEsposto} damage until his turn.' },
     calore: { nome: 'Cool it down', breve: 'from {da} heat on, cool it down.', conto: 'Mistakes', costo: 'its hits −{costa}% health', premio: 'The cold cracks {chi}!',
@@ -354,6 +369,8 @@ TESTI.en.grafica = {
   },
   glossario: {
     regola: { nome: 'The boss rule', parole: [], testo: 'Every boss asks something of you, and their guardian teaches it on a smaller scale. Whoever respects the rule gets a reward, whoever ignores it pays more every time. The tag at the top keeps count of the mistakes.' },
+    corrente: { nome: 'Circuit', parole: ['Circuit', 'circuit', 'circuits'], testo: 'As many bulbs as the different reactions it takes, one after the other. Light them all and the circuit closes: a large piece of health gone, and the enemy is left in the dark. Repeat the last reaction and it short-circuits: the count starts over and its hits get heavier.' },
+    accumulo: { nome: 'Charge', parole: ['takes the charge', 'fully charged', 'charge up'], testo: 'Some enemies keep the current. When you repeat the last reaction, whoever sets it off, each of them takes a charge: up to {massimoCarica}. Every charge adds from {percentoCarica}% to {percentoCaricaMax}% damage to its next move, then they are all gone. A different reaction gives them nothing.' },
     cottimo: { nome: 'Piecework', parole: ['Piecework', 'piecework', 'by the piece'], testo: 'Every round, exactly the number of moves on him that he asks for: a skill or an ultimate used on your turn, once each even if it hits everyone. The right number costs him health and gives you a skill point. One more or one less is a mistake, and he hits harder until the end of the fight.' },
     marchio: { nome: 'Marked', parole: ['marked', 'marks', 'mark', 'Marked'], testo: '{lei} marks an enemy. Lunge deals x{moltMarchiato} to them, and {fuoco} can only hit marked enemies. Each use spends 1 mark.' },
     sbilanciato: { nome: 'Staggered', parole: ['staggered', 'staggers'], testo: '{lui}\'s Sweep takes away all their defense, for the whole party. It lasts until {lei} hits them: that hit deals x{moltSbilanciato} damage and counts as a combo. So let the others strike first. Some ultimates stagger too.' },
@@ -932,6 +949,7 @@ TESTI.en.grafica = {
   },
   // La prima volta in ogni zona: una frase per ogni voce di ASPETTO.introduzioni. L'indizio sul boss sta nella scritta e nessuno lo spiega
   introduzioni: {
+    centrale: ['It\'s warm down here. And for once it isn\'t me.', 'Can you hear us through the tube? The lantern up here just got brighter. That\'s nice of them.', '"POWER PLANT. LIGHT FOR EVERYONE UPSTAIRS. Night shift: never the same switch twice in a row. There is nobody left to change the fuses."', 'Somebody is walking inside that wheel. When he slows down, a lamp goes out. When a lamp goes out, he runs.', 'Hear the hum? It\'s a B flat. And it isn\'t just one voice.', '{lui}, put out the lantern.', 'Five bulbs on its head, all of them off. It\'s counting us.', 'Every blow different from the last, and the circuit closes. The same one twice, and the shock comes back to us.', 'It\'s out. There\'s still light up here. ...Is that normal?'],
     cripta: ['Dark, cold, and it smells like a cellar. Feels like home.', 'Home doesn\'t have gravestones. Look at this one.', '"HERE LIES THE KING. HERE LIES THE KING. HERE LIES THE KING. WHOEVER WANTS HIM GOES THROUGH HIS OWN FIRST."', 'Three kings?', 'One king. Three dates. And there\'s still room underneath.', '{lei}. Somebody just stood up over there.', 'Then it\'ll be four dates soon.'],
     fucina: ['Finally, somewhere warm.', 'There\'s nobody here. But the tools haven\'t gone cold yet.', '"ORDER NO. 1. One iron arm, as long as a house: delivered. Another arm, the same: delivered. One head: running late. WARNING: let it cool before use."', 'Who orders a head?', 'Usually someone who already has the rest.', 'Did you feel that? The floor is shaking.', 'The head just arrived.'],
     arena: ['It\'s night in here. And the stands are full.', 'They are clapping. Nobody is blinking.', '"YESTERDAY: the Champion vs everyone. TODAY: the Champion vs everyone. TOMORROW: the Champion vs {lui} and {lei}. THE CROWD DOES NOT CARE FOR REPEATS."', 'The paint is still wet. And they spelled our names right.', 'I told you we were famous.', '{lui}. The one over there is pointing her sword at you.', 'Maybe she\'s waving.'],
@@ -1121,6 +1139,7 @@ TESTI.it.grafica = {
   zona: {
     torre: 'Torre',
     regole: {
+      centrale: 'La stessa reazione due volte di fila carica i nemici. Cambiate sempre.',
       fucina: 'Le macchine si scaldano e colpiscono sempre più forte.', arena: 'Il pubblico aiuta chi dà spettacolo.', castello: 'Solo i critici rompono il vetro dei nemici.',
       osservatorio: 'Ogni scudo va tolto con una mossa sola.', teatro: 'Il cerone toglie vita a ogni turno. Le pose contrattaccano.', tribunale: 'A ogni round una legge vieta un tipo di mossa.', giardino: 'Due metà, due squadre: scegli chi va dove.', pozzo: 'Due metà, una moneta a round: paga l\'altra squadra.', casa: 'Qui siete tutti forti uguale. Niente Auto e niente fortuna: un lato a round.', cima: 'A ogni round uno di voi paga e prende i colpi singoli. Un po\' per uno.', mezzanino: 'A ogni round qualcuno comincia una mossa. Finitela, o colpiscono più forte.', ondate: 'Esci o rischia tutto: ondate più forti, senza buff. Chi cade perde il bottino.',
     },
@@ -1237,6 +1256,7 @@ TESTI.it.grafica = {
       ferita: ['Sanguina', 'perde questa vita al suo turno.'],
       maledetto: ['Maledetto', 'difesa −{percentoMaledetto}%. Numero: turni.'],
       carico: ['Carico', 'il prossimo colpo è molto più forte.'],
+      accumulo: ['Corrente', 'danno in più, poi si scarica.'],
       barra: ['Barre di vita', 'quella di adesso, sul totale.'],
       fase2: ['Fase 2', 'stessa vita, mosse nuove.'],
       rinasce: ['Non è ancora ora', 'dal {percentoSotto}% torna al {percentoFino}%.'],
@@ -1358,9 +1378,21 @@ TESTI.it.grafica = {
   // La regola di ogni boss, che il suo guardiano ha in piccolo. nome: sulla targa. breve: nella legenda. testo e gli altri pezzi: per intero, ognuno solo per chi ce l'ha.
   // costo: il prossimo errore. ora e quanto: per chi la mostra in una targa che c'era già. premio: quando scatta. ...SenzaToga: al suo posto, per chi ha le leggi ma non la toga
   registro: { scritto: '{chi} scrive nel registro: {eroi}.', cancellato: '{chi} si fa sentire: il nome si cancella!', affonda: 'Da {chi} non si sente niente. Le fosse diventano più profonde.', mossa: 'nomi nel registro: {quanti}' },
+  centrale: {
+    corto: 'Corto circuito! Ancora {reazione}: {chi} se la tiene, e colpisce più forte.', accesa: '{reazione}: lampadina {fatte} di {serve} accesa.', manca: '{reazione}: lampadina {fatte} di {serve} accesa. Ne manca una, diversa!', chiuso: 'Il circuito è chiuso. Salta la luce.',
+    accumula: 'Di nuovo la stessa reazione: {chi} prende la carica. Prossima mossa +{percento}%.', pieno: '{chi} ha il pieno di carica: prossima mossa +{percento}%.', scarico: 'Scarico', fatte: 'Già fatte: {elenco}. Da non ripetere: {ultima}.', nessuna: 'Nessuna lampadina accesa: va bene qualsiasi reazione.',
+    avviso: { corto: '{mossa}: di nuovo {reazione}. Va in corto, suoi colpi −{costa}% vita.', chiude: '{mossa}: {reazione} chiude il circuito, −{parte}% di una barra!', accende: '{mossa}: {reazione} accende una lampadina.', torna: '{mossa}: {reazione} c\'è già. Spegne le lampadine prima di lei.', carica: '{mossa}: di nuovo {reazione}. I nemici si caricano, fino a +{percento}%.' },
+    targa: { corto: 'Corto circuito!', chiude: 'Si chiude!', torna: '{reazione}: vecchia', non: 'non {ultima}', inizio: '{serve} reazioni diverse' },
+    ingressi: {
+      trasformatore: ['"TRASFORMATORE. Prende due correnti, una diversa dall\'altra. NON dargli due volte di fila la stessa."', 'Guardate la lancetta. Una reazione la sveglia. Una diversa, subito dopo, e salta tutto.', 'E se è la stessa?', 'Quella se la tiene. Poi ve la ridà.'],
+      dinamo: ['Ci sono tre persone, là dentro. Camminano in tondo. Una mi ha salutata.', 'Trent\'anni senza un blackout. Di sopra stanno ballando. Glielo dite voi?', 'Tre reazioni diverse di fila, e il circuito si chiude. Quando sarà agli sgoccioli ne vorrà quattro.', 'E mai la stessa due volte di fila. Quella me la tengo, e la ridò a tutti voi. Con gli interessi.', 'Se lo chiudete va via la luce anche quassù. Tutta.', 'Abbiamo una lanterna. Chiudete.'],
+    },
+  },
   regole: {
     titolo: '{chi}. {nome}', punto: '{conto} {errori}/{tetto}. Il prossimo: {costo}.', e: ' e ', errore: 'Errore {errori}/{tetto}', radice: 'Radici {errori}/{tetto}', premio: 'Premio!',
     radici: 'radici −{danno}', interessi: 'conto −{danno} a tutti', stringono: 'Le radici stringono: chi è rimasto perde vita.', riscuote: '{chi} riscuote: ogni debito toglie vita.',
+    corrente: { nome: 'Circuito', breve: 'reazioni diverse, mai di nuovo l\'ultima.', conto: 'Corto circuiti', costo: 'suoi colpi −{costa}% vita', ora: 'suoi colpi −{adesso}% vita', premio: 'Il circuito si chiude: {chi} resta al buio!',
+      testo: 'Ogni reazione accende una lampadina. {serve} diverse di fila chiudono il circuito: {chi} perde il {premio}% di una barra di vita e dimentica i corto circuiti. Se ripetete l\'ultima va in corto: il conto riparte da lì, e i suoi colpi tolgono un altro {primo}% della vostra vita massima ({primoTutti}% se colpiscono tutti), ogni volta di più, fino a {tetto} volte tanto. Una più vecchia non è un errore, ma spegne le lampadine prima di lei.', esposto: 'Quando il circuito si chiude è scoperto: x{moltEsposto} danni fino al suo turno.' },
     corte: { nome: 'Prima i suoi', breve: 'con aiutanti passa il {coperto}% dei colpi.', conto: 'Errori', costo: 'suoi colpi −{costa}% vita', premio: '{chi} non ha più nessuno accanto: adesso è scoperto!',
       testo: 'Prima i suoi aiutanti. Finché ne ha uno passa solo il {coperto}% dei vostri colpi, e i suoi vi tolgono in più il {primo}% della vita massima ({primoTutti}% quelli su tutti), ogni volta di più, fino a {tetto} volte tanto.', esposto: 'Caduto l\'ultimo resta esposto: danni x{moltEsposto} fino al suo turno.' },
     calore: { nome: 'Raffreddatelo', breve: 'da {da} di calore va raffreddato.', conto: 'Errori', costo: 'suoi colpi −{costa}% vita', premio: 'Il freddo incrina {chi}!',
@@ -1393,6 +1425,8 @@ TESTI.it.grafica = {
   },
   glossario: {
     regola: { nome: 'La regola dei boss', parole: [], testo: 'Ogni boss vi chiede una cosa, e il suo guardiano la insegna in piccolo. Chi rispetta la regola ha un premio, chi la ignora paga ogni volta di più. La targa in alto conta gli errori.' },
+    corrente: { nome: 'Circuito', parole: ['Circuito', 'circuito', 'circuiti'], testo: 'Tante lampadine quante sono le reazioni diverse che servono, una dopo l\'altra. Accese tutte, il circuito si chiude: se ne va un grosso pezzo di vita, e il nemico resta al buio. Se ripetete l\'ultima reazione va in corto: il conto riparte e i suoi colpi si fanno più pesanti.' },
+    accumulo: { nome: 'Carica', parole: ['prende la carica', 'pieno di carica', 'si caricano'], testo: 'Certi nemici si tengono la corrente. Quando ripetete l\'ultima reazione, chiunque la faccia, ognuno di loro prende una carica: fino a {massimoCarica}. Ogni carica aggiunge dal {percentoCarica}% al {percentoCaricaMax}% di danni alla sua prossima mossa, poi se ne vanno tutte. Una reazione diversa non gli dà niente.' },
     cottimo: { nome: 'Cottimo', parole: ['Cottimo', 'cottimo'], testo: 'A ogni round, su di lui, esattamente il numero di mosse che chiede: una skill o una ulti usata nel vostro turno, che conta una volta sola anche se colpisce tutti. Il numero giusto gli costa vita e vi dà un punto abilità. Una di più o una di meno è un errore, e colpisce più forte fino alla fine dello scontro.' },
     marchio: { nome: 'Marchiato', parole: ['marchiato', 'marchiati', 'marchia', 'marchio'], testo: '{lei} marchia un nemico. Affondo gli fa danno x{moltMarchiato}, e {fuoco} può colpire solo chi è marchiato. Ogni volta si consuma 1 marchio.' },
     sbilanciato: { nome: 'Sbilanciato', parole: ['sbilanciato', 'sbilancia'], testo: 'Spazzata di {lui} toglie ai nemici tutta la difesa, per tutta la squadra. Dura finché non li colpisce {lei}: quel colpo fa danno x{moltSbilanciato} e vale come combo. Quindi fai colpire prima gli altri. Sbilanciano anche alcune ulti.' },
@@ -1965,6 +1999,7 @@ TESTI.it.grafica = {
       ['Qui non muore nessuno da settimane. Piango in anticipo, per tenermi in esercizio.', 'Il becchino mi pagava a fossa. Mi deve ancora l\'ultima.', '{chierica} mi dà il buongiorno dall\'altra parte della piazza. Ieri era più lontana.', 'La campanella la suono una volta a testa. Per voi due ho perso il conto.', 'Non costo molto. Chi si lamenta del prezzo, di solito, è ancora vivo.']], dopo: { becchino: ['Per Egidio ho pianto davvero. Non gli ho chiesto niente.', 'La campanella l\'ho suonata una volta sola. Non ha bussato nessuno. È così che deve andare.'] } },
   },
   introduzioni: {
+    centrale: ['Fa caldo, qua sotto. E non sono stata io.', 'Ci sentite, dal tubo? Quassù la lanterna fa più luce di prima. Gentili.', '"CENTRALE. LUCE PER TUTTI, DI SOPRA. Turno di notte: mai due volte di fila lo stesso interruttore. Non c\'è più nessuno che cambi i fusibili."', 'C\'è uno che cammina dentro la ruota. Quando rallenta si spegne una lampada. Quando si spegne una lampada, corre.', 'Sentite il ronzio? È un si bemolle. E non è una voce sola.', '{lui}, spegni la lanterna.', 'Cinque lampadine in testa, tutte spente. Ci sta contando.', 'Un colpo diverso dall\'altro, e il circuito si chiude. Due volte lo stesso, e la scossa torna a noi.', 'L\'ho spenta. Qui intorno c\'è ancora luce. ...È normale?'],
     cripta: ['Buio, freddo e odore di cantina. Sembra casa.', 'A casa non ci sono lapidi. Guarda questa.', '"QUI GIACE IL RE. QUI GIACE IL RE. QUI GIACE IL RE. CHI LO VUOLE, PASSI PRIMA DAI SUOI."', 'Tre re?', 'Un re solo. Tre date. E sotto c\'è ancora posto.', '{lei}. Laggiù si è appena alzato qualcuno.', 'Allora tra poco le date saranno quattro.'],
     fucina: ['Finalmente un posto caldo.', 'Non c\'è nessuno. Però gli attrezzi non si sono ancora raffreddati.', '"ORDINE N. 1. Un braccio di ferro, lungo come una casa: consegnato. Un altro braccio, uguale: consegnato. Una testa: in ritardo. AVVERTENZA: raffreddare prima dell\'uso."', 'E chi è che ordina una testa?', 'Di solito chi ha già tutto il resto.', 'Avete sentito? Trema il pavimento.', 'È arrivata la testa.'],
     arena: ['Qui dentro è notte. E gli spalti sono pieni.', 'Applaudono. Nessuno sbatte le palpebre.', '"IERI: la Campionessa contro tutti. OGGI: la Campionessa contro tutti. DOMANI: la Campionessa contro {lui} e {lei}. IL PUBBLICO NON AMA LE REPLICHE."', 'La vernice è ancora fresca. E i nostri nomi sono scritti giusti.', 'Te l\'avevo detto che siamo famosi.', '{lui}. Quella laggiù ti sta indicando con la spada.', 'Magari saluta.'],

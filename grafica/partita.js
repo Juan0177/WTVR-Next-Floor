@@ -817,7 +817,7 @@ class Partita {
   }
   // Chi ha la regola da leggere nella targa: chi è indicato, se ne ha una, altrimenti il primo. targa: solo quelle che non ne hanno già una loro
   regolaDi(targa) {
-    const chi = [...this.vista.values()].filter(u => u.regola && u.pv > 0 && !(targa && ['pubblico', 'leggi', 'debiti', 'cottimo'].includes(u.regola.id)));
+    const chi = [...this.vista.values()].filter(u => u.regola && u.pv > 0 && !(targa && ['pubblico', 'leggi', 'debiti', 'cottimo', 'corrente'].includes(u.regola.id)));
     return chi.find(u => u.id === this.pannello?.puntato) || chi[0];
   }
   // La regola è rispettata: oro pieno addosso a lui, e ciò che gli costa arriva subito dopo
