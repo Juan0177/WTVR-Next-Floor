@@ -106,7 +106,9 @@ TESTI.en.grafica = {
   // La fine della run. dove: a che piano o ondata è arrivato il colpo più forte
   epilogo: {
     caduto: '{capo} does not get back up.', inPiedi: 'Still standing: {chi}.', inPiediTanti: 'Still standing: {chi}. Enemies left: {numero}.',
-    zone: { cima: 'The last floor is yours.' },
+    zone: { cima: 'The last floor is yours.',
+      centrale: 'Tonight nobody turns the wheels.',
+    },
   },
   fine: {
     ripeti: 'Repeat', ripetiDa: 'Repeat from floor {piano}', novita: 'There is news at the village.', danni: 'Damage in the whole run', buff: 'Buffs you took',
@@ -1167,7 +1169,9 @@ TESTI.it.grafica = {
   },
   epilogo: {
     caduto: '{capo} non si rialza.', inPiedi: 'Ancora in piedi: {chi}.', inPiediTanti: 'Ancora in piedi: {chi}. Nemici rimasti: {numero}.',
-    zone: { cima: 'L\'ultimo piano è vostro.' },
+    zone: { cima: 'L\'ultimo piano è vostro.',
+      centrale: 'Stanotte nessuno gira le ruote.',
+    },
   },
   fine: {
     ripeti: 'Ripeti', ripetiDa: 'Ripeti dal piano {piano}', novita: 'Al villaggio ci sono novità.', danni: 'Danni in tutta la run', buff: 'Buff presi',
