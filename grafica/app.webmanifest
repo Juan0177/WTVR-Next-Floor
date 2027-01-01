@@ -1,0 +1,17 @@
+{
+  "name": "Next Floor",
+  "short_name": "Next Floor",
+  "description": "A turn-based tower roguelite: two childhood friends climb a tower, one floor at a time.",
+  "lang": "en",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#0d0e16",
+  "theme_color": "#0d0e16",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icone/icona-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icone/icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icone/icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
