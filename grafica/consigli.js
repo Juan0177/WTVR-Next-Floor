@@ -11,11 +11,13 @@ const VOCI_CONSIGLI = (() => {
   // Il nemico la cui prossima mossa è così
   const prossima = (p, f) => nemico(p, n => p.previsioni[n.id] && f(p.previsioni[n.id])), puo = (p, id) => R.blocco(p.stato, id) === null, in2 = p => attivo(p, 'lui') && attivo(p, 'lei');
   const minaccia = (n, p) => p.previsioni[n.id].colpi.find(c => c.cade).id, tocca = (p, id) => p.stato.attore === id;
-  const conRegola = (p, n) => R.regolaAttiva(p.stato, n), TARGHE = { pubblico: 'favore', leggi: 'leggi', debiti: 'moneta', cottimo: 'cottimo' };   // dove si legge la regola di un boss: le altre hanno una targa loro
+  const conRegola = (p, n) => R.regolaAttiva(p.stato, n), TARGHE = { pubblico: 'favore', leggi: 'leggi', debiti: 'moneta', cottimo: 'cottimo', corrente: 'corrente' };   // dove si legge la regola di un boss: le altre hanno una targa loro
   return [
     { id: 'turnoInDue', c: p => R.cambioAttore(p.stato), mostra: id => ['cambio', 'scheda:' + id] },
     { id: 'aperture', zona: 'mezzanino', c: p => { const a = p.apertura; return a?.bersaglio && !a.fatta && a.chi.includes(p.stato.attore) && nemico(p, n => n.id === a.bersaglio); }, mostra: (n, p) => ['apertura', 'nemico:' + posto(p, n), 'mosse'], valori: (n, p) => ({ ...ilNemico(n, p), chi: p.nome(p.stato.attore) }), quale: (_, p) => (p.apertura.come === 'forte' ? 'testo' : 'leggera') },
     { id: 'regola', c: p => nemico(p, n => conRegola(p, n)), mostra: (n, p) => [TARGHE[conRegola(p, n).id] || 'regola', stati(n, p)], valori: (n, p) => ({ ...ilNemico(n, p), regola: p.t(`grafica.regole.${conRegola(p, n).id}.nome`) }) },
+    { id: 'circuito', zona: 'centrale', c: p => nemico(p, n => conRegola(p, n)?.serie?.length), mostra: () => 'corrente', valori: (n, p) => ({ ...ilNemico(n, p), reazione: p.t(`gilda.reazioni.${n.serie.at(-1)}.nome`) }) },
+    { id: 'accumulo', zona: 'centrale', c: p => nemico(p, n => n.carico > 0), mostra: (n, p) => [stati(n, p), sopra(n, p)], valori: (n, p) => ({ ...ilNemico(n, p), percento: Math.round(D.nemici[n.tipo].accumula * n.carico * 100) }) },
     { id: 'pericolo', zona: 'cripta', lezione: 'basi', c: p => prossima(p, i => i.colpi?.some(c => c.cade)), mostra: (n, p) => [sopra(n, p), 'scheda:' + minaccia(n, p)], valori: (n, p) => ({ ...ilNemico(n, p), chi: p.nome(minaccia(n, p)) }),
       quale: (n, p) => (attivo(p, 'lei') && R.ritardabile(n) ? 'testo' : 'senza') },
     { id: 'ulti', zona: 'cripta', lezione: 'ulti', c: p => R.coppia(p.stato).length > 1 && in2(p) && (b => b === null || (b === 'marchio' && p.energia >= D.ulti[p.stato.ulti].energia))(R.bloccoUlti(p.stato, p.stato.ulti)), mostra: (_, p) => 'ulti:' + p.stato.ulti,

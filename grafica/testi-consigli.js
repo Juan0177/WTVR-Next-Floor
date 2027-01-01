@@ -6,6 +6,8 @@ TESTI.en.grafica.consigli = {
   titolo: 'Tip: {nome}', avanti: 'Got it', basta: 'No more tips', lezione: 'There is a lesson on the ground floor.', si: 'Tips: on', no: 'Tips: off',
   voci: {
     turnoInDue: { nome: 'one turn for two', testo: '{lui} and {lei} share this turn. The button next to the moves switches between them, as often as you like, until you use a move.' },
+    circuito: { nome: 'the circuit', testo: 'The bulb with the gold edge is {reazione}, the last one done: never repeat it right away. With a different reaction every time the circuit closes, and {nemico} loses a large piece of health.' },
+    accumulo: { nome: 'charged enemies', testo: 'You repeated a reaction, and {nemico} took the charge: its next move deals +{percento}%. Choose a different reaction, and beat whoever is charged before its turn.' },
     regola: { nome: 'the rule of a boss', testo: '{nemico} has a rule: {regola}. Respect it and you are rewarded. Each mistake makes the next one cost more: the sign at the top keeps count.' },
     pericolo: { nome: 'red border', testo: '{chi} may fall to the next blow of {nemico}. Beat that enemy first, or push its turn back with {lei}\'s Frost Arrow.',
       senza: '{chi} may fall to the next blow of {nemico}. Beat that enemy first, or let whoever can heal or protect act now.' },
@@ -60,6 +62,8 @@ TESTI.it.grafica.consigli = {
   titolo: 'Consiglio: {nome}', avanti: 'Ho capito', basta: 'Non mostrarne più', lezione: 'C\'è una lezione al piano terra.', si: 'Consigli: sì', no: 'Consigli: no',
   voci: {
     turnoInDue: { nome: 'un turno in due', testo: '{lui} e {lei} dividono questo turno. Il pulsante accanto alle mosse passa dall\'uno all\'altra, quante volte vuoi, finché non usi una mossa.' },
+    circuito: { nome: 'il circuito', testo: 'La lampadina con il bordo d\'oro è {reazione}, l\'ultima fatta: non va ripetuta subito. Cambiando ogni volta il circuito si chiude, e {nemico} perde un grosso pezzo di vita.' },
+    accumulo: { nome: 'nemici carichi', testo: 'Avete ripetuto una reazione, e {nemico} ha preso la carica: la sua prossima mossa fa +{percento}%. Scegli una reazione diversa, e batti chi è carico prima del suo turno.' },
     regola: { nome: 'la regola dei boss', testo: '{nemico} ha una regola: {regola}. Chi la rispetta ci guadagna, e a ogni errore il prossimo costa di più. La targa in alto tiene il conto.' },
     pericolo: { nome: 'bordo rosso', testo: '{chi} può cadere al prossimo colpo di {nemico}. Fai cadere prima quel nemico, o rallentalo con Freccia gelida di {lei}.',
       senza: '{chi} può cadere al prossimo colpo di {nemico}. Fai cadere prima quel nemico, o fai agire chi sa curare o proteggere.' },
