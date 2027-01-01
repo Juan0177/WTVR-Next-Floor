@@ -22,7 +22,7 @@ function regole() {
 // Immagini e carattere scritti dentro a uno script: aperti da file, WebGL non li accetterebbe. Le immagini si riscrivono in WebP senza perdite (webp.js), con gli stessi
 // identici pixel; i livelli di un pezzo di gear, le tappe di una mappa, le due stanze della Vena e le barre della Torre si somigliano, quindi di quasi tutti basta il ritocco da disegnare sopra a un altro.
 // Una voce è l'immagine intera, oppure [nome di quella sotto, ritocco] (il ritocco manca se sono uguali): le rimette insieme disegni.js.
-// Vanno in due file. TORRE ha ciò che si vede solo nella stanza degli scontri, e tutta Ribalta (i file con "ribalta" nel nome): si scarica quando il titolo c'è già. Tutto il resto sta in PRIMI.
+// Vanno in due file. TORRE ha ciò che si vede solo nella stanza degli scontri, e tutta Ribalta (i file con "ribalta" nel nome, tranne quelli del titolo): si scarica quando il titolo c'è già. Tutto il resto sta in PRIMI.
 const A_STRATI = /\/(gear\/|mappa-|finale-pagoIo|sfondo-medio-vena|torre(?=[-.]))/, PRIMI = 'generati/immagini.js', TORRE = 'generati/immagini-torre.js', IMPRONTE = 'generati/impronte.json';
 const impronta = (...cose) => { const h = crypto.createHash('sha256'); for (const c of cose.map(c => Buffer.from(c))) h.update(c.length + ' ').update(c); return h.digest('hex').slice(0, 16); };
 const testo = f => leggi(f).toString().replace(/\r\n/g, '\n');          // su Windows git può cambiare gli a capo
@@ -36,7 +36,7 @@ function immagini(regole) {
   // Un disegno nominato anche altrove (borgo, titolo, icone...) sta con i primi
   (function cerca(v, dove) {
     if (v && typeof v === 'object') for (const k of Object.keys(v)) cerca(v[k], [...dove, k]);
-    else if (typeof v === 'string' && v.endsWith('.png')) { nomi.add(v); if (!soloScontri(dove, giocabili) && !/ribalta/.test(v)) primi.add(v); }
+    else if (typeof v === 'string' && v.endsWith('.png')) { nomi.add(v); if (!soloScontri(dove, giocabili) && !/(?<!titolo-.*)ribalta/.test(v)) primi.add(v); }
   })(ASPETTO, []);
   const file = Object.fromEntries([...nomi].map(n => [n, leggi(n)])), modo = impronta(testo('strumenti/png.js'), testo('strumenti/webp.js'));
   // Riscriverle tutte prende due o tre minuti: si riusa ciò che c'è già, se è rimasto com'era. impronte.json dice da quali disegni è nato, e il gioco non lo carica
