@@ -217,6 +217,9 @@ test('prima di toccarla si vede quanto costa, su ognuno e nel messaggio; sugli a
     assert.ok(S.corpo.aCapo(detto, M2.largo).length <= M2.righe, `${dove}: ${detto}`);
     p.indicato = () => altro.id;
     assert.equal(p.sassiPrevisti(k), null, 'un altro si può colpire'); assert.ok(!p.invito(k)().includes(lingua === 'it' ? 'sassi' : 'rocks'));
+    capo.traccia = 'acqua'; p.scelta = 'catena';   // la catena salta su chi ha una traccia: si sa anche scegliendo un altro
+    const salta = p.invito('catena')();
+    assert.ok(p.sassiPrevisti('catena') && salta.startsWith(p.tFondamenta('avvisoTutti', { chi: p.nome(capo.id), costa }))); assert.ok(S.corpo.aCapo(salta, M2.largo).length <= M2.righe, `${dove}: ${salta}`);
   }
 });
 test('le macerie parlano solo dove c\'è chi regge', () => {

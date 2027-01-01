@@ -97,7 +97,7 @@ Object.assign(Partita.prototype, {
 }; })(Partita.prototype.aiuti);
 // E nel messaggio, appena si sceglie una mossa che toccherebbe chi regge
 (invito => { Partita.prototype.invito = function (id) {
-  const solito = invito.call(this, id), avviso = () => { const x = this.scelta === id && this.sassiPrevisti(id); return x ? this.tFondamenta(this.prendeTutti(id) ? 'avvisoTutti' : 'avviso', { chi: this.nome(x.chi[0]), costa: Math.round(x.costa * 10) / 10 }) : ''; };
+  const solito = invito.call(this, id), avviso = () => { const x = this.scelta === id && this.sassiPrevisti(id); return x ? this.tFondamenta(this.prendeTutti(id) || this.indicato() !== x.chi[0] ? 'avvisoTutti' : 'avviso', { chi: this.nome(x.chi[0]), costa: Math.round(x.costa * 10) / 10 }) : ''; };
   return Object.assign(() => {
     const detto = avviso();
     if (!detto) return solito();
