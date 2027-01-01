@@ -4799,3 +4799,5 @@ require('./disegna-mezzanino.js')({ Tela, Scena, STILI, figura, salva, striscia,
 require('./disegna-quest.js')({ Tela, Scena, STILI, ARMI, ADDOSSO, figura, colpito, caduta, salva, salvaFoglio, striscia, dado, NERO, LARGO, ALTO, FONDO, PAVIMENTO, SOPRA, SINISTRA, TUTTA, LATO_STANZA });
 // La Vena, sotto al villaggio
 require('./disegna-vena.js')({ Scena, salva, dado, NERO, LARGO, ALTO, FONDO, PAVIMENTO, SOPRA, SINISTRA, TUTTA });
+// La Centrale di Ribalta
+require('./disegna-ribalta-centrale.js')({ Tela, Scena, STILI, ARMI, ADDOSSO, figura, colpito, caduta, salva, dado, NERO, LARGO, ALTO, FONDO, PAVIMENTO, SOPRA, SINISTRA, TUTTA });
