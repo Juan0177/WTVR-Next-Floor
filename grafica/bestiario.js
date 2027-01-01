@@ -9,7 +9,7 @@ const Bestie = {
   // Un nemico appena entrato in campo, quanto basta a Stati per dire com'è fatto. barra e faseDue: a che punto è
   finto(tipo, { barra = 1, faseDue = false } = {}) {
     const d = D.nemici[tipo], mosse = [d.schema, ...(d.atti || [])].flat();
-    return { tipo, lato: 'nemici', pv: 1, pvMax: 1, barra, faseDue, tenacia: 0, lastre: d.lastre || 0, scudo: +!!d.cupola, calore: 'scalda' in d ? 1 : 0, posa: +mosse.some(a => D.azioniNemici[a].tipo === 'posa') };
+    return { tipo, lato: 'nemici', pv: 1, pvMax: 1, barra, faseDue, tenacia: 0, lastre: d.lastre || 0, scudo: +!!d.cupola, calore: 'scalda' in d ? 1 : 0, posa: +mosse.some(a => D.azioniNemici[a].tipo === 'posa'), regge: +mosse.some(a => D.azioniNemici[a].tipo === 'regge') };
   },
   // Le sue particolarità, con le icone della legenda: [stato, numero]. gilda: se contano anche gli altri elementi. Chi è protetto dai suoi lo è solo quando ne ha: qui si fa finta che ci siano
   stati(tipo, gilda, momento) {
@@ -181,7 +181,7 @@ Object.assign(Schermate.prototype, {
     const base = { colpo: () => [this.be('colpo', { percento: percento(a.molt || 0) }) + (a.tutti ? ' ' + t('ui.aTutti') : ''), a.perfora && t('grafica.pozzo.segni.perfora')], carica: () => [`${t('ui.poi')} ${p.nomeAzione(dopo)}`], scalda: () => [`${t('ui.calorePiu', { livelli: a.scalda })} ${t('ui.aTutti')}`],
       salda: () => [a.cupola ? t(a.tutti ? 'ui.alzaTutti' : 'ui.alzaSe') : t(a.tutti ? 'ui.saldaTutti' : 'ui.saldaSe', { lastre: a.lastre })], cura: () => [this.be(a.tutti ? 'curaTutti' : 'cura'), a.parte && this.be('curaParte', { percento: percento(a.parte) })], evoca: () => [a.unaVolta ? this.be('unaVolta') : a.massimo > 1 && this.be('finoA', { massimo: a.massimo })],
       ozia: () => [a.regala ? t('ui.punto', { punti: a.regala }) : this.be('curaSe', { percento: percento(a.curaSe) })], acclama: () => [t('ui.favoreMeno', { favore: segno(D.generali.favore.acclama) })], sfida: () => [this.be('sfida', { turni: a.turni })],
-      prende: () => [t('grafica.legenda.nemici.preso.1').replace(/\.$/, '')], riscrive: () => [t('ui.riscrive')], posa: () => [t('ui.simettePosa')],
+      prende: () => [t('grafica.legenda.nemici.preso.1').replace(/\.$/, '')], riscrive: () => [t('ui.riscrive')], posa: () => [t('ui.simettePosa')], regge: () => [t('grafica.fondamenta.intento')],
       provoca: () => [this.be('provoca')], scuda: () => [`${this.be('scuda', { percento: percento(a.parte) })}${a.tutti ? ' ' + this.be('aiSuoi') : ''}`], rianima: () => [this.be('rianima', { percento: percento(a.vita) }), this.be('unaVolta')], mescola: () => [this.be('mescola', { turni: a.turni })] }[a.tipo]();
     return [...base, a.trucca && t('ui.trucca', { strati: a.trucca }), a.perStrato && t('ui.perStrato'), a.accusa && t('ui.accusa', { reati: a.accusa }), a.perReato && t('ui.perReato'), a.rubaPunti && this.be('ruba', { punti: a.rubaPunti }), a.ritarda && t('ui.ritarda'),
       a.pubblico && t('ui.pubblicoDecide'), a.rotte && t('ui.rotteDecidono'), a.scaldaSe && t('ui.calorePiu', { livelli: a.scaldaSe }), a.sfoga && t('ui.sfoga'), a.lento && t('grafica.pozzo.lento', { turni: a.lento }), a.scotta && t('grafica.pozzo.scotta', { turni: a.scotta }), a.mano && t('grafica.casa.mano'), a.succhia && this.be('succhia', { percento: percento(a.succhia) }), a.muore && this.be('muore')];

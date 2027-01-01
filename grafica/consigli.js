@@ -35,6 +35,7 @@ const VOCI_CONSIGLI = (() => {
     { id: 'furia', c: p => { const { stato: s } = p, manca = tempo => R.furia(s, s.tempo + tempo * D.generali.durataRound); return !s.stampede && manca(0) <= 1 && [1, 2, 3].find(n => manca(n) > 1); }, mostra: () => 'turni',
       valori: (n, p) => ({ roundFuria: R.round(p.stato) + n, moltFuria: R.furia(p.stato, p.stato.tempo + n * D.generali.durataRound) }) },
     { id: 'posa', zona: 'teatro', lezione: 'teatro', c: p => nemico(p, n => n.posa && !conRegola(p, n)), mostra: stati, valori: ilNemico },
+    { id: 'regge', zona: 'fondamenta', c: p => nemico(p, n => n.regge), mostra: (n, p) => ['nemico:' + posto(p, n), stati(n, p)], valori: ilNemico },
     { id: 'scudoLuce', zona: 'osservatorio', lezione: 'scudi', c: p => nemico(p, n => n.scudo > 0 && !n.dono && !n.immune && !n.guscio), mostra: stati },
     { id: 'vetro', zona: 'castello', lezione: 'vetro', c: p => nemico(p, n => n.lastre > 0), mostra: stati },
     { id: 'leggi', zona: 'tribunale', lezione: 'leggi', c: p => p.leggi?.attive.length > 0, mostra: () => 'leggi' },

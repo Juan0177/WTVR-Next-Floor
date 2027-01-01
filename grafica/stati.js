@@ -20,6 +20,7 @@ const Stati = {
       ['difesa', difesa > 0, percento(difesa)], ['resisteFuoco', fuoco > 0, percento(fuoco)], ['temeFuoco', fuoco < 0, percento(fuoco)], ['tenace', ritardo > 0, percento(ritardo)],
       ['marchiato', u.marchiato, piu(u.marchiato)], ['sbilanciato', u.sbilanciato, piu(u.sbilanciato)], ['fuoco', u.fuoco, u.fuoco], ['braci', u.braci, u.braci],
       ['incandescente', rovente, ''], ['calore', u.calore && !rovente, u.calore], ['vetro', u.lastre, u.lastre], ['cupola', !u.dono && u.scudo, u.scudo], ['dono', u.dono && u.scudo, u.scudo], ['esposto', u.esposto, ''], ['posa', u.posa, ''],
+      ['regge', u.regge, ''],   // le Fondamenta
       ['ferita', u.ferita, u.ferita], ['sangue', u.sangue?.[0], u.sangue?.[0]], ['maledetto', u.maledetto, u.maledetto], ['radunato', u.radunato, ''], ['carico', u.inCarica, ''], ['barra', barre, `${u.barra}/${barre}`], ['fase2', furioso(u) && !barre, ''],
       ['rinasce', rinasce && R.rinasceAncora(u), percento(R.sogliaRinascita(u))], ['dirige', rubaTurni, ''], ['duro', regola?.id !== 'leggi' && tetto, percento(tetto / (u.volte || 1))], ['rende', R.restituisceOra(u), ''],
       ['scorta', riduzioneConEvocati && [...vista.values()].some(v => v.evocato && v.pv > 0), 'x' + riduzioneConEvocati],

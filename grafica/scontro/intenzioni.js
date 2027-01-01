@@ -39,10 +39,11 @@ Object.assign(Pannello.prototype, {
     else if (i.tipo === 'riscrive' && !stretti) righe.push([p.t('ui.riscrive'), C.oro]);
     else if (i.tipo === 'scrive' && !stretti) righe.push([p.t('grafica.registro.mossa', { quanti: D.azioniNemici[i.azione].quanti || 1 }), C.male]);
     else if (i.tipo === 'posa' && !stretti) righe.push([p.t(R.regolaAttiva(p.stato, n)?.id === 'posa' ? 'grafica.regole.posa.dura' : 'ui.simettePosa'), C.oro]);
+    else if (i.tipo === 'regge' && !stretti) righe.push([p.t('grafica.fondamenta.intento'), C.oro]);
     if (i.trucca && !stretti) righe.push([p.t('ui.trucca', { strati: i.trucca }), C.trucco]);
     // Che cosa succede oltre al colpo: le radici di chi è preso, il conto dei debiti, la posa finita senza che nessuno l'abbia colpito forte
     for (const [che, icona] of [['radici', 'radici'], ['interessi', 'moneta']]) if (i[che]) righe.push([p.t('grafica.regole.' + che, { danno: Math.max(...i[che].colpi.map(c => c.danno + c.assorbito)) }), C.male, null, null, icona]);
-    if (i.premio) righe.push([p.t('grafica.regole.posa.finisce', { parte: R.regolaAttiva(p.stato, n)?.premio.parte }), C.bene, null, null, 'regola']);
+    if (i.premio) righe.push([p.t(`grafica.regole.${n.regge ? 'regge' : 'posa'}.finisce`, { parte: R.regolaAttiva(p.stato, n)?.premio.parte }), C.bene, null, null, 'regola']);
     if (i.perStrato) righe.push([p.t('ui.perStrato'), C.trucco]);
     if (i.accusa) righe.push([p.t('ui.accusa', { reati: i.accusa }), C.male]);
     if (i.perReato && !stretti) righe.push([p.t('ui.perReato'), C.male]);
@@ -68,7 +69,7 @@ Object.assign(Pannello.prototype, {
   iconaIntento(i, n) {
     const dei = { provoca: 'provocaNemico', scuda: 'dono', rianima: 'rialzato', mescola: 'carteCoperte' }[i.tipo];   // chi ha un ruolo tra i nemici
     if (dei || i.scoppia) return dei || 'scoppia';
-    return i.tipo === 'prende' ? 'preso' : i.perfora ? 'perfora' : i.tipo === 'scalda' || i.sfoga ? 'calore' : i.tipo === 'colpo' ? aspettoDi(inScena(n)).icona || aspettoDi(inScena(n)).modo : i.tipo === 'cura' ? 'cura' : i.tipo === 'carica' ? 'carica' : i.tipo === 'acclama' ? 'pubblico' : i.tipo === 'sfida' ? 'sfida' : i.tipo === 'posa' ? 'posa' : i.tipo === 'riscrive' ? 'legge' : i.tipo === 'scrive' ? 'fossa' : i.tipo === 'ozia' ? (i.regala ? 'punto' : 'cura') : i.tipo === 'salda' ? (i.cupola ? 'cupola' : 'vetro') : 'altro';
+    return i.tipo === 'prende' ? 'preso' : i.perfora ? 'perfora' : i.tipo === 'scalda' || i.sfoga ? 'calore' : i.tipo === 'colpo' ? aspettoDi(inScena(n)).icona || aspettoDi(inScena(n)).modo : i.tipo === 'cura' ? 'cura' : i.tipo === 'carica' ? 'carica' : i.tipo === 'acclama' ? 'pubblico' : i.tipo === 'sfida' ? 'sfida' : i.tipo === 'posa' ? 'posa' : i.tipo === 'regge' ? 'regge' : i.tipo === 'riscrive' ? 'legge' : i.tipo === 'scrive' ? 'fossa' : i.tipo === 'ozia' ? (i.regala ? 'punto' : 'cura') : i.tipo === 'salda' ? (i.cupola ? 'cupola' : 'vetro') : 'altro';
   },
   // Le stesse righe in breve: al posto di "a John" c'è il suo volto (la quarta voce, un elenco), e il nome della mossa si salta se è un attacco e basta
   righeBrevi(i, n, stretti) {

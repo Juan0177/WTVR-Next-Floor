@@ -66,10 +66,11 @@ Object.assign(Pannello.prototype, {
       attore?.proteggi(visibile && !attore.eroe && (u.scudo > 0 || !!u.chi), !!u.dono);
       attore?.spento(visibile && !attore.eroe && !!provoca && n.id !== provoca.id);
       attore?.inPosa(visibile && !attore.eroe && u.posa > 0);
+      attore?.tieneSu?.(visibile && !attore.eroe && !!u.regge);   // le braccia in alto (fondamenta.js)
       if (attore?.eroe) attore.scritto(visibile && registri.some(n => n.scritti.includes(u.id)), Math.max(0, ...registri.map(n => n.errori || 0)));
       if (!visibile) continue;
       const su = (x, y, testo, colore) => { const o = this.scritta(x, y, testo, colore); t.pezzi.add(o); return o; };
-      const alta = attore.a.piedi[1];
+      const alta = attore.a.targa ?? attore.a.piedi[1];   // targa: per chi è così alto che il nome finirebbe sotto ai comandi
       t.z.setSize(attore.a.fianco * 2 + 40, alta + (attore.eroe ? 20 : 54 + BARRA_NEMICO));
       if (attore.eroe) { const strisce = [], scritte = this.targaEroe(u, t, su, alta, attore.casa.x, strisce); presi.push(...[...(this.scena.formato.cima ? [] : strisce), ...(p.pozzo ? scritte : [])].map(([x, y, l, a]) => [x, attore.casa.y + y, l, a])); }
       else posti.push({ n, u, t, su, attore, alta });
