@@ -278,6 +278,7 @@ const BRANI = {
       stazione: { trasponi: -7, tempo: 150, strumenti: { voce: { suono: 'tromba', volume: 0.9 }, sotto: { suono: 'corno', da: 'd3', volume: 0.5 } }, colpi: { tamburo: 'x.o.....x.o.....', ticchettio: 'x...x...x...x...' } },
       casa: { trasponi: -4, tempo: 140, strumenti: { voce: { suono: 'carillon', volume: 1.4 } }, colpi: { tamburo: 'x.....o.x...o...' } },
       cima: { trasponi: -6, tempo: 132, strumenti: { voce: { suono: 'organo', volume: 1.15 }, sotto: { suono: 'corno', da: 'd3', volume: 0.45 } }, colpi: { moneta: 'x...............' } },
+      centrale: { trasponi: -2, tempo: 138, strumenti: { voce: { suono: 'corno', volume: 1.2 }, sotto: { suono: 'organo', da: 'g3', volume: 0.9 } }, colpi: { ticchettio: 'x.o.x.o.x.o.x.o.' } },
       mezzanino: { trasponi: 5, tempo: 142, strumenti: { voce: { suono: 'ocarina', volume: 1.1 }, sotto: { suono: 'pizzico', da: 'g3', volume: 1 } }, colpi: { ticchettio: 'x.o.x.o.x.o.x.o.' } },
     } },
 
@@ -557,6 +558,29 @@ BRANI.bossStazione = { tempo: 164, misura: 8, forma: 'T A A B', daCapo: true,
     B: { accordi: 'Fm | Fm | Db | C | Bbm | Fm | Gdim | C', clave: '8 5 3 5 8 5 3 5', ottoni: '135/6 ./2', basso: '1 1 8 1 5 1 8 1', colpi: { cassa: 'x.x.x.x.x.x.x.x.', rullante: '....x.......x.xx', piatto: 'x.o.x.o.x.o.x.o.' },
       voce: 'f5/2 ab5/2 c6/4 | ab5/3 g5 f5/4 | db6/2 c6 ab5 f5/2 db5/2 | e5/4 g5/4 | bb5/2 db6/2 f6/4 | c6/3 ab5 f5/4 | g5 bb5 db6 bb5 g5/2 bb5/2 | c6/4 e6/2 c6/2', fischio: './8 | ./8 | ./8 | c6/1 ./1 c6/4 ./2 | ./8 | ./8 | ./8 | ./8' },
   } };
+// La Centrale. Il ronzio è un si bemolle, e non si ferma mai: gli cammina sopra un basso sempre uguale, quello di chi gira dentro alle ruote
+BRANI.centrale = { tempo: 104, misura: 8, forma: 'A A B',
+  strumenti: { voce: { suono: 'corno', volume: 0.85 }, scintille: { suono: 'gocce', da: 'bb4', volume: 1 }, ronzio: { suono: 'organo', da: 'f3', volume: 0.4 }, archi: { suono: 'tappeto', da: 'bb3', volume: 0.9 }, basso: { suono: 'basso', da: 'e2' } },
+  parti: {
+    A: { accordi: 'Bbm | Bbm | Gb | F | Bbm | Ebm | Gb | F7', ronzio: '15/8', archi: '135/8', scintille: '. 8 . 5 ./4 | ./2 . 8 . 5 ./2', basso: '1 1 1 1 1 1 1 5', colpi: { ticchettio: 'x...o...x...o...', incudine: '............x...................', cassa: 'x.......x.......' },
+      voce: 'bb4/3 c5 db5/4 | f5/2 db5/2 bb4/4 | db5/3 c5 bb4/2 gb4/2 | a4/4 c5/4 | bb4/3 c5 db5/2 f5/2 | gb5/3 f5 eb5/4 | db5/2 bb4/2 gb4/4 | f4/2 a4/2 c5/4' },
+    B: { accordi: 'Gb | Db | Ebm | Bbm | Gb | Ab | Cdim | F', ronzio: '15/8', archi: '135/8', scintille: '1 5 8 5 0 5 8 5', basso: '1 1 1 1 5 5 8 5', colpi: { ticchettio: 'x.o.x.o.x.o.x.o.', incudine: 'x...............', cassa: 'x.......x.....x.' },
+      voce: 'db5/4 bb4/4 | f5/3 eb5 db5/4 | gb5/2 eb5/2 bb4/4 | db5/6 ./2 | bb5/3 ab5 gb5/4 | eb5/2 c5/2 ab4/4 | gb5/2 eb5/2 c5/4 | a4/6 ./2' },
+  } };
+// La Dinamo. In T le quattro note della torre, nella tonalità del ronzio; in A e in B ogni battuta cambia accordo e non ripete mai quella prima. In C il circuito si chiude: una battuta sì e una di buio, dove restano solo i passi
+BRANI.bossCentrale = { tempo: 150, misura: 8, forma: 'T A B C', daCapo: true,
+  strumenti: { dinamo: { suono: 'organo', volume: 1.3 }, voce: { suono: 'tromba', volume: 1 }, canne: { suono: 'organo', da: 'f3', volume: 0.45 }, clave: { suono: 'pizzico', da: 'f4', volume: 0.75 }, basso: { suono: 'bassoDuro', da: 'e2', volume: 1.1 } },
+  parti: {
+    T: { accordi: 'Bbm | Gb | Ebm | F | Bbm | Db | Cdim | F', canne: '135/6 ./2', basso: '1/2 1 1 1/2 5/2', colpi: { cassa: 'x.......x.......', rullante: '............x.xx', piatto: 'x...............', ticchettio: 'x.o.x.o.x.o.x.o.' },
+      dinamo: 'f4/2 bb4/2 c5/2 db5/2 | db5/3 c5 bb4/4 | gb4/2 bb4/2 c5/2 eb5/2 | eb5/3 db5 c5/4 | f4/2 bb4/2 c5/2 db5/2 | ab5/3 f5 db5/4 | gb5/2 f5/2 eb5/2 c5/2 | a4/4 f5/4' },
+    A: { accordi: 'Bbm | Gb | Ebm | F | Bbm | Gb | Cdim | F', canne: '135/1 ./3 135/1 ./3', clave: '1 5 3 5 8 5 3 5', basso: '1 1 8 1 1 5 1 8', colpi: { cassa: 'x...x...x...x...', rullante: '....x.......x..o', piatto: 'x.o.o.o.o.o.o.o.' },
+      voce: 'bb4 c5 db5 f5 bb5/2 f5/2 | gb5 f5 db5 bb4 db5/4 | gb5 f5 eb5 bb4 eb5/2 gb5/2 | f5 eb5 c5 a4 c5/4 | bb4 db5 f5 bb5 ab5/2 f5/2 | gb5 f5 db5 bb4 gb4/4 | eb5 gb5 bb5 gb5 eb5/2 c5/2 | f5/4 a5/4' },
+    B: { accordi: 'Gb | Ab | Fm | Bbm | Ebm | Bbm | C7 | F7', canne: '135/8', clave: '8 5 3 5 8 5 3 5', basso: '1 1 8 1 5 1 8 1', colpi: { cassa: 'x.....x.x.....x.', rullante: '....x.......x.xx', piatto: 'x.o.o.o.x.o.o.o.', incudine: 'x.......x.......' },
+      voce: 'bb5/4 gb5/2 db5/2 | c6/3 bb5 ab5/4 | ab5 f5 c5 ab4 f5/4 | db6/2 bb5/2 f5/4 | gb5/2 bb5/2 eb5/4 | f5/2 db5/2 bb4/4 | e5 g5 bb5 g5 c6/2 bb5/2 | a5/2 c6/2 f5/4',
+      dinamo: './4 db5/2 bb4/2 | ./4 eb5/2 c5/2 | ./4 c5/2 ab4/2 | f4/4 db5/4 | ./4 bb4/2 gb4/2 | ./4 f4/2 db4/2 | g4/4 e4/4 | f4/4 a4/4' },
+    C: { accordi: 'Bbm | Bbm | Gb | F', canne: '135/1 ./3 135/1 ./3 | ./8', basso: '1 1 8 1 1 5 1 8 | 1/2 ./6', colpi: { cassa: 'x...x...x...x...x...............', rullante: '....x.......x.xx................', ticchettio: '................x...o...x...o...' },
+      dinamo: 'f4/2 bb4/2 c5/2 db5/2 | ./8 | gb5/2 f5/2 db5/2 bb4/2 | ./8' },
+  } };
 
 const SCALETTA = {
   luoghi: { borgo: 'borgo', negozio: 'negozio', emporio: 'negozio', casa: 'casa', casetta: 'casetta', cimitero: 'cimitero', casaStrega: 'strega', gilda: 'negozio', miniera: 'vena', vena: 'vena',
@@ -572,6 +596,7 @@ const SCALETTA = {
     casa: { scontro: 'vuoto', boss: 'bossVuoto' },
     cima: { scontro: 'cima', boss: 'bossCima' },
     stazione: { scontro: 'stazione', boss: 'bossStazione' },
+    centrale: { scontro: 'centrale', boss: 'bossCentrale' },
   },
   tombe: { becchino: 'bossCimitero' },       // le ombre suonano la musica della loro zona, tranne chi una zona non ce l'ha
   ondate: 'ondate',                          // i Sotterranei, da qualunque zona arrivino i nemici

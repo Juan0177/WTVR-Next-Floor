@@ -5,7 +5,7 @@ const SEGNO = '\u0002', FINE_SEGNO = '\u0003', BASE_SEGNO = 0xE000, SPAZIO_FERMO
 
 const DI_CHI = ['energia', 'ulti'];          // le voci che cambiano con il personaggio di cui si legge
 // Le parole che, davanti a un boss con quella regola, spiegano la sua
-const DI_REGOLA = { favore: 'pubblico', leggi: 'leggi', debito: 'debiti', vetro: 'vetro', posa: 'posa', scudoLuce: 'luce', presi: 'presi', calore: 'calore', quote: 'quote', aperture: 'aperture', cottimo: 'cottimo', coincidenza: 'coincidenza' };
+const DI_REGOLA = { favore: 'pubblico', leggi: 'leggi', debito: 'debiti', vetro: 'vetro', posa: 'posa', scudoLuce: 'luce', presi: 'presi', calore: 'calore', quote: 'quote', aperture: 'aperture', cottimo: 'cottimo', coincidenza: 'coincidenza', corrente: 'corrente' };
 const BUFF_DI_TUTTI = ['cambioGuardia', 'chiavePesante', 'conduttore'];   // i buff che danno energia a chiunque; tutti gli altri la danno a John e Jane
 
 const Glossario = {
@@ -93,8 +93,9 @@ const Glossario = {
   },
   // Il favore che cambia da solo e con i colpi forti, la luce che torna dagli scudi, gli animali
   delleZone() {
-    const percento = x => Math.round(x * 100), { favore } = D.generali, { azioniNemici: A, nemici: N } = D;
-    return { favoreCaduta: -favore.caduta, restaFavore: favore.ovazione.resta, percentoBordata: percento(A.bordata.pubblico), percentoVerdetto: percento(A.verdetto.pubblico), percentoLuceTorna: percento(N.apprendista.riverbero), percentoValigia: percento(N.facchino.chiusa), turniTreno: N.capostazione.regola.servono, percentoAstronoma: percento(N.astronoma.regola.errore.da), massimoAstronoma: percento(N.astronoma.regola.errore.tetto), massimoOrologiaio: percento(N.orologiaio.regola.errore.tetto), percentoRegina: percento(N.regina.regola.errore.da), massimoRegina: percento(N.regina.regola.errore.tetto), percentoGuardiani: percento(N.verricello.regola.danno), percentoCustode: percento(N.custode.regola.danno),
+    const percento = x => Math.round(x * 100), { favore } = D.generali, { azioniNemici: A, nemici: N } = D, cariche = Object.values(N).map(n => n.accumula).filter(Boolean);
+    return { massimoCarica: R.dati.elementi.carico, percentoCarica: percento(Math.min(...cariche)), percentoCaricaMax: percento(Math.max(...cariche)),
+             favoreCaduta: -favore.caduta, restaFavore: favore.ovazione.resta, percentoBordata: percento(A.bordata.pubblico), percentoVerdetto: percento(A.verdetto.pubblico), percentoLuceTorna: percento(N.apprendista.riverbero), percentoValigia: percento(N.facchino.chiusa), turniTreno: N.capostazione.regola.servono, percentoAstronoma: percento(N.astronoma.regola.errore.da), massimoAstronoma: percento(N.astronoma.regola.errore.tetto), massimoOrologiaio: percento(N.orologiaio.regola.errore.tetto), percentoRegina: percento(N.regina.regola.errore.da), massimoRegina: percento(N.regina.regola.errore.tetto), percentoGuardiani: percento(N.verricello.regola.danno), percentoCustode: percento(N.custode.regola.danno),
              curaVeglia: D.skill.veglia.strati, percentoCarezza: percento(A.carezza.perfora), percentoBruca: percento(A.bruca.curaSe), puntiGazza: A.luccichio.regala, percentoScoppia: percento(Math.max(...Object.values(N).map(n => n.scoppia || 0))) };
   },
   // Chi si compra per la storia: Buona sorte, Malaugurio e i tagli del macellaio, con i nodi e il livello delle skill che hanno

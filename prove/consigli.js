@@ -6,7 +6,7 @@ const ASPETTO = require('../grafica/aspetto.js'), larghe = Object.fromEntries(JS
 const memoria = new Map(), localStorage = { getItem: k => memoria.get(k) ?? null, setItem: (k, v) => memoria.set(k, v) };
 const finto = () => new Proxy({ input: {} }, { get: (o, k, io) => o[k] ?? (() => io) });
 const { Partita, Guida, VOCI_CONSIGLI, Consigli, Controller, R } = new Function('ASPETTO', 'DATI', 'TESTI', 'traduci', 'creaRegole', 'Phaser', 'Effetti', 'PIANI', 'location', 'Vestiti', 'Salvataggio', 'localStorage', 'Schermate', 'Pannello', 'ETICHETTE', 'SEGNI_SCHEDA',
-  ['mattoni.js', 'glossario.js'].map(leggi).join('\n') + leggi('schermate.js').match(/^class Foglio[\s\S]*?^}/m)[0] + ['elenco-quest.js', 'partita.js', 'scontro/insieme.js', 'scuola.js', 'consigli.js', 'casa.js', 'cima.js', 'finale.js', 'mezzanino.js', 'ribalta-stazione.js', 'controller.js'].map(leggi).join('\n').replace(/^/, 'const MOSSE = {};\n') + '; return { Partita, Guida, VOCI_CONSIGLI, Consigli, Controller, R };')(
+  ['mattoni.js', 'glossario.js'].map(leggi).join('\n') + leggi('schermate.js').match(/^class Foglio[\s\S]*?^}/m)[0] + ['elenco-quest.js', 'partita.js', 'scontro/insieme.js', 'scuola.js', 'consigli.js', 'casa.js', 'cima.js', 'finale.js', 'mezzanino.js', 'ribalta-stazione.js', 'centrale.js', 'controller.js'].map(leggi).join('\n').replace(/^/, 'const MOSSE = {};\n') + '; return { Partita, Guida, VOCI_CONSIGLI, Consigli, Controller, R };')(
   ASPETTO, DATI, TESTI, traduci, creaRegole, { Scene: class {} }, { fai() {}, tocco: f => f() }, { pannello: 0 }, { search: '' }, { aggiorna() {} }, { salva: () => true }, localStorage, class {}, class {}, [], []);
 const D = R.dati, ZONE = Object.keys(DATI.regioni);
 
@@ -65,6 +65,8 @@ const SITUAZIONI = {
   randagio: ['castello', [], 'lui', s => { s.nemici[0].tipo = 'randagio'; }],
   coincidenza: ['stazione', [], '', s => { s.nemici[0].tipo = 'bigliettaia'; s.tabellone = { reazione: 'vapore', dopo: 'rogo', fatta: false, turni: 0, fino: s.tempo + 200 }; }, true],
   valigia: ['stazione', [], '', s => { s.nemici[0].chiusa = true; }, true],
+  circuito: ['centrale', [], '', s => { Object.assign(s.nemici[0], { tipo: 'dinamo', barra: 1, serie: ['vapore', 'rogo'] }); }, true],
+  accumulo: ['centrale', [], '', s => { Object.assign(s.nemici[0], { tipo: 'operaio', carico: 2 }); }, true],
   turnoInDue: ['cripta', [], 'lui', s => { s.turnoUnico = { attesa: 0, lento: 0, chi: ['lui', 'lei'], passo: { lui: 100, lei: 110 } }; }],
 };
 // fine delle situazioni
@@ -100,7 +102,7 @@ for (const lingua of ['en', 'it']) test('i testi ci sono, non hanno buchi e stan
     assert.ok(T.voci[id].nome && T.voci[id].testo, id);
     assert.deepEqual(Object.keys(T.voci[id]), Object.keys(TESTI.en.grafica.consigli.voci[id]), id);
     for (const quale of Object.keys(T.voci[id]).slice(1)) {
-      const suoi = { chi: 'Fosca', altro: 'Clara', uno: 'Clara', due: 'Rocco', serveUno: 100, serveDue: 100, nemico: 'Guardastelle B', quale: 'Benedizione', strati: 3, punti: 5, regola: 'Una volta per parte', reazione: 'Detonazione', roundFuria: 15, moltFuria: 2 };
+      const suoi = { chi: 'Fosca', altro: 'Clara', uno: 'Clara', due: 'Rocco', serveUno: 100, serveDue: 100, nemico: 'Guardastelle B', quale: 'Benedizione', strati: 3, punti: 5, regola: 'Una volta per parte', roundFuria: 15, moltFuria: 2, reazione: 'Conduzione', percento: 90 };
       const testo = Consigli.testo(p, id, quale, suoi), righe = [''];
       assert.doesNotMatch(testo, /[{}]|undefined/, id);
       assert.doesNotMatch(T.voci[id][quale], /[—→]|\btocca (il|la|lo|i|un)\b|\btap\b/i, id);
@@ -117,7 +119,7 @@ for (const { id } of VOCI_CONSIGLI) test(`${id}: scatta nella sua situazione, si
   assert.equal(await x.aspetta(), id);
   assert.ok(g.attende && p.occupato && p.salvati && p.consigliVisti.includes(id));
   assert.match(g.voce.testo, /^.{40,}$/); assert.doesNotMatch(g.voce.testo + g.voce.titolo, /[{}]|undefined|null/);
-  assert.ok([g.voce.mostra].flat().every(m => /^(punti|turni|mosse|favore|leggi|moneta|quote|apertura|regola|insieme|cambio|(mossa|ulti|scheda|nemico|intenzione|stati):\w+)$/.test(m)), [g.voce.mostra].join());
+  assert.ok([g.voce.mostra].flat().every(m => /^(punti|turni|mosse|favore|leggi|moneta|quote|corrente|apertura|regola|insieme|cambio|(mossa|ulti|scheda|nemico|intenzione|stati):\w+)$/.test(m)), [g.voce.mostra].join());
   await x.letto();
   assert.ok(!p.occupato && !g.attende);
   p.consigliQui = { round: 0, quanti: 0 };

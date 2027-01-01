@@ -381,3 +381,60 @@ Object.assign(TRIONFI, {
     },
   },
 });
+// La Centrale di Ribalta. La Dinamo si ferma: le lampade muoiono dai lati verso di lei, ne resta accesa una. Poi da dentro alla bobina esce chi girava le ruote, ognuno con la sua lanterna
+Object.assign(TRIONFI, {
+  centrale: {
+    tinte: [0x2a2034, 0x44324c, 0x16101e, 0xffe08a],
+    async scena({ G, S, capo, v }) {
+      const { fermi } = G, cx = 320, lampade = [];     // cx: il centro della bobina. lampade: [x, y, raggio], dove le disegna strumenti/disegna-ribalta-centrale-sfondi.js
+      for (let i = 0; i < 62; i++) { const x = -388 + i * 24; if ((x < 172 || x > 508) && i % 7 !== 3) lampade.push([x - 20, 24, 5]); }
+      for (const y of [-118, -238, -328]) for (let x = -350; x < 1080; x += 110) lampade.push([x - 20, y, 6]);
+      for (let i = 0; i < 5; i++) if (i !== 2) lampade.push([cx + (i - 2) * 24, 12 - (2 - Math.abs(i - 2)) * 5, 8]);
+      lampade.push([0, 70, 5], [640, 70, 5]);
+      const fine = 860, lontana = Math.max(cx - v.x, v.destra - cx), viste = lampade.filter(([x, y]) => x > v.x - 10 && x < v.destra + 10 && y > v.y - 10).map(([x, y, r]) => ({ x, y, r, dopo: fermi ? 0 : 120 + (1 - Math.min(1, Math.abs(x - cx) / lontana)) * (fine - 120) + caso(-40, 40) }));
+      Effetti.fai('corto'); S.scossa(7);
+      S.luci.lampo(capo.x, capo.petto.y, ASPETTO.luci.ulti, 'fredda', 380);
+      G.sprizza(capo.x, capo.petto.y, { quanti: 22, colori: [0xffffff, 0x8fe8ff, 0xffe08a], forza: 210, verso: -90, apertura: 220, dura: 460 });
+      G.aggiungi('dietro', Infinity, (g, _, ms) => { for (const { x, y, r, dopo } of viste) {
+        const t = ms - dopo;
+        if (!fermi && (t < 0 || (t > 60 && t < 120))) continue;      // prima di spegnersi ci ripensa un attimo
+        const o = (k, c) => Forme.poli(g, [[x - k, y - k * 0.5], [x - k * 0.5, y - k], [x + k * 0.5, y - k], [x + k, y - k * 0.5], [x + k, y + k * 0.5], [x + k * 0.5, y + k], [x - k * 0.5, y + k], [x - k, y + k * 0.5]], c);
+        o(r + 1, 0x4c4949); tassello(g, x - r / 2, y - r / 2, 2, 3, 0x757071);
+      } });
+      poi(G, S, 120, () => Effetti.fai('spento'));
+      for (let i = 0; i < 4; i++) if (!fermi) poi(G, S, 260 + i * 170, () => Effetti.fai('tocco', { alto: 0.8 - i * 0.12 }));
+      const luci = [...S.fisse];
+      luci.forEach((l, i) => poi(G, S, 160 + i * 620 / luci.length, () => S.luci.spegni(l)));
+      schiarisci(S, fermi ? ['#4a4262'] : ['#564860', '#443a54', '#342c46', '#262038'], 220);
+      // Quella in cima alla bobina resta
+      S.fisse.push(S.luci.accendi({ x: cx, y: 4 }, [58, 38, 18], 'calda'));
+      if (!fermi) await G.pausa(fine + 220);
+
+      // Chi girava le ruote: dalla bobina verso i lati, e si ferma lungo il muro
+      const quanti = Math.max(4, Math.min(13, Math.round(v.l / 62))), largo = (v.l - 60) / quanti, giacche = [[0x5a4c50, 0x3c3240], [0x47526c, 0x2f364c], [0x5a465c, 0x3c2c3e], [0x4e5648, 0x343a34]];
+      const gente = Array.from({ length: quanti }, (_, i) => { const x = Math.round(v.x + 30 + largo * (i + 0.5) + caso(-8, 8)); return { x, y: 190 + i * 5 % 3 * 3, alta: 15 + i * 7 % 4, c: giacche[i % 4], pelle: [0xc89878, 0x94664c, 0xd8ac8c][i % 3], elmetto: i % 3 === 1, lato: x < cx ? -1 : 1, luce: { x: cx, y: 9999 } }; }).sort((a, b) => Math.abs(b.x - cx) - Math.abs(a.x - cx));
+      gente.forEach((u, i) => { u.dopo = i * 420 / quanti; S.fisse.push(S.luci.accendi(u.luce, [44, 30, 14], 'calda')); });
+      const dura = 900;
+      G.aggiungi('dietro', Infinity, (g, _, ms) => { for (const u of [...gente].sort((a, b) => a.y - b.y)) {
+        const k = fermi ? 1 : Math.min(1, (ms - u.dopo) / dura);
+        if (k <= 0) continue;
+        const q = 1 - (1 - k) ** 2, x = Math.round(tra(cx + u.lato * 14, u.x, q)), y = Math.round(tra(186, u.y, q)), cammina = k < 0.94, p = cammina ? Math.floor((ms - u.dopo) / 90) % 4 : 1, apre = [4, 1, -4, -1][p], su = cammina && p % 2 ? 1 : 0, l = u.lato, b = y - 13 - su, t = b - u.alta;   // b: il fondo della giacca; t: le spalle
+        const alza = fermi ? 1 : Math.max(0, Math.min(1, (ms - u.dopo - dura - 120) / 180)), mx = x + l * 10, my = Math.round(tra(t + 11, t - 3, alza));
+        for (const [d, c] of [[1, ORLO_ALTI], [0, 0x34283a]]) { tassello(g, x - 4 + apre - d, b - 2, 4 + d * 2, 13 + d, c); tassello(g, x + 1 - apre - d, b - 2, 4 + d * 2, 13 + d, c); }
+        for (const a of [apre - 4, 1 - apre]) tassello(g, x + a - (l < 0 ? 2 : 0), b + 10, 6, 3, 0x241a28);
+        for (const [d, c] of [[1, ORLO_ALTI], [0, u.c[0]]]) Forme.poli(g, [[x - 5 - d, t - d], [x + 5 + d, t - d], [x + 7 + d, b + d], [x - 7 - d, b + d]], c);
+        Forme.poli(g, [[x - l * 5, t], [x - l * 2, t], [x - l * 3, b], [x - l * 7, b]], u.c[1]);
+        tassello(g, x - 5, t - 10, 10, 10, ORLO_ALTI); tassello(g, x - 4, t - 9, 8, 9, u.pelle); tassello(g, x - (l > 0 ? 4 : -2), t - 9, 2, 9, 0x6a4640);
+        tassello(g, x + l * 2 - 1, t - 5 - alza, 2, 2, ORLO_ALTI);
+        if (u.elmetto) { tassello(g, x - 6, t - 13, 12, 6, ORLO_ALTI); tassello(g, x - 5, t - 12, 10, 4, 0xad9266); tassello(g, x + (l > 0 ? 3 : -8), t - 9, 5, 2, 0x7c6444); } else tassello(g, x - 5, t - 11, 10, 4, u.c[1]);
+        for (const [s, c] of [[5, ORLO_ALTI], [3, u.c[1]]]) Forme.poli(g, [[x + l * 3, t + 3 - s / 2], [mx, my - s / 2], [mx, my + s / 2], [x + l * 3, t + 3 + s / 2]], c);
+        tassello(g, mx - 4, my + 2, 9, 11, ORLO_ALTI); tassello(g, mx - 3, my + 3, 7, 9, 0xad9266); tassello(g, mx - 2, my + 5, 5, 6, 0xffe08a); tassello(g, mx - 1, my + 6, 3, 3, 0xffffff);
+        u.luce.x = mx; u.luce.y = my + 7;
+      } });
+      poi(G, S, 0, () => Effetti.fai('porta'));
+      for (let i = 0; i < 4; i++) poi(G, S, 260 + i * 190, () => Effetti.fai('lampadina', { alto: 0.8 + i * 0.08 }));
+      if (!fermi) schiarisci(S, ['#2c2440', '#342c4a', '#3e3656', '#4a4262'], 260);
+      await G.pausa(1430);
+    },
+  },
+});
