@@ -129,6 +129,8 @@ class Partita {
   get aRibalta() { return this.villaggio === 'ribalta'; }
   // La corriera parte: è arrivata la lettera, e ci sono tutti e due
   get ciSiVa() { return R.ribaltaAperta(this.progressi) && !this.progressi.rapito; }
+  // Quante delle tre aree sono finite: a Ribalta la città e la gente cambiano con loro
+  get areeFatte() { const { completate } = this.progressi; return Object.keys(D.regioni).filter(id => R.rovescia(id) && completate[id] > 0).length; }
   // Ci si è già stati, e i suoi disegni sono arrivati
   get ribaltaVista() { return this.ciSiVa && this.scene.includes('ribalta') && (typeof Disegni === 'undefined' || Disegni.pronti); }
   // Di chi, o di quale ramo, ci si occupa qui. Finché la gilda è in trasferta sta solo a Ribalta, e a Ribalta c'è solo lei
@@ -209,6 +211,7 @@ class Partita {
     if (this.stato?.saggio) {
       this.schermate.ramo = this.stato.saggio;
       this.stato = null;
+      if (this.aRibalta) { this.borgo.arriva('ribaltaPalestra', 'porta'); return this.schermate.vai('palestra'); }
       this.borgo.arriva('gilda', 'porta');
       return this.schermate.vai('assumi');
     }
@@ -228,7 +231,8 @@ class Partita {
       this.borgo.arriva('vena', 'filone');
       return this.schermate.venaDa === 'nani' ? this.schermate.apriSubstat() : this.schermate.vai('villaggio');
     }
-    if (this.stato?.stampede && this.stato.fase !== 'sconfitta') this.borgo.arriva('cimitero', 'fossa');
+    if (this.giu()) { if (this.stato.fase === 'sconfitta') this.borgo.arriva('ribaltaSede', 'letto'); else this.borgo.arriva('ribalta', 'buco'); }   // chi è caduto lo riportano su, in branda
+    else if (this.stato?.stampede && this.stato.fase !== 'sconfitta') this.borgo.arriva('cimitero', 'fossa');
     else if (this.stato?.tomba && !this.stato.stampede) this.stato.tomba === R.PROVA ? this.borgo.arriva('casaStrega', 'porta') : this.borgo.arriva('cimitero', this.stato.tomba);
     else if (this.stato?.fase === 'sconfitta') this.borgo.arriva('casa', 'letto'); else this.borgo.arriva('borgo', 'torre');
     this.schermate.vai('villaggio');

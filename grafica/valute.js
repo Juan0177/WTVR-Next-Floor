@@ -30,6 +30,7 @@ Valute.PAGINE = {
   strega: (p, S) => Valute.diUna(p, R.fonte(S.ramo)),
   torre: (p, S) => Valute.zona(p, S.regioneScelta),
   tomba: (p, S) => (S.tombaScelta === R.PROVA ? {} : { essenza: p.essenza, ...(R.lacrimePer(p, S.tombaScelta).length && Valute.diUna(p, S.tombaScelta)) }),
+  palestra: NESSUNA,
   stampede: Valute.solo('essenza'), vena: Valute.solo('rune'), nani: Valute.solo('rune'), ingaggi: Valute.solo('oro'),
   bottega: (p, S) => (Valute.BOTTEGA[S.parte] || Valute.tutte)(p, S),
   // Qui non si spende e non si guadagna niente
@@ -37,6 +38,7 @@ Valute.PAGINE = {
 };
 Valute.LUOGHI = {
   negozio: Valute.solo('oro'), emporio: Valute.solo('oro'), gilda: Valute.solo('oro'), casa: Valute.solo('medaglie', 'pergamene'), casetta: NESSUNA,
+  ribaltaMagazzini: Valute.solo('oro'), ribaltaOfficina: Valute.solo('oro'), ribaltaAccademia: Valute.solo('essenza'), ribaltaSede: Valute.solo('medaglie', 'pergamene'), ribaltaPalestra: NESSUNA,
   cimitero: Valute.solo('essenza', 'lacrime'), casaStrega: Valute.solo('lacrime'), miniera: Valute.solo('rune'), vena: Valute.solo('rune'),
 };
 

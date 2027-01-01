@@ -524,8 +524,19 @@ BRANI.vena = { tempo: 60, misura: 8, forma: 'A B',
       filone: 'eb5/2 c5/2 ab4/4 | g4/6 bb4/2 | c5/2 ab4/2 f4/4 | eb4/6 ./2 | c5/2 eb5/2 g5/4 | f5/4 d5/4 | b4/2 d5/2 g4/4 | ./8' },
   } };
 
+// Ribalta: una città che non dorme e non sa perché. La fisarmonica non c'è, resta l'organo che tiene, sotto cammina un pizzicato, e in alto un carillon suona una canzone di cui nessuno ricorda le parole. In B si sente la corriera che parte
+BRANI.ribalta = { tempo: 84, misura: 8, forma: 'A A B A',
+  strumenti: { voce: { suono: 'carillon', volume: 0.95 }, corno: { suono: 'corno', volume: 0.55 }, archi: { suono: 'tappeto', da: 'f3', volume: 0.55 }, sotto: { suono: 'pizzico', da: 'f3', volume: 0.7 }, basso: { suono: 'basso', da: 'f2', volume: 1 } },
+  parti: {
+    A: { accordi: 'Fm | Fm | Db | C | Fm | Bbm | C | Fm', archi: '135/8', basso: '1/3 5 1/2 5/2', sotto: './2 3 5 ./2 5 3', colpi: { goccia: '............x...' },
+      voce: 'f4/3 ab4 c5/4 | bb4/2 ab4/2 g4/2 ab4/2 | db5/3 c5 ab4/4 | g4/6 ./2 | c5/3 db5 c5/2 ab4/2 | bb4/3 ab4 f4/4 | g4/2 bb4/2 e4/4 | f4/6 ./2' },
+    B: { accordi: 'Db | Ab | Bbm | C | Db | Ab | C | C', archi: '135/8', basso: '1/2 5/2 1/2 5/2 | 1/2 5/2 1/2 5/2 | 1/2 5/2 1/2 5/2 | 1/2 5/2 1/2 5/2 | 1/2 5/2 1/2 5/2 | 1/2 5/2 1/2 5/2 | 1/4 5/4 | 1/8', sotto: './2 3 5 ./2 5 3', colpi: { rullante: '..o...o...o...o.' },
+      corno: 'f4/4 ab4/4 | c5/6 ab4/2 | bb4/4 db5/4 | c5/8 | ab4/4 f4/4 | eb4/6 ab4/2 | g4/4 e4/4 | c4/8' },
+  } };
+
 const SCALETTA = {
-  luoghi: { borgo: 'borgo', negozio: 'negozio', emporio: 'negozio', casa: 'casa', casetta: 'casetta', cimitero: 'cimitero', casaStrega: 'strega', gilda: 'negozio', miniera: 'vena', vena: 'vena' },
+  luoghi: { borgo: 'borgo', negozio: 'negozio', emporio: 'negozio', casa: 'casa', casetta: 'casetta', cimitero: 'cimitero', casaStrega: 'strega', gilda: 'negozio', miniera: 'vena', vena: 'vena',
+    ...Object.fromEntries(['ribalta', 'ribaltaMagazzini', 'ribaltaAccademia', 'ribaltaOfficina', 'ribaltaPalestra', 'ribaltaSede'].map(nome => [nome, 'ribalta'])) },
   pagine: { titolo: 'titolo', nuova: 'titolo', negozio: 'negozio', bottega: 'negozio', fabbro: 'fabbro', strega: 'strega', gilda: 'negozio', albero: 'albero', torre: 'porta', daUno: 'porta', vena: 'vena', nani: 'vena', riposo: 'riposo', potenzia: 'riposo', finale: 'finale', titoli: 'finale' },
   zone: {
     cripta: { scontro: 'cripta', boss: 'bossCripta' }, fucina: { scontro: 'fucina', boss: 'bossFucina' }, arena: { scontro: 'arena', boss: 'bossArena' },

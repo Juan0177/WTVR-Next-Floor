@@ -82,7 +82,8 @@ class Viaggio extends Phaser.Scene {
     for (let i = 1; i * V.stelle < largo * terra; i++) s.fondo.fillRect(Math.floor(i * 0.61803 % 1 * largo), Math.floor(i * 0.75488 % 1 * terra), n, n);
     if (!sotto) this.pezzo('luna', Math.floor(largo * 0.2), 24);
     // Le strisce in fondo scorrono piano, quelle vicine di più
-    this.strisce = (sotto ? sotto.strisce : V.strisce).map(({ nome, giu, su, corre }) => {
+    this.conDisegni = Disegni.pronti;          // quelli di Ribalta arrivano con quelli degli scontri: finché mancano si vede la strada vuota
+    this.strisce = (sotto ? sotto.strisce : V.strisce).filter(({ nome }) => this.textures.getFrame(T.fogli[nome]).width > 1).map(({ nome, giu, su, corre }) => {
       const { width: l, height: a } = this.textures.getFrame(T.fogli[nome]), quante = Math.ceil(largo / (l * n)) + 2;
       return { corre, giro: l * n, pezzi: Array.from({ length: quante }, () => this.pezzo(nome, 0, su ? 0 : terra - a * n + giu * n)) };
     });
@@ -134,7 +135,7 @@ class Viaggio extends Phaser.Scene {
   update(ora, passato) {
     if (!this.fase) return;
     const V = ASPETTO.viaggio, dt = Math.min(50, passato);
-    if (this.fase !== 'scopre' && this.formato !== this.partita.stanza.formato) this.disponi();
+    if (this.fase !== 'scopre' && (this.formato !== this.partita.stanza.formato || this.conDisegni !== Disegni.pronti)) this.disponi();
     if (this.fase === 'scopre') {
       this.formato = this.partita.stanza.formato;
       this.chiusa -= dt / V.tenda;
@@ -172,24 +173,26 @@ class Viaggio extends Phaser.Scene {
     // Dove porta la run, o dove si torna quando si esce
     meta(torna) {
       const { stato } = this, luogo = id => () => this.t('grafica.luoghi.' + id);
-      if (!stato) return { dove: 'borgo', nome: luogo('borgo') };
+      if (!stato) return this.aRibalta ? { dove: 'citta', nome: luogo('ribalta') } : { dove: 'borgo', nome: luogo('borgo') };
+      if (stato.saggio && this.aRibalta) return { dove: 'citta', nome: luogo('ribaltaPalestra') };
       if (stato.saggio) return { dove: 'gilda', nome: luogo('gilda') };
       if (stato.tomba === R.PROVA) return { dove: 'strega', nome: luogo('casaStrega') };
       if (stato.tomba) return { dove: 'cimitero', nome: luogo('cimitero') };
       if (stato.vena) return { dove: 'vena', nome: torna ? luogo('vena') : () => this.tVena('nome') };
+      if (this.giu(stato)) return torna ? { dove: 'citta', nome: luogo('ribalta') } : { dove: 'buco', nome: () => this.nomeRegione(stato.regione) };
       if (torna) return { dove: 'borgo', nome: luogo('borgo') };
       const nome = stato.scuola ? () => this.t('grafica.scuola.nome') : stato.sfida ? () => this.t('grafica.quest.titolo') : stato.ingaggio ? () => this.schermate.nomeCapitolo(stato.ingaggio) : stato.ondata ? () => this.t('ondate.nome') : () => this.nomeRegione(stato.regione);
       return { dove: 'torre', nome, regione: !stato.scuola && !stato.sfida && !DATI.ingaggi.capitoli[stato.ingaggio]?.ambiente && !stato.ondata && stato.regione };
     },
-    // Si parte: niente di ciò che c'era prima risponde più, e "dopo" succede all'arrivo
-    parti(dopo = () => this.piano(), torna = false) {
+    // Si parte: niente di ciò che c'era prima risponde più, e "dopo" succede all'arrivo. meta e squadre: dove si va e chi cammina, se non lo dice la run
+    parti(dopo = () => this.piano(), torna = false, meta = this.meta(torna), squadre = Fila.squadre(this)) {
       const viaggio = this.schermate.scene.get('viaggio');
       if (viaggio.attivo) return;
       this.ferma();
       this.occupato = true;
       this.schermate.chiudi();
       this.viaggio = viaggio;
-      viaggio.comincia(this, this.meta(torna), Fila.squadre(this), () => { this.occupato = false; dopo(); }, torna);
+      viaggio.comincia(this, meta, squadre, () => { this.occupato = false; dopo(); }, torna);
     },
     // Chi cade si risveglia dov'è, e se c'è una scena da vedere lassù viene prima quella: non si torna camminando
     esci() { if (!this.stato || this.stato.fase === 'sconfitta' || this.attendeFinale() || this.attendeRitorno()) return esci.call(this); this.parti(() => esci.call(this), true); },

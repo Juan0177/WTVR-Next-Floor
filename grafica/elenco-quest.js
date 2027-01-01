@@ -21,29 +21,47 @@ const Quest = {
   assunto: ({ progressi: q }, id) => !!(R.comprabile(id) ? q.reclute : q.gilda)?.includes(id),
   // Ha già usato delle rune dai nani
   haUsatoRune: q => q.runeUsate > 0,
+  buco: { buco: true, luogo: 'buco' },         // le scale al centro di Ribalta
   gilda: p => (R.conSede(p.progressi) ? { chi: 'capogilda', luogo: 'gilda' } : { apri: 'gilda', luogo: 'cantiere' }),
 
   // Ogni zona della torre è una quest della storia
   zona(id) {
-    const { stagioni } = D.regioni[id];
+    const { stagioni } = D.regioni[id], giu = R.rovescia(id), testi = giu ? 'zonaGiu' : 'zona';   // giu: le aree sotto Ribalta, dove va la gilda
     return {
-      gruppo: 'storia', testi: 'zona', icona: 'zona', valori: p => ({ zona: p.nomeRegione(id) }), meta: () => ({ torre: true, luogo: 'torre' }),
-      c: p => R.regioneAperta(p.progressi, id) || Quest.finita(p, id),
+      gruppo: 'storia', testi, icona: testi, valori: p => ({ zona: p.nomeRegione(id) }), meta: () => (giu ? Quest.buco : { torre: true, luogo: 'torre' }),
+      c: p => Quest.finita(p, id) || (R.regioneAperta(p.progressi, id) && (!giu || p.scene.includes('ribalta'))),
+      attesa: p => giu && p.progressi.rapito && 'insieme',
       passi(p) {
         const { progressi: q } = p, fine = Quest.finita(p, id), chi = R.conSede(q) ? q.gilda.length : 0, posti = R.postiGilda(q, id);
         const capi = Quest.capiDi(id), ultimo = D.regioni[id].capo, nomi = lista => lista.map(x => p.t(`nemici.${x}.nome`)).join(p.t('grafica.elencoQuest.e')), noto = lista => lista.every(x => R.conosciuto(q, x));
         const capo = (passo, lista) => { const piano = R.pianiDi(id).findIndex(x => x.gruppi?.some(g => g.nemici.some(n => lista.includes(n)))) + 1; return { id: passo + (noto(lista) ? 'Noto' : ''), fatto: fine || lista.every(x => q.vinti[x] > 0), valori: { piano, chi: nomi(lista) } }; };
         return [
-          ...(stagioni && !fine ? [{ id: 'sede', fatto: R.conSede(q), valori: { costo: DATI.gilda.costo }, meta: Quest.gilda(p) }, { id: 'persone', conta: [Math.min(chi, posti), posti], meta: Quest.gilda(p) }] : []),
+          // Finché la gilda lavora a Ribalta una seconda squadra non c'è: prima si finisce là sotto
+          ...(stagioni && !fine ? [...(R.conSede(q) || R.gildaAperta(q) ? [] : [{ id: 'ribalta', fatto: false, meta: p.scene.includes('ribalta') ? Quest.buco : { verso: ['ribalta'], luogo: 'corriera' } }]), { id: 'sede', fatto: R.conSede(q), valori: { costo: DATI.gilda.costo }, meta: Quest.gilda(p), nascosto: !R.gildaAperta(q) }, { id: 'persone', conta: [Math.min(chi, posti), posti], meta: Quest.gilda(p), nascosto: !R.gildaAperta(q) && !R.conSede(q) }] : []),
           capo('guardiano', capi.filter(x => x !== ultimo)), { ...capo('boss', [ultimo]), fatto: fine },
         ];
       },
-      premio: () => R.uniciDi(id).length > 0 && {},
+      premio: p => (giu ? !R.conSede(p.progressi) : R.uniciDi(id).length > 0) && {},
     };
   },
 
   // Le quest che non sono una zona. Nell'elenco stanno in quest'ordine
   VOCI: {
+    // Ribalta: la lettera e la prima corriera. Chi ha già finito le Fondamenta ci è stato per forza
+    corriera: {
+      gruppo: 'storia', c: p => R.ribaltaAperta(p.progressi), meta: () => ({ verso: ['ribalta'], luogo: 'corriera' }),
+      passi(p) {
+        const { scene } = p, stato = scene.includes('ribalta'), firmato = scene.includes('registroGiu');
+        return [{ id: 'lettera', fatto: stato || scene.includes('lettera') }, { id: 'viaggio', fatto: stato || firmato }, { id: 'registro', fatto: firmato, meta: Quest.buco }];
+      },
+      attesa: p => p.progressi.rapito && 'insieme',
+    },
+    // Finite le tre aree: la proposta di John e Jane, e un tetto nel borgo. Chi il tetto ce l'aveva ha solo da parlare
+    nuovaSede: {
+      gruppo: 'storia', c: p => R.gildaAperta(p.progressi) && p.scene.includes('ribalta'), meta: p => Quest.gilda(p), valori: () => ({ costo: DATI.gilda.costo }),
+      passi: p => [{ id: 'proposta', fatto: p.scene.includes('proposta'), meta: Quest.buco }, { id: 'cantiere', fatto: R.conSede(p.progressi) }],
+      attesa: p => p.progressi.rapito && 'insieme',
+    },
     stampede: {
       gruppo: 'storia', c: p => R.stampedeArrivata(p.progressi), meta: () => ({ apri: 'stampede', luogo: 'fossa' }),
       passi(p) {
@@ -186,9 +204,11 @@ const Quest = {
   // { id, gruppo, icona, stato, nome, testo, premio, passi: [{ testo, fatto, conta, chiuso }], adesso, altri, attesa, meta, dove }
   //   stato: 'attiva', 'ferma' (per ora non c'è niente da fare) o 'finita'. adesso: quale passo tocca, -1 se nessuno. altri: ce ne sono ancora che non si dicono
   tutte(p) {
-    const zone = Object.keys(D.regioni).filter(id => id !== D.rapimento.zona).map(id => ['zona.' + id, id]), storia = [];
+    const zone = Object.keys(D.regioni).filter(id => id !== D.rapimento.zona && !R.rovescia(id)).map(id => ['zona.' + id, id]), storia = [], giu = Object.keys(D.regioni).filter(R.rovescia);
     for (const [id, zona] of zone) {          // Stampede e rapimento stanno dove succedono
       storia.push([id, this.zona(zona)]);
+      // Ribalta si apre finito il Tribunale, e serve prima del Giardino
+      if (zona === DATI.gilda.arrivo) storia.push(['corriera', this.VOCI.corriera], ...giu.map(x => ['zona.' + x, this.zona(x)]), ['nuovaSede', this.VOCI.nuovaSede]);
       if (zona === D.stampede.dopo) storia.push(...['stampede', 'rapito'].map(x => [x, this.VOCI[x]]));
     }
     return [...storia, ...Object.entries(this.VOCI).filter(([, v]) => v.gruppo !== 'storia')].filter(([, v]) => v.c(p)).map(([id, v]) => this.leggi(p, id, v));

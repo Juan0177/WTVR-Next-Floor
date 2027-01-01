@@ -37,9 +37,10 @@ Object.assign(Borgo.prototype, {
   },
   // Dove sta la meta in una mappa, null se non è lì. Chi non ha un punto preciso vuole solo quella mappa: nessuna casella
   // verso: un passaggio già aperto per una di quelle mappe. Tra una cosa da usare e una porta conta la prima
-  metaIn({ torre, chi, apri, tomba, indizio, luogo, verso }, nome, mappa) {
+  metaIn({ torre, buco, chi, apri, tomba, indizio, luogo, verso }, nome, mappa) {
     const caselle = v => (v.length ? { caselle: v.map(({ x, y }) => [x, y]) } : null), azioni = come => caselle(mappa.azioni.filter(come));
     if (torre) return caselle(mappa.porte.filter(p => p.torre));
+    if (buco) return caselle(mappa.porte.filter(p => p.buco)) || azioni(a => a.buco);   // le scale o, quando sono chiuse, il montacarichi
     if (chi) {
       const persona = nome === this.nome ? this.gente.find(g => g.id === chi && !g.compagno) : [...mappa.gente, ...this.gentePassante(nome)].find(g => g.id === chi);
       return persona ? { ...caselle([persona]), persona } : null;

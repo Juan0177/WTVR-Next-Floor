@@ -23,7 +23,7 @@ Object.assign(Borgo.prototype, {
   // Dove servono due squadre, senza la gilda non si sale: la porta butta fuori, e il capogilda spiega perché
   caccia() { this.cacciati = true; this.partita.schermate.porta('borgo', 'torre'); this.partita.schermate.vai('villaggio'); },
   async permesso() {
-    const { partita: p } = this, nota = p.scene.includes('permesso'), valori = { costo: p.breve(DATI.gilda.costo) }, voci = ASPETTO.borgo.scene.permesso, [x, y] = MAPPE.borgo.recluta;
+    const { partita: p } = this, nota = p.scene.includes('permesso') || p.scene.includes('ribalta'), valori = { costo: p.breve(DATI.gilda.costo) }, voci = ASPETTO.borgo.scene.permesso, [x, y] = MAPPE.borgo.recluta;
     this.gruppo.slice(1).forEach((g, i) => { g.metti(this.capo.x + (i % 2 ? 1 : -1), this.capo.y, 'giu'); g.sprite.setVisible(true); });
     const chi = Object.assign(new Passante(this, ASPETTO.borgo.passi.capogilda, x, y, 'su'), { id: 'capogilda', casa: { x, y } });
     this.gente.push(chi);
@@ -32,7 +32,7 @@ Object.assign(Borgo.prototype, {
     await this.muoviTenda(1, 0);
     if (!nota) await this.dice(this.chiunque(voci[0]), () => this.t('scene.permesso.0'));
     await this.cammina(chi, this.capo.x, this.capo.y + 1);
-    if (nota) await this.dice(this.persona('capogilda'), () => this.t('quest.fuori', valori));
+    if (nota) await this.dice(this.persona('capogilda'), () => this.t(this.sede ? 'quest.fuoriCantiere' : 'quest.fuori', valori));
     else for (let i = 1; i < voci.length; i++) await this.dice(this.chiunque(voci[i]), () => this.t(`scene.permesso.${i}`, valori));
     this.segnaScena('permesso');
     await this.cammina(chi, x, y);
