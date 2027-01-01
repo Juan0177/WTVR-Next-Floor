@@ -5,6 +5,8 @@
 TESTI.en.grafica.consigli = {
   titolo: 'Tip: {nome}', avanti: 'Got it', basta: 'No more tips', lezione: 'There is a lesson on the ground floor.', si: 'Tips: on', no: 'Tips: off',
   voci: {
+    coincidenza: { nome: 'the board', testo: 'The board wants {reazione}: {uno} and {due}. One element leaves its trace, the other sets it off. Check the turn order: both have to act before the round ends.' },
+    valigia: { nome: 'shut case', testo: 'Half of every hit on {nemico} ends up in the case. Use two elements on it, one after the other: the reaction opens the case and leaves it exposed.' },
     turnoInDue: { nome: 'one turn for two', testo: '{lui} and {lei} share this turn. The button next to the moves switches between them, as often as you like, until you use a move.' },
     regola: { nome: 'the rule of a boss', testo: '{nemico} has a rule: {regola}. Respect it and you are rewarded. Each mistake makes the next one cost more: the sign at the top keeps count.' },
     pericolo: { nome: 'red border', testo: '{chi} may fall to the next blow of {nemico}. Beat that enemy first, or push its turn back with {lei}\'s Frost Arrow.',
@@ -59,6 +61,8 @@ TESTI.en.grafica.consigli = {
 TESTI.it.grafica.consigli = {
   titolo: 'Consiglio: {nome}', avanti: 'Ho capito', basta: 'Non mostrarne più', lezione: 'C\'è una lezione al piano terra.', si: 'Consigli: sì', no: 'Consigli: no',
   voci: {
+    coincidenza: { nome: 'il tabellone', testo: 'Il tabellone vuole {reazione}: {uno} e {due}. Un elemento lascia la traccia, l\'altro la fa reagire. Guardate i turni: devono agire tutti e due prima che il round finisca.' },
+    valigia: { nome: 'valigia chiusa', testo: 'Metà di ogni colpo su {nemico} finisce nella valigia. Usate su di lui due elementi, uno dopo l\'altro: la reazione la apre e lo lascia esposto.' },
     turnoInDue: { nome: 'un turno in due', testo: '{lui} e {lei} dividono questo turno. Il pulsante accanto alle mosse passa dall\'uno all\'altra, quante volte vuoi, finché non usi una mossa.' },
     regola: { nome: 'la regola dei boss', testo: '{nemico} ha una regola: {regola}. Chi la rispetta ci guadagna, e a ogni errore il prossimo costa di più. La targa in alto tiene il conto.' },
     pericolo: { nome: 'bordo rosso', testo: '{chi} può cadere al prossimo colpo di {nemico}. Fai cadere prima quel nemico, o rallentalo con Freccia gelida di {lei}.',

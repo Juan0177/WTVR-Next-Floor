@@ -51,8 +51,11 @@ class Introduzione extends Foglio {
   attesa(ms) { return new Promise(fine => { this.interrompi = fine; this.stanza.time.delayedCall(ms, fine); }); }
   // Una scritta sul muro non ha un volto. Se una recluta non è nel party, la sua battuta la dice Jane: con parole sue, se quelle di prima non vanno bene per tutti
   chiParla(voce) {
-    const id = this.nomi[voce] ?? voce;
+    const id = this.nomi[voce] ?? voce, dalTubo = ['lui', 'lei'].includes(id) && R.rovescia(this.regione), qui = this.partita.stato?.eroi || [];
     if (typeof id === 'function') return { nome: id };
+    // A Ribalta scende solo la gilda: John e Jane restano su con la lanterna e si sentono da un tubo. Chi non è sceso cede la battuta al primo che c'è
+    if (dalTubo) return { eroe: this.resta || id, manca: false, nome: () => this.partita.t('grafica.dalTubo', { chi: this.partita.nomeEroe(this.resta || id) }) };
+    if (D.personaggi[id] && R.rovescia(this.regione)) { const eroe = qui.some(e => e.id === id) ? id : qui[0]?.id ?? id; return { eroe, manca: eroe !== id, nome: () => this.partita.nomeEroe(eroe) }; }
     const eroe = D.personaggi[id] && (['lui', 'lei'].includes(id) ? this.resta || id : this.partita.stato.eroi.some(e => e.id === id) ? id : this.resta || 'lei');   // John e Jane ci sono sempre, anche quando la run è finita. Se uno è stato rapito parla solo chi resta
     return { eroe, manca: !!eroe && eroe !== id, nome: () => (eroe ? this.partita.nomeEroe(eroe) : this.partita.t('grafica.cose.' + id)) };
   }
