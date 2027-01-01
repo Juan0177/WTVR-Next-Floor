@@ -215,6 +215,8 @@ Object.assign(Pannello.prototype, {
   // Due nomi lunghi e vicini si scostano, uno per parte: ognuno resta comunque sopra alla sua barra
   disponiNomi(posti) {
     const [da, fino] = this.bordi(), nomi = posti.map(q => q.nome).sort((a, b) => a.x - b.x), scarti = scostaNomi(nomi, da, fino);
+    const c = this.partita.cartellone;        // il tabellone della Stazione: chi gli sta a destra non ci scrive sopra
+    if (c?.riquadro) { const [x, y] = c.posto, { l, a } = c.misure; nomi.forEach((n, i) => { const X = n.x + scarti[i]; if (n.y < y + a && n.y + 14 > y && X < x + l + 3 && X + n.l / 2 > x + l) scarti[i] += Math.max(0, Math.min(x + l + 3 - X, fino - n.l - X)); }); }
     for (const q of posti) q.targa = q.nome.disegna(scarti[nomi.indexOf(q.nome)]);
   },
   // La vita si legge sulla barra, con un bordo scuro che la stacca da ogni colore. Il bordo riempie i vuoti, quindi attorno al punto delle migliaia c'è un po' di spazio in più: 1.000.000 e 100.000 si distinguono a colpo d'occhio

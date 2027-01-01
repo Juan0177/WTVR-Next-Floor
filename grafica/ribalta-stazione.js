@@ -12,11 +12,13 @@ class Tabellone extends Mattoni {
     this.giri = 0;
     stanza.events.on('update', () => { const { regia, partita } = stanza, si = !regia.muto && !regia.cinema && !!partita?.pannello.fondo.visible; if (this.fondo.visible !== si) { this.fondo.setVisible(si); this.pezzi.setVisible(si); } });   // durante una ulti o una scena non c'è
   }
-  get misure() { const { cella: [l, a], lettere } = ASPETTO.stazione; return { l: lettere * l + 8, a: a * 2 + 36 }; }
-  // Mai sotto alle targhe in alto a sinistra, né sotto al foglio della legenda: dove gli passerebbero sopra scende
+  // La testata c'è quando ha qualcosa da dire, o quando il capo è solo. Con altri nemici in campo il tabellone si accorcia, e sta sopra ai loro nomi
+  get testata() { const { orario, stato } = this.stanza.partita, [l, a] = [this.stanza.formato.largo, this.stanza.formato.alto]; return !!orario?.suLui || a > l || R.vivi(stato.nemici).length < 2; }
+  get misure() { const { cella: [l, a], lettere } = ASPETTO.stazione; return { l: lettere * l + 8, a: a * 2 + (this.testata ? 36 : 23) }; }
+  // Mai sotto alle targhe in alto a sinistra, né sotto al foglio della legenda: in orizzontale gli sta di fianco, in verticale scende
   get posto() {
     const { posto } = ASPETTO.stazione, { stanza } = this, F = stanza.formato, largo = F.largo > F.alto, [x, y] = posto[largo ? 'orizzontale' : 'verticale'], q = stanza.partita?.pannello, legenda = !largo && !F.legenda.inBasso && q?.legenda.riquadro;
-    return [x, Math.max(y, F.inquadra[1] + 4 + Math.max(F.favore[1] + (q?.inVista().length || 0) * PASSO_ETICHETTE, legenda ? legenda[1] + legenda[3] : 0))];
+    return [x, largo ? y : Math.max(y, F.inquadra[1] + 4 + Math.max(F.favore[1] + (q?.inVista().length || 0) * PASSO_ETICHETTE, legenda ? legenda[1] + legenda[3] : 0))];
   }
   // In punti dello schermo, come gli altri riquadri da cui le intenzioni si scansano
   get riquadro() { if (!this.zona.input.enabled) return null; const [x, y] = this.posto, { l, a } = this.misure, [ix, iy] = this.stanza.formato.inquadra; return [x - ix, y - iy, l, a]; }
@@ -33,9 +35,9 @@ class Tabellone extends Mattoni {
     g.fillStyle(premio && p.pannello.pulsa ? K.oro : o.fatta ? K.bene : C.filo); g.fillRect(x - 1, y - 1, l + 2, a + 2);
     g.fillStyle(C.cassa); g.fillRect(x, y, l, a);
     // Dalla seconda barra di vita la reazione deve toccare lui: lo dice la testata, in rosso
-    this.testo(x + 5, y + 3, s(o.suLui ? 'suLui' : 'partenze'), o.suLui && !o.fatta ? K.male : K.testo);
+    if (this.testata) this.testo(x + 5, y + 3, s(o.suLui ? 'suLui' : 'partenze'), o.suLui && !o.fatta ? K.male : K.testo);
     // I due elementi, e com'è messa. Sotto, il nome sulle palette
-    const su = y + 16, giu = su + ca + 2, parola = (this.giri ? this.parola : nome).padEnd(lettere).slice(0, lettere);   // chi riprende una partita lo trova già fermo
+    const su = y + (this.testata ? 16 : 3), giu = su + ca + 2, parola = (this.giri ? this.parola : nome).padEnd(lettere).slice(0, lettere);   // chi riprende una partita lo trova già fermo
     for (let i = 0; i < 2; i++) this.paletta(x + 5 + i * 16, su, 15, ca - 1);
     elementi(o.reazione, x + 6, su + 1, 16, o.fatta ? 0.5 : 1);
     const come = o.fatta ? ['presa', K.bene] : premio ? ['conQuesta', K.oro] : !o.fino ? ['inArrivo', C.spenta] : !o.reazione ? null : [o.turni === 1 ? 'ultimo' : 'turni', o.turni < 2 ? K.male : K.testo];

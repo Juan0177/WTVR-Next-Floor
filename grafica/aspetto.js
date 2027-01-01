@@ -212,7 +212,7 @@ const ASPETTO = {
     piccioni:  { ...SEGNAPOSTO, foglio: 'segnaposto/ribalta-piccioni.png', modo: 'mischia', scia: 'polvere', largo: 92, alto: 78, piedi: [44, 72], testa: [34, 30, 24, 24], fianco: 28 },
     altoparlante: { ...SEGNAPOSTO, foglio: 'segnaposto/ribalta-altoparlante.png', modo: 'tiro', bocca: [74, 30], proiettile: 'globo', tinta: 0xffd27a, largo: 104, alto: 102, piedi: [42, 96], testa: [36, 14, 24, 24], fianco: 26 },
     bigliettaia: { ...SEGNAPOSTO, foglio: 'segnaposto/ribalta-bigliettaia.png', modo: 'mischia', scia: 'rosso', largo: 136, alto: 118, piedi: [56, 111], alta: 80, testa: [44, 20, 24, 24], fianco: 36 },
-    ...Object.fromEntries([['capostazione', ''], ['capostazioneDue', '-due']].map(([id, f]) => [id, { ...SEGNAPOSTO, foglio: `segnaposto/ribalta-capostazione${f}.png`, modo: 'mischia', scia: 'acciaio', largo: 184, alto: 178, piedi: [76, 162], alta: 118, testa: [66, 58, 24, 24], fianco: 42, ...(!f && { barre: { 2: 'capostazioneDue' } }),
+    ...Object.fromEntries([['capostazione', ''], ['capostazioneDue', '-due']].map(([id, f]) => [id, { ...SEGNAPOSTO, foglio: `segnaposto/ribalta-capostazione${f}.png`, modo: 'mischia', scia: 'acciaio', largo: 184, alto: 178, piedi: [76, 162], alta: 110, testa: [66, 58, 24, 24], fianco: 42, ...(!f && { barre: { 2: 'capostazioneDue' } }),
       animazioni: { ...SEGNAPOSTO.animazioni, chiama: { da: 24, quanti: 6, fps: 8, colpo: 2 }, alza: { da: 30, quanti: 6, fps: 8, colpo: 3 } } }])),
 
     // Il branco dei Sotterranei
@@ -769,7 +769,7 @@ const ASPETTO = {
 
   // La Stazione (ribalta-stazione.js). posto: dove pende il tabellone, in punti della stanza, in orizzontale e in verticale, o più giù se lì ci sono le targhe; cella: una lettera; lettere: quante ce ne stanno; gira: millisecondi tra un giro di palette e l'altro, e quanti
   // binario: le altezze tra cui passa il treno; vagone: quanto è lungo; passa: millisecondi per attraversare la stanza
-  stazione: { posto: { orizzontale: [334, 84], verticale: [146, 52] }, cella: [8, 16], lettere: 11, gira: [45, 7],
+  stazione: { posto: { orizzontale: [344, 38], verticale: [146, 52] }, cella: [8, 16], lettere: 11, gira: [45, 7],
     colori: { cassa: 0x2c3350, orlo: 0x14111c, filo: 0x5a6f8f, cella: 0x171924, piega: 0x0b0c12, lettera: 0xffd27a, spenta: 0x8a90a8, catena: 0x3a3f58 },
     binario: [92, 174], vagone: 168, passa: 1250, treno: { corpo: 0x2a3350, tetto: 0x1a1f34, orlo: 0x14111c, fascia: 0xa03b4a, vetro: 0xffd27a, sedile: 0xb5762c, ferro: 0x3a3f58, faro: 0xfff0b8 } },
 

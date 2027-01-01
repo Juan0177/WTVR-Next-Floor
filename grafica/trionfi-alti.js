@@ -353,16 +353,16 @@ Object.assign(TRIONFI, {
       const { binario: [su, giu], vagone } = ASPETTO.stazione, { fermi } = G, cx = Math.round(medio(eroi.map(a => a.x))), suolo = Math.round(medio(eroi.map(a => a.y)));
       Effetti.fai('giro'); S.scossa(3);
       // Il quadrante: gira all'indietro, sempre più piano, e si ferma a mezzanotte
-      const qx = Math.round(capo.x), qy = Math.round(capo.y - 64);
+      const qx = Math.round(capo.x), qy = Math.round(capo.y - 78);
       G.metti('davanti', 1500, (g, k) => {
-        const a = fermi ? -Math.PI / 2 : -Math.PI / 2 - (1 - frena(Math.min(1, k / 0.75))) * 22, r = 26;
+        const a = fermi ? -Math.PI / 2 : -Math.PI / 2 - (1 - frena(Math.min(1, k / 0.75))) * 22, r = 20;
         Forme.disco(g, qx, qy, r + 3, 0x14111c); Forme.disco(g, qx, qy, r + 1, 0xb5762c); Forme.disco(g, qx, qy, r - 2, 0xf0e4d0);
         for (let i = 0; i < 12; i++) tassello(g, qx + Math.cos(i * giro / 12) * (r - 6) - 1, qy + Math.sin(i * giro / 12) * (r - 6) - 1, 2, 2, 0x14111c);
         for (const [q, l, w] of [[a, r - 8, 4], [-Math.PI / 2 + (a + Math.PI / 2) / 12, r - 14, 5]]) Forme.lama(g, qx, qy, qx + Math.cos(q) * l, qy + Math.sin(q) * l, w, [0x14111c]);
         tassello(g, qx - 1, qy - 1, 3, 3, 0xa03b4a);
       });
       schiarisci(S, ['#565a84', '#4c5078', '#464a72'], 300);
-      [...S.fisse].sort((a, b) => Math.abs(b.x - 320) - Math.abs(a.x - 320)).slice(0, -2).forEach((l, i) => G.pausa(260 + i * 240).then(() => { Effetti.fai('lettera'); S.luci.spegni(l); }));
+      [...(S.fisse || [])].sort((a, b) => Math.abs(b.dove.x - 320) - Math.abs(a.dove.x - 320)).slice(0, -2).forEach((l, i) => G.pausa(260 + i * 240).then(() => { Effetti.fai('lettera'); S.luci.spegni(l); }));
       // I piccioni
       const stormo = fermi ? [] : Array.from({ length: 11 }, (_, i) => ({ x: caso(v.x + 40, v.destra - 60), y: caso(196, 226), vx: caso(-60, 60), dopo: 300 + i * 50, f: caso(0, 6) }));
       G.metti('davanti', 2400, (g, _, ms) => { for (const p of stormo) { const t = (ms - p.dopo) / 1000; if (t < 0) continue; const x = p.x + p.vx * t, y = p.y - 150 * t - 30 * t * t, batte = Math.round(Math.sin(t * 26 + p.f) * 4); if (y > v.y - 10) { tassello(g, x - 4, y, 9, 4, 0x14111c); tassello(g, x - 3, y + 1, 7, 2, 0x8a90a8); Forme.poli(g, [[x - 1, y + 1], [x - 7, y - batte - 2], [x + 2, y]], 0x6a708a); Forme.poli(g, [[x + 1, y + 1], [x + 7, y - batte - 2], [x - 1, y]], 0xb4bbcb); } } });
