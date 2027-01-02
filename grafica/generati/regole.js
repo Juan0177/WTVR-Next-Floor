@@ -11377,10 +11377,46 @@ function creaRegole(DATI) {
       return { ...s, eroi: eroi(s.eroi), ...(s.schiera && { schiera: altra(s.schiera) }), stampede: altra(s.stampede), dimenticati: s.dimenticati.map(x => (x.eroe ? { ...x, eroe: eroi([x.eroe])[0] } : x)) };
     },
   };
-  function leggiSalvataggio(testo) {
+  const VERSIONE_RIBALTA = 68, fuoriStrada = p => !!p.gilda || idRegioni.slice(idRegioni.indexOf(DATI.gilda.arrivo) + 1).some(id => p.completate[id] > 0 || p.scalati[id] > 0);
+  function primaDellaGilda(v) {
+    const p = nuoviProgressi(), fatte = idRegioni.slice(0, idRegioni.indexOf(DATI.gilda.arrivo) + 1), capi = id => fatte.includes(postoCapo(id).regione), noti = new Set([...fatte.flatMap(nemiciDi), ...D.animali.tipi]), filtra = (o, f) => Object.fromEntries(Object.entries(o).filter(([id]) => f(id)));
+    for (const k of ['oro', 'essenza', 'rimborso', 'materiali', 'rune', 'runeUsate', 'guida', 'votiva', 'inRosso']) p[k] = copia(v[k]);
+    for (const id of fatte) { p.completate[id] = Math.max(1, v.completate[id]); p.scalati[id] = v.scalati[id]; }
+    for (const id of Object.keys(p.vinti)) if (capi(id)) p.vinti[id] = v.vinti[id];
+    for (const id of tombe) if (tombaAperta(p, id)) { p.ombre[id] = v.ombre[id]; p.lacrime[id] = v.lacrime[id]; }
+    p.quest = Math.min(v.quest, p.completate[DATI.gilda.quest.prima] > 0 ? SEGRETO - 1 : 0);
+    p.prove = D.strega.prova.livelli.filter((_, i) => i < v.prove && provaAperta(p, i)).length;
+    p.dono = v.dono && stregaAperta(p);
+    p.reclute = v.reclute.filter(id => !comprabile(id) && !D.personaggi[id].dopoStampede && capi(D.personaggi[id].arrivo));
+    for (const id of [...idProtagonisti, ...p.reclute]) {
+      p.livelli[id] = Math.min(v.livelli[id], massimoEroi(p, id));
+      p.esperienza[id] = p.livelli[id] === v.livelli[id] && versoLivello(p, id) ? v.esperienza[id] : 0;
+      for (const k of D.personaggi[id].skill) if (v.livelliSkill[k]) p.livelliSkill[k] = Math.min(v.livelliSkill[k], massimoSkill(p.livelli[id]));
+      p.tempra[id] = forgiaAperta(p) ? v.tempra[id] : 0;
+      for (const g of Object.keys(D.gear).filter(g => D.gear[g].per === id)) if (!D.gear[g].unico || p.completate[D.gear[g].unico] > 0) p.gear[g] = Math.min(v.gear[g], livelloMassimo(p, g));
+      for (const g of Object.values(v.equip[id])) if (g && possiede(p, g)) equipaggia(p, g);
+      if (v.effetti[id] && effettiAperti(p)) p.effetti[id] = v.effetti[id];
+    }
+    const ceAncora = id => idProtagonisti.includes(id) || p.reclute.includes(id);
+    p.sovratempra = v.sovratempra.filter(ceAncora);
+    if (substatAperte(p)) p.substat = filtra(copia(v.substat), id => p.gear[id] > 0);
+    for (const id of v.ultiComprate) if (sezioneAperta(p, 'ulti') && p.completate[D.ulti[id].dopo] > 0) p.ultiComprate.push(id);
+    scegliUlti(p, ultiAperte(p).includes(v.ulti) ? v.ulti : ultiAperte(p)[0]);
+    const nodoCe = id => !dellaGilda(D.nodi[id].ramo) && nodoAperto(p, id) && (!D.nodi[id].su || p.ultiComprate.includes(D.nodi[id].su)) && (!nodoPrecedente(id) || nodoCe(nodoPrecedente(id)));
+    p.nodi = v.nodi.filter(nodoCe);
+    p.tratti = v.tratti.filter(id => ceAncora(D.tratti[id].per) && trattiDi(D.tratti[id].per).indexOf(id) < p.prove);
+    for (const id of v.clausole) cambiaClausola(p, id);
+    for (const id of compagni(v)) if (p.reclute.includes(id)) scegliRecluta(p, id, false);
+    for (const id of p.reclute) scegliRecluta(p, id, false);
+    for (const [id, u] of Object.entries(v.proprie)) if (ceAncora(id)) scegliPropria(p, id, u);
+    p.salvate.storia = v.salvate.storia.filter(x => x.gruppi.flat().every(ceAncora));
+    p.bestiario = { volte: filtra(v.bestiario.volte, id => noti.has(id)), almeno: v.bestiario.almeno.filter(id => noti.has(id)) };
+    return p;
+  }
+  function leggiSalvataggio(testo, { intero: comEra = false } = {}) {
     try {
       let { versione, progressi: v, run, ...altro } = JSON.parse(testo);
-      const convertito = versione < D.versioneSalvataggio;
+      const convertito = versione < D.versioneSalvataggio, vecchio = versione < VERSIONE_RIBALTA && !comEra;
       if (run && versione <= 52) try { run = runSenzaApre(run); } catch { run = null; }
       for (; versione < D.versioneSalvataggio; versione++) {
         v = conversioni[versione](v);
@@ -11478,6 +11514,7 @@ function creaRegole(DATI) {
                          energie: Object.fromEntries([...conSue, ...(conGilda ? p.gilda : [])].filter(id => id in energie).map(id => [id, intero(energie[id], energiaPropriaMassima(p.nodi, sua(id)))])), proprie: Object.fromEntries([...conSue, ...(conGilda ? p.gilda : [])].filter(id => id in energie).map(id => [id, sua(id)])), roundPrecedenti: intero(roundPrecedenti),
                          ...(conGilda && chiGilda && { chiGilda: noti(chiGilda, Object.fromEntries(p.gilda.map(id => [id, true]))) }), ...(due && { buffGilda: noti(buffGilda, D.buff) }), ...(offerta && { offerta: noti(offerta, D.buff), ...(restano > 1 && { restano: intero(restano, 9) }) }) };
       }
+      if (vecchio && fuoriStrada(p)) return { progressi: primaDellaGilda(p), altro, run: null, convertito, tornato: true };
       return { progressi: p, altro, run: run ? leggiRun(run, p) : null, ...(convertito && { convertito }) };
     } catch {
       return null;

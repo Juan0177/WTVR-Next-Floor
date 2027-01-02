@@ -1183,7 +1183,7 @@ class Schermate extends Phaser.Scene {
     p.salva();
     p.borgo.arriva();
     this.vai('menu');
-    this.esito(chiave);
+    this.esito(letto.tornato ? 'grafica.tornato' : chiave);
   }
   confronto(f, nome, letto) {
     const p = this.partita;

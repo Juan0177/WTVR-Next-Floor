@@ -12543,7 +12543,7 @@ function creaRegole(DATI) {
     64: runePerCinque,                        // la 65 faceva scegliere le substat, a cinque rune l'una
     65: gearDiPrima,                          // la 66 rimette un livello di gear per zona, senza refine, e substat che si aggiungono e basta
     66: v => ({ ...v, substat: Object.fromEntries(Object.entries(v.substat || {}).map(([id, sue]) => [id, Array.isArray(sue) ? sue.map(stat => [stat, 2]) : sue])) }),   // la 67 dà quattro valori a ogni substat: quello fisso di prima è diventato "alto"
-    67: v => v,                               // la 68 aggiunge Ribalta. Chi aveva la gilda aveva già la sede: non è in trasferta
+    67: v => v,                               // la 68 aggiunge Ribalta: chi era andato oltre torna indietro, vedi primaDellaGilda
   };
   // Con i costi della 41: chi aveva più energia di quella che serve adesso tiene quella che serve
   const caricheNuove = (nodi, { ulti, energia, energie, proprie }) => ({ energia: Math.min(energia, D.ulti[ulti]?.energia ?? 0),
@@ -12741,11 +12741,50 @@ function creaRegole(DATI) {
   };
   // Restituisce { progressi, altro, run }, oppure null se il testo è rovinato o di una versione sconosciuta.
   // run è la run in corso, o null se non c'è o non si può riprendere: i progressi restano validi.
-  // convertito: c'è solo se il testo era di una versione precedente
-  function leggiSalvataggio(testo) {
+  // Ribalta viene prima della gilda. Chi prima della 68 l'aveva già, o era andato oltre, torna a quando ha appena finito la regione da cui parte la lettera (deciso da Juan).
+  // Resta quello che si poteva avere fin lì, e ciò che ha in tasca. Tutto quello che la gilda e le regioni dopo avevano dato si rifà
+  const VERSIONE_RIBALTA = 68, fuoriStrada = p => !!p.gilda || idRegioni.slice(idRegioni.indexOf(DATI.gilda.arrivo) + 1).some(id => p.completate[id] > 0 || p.scalati[id] > 0);
+  function primaDellaGilda(v) {
+    const p = nuoviProgressi(), fatte = idRegioni.slice(0, idRegioni.indexOf(DATI.gilda.arrivo) + 1), capi = id => fatte.includes(postoCapo(id).regione), noti = new Set([...fatte.flatMap(nemiciDi), ...D.animali.tipi]), filtra = (o, f) => Object.fromEntries(Object.entries(o).filter(([id]) => f(id)));
+    for (const k of ['oro', 'essenza', 'rimborso', 'materiali', 'rune', 'runeUsate', 'guida', 'votiva', 'inRosso']) p[k] = copia(v[k]);
+    for (const id of fatte) { p.completate[id] = Math.max(1, v.completate[id]); p.scalati[id] = v.scalati[id]; }
+    for (const id of Object.keys(p.vinti)) if (capi(id)) p.vinti[id] = v.vinti[id];
+    for (const id of tombe) if (tombaAperta(p, id)) { p.ombre[id] = v.ombre[id]; p.lacrime[id] = v.lacrime[id]; }
+    p.quest = Math.min(v.quest, p.completate[DATI.gilda.quest.prima] > 0 ? SEGRETO - 1 : 0);
+    p.prove = D.strega.prova.livelli.filter((_, i) => i < v.prove && provaAperta(p, i)).length;
+    p.dono = v.dono && stregaAperta(p);
+    p.reclute = v.reclute.filter(id => !comprabile(id) && !D.personaggi[id].dopoStampede && capi(D.personaggi[id].arrivo));
+    for (const id of [...idProtagonisti, ...p.reclute]) {
+      p.livelli[id] = Math.min(v.livelli[id], massimoEroi(p, id));
+      p.esperienza[id] = p.livelli[id] === v.livelli[id] && versoLivello(p, id) ? v.esperienza[id] : 0;
+      for (const k of D.personaggi[id].skill) if (v.livelliSkill[k]) p.livelliSkill[k] = Math.min(v.livelliSkill[k], massimoSkill(p.livelli[id]));
+      p.tempra[id] = forgiaAperta(p) ? v.tempra[id] : 0;
+      for (const g of Object.keys(D.gear).filter(g => D.gear[g].per === id)) if (!D.gear[g].unico || p.completate[D.gear[g].unico] > 0) p.gear[g] = Math.min(v.gear[g], livelloMassimo(p, g));
+      for (const g of Object.values(v.equip[id])) if (g && possiede(p, g)) equipaggia(p, g);
+      if (v.effetti[id] && effettiAperti(p)) p.effetti[id] = v.effetti[id];
+    }
+    const ceAncora = id => idProtagonisti.includes(id) || p.reclute.includes(id);
+    p.sovratempra = v.sovratempra.filter(ceAncora);
+    if (substatAperte(p)) p.substat = filtra(copia(v.substat), id => p.gear[id] > 0);
+    for (const id of v.ultiComprate) if (sezioneAperta(p, 'ulti') && p.completate[D.ulti[id].dopo] > 0) p.ultiComprate.push(id);
+    scegliUlti(p, ultiAperte(p).includes(v.ulti) ? v.ulti : ultiAperte(p)[0]);
+    const nodoCe = id => !dellaGilda(D.nodi[id].ramo) && nodoAperto(p, id) && (!D.nodi[id].su || p.ultiComprate.includes(D.nodi[id].su)) && (!nodoPrecedente(id) || nodoCe(nodoPrecedente(id)));
+    p.nodi = v.nodi.filter(nodoCe);
+    p.tratti = v.tratti.filter(id => ceAncora(D.tratti[id].per) && trattiDi(D.tratti[id].per).indexOf(id) < p.prove);
+    for (const id of v.clausole) cambiaClausola(p, id);
+    for (const id of compagni(v)) if (p.reclute.includes(id)) scegliRecluta(p, id, false);
+    for (const id of p.reclute) scegliRecluta(p, id, false);
+    for (const [id, u] of Object.entries(v.proprie)) if (ceAncora(id)) scegliPropria(p, id, u);
+    p.salvate.storia = v.salvate.storia.filter(x => x.gruppi.flat().every(ceAncora));
+    p.bestiario = { volte: filtra(v.bestiario.volte, id => noti.has(id)), almeno: v.bestiario.almeno.filter(id => noti.has(id)) };
+    return p;
+  }
+
+  // convertito: c'è solo se il testo era di una versione precedente. tornato: c'è solo se per questo si è tornati a prima della gilda. intero: lo legge com'era, senza tornare indietro; serve alle prove delle conversioni
+  function leggiSalvataggio(testo, { intero: comEra = false } = {}) {
     try {
       let { versione, progressi: v, run, ...altro } = JSON.parse(testo);
-      const convertito = versione < D.versioneSalvataggio;
+      const convertito = versione < D.versioneSalvataggio, vecchio = versione < VERSIONE_RIBALTA && !comEra;
       if (run && versione <= 52) try { run = runSenzaApre(run); } catch { run = null; }
       for (; versione < D.versioneSalvataggio; versione++) {
         v = conversioni[versione](v);
@@ -12844,6 +12883,7 @@ function creaRegole(DATI) {
                          energie: Object.fromEntries([...conSue, ...(conGilda ? p.gilda : [])].filter(id => id in energie).map(id => [id, intero(energie[id], energiaPropriaMassima(p.nodi, sua(id)))])), proprie: Object.fromEntries([...conSue, ...(conGilda ? p.gilda : [])].filter(id => id in energie).map(id => [id, sua(id)])), roundPrecedenti: intero(roundPrecedenti),
                          ...(conGilda && chiGilda && { chiGilda: noti(chiGilda, Object.fromEntries(p.gilda.map(id => [id, true]))) }), ...(due && { buffGilda: noti(buffGilda, D.buff) }), ...(offerta && { offerta: noti(offerta, D.buff), ...(restano > 1 && { restano: intero(restano, 9) }) }) };
       }
+      if (vecchio && fuoriStrada(p)) return { progressi: primaDellaGilda(p), altro, run: null, convertito, tornato: true };   // la run in corso rimetterebbe com'erano le cose che non ci sono più
       return { progressi: p, altro, run: run ? leggiRun(run, p) : null, ...(convertito && { convertito }) };
     } catch {
       return null;

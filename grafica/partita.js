@@ -95,14 +95,15 @@ class Partita {
     if (D.personaggi[q?.protagonista]?.ruolo === 'protagonista') this.squadra.protagonista = q.protagonista;
     // I salvataggi di prima non dicono dove si è entrati: lo si capisce da chi è già caduto e dalla run in corso
     const { scoperte } = letto.altro, vinta = id => ASPETTO.titolo.torreCapi.some(c => c.regione === id && this.progressi.vinti[c.capo] > 0);
-    this.scoperte = Object.keys(D.regioni).filter(id => (Array.isArray(scoperte) && scoperte.includes(id)) || this.stato?.regione === id || vinta(id));
+    this.scoperte = Object.keys(D.regioni).filter(id => (Array.isArray(scoperte) && scoperte.includes(id) && (!letto.tornato || this.progressi.completate[id] > 0)) || this.stato?.regione === id || vinta(id));
     const { riserve } = letto.altro, { gilda } = this.progressi;
     this.riserve = Array.isArray(riserve) && gilda?.some(id => !riserve.includes(id)) ? gilda.filter(id => riserve.includes(id)) : [];   // almeno uno viene
     this.scene = Array.isArray(letto.altro.scene) ? letto.altro.scene.filter(s => s in ASPETTO.borgo.scene || s in ASPETTO.introduzioni || ASPETTO.borgo.segnate.includes(s) || (s.startsWith('ingresso:') && s.slice(9) in ASPETTO.ingressi)) : [];
+    if (letto.tornato) this.scene = this.scene.filter(s => ASPETTO.borgo.primaDellaGilda.includes(s));
     // Fino al 29 dicembre 2026 "moneta" si perdeva a ogni ricarica: chi ha già assunto Juan il lancio l'ha visto
     if (gilda?.includes(DATI.gilda.quest.chi) && !this.scene.includes('moneta')) this.scene.push('moneta');
-    this.lezioni = Array.isArray(letto.altro.lezioni) ? R.lezioni.filter(id => letto.altro.lezioni.includes(id)) : [];
-    this.quest = Quest.letto(letto.altro.quest);
+    this.lezioni = Array.isArray(letto.altro.lezioni) ? R.lezioni.filter(id => letto.altro.lezioni.includes(id) && (!letto.tornato || R.lezioneAperta(this.progressi, id))) : [];
+    this.quest = letto.tornato ? Quest.nuovo() : Quest.letto(letto.altro.quest);
     this.villaggio = letto.altro.villaggio === 'ribalta' && this.ciSiVa && this.scene.includes('ribalta') ? 'ribalta' : 'borgo';   // i salvataggi di prima non lo dicono: erano tutti a casa
     this.consigliVisti = letto.altro.consigli ? Consigli.letti(letto.altro.consigli) : [];
     this.squadra.scelta = !!q?.scelta;

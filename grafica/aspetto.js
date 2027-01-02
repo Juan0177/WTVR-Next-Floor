@@ -756,6 +756,8 @@ const ASPETTO = {
     // La quest del becchino: chi parla davanti a ogni indizio, nell'ordine in cui si incontrano salendo il viale. Le parole sono in grafica.becchino
     indizi: { solchi: ['solchi', 'lei', 'lui', 'lei'], vanga: ['vanga', 'lei', 'lui', 'lei', 'lui'], registro: ['registro', 'lui', 'lei', 'registro', 'lui'], freccia: ['freccia', 'lui', 'lei', 'lui'] },
     scavo: { colpi: 3, ogni: 420, scossa: [140, 0.005], terra: [0x6a4e40, 0x46322c] },   // quante palate, ogni quanti millisecondi, quanto trema e di che colore è la terra che vola
+    // Quelle che restano viste a chi è tornato a prima della gilda: le altre non sono ancora successe
+    primaDellaGilda: ['strada', 'inizio', 'guardiano', 're', 'colosso', 'campionessa', 'regina', 'astronoma', 'impresario', 'giudice', 'bimbo', 'cimitero', 'cresciuto', 'ricco', 'squadra', 'sesto', 'forgia', 'strega', 'incontro', 'promossi', 'autografo', 'miniera', 'minatrice', 'ottavia', 'cripta', 'fucina', 'arena', 'castello', 'osservatorio', 'teatro', 'tribunale', 'salaUlti', 'salaAlbero', 'salaGear'],
     segnate: ['moneta', 'sangue', 'solo', 'ritorno', 'solchi', 'vanga', 'registro', 'freccia', 'battuto', 'portinaio', 'salaUlti', 'salaAlbero', 'salaGear', 'ingaggioGalera', 'ingaggioBanco', 'ingaggioBucato', 'ingaggioBotti', 'ingaggioCaporale'],   // viste anche queste una volta sola, ma le frasi non sono tra quelle di "scene". sala...: le sezioni della sala d'armi già annunciate. ingaggio...: l'ingresso di ogni capitolo degli otto
     vita: { ogni: 110, acqua: 0xc4e6f4, frutto: 0xffffff, lucciola: 0xffef9a, fumo: 0xc4c6da, foglie: [0x9cc46a, 0x4a7550], ombra: [0x86a8f4, 0xd4e4ff], polvere: 0xd8c09a },
   },

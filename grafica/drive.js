@@ -58,6 +58,7 @@ class Autosave {
   }
   tieniDrive() {
     const { letto, remoto } = this.trovato;
+    Salvataggio.conserva(remoto.testo, letto);
     this.segna(remoto);
     this.stato = 'attivo';
     this.partita.schermate.sostituisciCon(letto, 'villaggio.driveCaricato');
