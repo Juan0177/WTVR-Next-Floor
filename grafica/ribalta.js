@@ -14,7 +14,7 @@ Object.assign(Borgo.prototype, {
       const ospiti = [...(scena === 'crollo' ? [] : [['capoRibalta', ...capo, 'destra']]), ...(arrivato ? [[arrivato, ...nuovo, 'sinistra']] : [])].map(dati => this.ospite(...dati));
       this.affianca();
       await this.pausa(500);
-      await this.battute(this.comeGia(scena));
+      await this.battute(scena);
       this.segnaScena(scena);
       for (const o of ospiti) { this.gente.splice(this.gente.indexOf(o), 1); this.togliDalMondo(o.sprite); }
     }
@@ -41,8 +41,7 @@ Object.assign(Borgo.prototype, {
     const capo = this.ospite('capoRibalta', x, y - 2, 'giu');
     this.affianca();
     await this.pausa(500);
-    await this.battute(this.comeGia('ribalta'));
-    for (const id of ['tullio', 'nerina']) if (p.progressi.gilda.includes(id)) p.scene.push('arriva' + id[0].toUpperCase() + id.slice(1));   // chi li aveva già assunti li conosce
+    await this.battute('ribalta');
     this.segnaScena('ribalta');
     const tutti = nuovi.length ? nuovi : p.progressi.gilda;
     await this.dice(this.cosa('avviso'), () => this.t('ribalta.uniti', { elenco: tutti.map(id => p.nomeEroe(id)).join(', ') }));

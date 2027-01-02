@@ -8,12 +8,11 @@ let playwright = null;
 try { playwright = require('playwright'); } catch { /* si saltano */ }
 
 // Una partita arrivata a Ribalta con quante aree finite
-function partita(aree = 0, { scene = ['lettera', 'ribalta', 'registroGiu'], sede = false, qui = true } = {}) {
+function partita(aree = 0, { scene = ['lettera', 'ribalta', 'registroGiu'], qui = true } = {}) {
   const S = schermata('it', 640, 360, () => {}), p = S.partita, q = p.progressi;
   for (const id of Object.keys(R.dati.regioni).slice(0, Object.keys(R.dati.regioni).indexOf(DATI.gilda.arrivo) + 1)) q.completate[id] = 1;
   // Dove i disegni di un'area non ci sono ancora la zona è chiusa: qui conta l'ordine, non i disegni
   AREE.forEach((id, i) => { R.dati.regioni[id].dopo = i ? AREE[i - 1] : DATI.gilda.arrivo; });
-  if (sede) q.gilda = ['vera', 'marina', 'selva'];
   p.scene = [...scene];
   if (scene.includes('ribalta')) R.arrivaARibalta(q);
   for (const id of AREE.slice(0, aree)) { q.completate[id] = 1; R.raggiungono(q); }
@@ -51,7 +50,7 @@ test('tutti hanno qualcosa da dire, in due lingue, e cambia con le aree', () => 
     // La balaustra alla fine è sotto le macerie, che hanno il loro testo
     for (const nome of CITTA) for (const { dico } of MAPPE[nome].azioni.filter(a => a.dico)) { assert.ok(g.cartelli[dico], `${lingua} ${dico}`); assert.ok(g.cose[dico], `${lingua} ${dico}`); assert.ok(!Array.isArray(g.cartelli[dico]) || g.cartelli[dico].length === AREE.length + (dico === 'balaustra' ? 0 : 1), dico); }
     for (const id of DATI.gilda.arrivi.flatMap(a => a.chi)) assert.ok(g.compagniRibalta[id], id);
-    for (const nome of ['lettera', 'letteraGia', 'ribalta', 'ribaltaGia', 'registroGiu', 'arrivaTullio', 'arrivaNerina', 'crollo', 'proposta', 'propostaGia', 'cantiere', 'permesso', 'sede']) assert.equal(g.scene[nome].length, B.scene[nome].length, `${lingua} ${nome}`);
+    for (const nome of ['lettera', 'ribalta', 'registroGiu', 'arrivaTullio', 'arrivaNerina', 'crollo', 'proposta', 'cantiere', 'permesso', 'sede']) assert.equal(g.scene[nome].length, B.scene[nome].length, `${lingua} ${nome}`);
   }
 });
 
@@ -130,19 +129,28 @@ test('nell\'elenco Ribalta sta tra il Tribunale e il Giardino, che intanto manda
   q.gilda = null; p.scene = [];
   assert.deepEqual(trova(p, 'zona.giardino').meta.verso, ['ribalta']);
 });
-test('chi aveva già la sede ha un\'altra lettera e un altro finale', () => {
+test('l\'avviso a chi è tornato indietro si legge tutto, e non copre i pulsanti del titolo', t => {
+  globalThis.Suono = { zitto: true };
+  t.after(() => { delete globalThis.Suono; });
+  for (const [l, a] of [[640, 360], [844, 390], [740, 360], [667, 375], [390, 844]]) for (const lingua of ['en', 'it']) {
+    const S = schermata(lingua, l, a, () => {}), { cornice: c } = S, schede = [], { scheda } = c;
+    Object.defineProperty(S.partita, 'cominciata', { value: true, configurable: true });
+    Object.assign(S, { nota: { chiave: 'grafica.tornato' }, avviso: null, voce: 0, tastoInstalla: () => null, taglia() {} });
+    c.scheda = function (...q) { schede.push(q); return scheda.apply(this, q); };
+    for (const q of [c, S.corpo]) q.ripulisci();
+    S.titolo(S.corpo, S.partita);
+    const [x, y, largo, alto] = schede.find(q => q[5] === ASPETTO.colori.bene), sopra = schede.filter(q => q[5] !== ASPETTO.colori.bene && q[1] > 40);
+    assert.ok(x >= 0 && x + largo <= l && y + alto <= a, `${lingua} ${l}x${a}: ${[x, y, largo, alto]}`);
+    assert.ok(sopra.length && sopra.every(q => q[1] + q[3] <= y || y + alto <= q[1]), `${lingua} ${l}x${a}: copre un pulsante`);
+  }
+});
+
+test('le scene di Ribalta arrivano una dopo l\'altra, secondo le aree finite', () => {
   const Borgo = new Function('ASPETTO', 'DATI', 'D', 'R', 'TESTI', 'MAPPE', 'Phaser', leggi('borgo.js') + '; return Borgo;')(ASPETTO, DATI, R.dati, R, TESTI, MAPPE, { Scene: class {} });
-  const borgo = (aree, sede, scene) => Object.assign(Object.create(Borgo.prototype), { partita: partita(aree, { sede, scene }).p });
-  assert.equal(borgo(0, false).comeGia('proposta'), 'proposta');
-  assert.equal(borgo(0, true).comeGia('proposta'), 'propostaGia');
-  assert.equal(borgo(0, true).comeGia('lettera'), 'letteraGia');
-  // La lettera gliel'ha portata il capogilda: all'arrivo nessuno dice che ha scritto
-  assert.equal(borgo(0, true).comeGia('ribalta'), 'ribaltaGia');
-  for (const [lingua, scritto] of [['en', /You wrote to us/], ['it', /Ci avete scritto/]]) { const { scene } = TESTI[lingua].grafica; assert.match(scene.ribalta.join(' '), scritto); assert.doesNotMatch(scene.ribaltaGia.join(' '), scritto); }
-  assert.equal(borgo(0, true).comeGia('crollo'), 'crollo');
-  assert.deepEqual(borgo(0, false, []).daDireRibalta(), ['ribalta']);
-  assert.deepEqual(borgo(1, false, ['ribalta']).daDireRibalta(), ['arrivaTullio']);
-  assert.deepEqual(borgo(3, false, ['ribalta']).daDireRibalta(), ['arrivaTullio', 'arrivaNerina', 'crollo', 'proposta']);
+  const borgo = (aree, scene) => Object.assign(Object.create(Borgo.prototype), { partita: partita(aree, { scene }).p });
+  assert.deepEqual(borgo(0, []).daDireRibalta(), ['ribalta']);
+  assert.deepEqual(borgo(1, ['ribalta']).daDireRibalta(), ['arrivaTullio']);
+  assert.deepEqual(borgo(3, ['ribalta']).daDireRibalta(), ['arrivaTullio', 'arrivaNerina', 'crollo', 'proposta']);
 });
 
 test('chi scende dalla corriera si vede: dietro non ci si sta', () => {
@@ -158,7 +166,7 @@ test('nei dialoghi di Ribalta nessuna parola comune spiega una regola del gioco'
   const Glossario = new Function('TESTI', 'ASPETTO', 'DATI', 'R', 'D', 'Mattoni', leggi('glossario.js') + '; return Glossario;')(TESTI, ASPETTO, DATI, R, R.dati, class {});
   const fuori = ['coincidenza', 'leggi', 'favore', 'vetro', 'agganciato', 'marchio', 'carica', 'run', 'fuoco'];
   for (const lingua of ['en', 'it']) {
-    const g = TESTI[lingua].grafica, scene = ['lettera', 'letteraGia', 'ribalta', 'ribaltaGia', 'registroGiu', 'arrivaTullio', 'arrivaNerina', 'crollo', 'proposta', 'propostaGia', 'cantiere', 'permesso'].flatMap(n => g.scene[n]);
+    const g = TESTI[lingua].grafica, scene = ['lettera', 'ribalta', 'registroGiu', 'arrivaTullio', 'arrivaNerina', 'crollo', 'proposta', 'cantiere', 'permesso'].flatMap(n => g.scene[n]);
     const gente = CITTA.flatMap(n => MAPPE[n].gente).flatMap(({ id }) => g.gente[id].frasi.flat(2)), cartelli = CITTA.flatMap(n => MAPPE[n].azioni).filter(a => a.dico).flatMap(a => [g.cartelli[a.dico]].flat(2));
     for (const frase of [...scene, ...gente, ...cartelli].filter(f => typeof f === 'string')) assert.deepEqual(Glossario.segna(frase, lingua, { dialogo: true }).ids.filter(id => fuori.includes(id)), [], `${lingua}: ${frase}`);
   }
@@ -325,6 +333,25 @@ nelGioco('chi continua una run sotto Ribalta prima dei disegni li aspetta in via
   sito.libera();
   await arrivati();
   assert.ok(await p.evaluate(area => window.P.giu() && window.P.stato.regione === area && window.P.stato.piano === 1, AREE[0]));
+});
+
+nelGioco('chi aveva già la gilda torna a prima: glielo si dice una volta, riceve la lettera e parte', async ({ p, apri, ascolta, arrivati }) => {
+  const { salvataggi: [{ salvataggio }] } = JSON.parse(require('zlib').gunzipSync(fs.readFileSync(path.join(__dirname, 'salvataggi-vecchi.json.gz')))), vecchio = JSON.stringify(salvataggio);
+  assert.ok(salvataggio.progressi.gilda.length);
+  await p.evaluate(testo => { P.salva = () => {}; localStorage.clear(); localStorage.setItem('wtvr-next-floor-grafica', testo); }, vecchio);
+  await apri();
+  assert.deepEqual(await p.evaluate(() => [S.luogo, S.nota?.chiave, P.progressi.gilda, B.sede, localStorage.getItem('wtvr-next-floor-grafica-prima-di-ribalta')]), ['titolo', 'grafica.tornato', null, 0, vecchio]);
+  await apri();
+  assert.deepEqual(await p.evaluate(() => [S.nota ?? null, P.progressi.gilda, localStorage.getItem('wtvr-next-floor-grafica-prima-di-ribalta').length]), [null, null, vecchio.length], 'una volta sola');
+  await p.waitForFunction(() => Disegni.pronti);
+  await p.evaluate(() => P.continua());
+  await ascolta();
+  assert.ok(await p.evaluate(() => P.scene.includes('lettera') && !P.scene.includes('ribalta')));
+  await p.evaluate(() => { B.scena(() => B.prendeCorriera()); });
+  await p.waitForFunction(() => B.dialogo);
+  await ascolta(); await arrivati();
+  assert.deepEqual(await qui(p), ['ribalta', 'ribalta', 'villaggio']);
+  assert.deepEqual(await p.evaluate(() => P.progressi.gilda), DATI.gilda.arrivi[0].chi);
 });
 
 nelGioco('un salvataggio di prima, che di Ribalta non sa niente, riparte dal borgo', async ({ p, apri, comincia, ascolta }) => {
