@@ -29,20 +29,34 @@ function creaQuest({ DATI, R, E, Quest, ASPETTO }) {
   const pezzi = (q, ids, n) => { for (const id of ids) E.pezzo(q, id, n(id)); }, via = () => 0;
   const addosso = (p, q) => Quest.eroi(p).flatMap(id => Object.values(q.equip[id])).filter(id => R.livelloMassimo(q, id) > 0), inBottega = (p, q) => Quest.eroi(p).flatMap(id => R.inBottega(q, id));
   const delNegozio = q => Object.keys(q.gear).filter(id => !D.gear[id].unico && !R.dellaGilda(D.gear[id].per));
-  const nodi = (q, rami) => rami.flatMap(R.ramo), aperti = (q, ids) => ids.filter(id => R.nodoAperto(q, id));
+  const nodi = (q, quali) => quali.flatMap(R.ramo), rami = q => R.rami(q).filter(ramo => R.conSede(q) || !R.dellaGilda(ramo)), aperti = (q, ids) => ids.filter(id => R.nodoAperto(q, id));
   const vendute = q => R.listinoUlti(q).filter(u => !['zona', 'chiusa', 'persone'].includes(u.blocco)).map(u => u.id);
   const ombreAperte = q => R.tombe.filter(id => R.tombaAperta(q, id));
 
   // Per ogni quest, che cosa fa ogni passo: (si, p, x) con si che dice se metterlo o toglierlo, p la partita e x il passo. FILA: quelle in cui un passo vuole tutti quelli prima
-  const FILA = ['zona', 'rapito', 'mancante', 'becchino', 'strega', 'vena', 'gilda'];
+  const FILA = ['zona', 'corriera', 'nuovaSede', 'rapito', 'mancante', 'becchino', 'strega', 'vena', 'gilda'];
   const scena = (...ids) => (si, { scene }) => (si ? metti(scene, ids[0]) : togli(scene, ids));
   const MOSSE = {
     zona: {
-      sede: (si, { progressi: q }) => { q.gilda = si ? q.gilda || [] : null; },
-      persone: (si, p, { conta: [, posti] }) => { const { progressi: q } = p; if (!si) return q.gilda?.splice(posti - 1); q.gilda ??= []; assumi(q, Object.keys(DATI.gilda.personaggi).filter(id => R.nellaGilda(q, id) && !q.gilda.includes(id)).slice(0, posti - q.gilda.length)); },
+      ribalta: (si, { progressi: q }) => { if (si) E.finisci(q, DATI.gilda.dopo, Math.max(1, q.completate[DATI.gilda.dopo])); },   // un passo che c'è solo finché non è fatto
+      sede: (si, { progressi: q }) => E.sede(q, si),
+      persone(si, { progressi: q, scene }, { conta: [, posti] }) {
+        if (!si) return q.gilda?.splice(posti - 1);
+        E.sede(q, true);
+        const altri = () => Object.keys(DATI.gilda.personaggi).filter(id => R.nellaGilda(q, id) && !q.gilda.includes(id));
+        if (q.gilda.length + altri().length < posti) { q.quest = 3; metti(scene, 'moneta'); }     // finché il Giardino è chiuso l'ultimo posto è del capitano, che prima va trovato
+        assumi(q, altri().slice(0, posti - q.gilda.length));
+      },
       guardiano: (si, { progressi: q }, x) => { if (!si) nonFinita(q, x.zona); battuti(q, x.zona, si); },
       boss: (si, { progressi: q }, x) => (si ? E.finisci(q, x.zona, Math.max(1, q.completate[x.zona])) : nonFinita(q, x.zona)),
     },
+    // Chi non è ancora partito non ha la gilda; dopo un'area finita, invece, resta, e si rivede solo l'arrivo
+    corriera: {
+      lettera: scena('lettera', 'letteraGia'),
+      viaggio: (si, p) => { const { progressi: q } = p; scena('ribalta', 'registroGiu')(si, p); if (si) R.arrivaARibalta(q); else if (q.trasferta && !E.finite(q).some(R.rovescia)) Object.assign(q, { gilda: null, trasferta: false }); },
+      registro: scena('registroGiu'),
+    },
+    nuovaSede: { proposta: scena('proposta', 'propostaGia'), cantiere: (si, { progressi: q }) => E.sede(q, si) },
     stampede: {
       giardino: (si, { progressi: q }) => { q.stampede.persa = !si; },
       vinci: (si, { progressi: q }) => E.conArrivi(q, () => { if (si) return Object.assign(q.stampede, { vinte: Math.max(1, q.stampede.vinte), blocca: false, persa: false }); q.stampede.vinte = 0; if (!q.liberato) q.rapito = null; }),
@@ -54,8 +68,8 @@ function creaQuest({ DATI, R, E, Quest, ASPETTO }) {
     },
     lezioni: { fai: (si, { progressi: q, lezioni }) => (si ? metti(lezioni, ...R.lezioni.filter(id => R.lezioneAperta(q, id))) : togli(lezioni, R.lezioni)) },
     albero: {
-      primo: (si, { progressi: q }) => (si ? metti(q.nodi, aperti(q, nodi(q, R.rami(q))).find(id => !R.nodoPrecedente(id))) : togli(q.nodi, nodi(q, R.rami(q)))),
-      tutti: (si, { progressi: q }) => (si ? metti(q.nodi, ...aperti(q, nodi(q, R.rami(q))).flatMap(E.conAntenati)) : togli(q.nodi, nodi(q, R.rami(q)))),
+      primo: (si, { progressi: q }) => (si ? metti(q.nodi, aperti(q, nodi(q, rami(q))).find(id => !R.nodoPrecedente(id))) : togli(q.nodi, nodi(q, rami(q)))),
+      tutti: (si, { progressi: q }) => (si ? metti(q.nodi, ...aperti(q, nodi(q, rami(q))).flatMap(E.conAntenati)) : togli(q.nodi, nodi(q, rami(q)))),
     },
     negozio: {
       primo: (si, { progressi: q }) => pezzi(q, si ? delNegozio(q).filter(id => R.livelloMassimo(q, id) > 0).slice(0, 1) : delNegozio(q), id => (si ? Math.max(1, q.gear[id]) : 0)),
@@ -83,7 +97,7 @@ function creaQuest({ DATI, R, E, Quest, ASPETTO }) {
       ...Object.fromEntries(['votiva', 'inRosso'].map(k => [k, (si, { progressi: q }) => { q[k] = si; }])),
     },
     gilda: {
-      sede: (si, { progressi: q }) => { q.gilda = si ? q.gilda || [] : null; },
+      sede: (si, { progressi: q }) => E.sede(q, si),
       assumi: (si, p) => (si ? assumi : lascia)(p.progressi, Quest.daAssumere(p)),
     },
     ingaggi: Object.fromEntries(R.capitoli.map(id => [id, (si, { progressi: q, scene }) => { if (si) return metti(q.ingaggi, id); togli(q.ingaggi, id); lascia(q, DATI.ingaggi.capitoli[id].chi || []); togli(scene, 'ingaggio' + id[0].toUpperCase() + id.slice(1)); }])),
@@ -112,7 +126,8 @@ function creaQuest({ DATI, R, E, Quest, ASPETTO }) {
   };
   const famiglia = id => id.split('.')[0], mossa = (id, x) => MOSSE[famiglia(id)]?.[x.id];
   // Si può toccare: c'è una mossa, e se è ancora da fare non aspetta un'altra zona
-  const libero = (id, x, p) => !!mossa(id, x) && (x.fatto || !x.chiuso) && !(id === 'cimitero' && x.id === 'parla' && R.stampedeArrivata(p.progressi));
+  // La sede di chi l'aveva prima di Ribalta non si toglie da qui: le aree mancano, e nessun passo la ridarebbe
+  const libero = (id, x, p) => !!mossa(id, x) && !(x.fatto && ['sede', 'cantiere'].includes(x.id) && E.sedeDaPrima(p.progressi)) && (x.fatto || !x.chiuso) && !(id === 'cimitero' && x.id === 'parla' && R.stampedeArrivata(p.progressi));
 
   // Porta quei passi a fatti (si) o da fare, uno per uno: dopo ognuno si riguarda a che punto è, perché ne può spostare altri
   function porta(p, id, chiavi, si) {
@@ -141,10 +156,11 @@ function creaQuest({ DATI, R, E, Quest, ASPETTO }) {
   // --- La lista rapida ---------------------------------------------------
   // Le quest che a quel punto si possono aver finito, ognuna tutta intera. Non le zone né il rapimento, che seguono la zona scelta, e la Stampede solo finché non è una zona a darla per vinta.
   // Prima quelle che portano qualcuno: chi arriva ha il suo gear, i suoi nodi e le sue tempre, che contano nelle altre
-  const PRIMA = ['stampede', 'gilda', 'ingaggi', 'mancante'], RAPIDE = [...PRIMA, ...Object.keys(Quest.VOCI).filter(id => id !== 'rapito' && !PRIMA.includes(id))];
+  const PRIMA = ['corriera', 'nuovaSede', 'stampede', 'gilda', 'ingaggi', 'mancante'], RAPIDE = [...PRIMA, ...Object.keys(Quest.VOCI).filter(id => id !== 'rapito' && !PRIMA.includes(id))];
   // Ciò che serve perché cominci, se a quel punto poteva già essere cominciata
   const COMINCIA = {
-    ingaggi: ({ progressi: q }) => { if (R.gildaAperta(q)) q.gilda ??= []; }, mancante: ({ progressi: q }) => { if (R.gildaAperta(q)) q.gilda ??= []; },
+    nuovaSede: ({ progressi: q, scene }) => { if (R.gildaAperta(q)) metti(scene, 'ribalta'); },
+    ...Object.fromEntries(['ingaggi', 'mancante'].map(id => [id, ({ progressi: q }) => { if (R.gildaAperta(q)) E.sede(q, true); }])),
     becchino: ({ progressi: q, scene }) => { if (E.vista(q, 'pista')) metti(scene, 'pista'); },
     finali: ({ progressi: q }) => { if (!q.finali.length && E.puntoDi({ progressi: q }) === null) q.finali = [D.finali[0]]; },
   };
@@ -159,7 +175,7 @@ function creaQuest({ DATI, R, E, Quest, ASPETTO }) {
     COMINCIA[id]?.(p);
     porta(p, id, passiDi(p, id).map(x => x.chiave), true);
     if (id === 'ingaggi') assumi(progressi, OTTO);
-    for (const x of [...progressi.reclute, ...(progressi.gilda || [])]) if (!cera.has(x)) livelli[x] = Math.max(livelli[x] || 1, Math.min(...E.protagonisti.map(y => livelli[y])));
+    for (const x of [...progressi.reclute, ...(progressi.gilda || [])]) if (!cera.has(x)) livelli[x] = Math.max(livelli[x] || 1, Math.min((R.dellaGilda(x) && R.gradoGilda(progressi)?.livello) || Infinity, ...E.protagonisti.map(y => livelli[y])));
   };
   // [{ id, nome, fatta, porta }], nell'ordine in cui vanno segnate. L'albero c'è sempre: nel gioco aspetta la prima essenza, ma i primi nodi sono già lì
   function rapide(stato, testi) {
