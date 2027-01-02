@@ -102,17 +102,4 @@ module.exports = ({ Tela, Scena, salva, dado, NERO, LARGO, ALTO, FONDO, PAVIMENT
       salva('sfondo-vicino' + nome, t);
     }
   }
-
-  // Il piano della torre e lo stendardo. Le finestre stanno allo stesso posto delle altre, perché titolo.js ci accende sopra le sue
-  {
-    const t = new Tela(112, 56); t.rett(6, 0, 100, 56, '#4c6074'); for (let r = 0; r < 6; r++) for (let x = 6 + r % 2 * 9; x < 106; x += 18) { t.rett(x, r * 8, 1, 8, '#34465a'); t.rett(6, r * 8, 100, 1, '#34465a'); }
-    t.pezzo(NERO, q => { q.rett(5, 2, 102, 5, RAME[0]); q.rett(5, 2, 102, 1, RAME[2]); }); for (let x = 12; x < 106; x += 8) t.rett(x, 3, 1, 4, RAME[1]);
-    for (const x of [32, 68]) { t.pezzo(NERO, q => q.rett(x - 2, 12, 16, 24, FERRO[0])); t.rett(x, 14, 12, 20, '#262a45'); t.rett(x + 5, 14, 2, 20, NERO); t.rett(x, 23, 12, 1, NERO); }
-    t.pezzo(NERO, q => q.ellisse(56, 25, 9, 9, FERRO[2])); t.ellisse(56, 25, 6, 6, '#1c2c3a'); for (let g = 0; g < 180; g += 45) t.linea(56 - C(g) * 6, 25 - S(g) * 6, 56 + C(g) * 6, 25 + S(g) * 6, FERRO[0]); t.rett(55, 24, 3, 3, LUCE);
-    for (const x of [14, 92]) { t.pezzo(NERO, q => { q.rett(x, 12, 9, 28, '#5c7a72'); }); for (let y = 15; y < 38; y += 6) { t.rett(x + 2, y, 2, 3, LUCE); t.rett(x + 5, y, 2, 3, '#c8323c'); } }
-    t.rett(5, 0, 1, 56, NERO); t.rett(106, 0, 1, 56, NERO); t.pezzo(NERO, q => { q.rett(1, 46, 110, 9, FERRO[0]); q.rett(1, 46, 110, 2, FERRO[2]); q.rett(1, 53, 110, 2, FERRO[1]); }); for (let x = 6; x < 106; x += 10) t.rett(x, 50, 2, 2, FERRO[2]);
-    salva('titolo-piano-ribalta-centrale', t);
-    const s = new Tela(18, 32); s.pezzo(NERO, q => { q.poligono([[3, 4], [14, 4], [14, 29], [9, 24], [8, 24], [3, 29]], '#c07a2a'); q.rett(3, 4, 2, 23, '#7c4618'); }); s.pezzo(NERO, q => q.rett(1, 2, 16, 2, '#d8b484')); s.scritta(6, 11, ['..hh.', '.hh..', 'hhhhh', '..hh.', '.hh..'], { h: '#ffe08a' });
-    salva('titolo-stendardo-ribalta-centrale', s);
-  }
 };

@@ -1369,7 +1369,7 @@ class Partita {
       this.dico(() => this.t('grafica.scontro.ruoli.torna', { chi: this.nome(ev.id) }));
       this.stanza.regia.colonna(a.x, a.casa.y + 2, 42, C.verde, { dura: 620 });
     }
-    if (ev.assunto) { this.chiamaCapo(); this.dico(() => this.tCottimo('eventi.assunto', { chi: this.nome(this.capoCottimo().id) })); }
+    if (ev.assunto && !this.arrivaMaceria?.()) { this.chiamaCapo(); this.dico(() => this.tCottimo('eventi.assunto', { chi: this.nome(this.capoCottimo().id) })); }
     a.sorgi();
     this.stanza.regia.crepe(a.x, a.y + 2, 46, { quante: 6, dura: 700, colori: [0x14111c, 0x7c839c] });
     this.stanza.regia.pulviscolo(a.x, a.y, { colori: C.viola, quanti: 12, alto: 56, dura: 760 });
@@ -1380,7 +1380,7 @@ class Partita {
   ev_morte(ev) {
     this.stanza.cade(this.attore(ev.id));
     if (this.vista.get(ev.id).lato === 'eroi') { this.ultimoCaduto = ev.id; this.dico(() => this.t('ui.cade', { chi: this.nome(ev.id) })); }
-    if (ev.licenziato) this.dico(() => this.tCottimo('eventi.licenziato'));
+    if (ev.licenziato && !this.cadeMaceria?.()) this.dico(() => this.tCottimo('eventi.licenziato'));
     this.pannello.disegna();
     return this.stanza.pausa(D.tempi.morte * 1.6);
   }

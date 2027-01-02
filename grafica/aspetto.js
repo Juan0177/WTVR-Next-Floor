@@ -1103,6 +1103,7 @@ const ASPETTO = {
                   'mortaio', 'bengala', 'mortaioFinale', 'mortaioParata', 'giubba', 'giubbaSegnali', 'giubbaChiatta',
                   // gli otto da riprendere: la voce tra le quest, ogni capitolo con il suo id, la regola del Caporale e i suoi errori
                   'cartellino', 'galera', 'banco', 'bucato', 'botti', 'caporale', 'cottimo', 'cottimoSbagliato',
+                  'regge', 'sassi',   // le Fondamenta
                   'mappa', 'ingranaggio', 'intoccabile',
                   'batteria',   // la Centrale di Ribalta
                  ] },
@@ -1381,13 +1382,60 @@ ASPETTO.albero.colonne = (largo, alto, nodi, nome = 0) => {
   };
   // accumulo: la corrente che un nemico si è preso dalle reazioni ripetute
   ASPETTO.stati.nemici.accumulo = { icona: 'batteria', colore: 0x4f9ab8 };
-  for (const n of ['piano', 'stendardo']) ASPETTO.titolo.fogli[`${n}-ribalta-centrale`] = `segnaposto/titolo-${n}-ribalta-centrale.png`;
-  ASPETTO.titolo.pianiRegione.centrale = 'piano-ribalta-centrale';
-  ASPETTO.titolo.torreCapi.push({ capo: 'trasformatore', regione: 'centrale' }, { capo: 'dinamo', regione: 'centrale', stendardo: 'stendardo-ribalta-centrale' });
   Object.assign(ASPETTO.bestiario.alte, { trasformatore: 118, dinamo: 124, turbina: 92, condensatore: 90, isolatore: 88 });
   ASPETTO.borgo.segnate.push(...Object.values(ASPETTO.ingressiCapi).map(v => v.segna));
   // Il circuito sulla targa. lampada: lato di ognuna, filo: quanto è lungo il filo tra due; elementi: il colore di metà lampada, perché ogni reazione ne ha due
   ASPETTO.circuito = { lampada: 15, filo: 5, spenta: 0x4a4438, filoSpento: 0x5c6278, filoAcceso: 0xffe08a, corto: 0xf0603c, buio: '#14122a', elementi: { fuoco: 0xf0603c, acqua: 0x3a8fe0, fulmine: 0xffe14a, natura: 0x5ab04e } };
+}
+
+/* --- Ribalta: Le Fondamenta -----------------------------------------------------------------------------------------------
+   Tutto ciò che riguarda questa zona sta qui. I disegni li fa strumenti/disegna-ribalta-fondamenta.js; ciò che succede nello scontro è in fondamenta.js */
+{
+  const foglio = (nome, piu) => ({ ...SEGNAPOSTO, foglio: `segnaposto/ribalta-${nome}.png`, modo: 'mischia', ...piu }), regge = { ...SEGNAPOSTO.animazioni, regge: { da: 24, quanti: 4, fps: 4, ripeti: true } };
+  Object.assign(ASPETTO.unita, {
+    // regge: con le braccia in alto e il soffitto sopra. Chi ce l'ha ci resta finché regge, al posto di "fermo"
+    puntello:   foglio('puntello', { scia: 'acciaio', largo: 108, alto: 100, piedi: [46, 93], testa: [34, 20, 24, 24], fianco: 24, animazioni: regge }),
+    radice:     foglio('radice', { scia: 'verde', largo: 96, alto: 84, piedi: [44, 77], testa: [36, 38, 24, 24], fianco: 30 }),
+    muratore:   foglio('muratore', { scia: 'polvere', largo: 96, alto: 92, piedi: [42, 85], testa: [34, 14, 24, 24], fianco: 30 }),
+    fenditura:  foglio('fenditura', { scia: 'lutto', largo: 80, alto: 96, piedi: [38, 89], testa: [26, 30, 24, 24], fianco: 24 }),
+    fungo:      foglio('fungo', { scia: 'spore', largo: 84, alto: 80, piedi: [40, 73], testa: [32, 42, 24, 24], fianco: 26 }),
+    stalattite: foglio('stalattite', { scia: 'ghiaccio', largo: 80, alto: 100, piedi: [39, 93], testa: [28, 28, 24, 24], fianco: 23 }),
+    topo:       foglio('topo', { scia: 'rosso', largo: 104, alto: 64, piedi: [42, 57], testa: [56, 18, 24, 24], fianco: 29 }),
+    maceria:    foglio('maceria', { scia: 'polvere', largo: 80, alto: 68, piedi: [38, 61], testa: [28, 24, 24, 24], fianco: 26 }),
+    puntellatore: foglio('puntellatore', { scia: 'polvere', largo: 160, alto: 140, piedi: [66, 131], testa: [58, 28, 28, 28], fianco: 38, animazioni: regge }),
+    cariatide:  foglio('cariatide', { targa: 128, scia: 'roccia', largo: 176, alto: 148, piedi: [76, 140], testa: [62, 18, 30, 30], fianco: 42, animazioni: regge }),
+  });
+  Object.assign(ASPETTO.mosse, {
+    sorregge:    { icona: 'regge', luce: 'fredda', scossa: 3 },
+    stritola:    { luce: 'verde', scossa: 3 },
+    cazzuolata:  { luce: 'calda', forte: true, scia: 'polvere', scossa: 4 },
+    polvere:     { modo: 'schegge', luce: 'fredda', segno: 'cipria', suono: 'soffio' },
+    muffa:       { modo: 'aiuto', icona: 'spore', luce: 'verde' },
+    precipita:   { luce: 'fredda', forte: true, scossa: 8 },
+    rosicchia:   { luce: 'rossa' },
+    crollino:    { modo: 'schegge', luce: 'fredda', segno: 'macigni', suono: 'posa' },
+    crollo:      { modo: 'schegge', luce: 'rossa', forte: true, scossa: 12, segno: 'macigni', suono: 'posa' },
+  });
+  ['lontano', 'medio', 'vicino'].forEach((strato, i) => { for (const [id, coda] of [['fondamenta', ''], ['fondamentaFondo', '-fondo']]) ASPETTO.sfondo[i].fogli[id] = `segnaposto/sfondo-${strato}-ribalta-fondamenta${coda}.png`; });
+  // Quattro lanterne lasciate dai muratori. Nella sala della Cariatide la luce viene dalle stesse lanterne, ma arriva fredda
+  ASPETTO.ambienti.fondamenta = { buio: '#6a5c72', torcia: 'calda', senzaFiamma: true, evoca: 'calda', luci: [-130, 110, 570, 790].map(x => [x, 52, [108, 76, 42]]), grani: [0xd9cfae, 0xb09a86, 0x8a7a70], piani: {
+    5:  { buio: '#62546c' },
+    8:  { buio: '#584e6a' },
+    9:  { buio: '#766a7e' },
+    10: { buio: '#585a82', torcia: 'fredda', evoca: 'fredda', stanza: 'fondamentaFondo', luci: [-130, 110, 570, 790].map(x => [x, 60, [100, 70, 40]]) },
+  } };
+  // Qui ci va solo la gilda: John e Jane parlano dal tubo. La sagoma ha le braccia in alto
+  ASPETTO.introduzioni.fondamenta = { voci: ['vera', 'selva', 'targa', 'lui', 'marina', 'lei', 'marina', 'vera', 'lui', 'lei'], sagoma: { prima: 7, mossa: 'regge', luce: 'fredda', scossa: 5 } };
+  // Il Puntellatore e la Cariatide si presentano, una volta sola: qui la regola si dice per intero. "capo" è lui, e si vede in piena luce dalla battuta "prima"
+  ASPETTO.ingressiFondamenta = {
+    puntellatore: { segna: 'ingressoPuntellatore', voci: ['targa', 'capo', 'selva', 'capo'], sagoma: { prima: 1, mossa: 'regge', luce: 'calda', scossa: 4, vero: 'puntellatore' } },
+    cariatide: { segna: 'ingressoCariatide', voci: ['marina', 'capo', 'capo', 'vera', 'capo', 'lui', 'lei', 'capo'], sagoma: { prima: 1, mossa: 'regge', luce: 'fredda', scossa: 7, vero: 'cariatide' } },
+  };
+  ASPETTO.borgo.segnate.push(...Object.values(ASPETTO.ingressiFondamenta).map(v => v.segna));
+  ASPETTO.stati.nemici.regge = { icona: 'regge', colore: 0x8f8676 };
+  Object.assign(ASPETTO.bestiario.alte, { puntellatore: 124, cariatide: 138 });
+  // I sassi a chi tocca chi regge. cade: da quanto in alto, e in quanti millisecondi; colori: pieno, in luce, in ombra
+  ASPETTO.soffitto = { quanti: 26, cade: 190, dura: 420, tra: 520, colori: [[0x8c8476, 0xb4ac98, 0x565048], [0x87584a, 0xa9755e, 0x4a2e30]], polvere: [0xb4ac98, 0x8c8476, 0x6a6258] };
 }
 
 if (typeof module !== 'undefined') module.exports = ASPETTO;

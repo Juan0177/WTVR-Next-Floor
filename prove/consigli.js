@@ -54,6 +54,7 @@ const SITUAZIONI = {
   moneta: ['pozzo', [], 'lui', () => {}],
   quote: ['cima', [], 'lui', s => { s.quote.paga = ['lui']; }],
   aperture: ['mezzanino', [], 'lui', s => { const n = s.nemici[0]; Object.assign(n, { tipo: 'guardarobiera', barra: 1 }); s.apertura = { bersaglio: n.id, come: 'forte', da: n.id, fatta: false, turno: false, fino: 99, serie: 0, errori: 0, lasciate: 0, grazia: false, giro: 1 }; }],
+  regge: ['castello', [], 'lui', s => { Object.assign(s.nemici[0], { tipo: 'puntello', regge: 1 }); }],
   cerone: ['teatro', [], 'lui', s => { s.eroi[0].cerone = 2; }],
   barre: ['teatro', [], 'lui', s => { s.nemici[0].tipo = 'maschera'; }],
   tracce: ['cripta', [], '', s => { s.nemici[0].traccia = 'fuoco'; }, true],

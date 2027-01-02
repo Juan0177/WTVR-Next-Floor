@@ -39,6 +39,7 @@ const VOCI_CONSIGLI = (() => {
     { id: 'coincidenza', zona: 'stazione', c: p => p.orario?.reazione && !p.orario.fatta && nemico(p, n => n.id === p.orario.id), mostra: (n, p) => ['regola', stati(n, p)], valori: (n, p) => p.valoriOrario() },
     { id: 'valigia', zona: 'stazione', c: p => nemico(p, n => n.chiusa), mostra: stati, valori: ilNemico },
     { id: 'posa', zona: 'teatro', lezione: 'teatro', c: p => nemico(p, n => n.posa && !conRegola(p, n)), mostra: stati, valori: ilNemico },
+    { id: 'regge', zona: 'fondamenta', c: p => nemico(p, n => n.regge), mostra: (n, p) => ['nemico:' + posto(p, n), stati(n, p)], valori: ilNemico },
     { id: 'scudoLuce', zona: 'osservatorio', lezione: 'scudi', c: p => nemico(p, n => n.scudo > 0 && !n.dono && !n.immune && !n.guscio), mostra: stati },
     { id: 'vetro', zona: 'castello', lezione: 'vetro', c: p => nemico(p, n => n.lastre > 0), mostra: stati },
     { id: 'leggi', zona: 'tribunale', lezione: 'leggi', c: p => p.leggi?.attive.length > 0, mostra: () => 'leggi' },

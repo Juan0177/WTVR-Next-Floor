@@ -1,6 +1,6 @@
 // Le scene del primo ingresso in una zona: node --test prove/introduzioni.js
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
-const { DATI, TESTI } = require('./carica')(), ASPETTO = require('../grafica/aspetto.js');
+const { DATI, TESTI } = require('./carica')(), ASPETTO = require('../grafica/aspetto.js'), personaggi = { ...DATI.personaggi, ...DATI.gilda.personaggi };   // a Ribalta parla la gilda
 new Function('TESTI', fs.readFileSync(path.join(__dirname, '../grafica/testi.js'), 'utf8'))(TESTI);
 
 for (const [regione, { voci, sagoma }] of Object.entries(ASPETTO.introduzioni)) test(`introduzione: ${regione}`, () => {

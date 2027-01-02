@@ -5,7 +5,7 @@ const SEGNO = '\u0002', FINE_SEGNO = '\u0003', BASE_SEGNO = 0xE000, SPAZIO_FERMO
 
 const DI_CHI = ['energia', 'ulti'];          // le voci che cambiano con il personaggio di cui si legge
 // Le parole che, davanti a un boss con quella regola, spiegano la sua
-const DI_REGOLA = { favore: 'pubblico', leggi: 'leggi', debito: 'debiti', vetro: 'vetro', posa: 'posa', scudoLuce: 'luce', presi: 'presi', calore: 'calore', quote: 'quote', aperture: 'aperture', cottimo: 'cottimo', coincidenza: 'coincidenza', corrente: 'corrente' };
+const DI_REGOLA = { favore: 'pubblico', leggi: 'leggi', debito: 'debiti', vetro: 'vetro', posa: 'posa', scudoLuce: 'luce', presi: 'presi', calore: 'calore', quote: 'quote', aperture: 'aperture', cottimo: 'cottimo', coincidenza: 'coincidenza', corrente: 'corrente', regge: 'regge' };
 const BUFF_DI_TUTTI = ['cambioGuardia', 'chiavePesante', 'conduttore'];   // i buff che danno energia a chiunque; tutti gli altri la danno a John e Jane
 
 const Glossario = {
@@ -159,7 +159,7 @@ const Glossario = {
   // Tutta la regola, e a che punto è: per la targa in alto e per la parola che la riguarda
   dellaRegola(u, p) {
     const { regola: r } = u, { regola: k } = D.nemici[u.tipo], in2 = r.premio.esposto > 0;
-    const parti = { esposto: in2, scorza: k.scorza, passa: k.passa, cura: r.premio.cura > 0, apre: k.apre, comanda: r.comanda, toga: k.toga, senzaToga: !k.toga, ultima: r.dopo === false, dopo: r.dopo, suLui: k.suLui, adesso: r.reazione }, T = TESTI[p.lingua].grafica.regole[r.id];
+    const parti = { esposto: in2, aiuto: r.id === 'regge' && k.aiuto, scorza: k.scorza, passa: k.passa, cura: r.premio.cura > 0, apre: k.apre, comanda: r.comanda, toga: k.toga, senzaToga: !k.toga, ultima: r.dopo === false, dopo: r.dopo, suLui: k.suLui, adesso: r.reazione }, T = TESTI[p.lingua].grafica.regole[r.id];
     return { nome: p.t('grafica.regole.titolo', { chi: p.nome(u.id), nome: this.regola(u, p, 'nome') }), testo: ['testo', ...Object.keys(parti).filter(x => parti[x] && T[x])].map(x => this.regola(u, p, x)).join(' ') + '\n' + this.puntoRegola(u, p) };
   },
   puntoRegola(u, p) { return p.t('grafica.regole.punto', { ...u.regola, conto: this.regola(u, p, 'conto'), costo: this.regola(u, p, 'costo') }); },

@@ -438,3 +438,50 @@ Object.assign(TRIONFI, {
     },
   },
 });
+// --- Ribalta: Le Fondamenta. Caduta la Cariatide ---
+// Non regge più nessuno. Il soffitto viene giù tutto, le scale si chiudono e la squadra si butta dalla parte della porta. Poi silenzio, e sotto alle macerie una luce piccola. Non la commenta nessuno
+TRIONFI.fondamenta = {
+  tinte: [0x241e2a, 0x3a3038, 0x14101a, 0xe0a050],
+  async scena({ G, S, eroi, capo, v }) {
+    const { fermi } = G, { polvere } = ASPETTO.soffitto, fila = [...eroi].sort((a, b) => a.x - b.x), passo = Math.min(30, (v.l * 0.42 - 56) / Math.max(1, fila.length - 1)), da = Math.round(v.x + 56 + passo * (fila.length - 1) + 44);
+    const terra = Math.round(Math.max(capo.y + 14, ...eroi.map(a => a.y + 6))), lume = { x: Math.round(Math.max(da + 76, Math.min(v.destra - 70, capo.x - 20))), y: terra - 46 };
+    // Ogni masso ha tre tinte: piena, in luce e in ombra. Quando si fa buio restano quelle spente, e chi è vicino al lume prende le sue
+    const PIETRE = [[0x6c665e, 0x8c8476, 0x443e3c], [0x7c7468, 0xa09684, 0x4e4842], [0x74493f, 0x96644f, 0x45292a], [0x565050, 0x706862, 0x383232]], SPENTE = [[0x3a3640, 0x4a4550, 0x28242e], [0x423d46, 0x544e58, 0x2c2832], [0x46323a, 0x583f44, 0x2e222a], [0x322e38, 0x403b46, 0x221f28]], ACCESE = [[0xb07038, 0xe8a850, 0x6a3c24], [0x6e4a38, 0x8e6242, 0x44302e]];
+    const massi = [], file = Math.ceil((terra - v.y + 10) / 19);
+    for (let r = 0; r < file; r++) for (let x = da + r * r * 1.3 + r * 9 + caso(-8, 14), i = r; x < v.destra + 24; i++) {
+      const m = caso(13, 24) * (r % 3 ? 1 : 1.15), n = 5 + i % 3, gira = caso(0, 6), y = terra - r * 19 - m * 0.55 + caso(-5, 5), punti = Array.from({ length: n }, (_, k) => { const a = gira + (k + caso(-0.25, 0.25)) * Math.PI * 2 / n, q = m * caso(0.85, 1.12); return [Math.cos(a) * q * 1.2, Math.sin(a) * q * 0.8]; });
+      massi.push({ x, y, m, punti, c: (i * 7 + r * 3) % 4, vicino: Math.hypot(x - lume.x, (y - lume.y) * 1.2), dopo: 430 + r * 1000 / file + caso(0, 200) }); x += m * 1.55;
+    }
+    massi.sort((a, b) => b.y - a.y || a.x - b.x);
+    // Qualche trave di traverso
+    for (let i = 0; i < 4; i++) { const n = Math.round(massi.length * (0.2 + i * 0.2)), { x, y } = massi[n]; if (massi[n].vicino > 75) massi.splice(n + 4, 0, { trave: true, x: Math.max(da + 20, x), y, a: [-0.5, 0.35, -0.2, 0.7][i], l: 62, vicino: 999, dopo: 760 + i * 220 }); }
+    const luce = { k: 0 }, masso = (g, o, y) => {
+      const [c, l, s] = !luce.k ? PIETRE[o.c] : o.vicino < 27 ? ACCESE[0] : o.vicino < 46 ? ACCESE[1] : SPENTE[o.c], f = (q, dx = 0, dy = 0) => o.punti.map(([X, Y]) => [o.x + X * q + dx, y + Y * q + dy]);
+      Forme.poli(g, f(1 + 1.6 / o.m), ORLO_ALTI); Forme.poli(g, f(1), s); Forme.poli(g, f(0.86, -1, -1.5), c); Forme.poli(g, f(0.5, -o.m * 0.12, -o.m * 0.22), l);
+    }, trave = (g, o, y) => { const q = girati(o.x, y, 1, o.a); for (const [e, c] of [[1, ORLO_ALTI], [0, luce.k ? 0x2e2428 : 0x5a3e2c]]) Forme.poli(g, q([[-o.l / 2 - e, -4 - e], [o.l / 2 + e, -4 - e], [o.l / 2 + e, 4 + e], [-o.l / 2 - e, 4 + e]]), c); Forme.poli(g, q([[-o.l / 2, -4], [o.l / 2, -4], [o.l / 2, -2], [-o.l / 2, -2]]), luce.k ? 0x3e3236 : 0x7c583c); };
+    Effetti.fai('pietra'); S.scossa(6);
+    G.crepe(capo.x, terra - 6, 150, { quante: 8, dura: 1500, colori: [0x14101a, 0x4a4048] });
+    schiarisci(S, fermi ? ['#3a3852'] : ['#6a6486', '#545074', '#44415e', '#3a3852'], 420);
+    [...S.fisse, S.torcia].forEach((l, i) => G.pausa(fermi ? 0 : 320 + i * 210).then(() => S.luci.spegni(l)));
+    if (!fermi) {
+      for (let i = 1; i < 8; i++) G.pausa(240 + i * 170).then(() => { S.scossa(i < 6 ? 6 + i : 4); if (i % 2) Effetti.fai(i > 4 ? 'schianto' : 'posa'); });
+      for (let i = 0; i < 9; i++) G.pausa(560 + i * 110).then(() => { const m = massi[Math.round((0.05 + i * 0.1) * massi.length)]; G.polvere(m.x, m.y + 6, 42, polvere, { quanti: 9, misura: 1.1, dura: 620 }); });
+      fila.forEach((a, i) => G.pausa(120 + (fila.length - i) * 35).then(() => G.vai(a, Math.round(v.x + 56 + i * passo), a.y, 460)));
+    }
+    G.aggiungi('davanti', Infinity, (g, _, ms) => {
+      for (const m of massi) {
+        const k = (fermi ? 1e4 : ms - m.dopo) / 300;
+        if (k > 0) (m.trave ? trave : masso)(g, m, k < 1 ? Math.round(tra(v.y - 24, m.y, k * k)) : Math.round(m.y));
+      }
+      // La fessura tra i massi, e la luce che c'è dentro
+      if (luce.k) { const { x, y } = lume, d = ms % 300 < 150 ? 0 : 1; for (const [l, a, c] of [[11, 8, ORLO_ALTI], [9, 6, 0x8a4a20], [6, 5, 0xe08a34], [3, 3, 0xffe9a0]]) Forme.poli(g, [[x - l, y + 2], [x - l * 0.4, y - a - (c === 0xe08a34 ? d : 0)], [x + l * 0.6, y - a * 0.8], [x + l, y + 1], [x + l * 0.5, y + a * 0.7], [x - l * 0.6, y + a * 0.8]], c); }
+    });
+    await G.pausa(1960);
+    // Una sola, in tutta la sala
+    const l = S.luci.accendi({ x: lume.x, y: lume.y + 2 }, [44, 30, 18], 'calda');
+    S.fisse.push(l);
+    luce.k = 1;
+    Effetti.fai('brucia', { alto: 1 });
+    await G.pausa(600);
+  },
+};
