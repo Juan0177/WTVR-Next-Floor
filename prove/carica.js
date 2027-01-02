@@ -58,3 +58,5 @@ module.exports.liberati = (p, come = process.env.LIBERATO) => {
 };
 // I sei della gilda che ci sono dall'inizio: una squadra intera, con un ruolo a testa. Gli altri arrivano finito il Giardino d'inverno
 module.exports.seiGilda = DATI => Object.keys(DATI.gilda.personaggi).filter(id => !DATI.gilda.personaggi[id].dopo);
+// La sede nel borgo viene dopo Ribalta: qui le sue tre aree sono finite e si costruisce. Chi prova altro non deve passare di lì
+module.exports.sede = (R, p) => { for (const id of Object.keys(R.dati.regioni)) if (R.rovescia(id)) p.completate[id] ||= 1; return R.costruisciGilda(p); };

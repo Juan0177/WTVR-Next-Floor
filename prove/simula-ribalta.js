@@ -4,9 +4,24 @@
 // "regola" è attento sul solo scontro con il boss, a squadra intera, e "nonregola" è lo stesso ignorando la regola: sono i due numeri su cui è tarato il boss.
 const gioco = require('./carica')({ animali: true }), premio = require('./premio'), R = gioco.creaRegole(gioco.DATI), DATI = R.dati;
 const r = Math.random, scegli = l => l[Math.floor(r() * l.length)], idRegioni = Object.keys(DATI.regioni), AREE = idRegioni.filter(R.rovescia);
-const SBAGLI = { perfetto: 0, bravo: 0.1, attento: 0.25, medio: 0.5, ignora: 0.25, regola: 0.25, nonregola: 0.25 };
+const SBAGLI = { perfetto: 0, bravo: 0.1, attento: 0.25, medio: 0.5, ignora: 0.25, regola: 0.25, nonregola: 0.25, perfettaregola: 0, perfettanonregola: 0 };
 
+// TARA="stazione=vita,danno,vita guardiano,danno guardiano,vita boss,danno boss": prova altri moltiplicatori prima di scriverli nei DATI
+for (const x of (process.env.TARA || '').split(' ').filter(Boolean)) {
+  const [id, k] = x.split('='), [v, d, gv, gd, bv, bd] = k.split(',').map(Number), { piani } = DATI.regioni[id];
+  piani.forEach((p, i) => { if (p.torre) { const [a, b] = i === piani.length - 1 ? [bv, bd] : p.raro ? [gv, gd] : [v, d]; p.torre.vita *= a; p.torre.danno *= b; } });
+}
+// SEDE=ora: chi aveva già la gilda nel borgo e arriva a Ribalta dopo, con tutto quello che c'è finito il Tribunale. SEDE=fine: lo stesso finito il Pozzo, in quattro. SEDE=dopo: chi rigioca l'area appena finita. Qui i nemici seguono la squadra
+function conSede(area) {
+  const p = R.nuoviProgressi(), { SEDE } = process.env, fatte = idRegioni.filter(id => !R.rovescia(id) && idRegioni.indexOf(id) <= idRegioni.indexOf(SEDE === 'fine' ? 'pozzo' : 'tribunale'));
+  for (const id of fatte) p.completate[id] = 1;
+  for (const id of AREE.slice(0, AREE.indexOf(area))) p.completate[id] = 1;
+  require('./carica').gildaCresciuta(R, Object.assign(p, { livelli: Object.fromEntries(Object.keys(p.livelli).map(id => [id, R.massimoEroi(p)])) }), require('./carica').seiGilda(gioco.DATI).slice(0, SEDE === 'fine' ? 4 : 6));
+  p.nodi.push(...Object.keys(DATI.nodi).filter(n => p.gilda.includes(DATI.nodi[n].ramo) && R.nodoAperto(p, n)));
+  return p;
+}
 function progressi(area, parte) {
+  if (['ora', 'fine'].includes(process.env.SEDE)) return conSede(area);
   const p = R.nuoviProgressi();
   for (const id of idRegioni.slice(0, idRegioni.indexOf(DATI.gilda.arrivo) + 1)) p.completate[id] = 1;
   R.arrivaARibalta(p);
@@ -19,6 +34,7 @@ function progressi(area, parte) {
     p.nodi.push(...nodi.slice(0, Math.round(nodi.length * parte)));
     if (p.completate[DATI.forgia.dopo] > 0 && R.entroGrado(p, id, DATI.forgia.dopo)) p.tempra[id] = Math.round(DATI.forgia.livelli.length * parte);
   }
+  if (process.env.SEDE === 'dopo') p.completate[area] = 1;
   return p;
 }
 function mossaACaso(s) {
@@ -29,7 +45,7 @@ function mossaACaso(s) {
 const cieco = s => ({ ...s, tabellone: null, nemici: s.nemici.map(n => { const x = { ...n }; delete x.regge; delete x.serie; return x; }) });
 function gioca(area, chi, parte) {
   const p = progressi(area, parte), soloBoss = chi.endsWith('regola'), s = R.iniziaGilda(p, Math.floor(r() * 1e9), area, p.gilda), piani = DATI.regioni[area].piani, caso = SBAGLI[chi];
-  const vede = ['ignora', 'nonregola'].includes(chi) ? cieco : s => s, arrivati = new Set(), tot = { guardiano: null, boss: null, prove: 0, premi: 0, round: 0 };
+  const vede = (chi === 'ignora' || chi.endsWith('nonregola')) ? cieco : s => s, arrivati = new Set(), tot = { guardiano: null, boss: null, prove: 0, premi: 0, round: 0 };
   let giri = 0;
   while (R.inCorso(s) && ++giri < 20000) {
     arrivati.add(s.piano);

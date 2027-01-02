@@ -12,7 +12,7 @@ function progressi(finite = ZONE, { gilda = finite === ZONE, oro = 1e6 } = {}) {
   for (const id of finite) p.completate[id] = 1;
   if (finite === ZONE) for (const id in p.vinti) p.vinti[id] = 1;
   Object.assign(p, { oro, essenza: 1e6, reclute: [...STORIA] });
-  if (gilda) { p.quest = 3; R.costruisciGilda(p); gildaCresciuta(R, p, SEI); p.oro = oro; }
+  if (gilda) { p.quest = 3; require('./carica').sede(R, p); gildaCresciuta(R, p, SEI); p.oro = oro; }
   return p;
 }
 const testoDi = (lingua, gruppo, id) => TESTI[lingua][gruppo][id] || TESTI[lingua].gilda[gruppo][id];

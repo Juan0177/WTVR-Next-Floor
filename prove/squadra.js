@@ -8,7 +8,7 @@ const PAGINE = { storia: ['squadraTorre', S => { S.regioneScelta = 'teatro'; }],
 // Tutto finito, o solo le prime "finite" zone
 function pagina(quale, lingua = 'it', [largo, alto] = [640, 360], { nomi, finite = 99, prepara = () => {} } = {}) {
   const S = schermata(lingua, largo, alto, S => S[S.luogo](S.corpo, S.partita), nomi), p = S.partita, pr = p.progressi, [luogo, prima = () => {}] = PAGINE[quale], regioni = Object.keys(DATI.regioni);
-  if (finite > regioni.length) { for (const m of [pr.completate, pr.vinti]) for (const id in m) m[id] = 1; Object.assign(pr, { oro: 1e7, quest: 3, ultiComprate: [...R.ultiInVendita] }); pr.stampede.vinte = 1; R.costruisciGilda(pr); SEI.forEach(id => R.arruola(pr, id)); }
+  if (finite > regioni.length) { for (const m of [pr.completate, pr.vinti]) for (const id in m) m[id] = 1; Object.assign(pr, { oro: 1e7, quest: 3, ultiComprate: [...R.ultiInVendita] }); pr.stampede.vinte = 1; require('./carica').sede(R, pr); SEI.forEach(id => R.arruola(pr, id)); }
   else for (const id of regioni.slice(0, finite)) { pr.completate[id] = 1; for (const c in pr.vinti) if (R.postoCapo(c).regione === id) pr.vinti[c] = 1; }
   for (const id of regioni) if (pr.completate[id]) for (const g of R.uniciDi(id)) pr.gear[g] = 1;
   for (let id; (id = R.reclutaInArrivo(pr));) R.accogli(pr, id);

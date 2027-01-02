@@ -2,7 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, creaRegole } = require('./carica')();
 DATI.generali.critProbabilita = 0;            // niente critici: i danni sono esatti
-const R = creaRegole(DATI), G = DATI.generali, ZONE = Object.keys(DATI.regioni);
+const R = creaRegole(DATI), G = DATI.generali, ZONE = Object.keys(DATI.regioni).filter(id => !DATI.regioni[id].rovescio);
 const BOSS = { re: 'cripta', colosso: 'fucina', campionessa: 'arena', regina: 'castello', astronoma: 'osservatorio', impresario: 'teatro', giudice: 'tribunale', giardiniera: 'giardino', custode: 'pozzo', padrona: 'casa' };
 const COMPAGNI = ['chierica', 'pietra', 'fuochista', 'gladiatrice', 'assassino'], SEI = ['juan', 'vera', 'marina', 'selva', 'tullio', 'nerina'];
 const regola = n => DATI.nemici[n.tipo ?? n].regola, copia = x => JSON.parse(JSON.stringify(x));
@@ -12,7 +12,7 @@ function progressi(zona, finite = false) {
   const p = R.nuoviProgressi(), dopo = finite ? [] : ZONE.slice(ZONE.indexOf(zona)), capi = dopo.flatMap(r => R.pianiDi(r)).flatMap(x => (x.gruppi || []).flatMap(g => g.nemici));
   for (const id in p.completate) p.completate[id] = dopo.includes(id) ? 0 : 1;
   for (const id in p.vinti) p.vinti[id] = capi.includes(id) ? 0 : 1;
-  if (p.completate.tribunale) { Object.assign(p, { oro: 1e6, quest: 3 }); R.costruisciGilda(p); for (const id of SEI) assert.ok(R.arruola(p, id), id); }
+  if (p.completate.tribunale) { Object.assign(p, { oro: 1e6, quest: 3 }); require('./carica').sede(R, p); for (const id of SEI) assert.ok(R.arruola(p, id), id); }
   for (const id of COMPAGNI.slice(0, finite ? 5 : [0, 1, 3, 4, 4, 5, 5, 5, 5, 5][ZONE.indexOf(zona)])) { p.reclute.push(id); R.scegliRecluta(p, id); }
   for (const id in p.livelli) p.livelli[id] = DATI.regioni[zona].livelloMassimo || 35;
   return p;

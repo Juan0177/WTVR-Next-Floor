@@ -1,7 +1,7 @@
 // I salvataggi delle versioni dalla 54 alla 66 letti da quella di adesso: un livello di gear per zona, le substat scelte con il valore "alto", l'oro dei refine e le rune che tornano, e la run in corso. node --test prove/gear-salvataggi.js
 // salvataggi-vecchi.json.gz tiene sette salvataggi veri, scritti dalle regole di allora, e i numeri di ogni pezzo ai 28 livelli che aveva dalla 61 alla 65. Non si può rifare: quelle regole non ci sono più
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path'), zlib = require('zlib');
-const { DATI, creaRegole } = require('./carica')(), { gildaCresciuta } = require('./carica'), R = creaRegole(DATI), D = R.dati, ZONE = Object.keys(DATI.regioni), PEZZI = Object.keys(D.gear), voci = R.vociSubstat();
+const { DATI, creaRegole } = require('./carica')(), { gildaCresciuta } = require('./carica'), R = creaRegole(DATI), D = R.dati, ZONE = Object.keys(DATI.regioni).filter(id => !DATI.regioni[id].rovescio), PEZZI = Object.keys(D.gear), voci = R.vociSubstat();
 const { salvataggi, tabelle } = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(__dirname, 'salvataggi-vecchi.json.gz')))), copia = x => JSON.parse(JSON.stringify(x));
 // Dove finiva ogni tappa dei 28 livelli di allora, e quanto costava ogni refine
 const FINE = [1, 3, 5, 10, 15, 20, 25, 26, 27, 28], REFINE = [80, 160, 320, 640, 1280, 2500, 5000, 10000], somma = l => l.reduce((a, b) => a + b, 0);
@@ -21,7 +21,7 @@ function progressi(fino = 'casa') {
   p.vinti.guardiano = 1; p.reclute = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo || DATI.personaggi[id].comprabile);
   for (const id of ['chierica', 'pietra', 'gladiatrice', 'fuochista']) assert.ok(R.scegliRecluta(p, id));
   for (const id of Object.keys(p.livelli)) p.livelli[id] = DATI.regioni[fino].livelloMassimo;
-  Object.assign(p, { oro: 1e7, quest: 3, ingaggi: [...R.capitoli] }); R.costruisciGilda(p); for (const id of Object.keys(DATI.gilda.personaggi)) assert.ok(R.arruola(p, id), id); gildaCresciuta(R, p);
+  Object.assign(p, { oro: 1e7, quest: 3, ingaggi: [...R.capitoli] }); require('./carica').sede(R, p); for (const id of Object.keys(DATI.gilda.personaggi)) assert.ok(R.arruola(p, id), id); gildaCresciuta(R, p);
   for (const id of Object.keys(p.gear)) p.gear[id] = D.gear[id].iniziale ? R.livelloMassimo(p, id) : 1;
   return p;
 }

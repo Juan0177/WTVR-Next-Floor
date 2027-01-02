@@ -39,7 +39,7 @@
    Poi avvio.js segna i disegni aperti e chiama fine() quando il titolo è sullo schermo. */
 const Caricamento = (() => {
   // KB compressi di ogni script; SCRIPT: di tutti quelli che servono al titolo; lungo: quanto è lungo quello dei disegni prima di essere compresso. Li controlla prove/avvio.js
-  const DOPO = 'generati/immagini-torre.js', PESI = { [DOPO]: 1086, 'generati/immagini.js': 683, 'lib/phaser.min.js': 403, 'generati/regole.js': 267, 'testi.js': 92 }, ALTRO = 6, SCRIPT = 1978, lungo = 970;
+  const DOPO = 'generati/immagini-torre.js', PESI = { [DOPO]: 1652, 'generati/immagini.js': 698, 'lib/phaser.min.js': 403, 'generati/regole.js': 269, 'testi.js': 152 }, ALTRO = 7, SCRIPT = 2169, lungo = 992;
   const dalSito = /^http/.test(location.protocol);      // senza server non si può scaricare un pezzo alla volta, né dopo: si carica tutto subito
   const APERTI = 100, TUTTO = SCRIPT + APERTI + (dalSito ? 0 : PESI[DOPO]), ATTESA = 60000;          // APERTI: quanto vale aprire i disegni. ATTESA: millisecondi senza che arrivi niente
   const posto = document.getElementById('carica'), piena = posto.querySelector('i');

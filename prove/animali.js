@@ -1,6 +1,6 @@
 // Gli animali che si mischiano ai nemici di ogni regione: node --test prove/animali.js
 const test = require('node:test'), assert = require('node:assert/strict');
-const { DATI, TESTI, creaRegole } = require('./carica')({ animali: true }), regole = creaRegole(DATI), A = DATI.animali, ids = Object.keys(DATI.regioni), selvatiche = ids.filter(id => !regole.soloStoria(id));   // nella Casa e nella cima i gruppi sono fissi
+const { DATI, TESTI, creaRegole } = require('./carica')({ animali: true }), regole = creaRegole(DATI), A = DATI.animali, ids = Object.keys(DATI.regioni).filter(id => !DATI.regioni[id].rovescio), selvatiche = ids.filter(id => !regole.soloStoria(id));   // nella Casa e nella cima i gruppi sono fissi
 
 function progressi(regione, squadra = ['chierica', 'pietra']) {
   const R = regole, p = R.nuoviProgressi();
@@ -10,7 +10,7 @@ function progressi(regione, squadra = ['chierica', 'pietra']) {
   for (const id of squadra) R.scegliRecluta(p, id);
   if (R.conMete(regione)) {                    // due squadre: serve la gilda al completo
     Object.assign(p, { oro: 1e6, quest: 3 });
-    R.costruisciGilda(p);
+    require('./carica').sede(R, p);
     for (const id of require('./carica').seiGilda(DATI)) assert.ok(R.arruola(p, id), id);
   }
   return p;

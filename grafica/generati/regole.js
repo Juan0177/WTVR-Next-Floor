@@ -509,7 +509,7 @@ const DATI = {
                  schema: ['mazzata', 'obliterata', 'resto'], regola: { id: 'coincidenza', servono: 2, errore: { da: 0.12, passo: 0.05, tetto: 0.3 }, premio: { parte: 0.1, esposto: 1 } } },
     capostazione: { indole: 'oscuro', vita: 10500, attacco: 104, velocita: 108, difesa: 0.3, mira: 'caso', colore: '#2f3f66', barre: 2, capo: true,
                  schema: ['mazzata', 'chiamaPendolare', 'fischio'], atti: [['mazzata', 'chiamaPendolare', 'fischio'], ['fischio', 'mazzata', 'alzaPaletta', 'partenza']],
-                 regola: { id: 'coincidenza', servono: 2, suLui: 2, errore: { da: 0.18, passo: 0.09, tetto: 0.45 }, premio: { parte: 0.14, esposto: 1 } } },
+                 regola: { id: 'coincidenza', servono: 2, suLui: 2, errore: { da: 0.2, passo: 0.1, tetto: 0.6 }, premio: { parte: 0.16, esposto: 1 } } },
     turbina:   { vita: 9500, attacco: 150, velocita: 82, difesa: 0.5, resiste: { fulmine: 0.5, acqua: -0.5 }, ruolo: 'tank', mira: 'caso', colore: '#3f6a78', barre: 2, accumula: 0.25,
                  schema: ['provoca', 'attacco'] },
     operaio:   { vita: 16500, attacco: 190, velocita: 102, difesa: 0.25, resiste: { natura: -0.5 }, mira: 'caso', colore: '#a8692f', accumula: 0.3,
@@ -527,8 +527,8 @@ const DATI = {
     trasformatore: { vita: 72000, attacco: 205, velocita: 106, difesa: 0.35, mira: 'caso', colore: '#4f7f6a', capo: true, barre: 2,
                  schema: ['mazzata', 'ronzio', 'scossa'], regola: { id: 'corrente', serie: [2], premio: { parte: 0.06, esposto: 1 }, pena: { parte: 0.1, tutti: 0.06, massimo: 3 } } },
     dinamo:    { vita: 78000, attacco: 232, velocita: 112, difesa: 0.35, resiste: { ritardo: 0.5 }, mira: 'caso', colore: '#c07a2a', capo: true, barre: 3,
-                 schema: ['mazzata', 'ronzio', 'arcoVoltaico'], atti: [['mazzata', 'ronzio', 'scossa'], ['mazzata', 'siCarica', 'scaricaTotale', 'ronzio'], ['arcoVoltaico', 'mazzata', 'siCarica', 'scaricaTotale']],
-                 regola: { id: 'corrente', serie: [3, 3, 4], premio: { parte: 0.2, esposto: 1 }, pena: { parte: 0.16, tutti: 0.1, massimo: 3 } } },
+                 schema: ['mazzata', 'ronzio', 'arcoVoltaico'], atti: [['mazzata', 'accendeLampadina', 'ronzio', 'scossa'], ['accendeLampadina', 'mazzata', 'siCarica', 'scaricaTotale', 'ronzio'], ['accendeLampadina', 'arcoVoltaico', 'mazzata', 'siCarica', 'scaricaTotale']],
+                 regola: { id: 'corrente', serie: [3, 3, 4], premio: { parte: 0.18, esposto: 1 }, pena: { parte: 0.5, tutti: 0.45, massimo: 3 } } },
     puntello:  { vita: 46000, attacco: 250, velocita: 84, difesa: 0.4, resiste: { natura: 0.25, fuoco: -0.5 }, ruolo: 'tank', mira: 'caso', colore: '#7a5a3a',
                  schema: ['sorregge', 'attacco'], regola: { id: 'regge', sotto: 0.5, errore: { da: 0.06, passo: 0.03, tetto: 0.12 }, premio: { parte: 0.1, esposto: 1 } } },
     radice:    { vita: 50000, attacco: 245, velocita: 98, resiste: { acqua: 0.5, fuoco: -0.5 }, ruolo: 'controllo', mira: 'caso', colore: '#5f6a3a',
@@ -549,7 +549,7 @@ const DATI = {
                  schema: ['sorregge', 'mazzata', 'crollino'], regola: { id: 'regge', sotto: 0.5, aiuto: 'maceria', errore: { da: 0.12, passo: 0.06, tetto: 0.3 }, premio: { parte: 0.1, esposto: 1 } } },
     cariatide: { indole: 'sacro', vita: 290000, attacco: 365, velocita: 106, difesa: 0.4, resiste: { ritardo: 0.5 }, mira: 'caso', colore: '#b8ad98', capo: true, barre: 3,
                  schema: ['sorregge', 'mazzata', 'crollino'], atti: [['sorregge', 'mazzata', 'crollino'], ['sorregge', 'crollino', 'mazzata'], ['sorregge', 'siPiega', 'crollo', 'mazzata']],
-                 regola: { id: 'regge', sotto: 0.5, aiuto: 'maceria', errore: { da: 0.18, passo: 0.09, tetto: 0.45 }, premio: { parte: 0.16, esposto: 1 } } },
+                 regola: { id: 'regge', sotto: 0.7, aiuto: 'maceria', errore: { da: 0.08, passo: 0.02, tetto: 0.16 }, premio: { parte: 0.16, esposto: 1 } } },
     avventizio: { vita: 1000, attacco: 100, velocita: 92, mira: 'caso', colore: '#9a8f78',
                  schema: ['primoGiorno', 'inciampo'] },
     preso:     { vita: 1, attacco: 1, velocita: 100, mira: 'caso', colore: '#7a5ac8',
@@ -762,6 +762,7 @@ const DATI = {
     nastroIsolante: { tipo: 'cura', parte: 0.22, riserva: 'attacco' },
     campana:       { tipo: 'scuda', parte: 0.18, tutti: true, riserva: 'attacco' },
     ronzio:        { tipo: 'colpo', molt: 0.4, tutti: true },
+    accendeLampadina: { tipo: 'evoca', chi: 'lampadina', massimo: 1, riserva: 'mazzata' },
     arcoVoltaico:  { tipo: 'colpo', molt: 1.1, perfora: 0.6 },
     sorregge:      { tipo: 'regge', riserva: 'mazzata' },
     stritola:      { tipo: 'colpo', molt: 0.8, lento: 2 },
@@ -1403,45 +1404,45 @@ const DATI = {
           { nemici: ['pendolare', 'lanternista'], vita: 1, danno: 1 },
           { nemici: ['baule', 'talpa'], vita: 1, danno: 1 },
         ] },
-        { torre: { vita: 1, danno: 1 }, gruppi: [
+        { torre: { vita: 1.15, danno: 1.15 }, gruppi: [
           { nemici: ['pendolare', 'talpa', 'lanternista'], vita: 1, danno: 1 },
           { nemici: ['facchino', 'piccioni'], vita: 1, danno: 1 },
           { nemici: ['baule', 'lanternista'], vita: 1, danno: 1 },
           { nemici: ['pendolare', 'pendolare'], vita: 1, danno: 1 },
         ] },
-        { torre: { vita: 1, danno: 1 }, gruppi: [
+        { torre: { vita: 1.35, danno: 1.35 }, gruppi: [
           { nemici: ['facchino', 'pendolare', 'lanternista'], vita: 1, danno: 1 },
           { nemici: ['piccioni', 'talpa', 'altoparlante'], vita: 1, danno: 1 },
           { nemici: ['baule', 'pendolare', 'lanternista'], vita: 1, danno: 1 },
           { nemici: ['talpa', 'talpa', 'altoparlante'], vita: 1, danno: 1 },
         ] },
-        { torre: { vita: 1, danno: 1 }, gruppi: [
+        { torre: { vita: 1.55, danno: 1.55 }, gruppi: [
           { nemici: ['facchino', 'piccioni', 'lanternista'], vita: 1, danno: 1 },
           { nemici: ['baule', 'altoparlante', 'talpa'], vita: 1, danno: 1 },
           { nemici: ['pendolare', 'pendolare', 'lanternista'], vita: 1, danno: 1 },
           { nemici: ['facchino', 'talpa', 'altoparlante'], vita: 1, danno: 1 },
         ] },
-        { raro: true, torre: { vita: 1, danno: 1 }, gruppi: [{ nemici: ['bigliettaia', 'pendolare'], vita: 1, danno: 1 }] },
-        { torre: { vita: 1.1, danno: 1.1 }, gruppi: [
+        { raro: true, torre: { vita: 2.4, danno: 2.2 }, gruppi: [{ nemici: ['bigliettaia', 'pendolare'], vita: 1, danno: 1 }] },
+        { torre: { vita: 1.85, danno: 1.85 }, gruppi: [
           { nemici: ['facchino', 'pendolare', 'talpa', 'lanternista'], vita: 1, danno: 1 },
           { nemici: ['baule', 'piccioni', 'altoparlante'], vita: 1, danno: 1 },
           { nemici: ['pendolare', 'talpa', 'piccioni', 'lanternista'], vita: 1, danno: 1 },
           { nemici: ['facchino', 'baule', 'altoparlante'], vita: 1, danno: 1 },
         ] },
-        { torre: { vita: 1.15, danno: 1.15 }, gruppi: [
+        { torre: { vita: 1.95, danno: 1.95 }, gruppi: [
           { nemici: ['facchino', 'piccioni', 'talpa', 'lanternista'], vita: 1, danno: 1 },
           { nemici: ['baule', 'pendolare', 'altoparlante', 'lanternista'], vita: 1, danno: 1 },
           { nemici: ['talpa', 'talpa', 'pendolare', 'altoparlante'], vita: 1, danno: 1 },
           { nemici: ['facchino', 'baule', 'piccioni', 'lanternista'], vita: 1, danno: 1 },
         ] },
-        { torre: { vita: 1.2, danno: 1.2 }, gruppi: [
+        { torre: { vita: 2.05, danno: 2.05 }, gruppi: [
           { nemici: ['facchino', 'baule', 'talpa', 'lanternista'], vita: 1, danno: 1 },
           { nemici: ['pendolare', 'pendolare', 'altoparlante', 'lanternista'], vita: 1, danno: 1 },
           { nemici: ['facchino', 'piccioni', 'altoparlante', 'talpa'], vita: 1, danno: 1 },
           { nemici: ['baule', 'baule', 'piccioni', 'lanternista'], vita: 1, danno: 1 },
         ] },
         { riposo: true },
-        { torre: { vita: 1, danno: 1 }, gruppi: [{ nemici: ['capostazione'], vita: 1, danno: 1 }] },
+        { torre: { vita: 1.65, danno: 2.6 }, gruppi: [{ nemici: ['capostazione'], vita: 1, danno: 1 }] },
       ],
     },
     centrale: {
@@ -1453,45 +1454,45 @@ const DATI = {
           { nemici: ['turbina', 'lampadina', 'manutentore'], vita: 1, danno: 1 },
           { nemici: ['condensatore', 'operaio', 'isolatore'], vita: 1, danno: 1 },
         ] },
-        { torre: { vita: 1, danno: 1 }, gruppi: [
+        { torre: { vita: 1.25, danno: 1.25 }, gruppi: [
           { nemici: ['turbina', 'operaio', 'manutentore'], vita: 1, danno: 1 },
           { nemici: ['cavoScoperto', 'lampadina', 'isolatore'], vita: 1, danno: 1 },
           { nemici: ['condensatore', 'lampadina', 'manutentore'], vita: 1, danno: 1 },
           { nemici: ['operaio', 'operaio', 'cavoScoperto'], vita: 1, danno: 1 },
         ] },
-        { torre: { vita: 1, danno: 1 }, gruppi: [
+        { torre: { vita: 1.5, danno: 1.5 }, gruppi: [
           { nemici: ['turbina', 'cavoScoperto', 'lampadina', 'manutentore'], vita: 1, danno: 1 },
           { nemici: ['operaio', 'condensatore', 'isolatore'], vita: 1, danno: 1 },
           { nemici: ['operaio', 'lampadina', 'lampadina', 'manutentore'], vita: 1, danno: 1 },
           { nemici: ['turbina', 'operaio', 'cavoScoperto'], vita: 1, danno: 1 },
         ] },
-        { torre: { vita: 1, danno: 1 }, gruppi: [
+        { torre: { vita: 1.8, danno: 1.8 }, gruppi: [
           { nemici: ['turbina', 'operaio', 'lampadina', 'manutentore'], vita: 1, danno: 1 },
           { nemici: ['condensatore', 'cavoScoperto', 'operaio', 'isolatore'], vita: 1, danno: 1 },
           { nemici: ['operaio', 'cavoScoperto', 'lampadina', 'manutentore'], vita: 1, danno: 1 },
           { nemici: ['turbina', 'condensatore', 'lampadina', 'isolatore'], vita: 1, danno: 1 },
         ] },
-        { raro: true, torre: { vita: 1, danno: 1 }, gruppi: [{ nemici: ['trasformatore', 'lampadina'], vita: 1, danno: 1 }] },
-        { torre: { vita: 1.1, danno: 1.1 }, gruppi: [
+        { raro: true, torre: { vita: 2.4, danno: 2.3 }, gruppi: [{ nemici: ['trasformatore', 'lampadina'], vita: 1, danno: 1 }] },
+        { torre: { vita: 2.2, danno: 2.2 }, gruppi: [
           { nemici: ['turbina', 'operaio', 'cavoScoperto', 'manutentore'], vita: 1, danno: 1 },
           { nemici: ['condensatore', 'lampadina', 'isolatore', 'manutentore'], vita: 1, danno: 1 },
           { nemici: ['operaio', 'operaio', 'lampadina', 'manutentore'], vita: 1, danno: 1 },
           { nemici: ['turbina', 'condensatore', 'cavoScoperto', 'isolatore'], vita: 1, danno: 1 },
         ] },
-        { torre: { vita: 1.15, danno: 1.15 }, gruppi: [
+        { torre: { vita: 2.35, danno: 2.35 }, gruppi: [
           { nemici: ['turbina', 'condensatore', 'lampadina', 'manutentore'], vita: 1, danno: 1 },
           { nemici: ['operaio', 'cavoScoperto', 'cavoScoperto', 'isolatore'], vita: 1, danno: 1 },
           { nemici: ['turbina', 'operaio', 'lampadina', 'isolatore'], vita: 1, danno: 1 },
           { nemici: ['condensatore', 'operaio', 'lampadina', 'manutentore'], vita: 1, danno: 1 },
         ] },
-        { torre: { vita: 1.2, danno: 1.2 }, gruppi: [
+        { torre: { vita: 2.5, danno: 2.5 }, gruppi: [
           { nemici: ['turbina', 'condensatore', 'operaio', 'manutentore'], vita: 1, danno: 1 },
           { nemici: ['operaio', 'cavoScoperto', 'isolatore', 'manutentore'], vita: 1, danno: 1 },
           { nemici: ['turbina', 'lampadina', 'lampadina', 'cavoScoperto'], vita: 1, danno: 1 },
           { nemici: ['condensatore', 'condensatore', 'lampadina', 'manutentore'], vita: 1, danno: 1 },
         ] },
         { riposo: true },
-        { torre: { vita: 1, danno: 1 }, gruppi: [{ nemici: ['dinamo'], vita: 1, danno: 1 }] },
+        { torre: { vita: 2.3, danno: 1.5 }, gruppi: [{ nemici: ['dinamo', 'lampadina'], vita: 1, danno: 1 }] },
       ],
     },
     fondamenta: {
@@ -1503,45 +1504,45 @@ const DATI = {
           { nemici: ['puntello', 'topo', 'fungo'], vita: 1, danno: 1 },
           { nemici: ['stalattite', 'muratore', 'radice'], vita: 1, danno: 1 },
         ] },
-        { torre: { vita: 1, danno: 1 }, gruppi: [
+        { torre: { vita: 1.3, danno: 1.3 }, gruppi: [
           { nemici: ['puntello', 'muratore', 'fungo'], vita: 1, danno: 1 },
           { nemici: ['stalattite', 'fenditura', 'topo'], vita: 1, danno: 1 },
           { nemici: ['radice', 'topo', 'topo', 'fungo'], vita: 1, danno: 1 },
           { nemici: ['muratore', 'fenditura', 'radice'], vita: 1, danno: 1 },
         ] },
-        { torre: { vita: 1, danno: 1 }, gruppi: [
+        { torre: { vita: 1.6, danno: 1.6 }, gruppi: [
           { nemici: ['puntello', 'fenditura', 'topo', 'fungo'], vita: 1, danno: 1 },
           { nemici: ['muratore', 'radice', 'stalattite'], vita: 1, danno: 1 },
           { nemici: ['stalattite', 'topo', 'fenditura', 'fungo'], vita: 1, danno: 1 },
           { nemici: ['puntello', 'muratore', 'radice'], vita: 1, danno: 1 },
         ] },
-        { torre: { vita: 1, danno: 1 }, gruppi: [
+        { torre: { vita: 1.9, danno: 1.9 }, gruppi: [
           { nemici: ['puntello', 'muratore', 'topo', 'fungo'], vita: 1, danno: 1 },
           { nemici: ['radice', 'fenditura', 'stalattite', 'fungo'], vita: 1, danno: 1 },
           { nemici: ['muratore', 'muratore', 'topo', 'radice'], vita: 1, danno: 1 },
           { nemici: ['puntello', 'stalattite', 'fenditura', 'topo'], vita: 1, danno: 1 },
         ] },
-        { raro: true, torre: { vita: 1, danno: 1 }, gruppi: [{ nemici: ['puntellatore', 'maceria'], vita: 1, danno: 1 }] },
-        { torre: { vita: 1.1, danno: 1.1 }, gruppi: [
+        { raro: true, torre: { vita: 2.3, danno: 2.2 }, gruppi: [{ nemici: ['puntellatore', 'maceria'], vita: 1, danno: 1 }] },
+        { torre: { vita: 2.4, danno: 2.4 }, gruppi: [
           { nemici: ['puntello', 'muratore', 'fenditura', 'topo', 'fungo'], vita: 1, danno: 1 },
           { nemici: ['stalattite', 'radice', 'topo', 'topo', 'fungo'], vita: 1, danno: 1 },
           { nemici: ['muratore', 'fenditura', 'radice', 'stalattite'], vita: 1, danno: 1 },
           { nemici: ['puntello', 'stalattite', 'muratore', 'fungo'], vita: 1, danno: 1 },
         ] },
-        { torre: { vita: 1.15, danno: 1.15 }, gruppi: [
+        { torre: { vita: 2.55, danno: 2.55 }, gruppi: [
           { nemici: ['puntello', 'stalattite', 'fenditura', 'radice', 'fungo'], vita: 1, danno: 1 },
           { nemici: ['muratore', 'muratore', 'topo', 'fenditura', 'fungo'], vita: 1, danno: 1 },
           { nemici: ['puntello', 'topo', 'topo', 'radice', 'fungo'], vita: 1, danno: 1 },
           { nemici: ['stalattite', 'stalattite', 'muratore', 'fungo'], vita: 1, danno: 1 },
         ] },
-        { torre: { vita: 1.2, danno: 1.2 }, gruppi: [
+        { torre: { vita: 2.7, danno: 2.7 }, gruppi: [
           { nemici: ['puntello', 'muratore', 'stalattite', 'topo', 'fungo'], vita: 1, danno: 1 },
           { nemici: ['muratore', 'fenditura', 'radice', 'topo', 'fungo'], vita: 1, danno: 1 },
           { nemici: ['puntello', 'puntello', 'fenditura', 'topo', 'fungo'], vita: 1, danno: 1 },
           { nemici: ['stalattite', 'muratore', 'muratore', 'radice', 'fungo'], vita: 1, danno: 1 },
         ] },
         { riposo: true },
-        { torre: { vita: 1, danno: 1 }, gruppi: [{ nemici: ['cariatide', 'maceria'], vita: 1, danno: 1 }] },
+        { torre: { vita: 2.9, danno: 3.5 }, gruppi: [{ nemici: ['cariatide', 'maceria'], vita: 1, danno: 1 }] },
       ],
     },
   },
@@ -2075,6 +2076,9 @@ const DATI = {
       tribunale: { vita: 203000, danno: 6390, guardiano: -0.22, boss: -0.85, gilda: { vita: 164000, danno: 5170, boss: -0.93, guardiano: -0.14 }, sale: -0.013, eroi: { chierica: -0.08, pietra: 0.15, gladiatrice: 0.09, fuochista: -0.07, assassino: -0.1, carceriere: 0.08, cerusico: -0.06, macellaio: -0.03, cartomante: -0.05 } },
       giardino: { vita: 888000, danno: 15100, guardiano: -0.03, boss: -0.71, gilda: { vita: 2220000, danno: 14100, guardiano: -0.03, boss: -0.71 }, sale: -0.036, eroi: { chierica: 0.14, pietra: -0.03, gladiatrice: 0.03, fuochista: -0.12, assassino: -0.02, carceriere: -0.1, cartomante: 0.05 } },
       pozzo: { vita: 924000, danno: 15500, guardiano: -0.24, boss: -0.42, gilda: { vita: 2280000, danno: 14500, guardiano: -0.24, boss: -0.42 }, sale: -0.021, eroi: { chierica: 0.1, pietra: -0.15, assassino: 0.02 } },
+      stazione: { vita: 760, danno: 630, guardiano: 0, boss: 0, sale: -0.02, eroi: { juan: -0.15 } },
+      centrale: { vita: 18300, danno: 1745, guardiano: 0, boss: 0, sale: -0.02, eroi: { juan: -0.35 } },
+      fondamenta: { vita: 83000, danno: 3240, guardiano: 0, boss: 0, sale: -0.02, eroi: { juan: -0.3 } },
     },
     vetro: 0.35,
     pesi: {
@@ -3253,7 +3257,7 @@ const TESTI = {
       bigliettaia: { nome: 'The Ticket Lady', breve: 'Tickets' },
       capostazione: { nome: 'The Stationmaster', breve: 'Station.' },
       turbina: { nome: 'Turbine', breve: 'Turbine' },
-      operaio: { nome: 'Night Shift Worker', breve: 'Worker' },
+      operaio: { nome: 'Night Worker', breve: 'Worker' },
       cavoScoperto: { nome: 'Bare Wire', breve: 'Wire' },
       lampadina: { nome: 'Light Bulb', breve: 'Bulb' },
       condensatore: { nome: 'Condenser', breve: 'Condens.' },
@@ -3263,11 +3267,11 @@ const TESTI = {
       dinamo: { nome: 'The Dynamo', breve: 'Dynamo' },
       puntello: { nome: 'Prop', breve: 'Prop' },
       radice: { nome: 'Root', breve: 'Root' },
-      muratore: { nome: 'Walled-in Mason', breve: 'Mason' },
+      muratore: { nome: 'Walled Mason', breve: 'Mason' },
       fenditura: { nome: 'Crack', breve: 'Crack' },
       fungo: { nome: 'Cellar Mushroom', breve: 'Mushr.' },
       stalattite: { nome: 'Stalactite', breve: 'Stalact.' },
-      topo: { nome: 'Cellar Rat', breve: 'Rat' },
+      topo: { nome: 'Rat', breve: 'Rat' },
       maceria: { nome: 'Rubble', breve: 'Rubble' },
       puntellatore: { nome: 'The Shorer', breve: 'Shorer' },
       cariatide: { nome: 'The Caryatid', breve: 'Caryatid' },
@@ -3295,7 +3299,7 @@ const TESTI = {
                     bruca: 'Grazes', luccichio: 'Drops something shiny',
                     siSpalanca: 'Springs open', inghiotte: 'Swallows', spintone: 'Shove', unghiata: 'Claw', segnaleVerde: 'Green light for {chi}', bricioleRubate: 'Steals your crumbs', annuncioCortese: 'Courtesy announcement', annuncioRitardo: 'Announces a delay', obliterata: 'Punches your ticket', resto: 'Your change, in coins',
                     chiamaPendolare: 'Calls {chi} to the platform', fischio: 'Whistle', alzaPaletta: 'Raises the paddle', partenza: 'Departure', chiaveInglese: 'Wrench', scossa: 'Shock', abbaglia: 'Dazzles', siCarica: 'Builds up charge', scaricaTotale: 'Full discharge', nastroIsolante: 'Tapes up {chi}',
-                    campana: 'Glass bells', ronzio: 'Hum', arcoVoltaico: 'Electric arc', sorregge: 'Holds up the ceiling', stritola: 'Squeezes', cazzuolata: 'Trowel', polvere: 'Dust', muffa: 'Healing mold', siStacca: 'Comes loose', precipita: 'Drops',
+                    campana: 'Glass bells', ronzio: 'Hum', arcoVoltaico: 'Electric arc', accendeLampadina: 'Switches on {chi}', sorregge: 'Holds up the ceiling', stritola: 'Squeezes', cazzuolata: 'Trowel', polvere: 'Dust', muffa: 'Healing mold', siStacca: 'Comes loose', precipita: 'Drops',
                     rosicchia: 'Gnaws', crollino: 'Small collapse', siPiega: 'Starts to bend', crollo: 'Collapse' },
     risposte: { contrattacco: 'Counterattack', copertura: 'Cover', schiena: 'Back to Back', fuoriTurno: 'Out of Turn', insieme: 'One-Two', raffica: 'My Turn', tuono: 'Thunderclap', prosegue: 'One by One', corda: 'Rope', crostaDura: 'Hard Crust' },
     buff: {
@@ -3447,9 +3451,9 @@ const TESTI = {
       stazione: { nome: 'The Station', breve: 'Station', capo: 'The Stationmaster', vittoria: 'The last train has left',
                   testo: 'The first thing the city dropped into the hole. The trains still run, nobody gets off. Only the guild goes down here. At every round the board announces an elemental reaction: whoever makes it catches the train, takes a piece off the Stationmaster\'s health and leaves the Stationmaster exposed. If the round ends and you had the turns to make it, the train runs over the whole party, harder each time, but it never knocks anyone out by itself. The next one is already written below. From the second health bar on, the reaction must touch the Stationmaster. Those with a suitcase shrug off half of every hit until a reaction springs it open.' },
       centrale: { nome: 'The Power Plant', breve: 'Plant', capo: 'The Dynamo', vittoria: 'Upstairs, the lights flicker',
-                  testo: 'The city up there is never dark, and this is why. Making the same reaction twice in a row feeds the machines: each one stores a charge, and its next move hurts more. With the Dynamo, different reactions in a row close the circuit: it loses a large piece of its health bar. Three different ones, then four on the last bar. Repeat the last one and it short-circuits: the count starts over and its blows get heavier, up to three times, until you close a circuit.' },
+                  testo: 'The city up there is never dark, and this is why. Making the same reaction twice in a row feeds the machines: each one stores a charge, and its next move hurts more. With the Dynamo, different reactions in a row close the circuit: it loses a large piece of its health bar. Three different ones, then four on the last bar. Repeat one that is already lit and it short-circuits: the count starts over and its blows get heavier, up to three times. Every circuit you close takes one away.' },
       fondamenta: { nome: 'The Foundations', breve: 'Found.', capo: 'The Caryatid', vittoria: 'Nobody is holding it up anymore',
-                  testo: 'Under everything there is someone holding it. When an enemy holds up the ceiling, leave it alone until its next turn: hit something else, heal, get ready. Every move that touches it brings stones down on the whole party, more each time, and only half of the hit gets through. If nobody touches it, it loses a piece of its health bar and is left exposed: that is when you strike. Reactions that start from a hit on somebody else do not count as touching it.' },
+                  testo: 'Under everything there is someone holding it. When an enemy holds up the ceiling, leave it alone until its next turn: hit something else, heal, get ready. Every move that touches it brings stones down on the whole party, more each time, and only part of the hit gets through. If nobody touches it, it loses a piece of its health bar and is left exposed: that is when you strike. Reactions that start from a hit on somebody else do not count as touching it.' },
     },
     slot: { arma: 'Weapon', armatura: 'Armor' },
     effettiCritici: {
@@ -4416,7 +4420,7 @@ const TESTI = {
       bigliettaia: { nome: 'La Bigliettaia', breve: 'Bigliett.' },
       capostazione: { nome: 'Il Capostazione', breve: 'Capost.' },
       turbina: { nome: 'Turbina', breve: 'Turbina' },
-      operaio: { nome: 'Operaio del turno di notte', breve: 'Operaio' },
+      operaio: { nome: 'Turnista', breve: 'Turnista' },
       cavoScoperto: { nome: 'Cavo scoperto', breve: 'Cavo' },
       lampadina: { nome: 'Lampadina', breve: 'Lampad.' },
       condensatore: { nome: 'Condensatore', breve: 'Condens.' },
@@ -4426,11 +4430,11 @@ const TESTI = {
       dinamo: { nome: 'La Dinamo', breve: 'Dinamo' },
       puntello: { nome: 'Puntello', breve: 'Puntello' },
       radice: { nome: 'Radice', breve: 'Radice' },
-      muratore: { nome: 'Muratore murato', breve: 'Muratore' },
+      muratore: { nome: 'Murato', breve: 'Murato' },
       fenditura: { nome: 'Crepa', breve: 'Crepa' },
       fungo: { nome: 'Fungo di cantina', breve: 'Fungo' },
       stalattite: { nome: 'Stalattite', breve: 'Stalatt.' },
-      topo: { nome: 'Topo di fondazione', breve: 'Topo' },
+      topo: { nome: 'Ratto', breve: 'Ratto' },
       maceria: { nome: 'Maceria', breve: 'Maceria' },
       puntellatore: { nome: 'Il Puntellatore', breve: 'Puntell.' },
       cariatide: { nome: 'La Cariatide', breve: 'Cariat.' },
@@ -4458,7 +4462,7 @@ const TESTI = {
                     bruca: 'Bruca', luccichio: 'Perde qualcosa',
                     siSpalanca: 'Si spalanca', inghiotte: 'Inghiotte', spintone: 'Spintone', unghiata: 'Unghiata', segnaleVerde: 'Via libera a {chi}', bricioleRubate: 'Vi ruba le briciole', annuncioCortese: 'Annuncio di cortesia', annuncioRitardo: 'Annuncia un ritardo', obliterata: 'Vi oblitera', resto: 'Il resto in monetine',
                     chiamaPendolare: 'Chiama {chi} al binario', fischio: 'Fischio', alzaPaletta: 'Alza la paletta', partenza: 'Partenza', chiaveInglese: 'Chiave inglese', scossa: 'Scossa', abbaglia: 'Abbaglia', siCarica: 'Accumula corrente', scaricaTotale: 'Scarica totale', nastroIsolante: 'Nastro isolante su {chi}',
-                    campana: 'Campane di vetro', ronzio: 'Ronzio', arcoVoltaico: 'Arco voltaico', sorregge: 'Regge il soffitto', stritola: 'Stritola', cazzuolata: 'Cazzuolata', polvere: 'Polvere', muffa: 'Muffa buona', siStacca: 'Si stacca', precipita: 'Precipita',
+                    campana: 'Campane di vetro', ronzio: 'Ronzio', arcoVoltaico: 'Arco voltaico', accendeLampadina: 'Accende {chi}', sorregge: 'Regge il soffitto', stritola: 'Stritola', cazzuolata: 'Cazzuolata', polvere: 'Polvere', muffa: 'Muffa buona', siStacca: 'Si stacca', precipita: 'Precipita',
                     rosicchia: 'Rosicchia', crollino: 'Piccolo crollo', siPiega: 'Comincia a piegarsi', crollo: 'Crollo' },
     risposte: { contrattacco: 'Contrattacco', copertura: 'Copertura', schiena: 'Schiena contro schiena', fuoriTurno: 'Fuori turno', insieme: 'Uno-due', raffica: 'Tocca a me', tuono: 'Tuono', prosegue: 'Una dopo l\'altra', corda: 'Strattone', crostaDura: 'Crosta dura' },
     buff: {
@@ -4610,9 +4614,9 @@ const TESTI = {
       stazione: { nome: 'La Stazione', breve: 'Stazione', capo: 'Il Capostazione', vittoria: 'È partito l\'ultimo treno',
                   testo: 'La prima cosa che la città ha lasciato cadere nel buco. I treni passano ancora, non scende mai nessuno. Qui sotto ci va solo la gilda. A ogni round il tabellone annuncia una reazione elementale: chi la fa prende la coincidenza, toglie un pezzo di vita al Capostazione e lo lascia esposto. Se il round finisce e avevate i turni per farla, il treno passa su tutta la squadra, ogni volta più forte, ma da solo non fa cadere nessuno. Sotto c\'è già scritta la prossima. Dalla seconda barra di vita la reazione deve toccare lui. Chi ha una valigia sente metà dei colpi finché una reazione non gliela apre.' },
       centrale: { nome: 'La Centrale', breve: 'Centrale', capo: 'La Dinamo', vittoria: 'In città le luci tremano',
-                  testo: 'La città lassù non è mai al buio, e il motivo è questo. Rifare due volte di fila la stessa reazione nutre le macchine: ognuna prende una carica, e la sua prossima mossa fa più male. Con la Dinamo le reazioni diverse di fila chiudono il circuito: le tolgono un grosso pezzo della barra di vita. Ne servono tre diverse, quattro sull\'ultima barra. Se ripetete l\'ultima va in corto: il conto riparte e i suoi colpi si fanno più pesanti, fino a tre volte, finché non chiudete un circuito.' },
+                  testo: 'La città lassù non è mai al buio, e il motivo è questo. Rifare due volte di fila la stessa reazione nutre le macchine: ognuna prende una carica, e la sua prossima mossa fa più male. Con la Dinamo le reazioni diverse di fila chiudono il circuito: le tolgono un grosso pezzo della barra di vita. Ne servono tre diverse, quattro sull\'ultima barra. Se ne rifate una già accesa va in corto: il conto riparte e i suoi colpi si fanno più pesanti, fino a tre volte. Ogni circuito chiuso ne toglie uno.' },
       fondamenta: { nome: 'Le Fondamenta', breve: 'Fondam.', capo: 'La Cariatide', vittoria: 'Non regge più nessuno',
-                  testo: 'Sotto a tutto c\'è qualcuno che lo tiene su. Quando un nemico regge il soffitto, lasciatelo stare fino al suo prossimo turno: colpite altro, curatevi, preparatevi. Ogni mossa che lo tocca fa cadere sassi su tutta la squadra, ogni volta di più, e passa solo metà del colpo. Se non lo tocca nessuno perde un pezzo della barra di vita e resta esposto: il momento buono è quello. Le reazioni che partono da un colpo su un altro non contano.' },
+                  testo: 'Sotto a tutto c\'è qualcuno che lo tiene su. Quando un nemico regge il soffitto, lasciatelo stare fino al suo prossimo turno: colpite altro, curatevi, preparatevi. Ogni mossa che lo tocca fa cadere sassi su tutta la squadra, ogni volta di più, e passa solo una parte del colpo. Se non lo tocca nessuno perde un pezzo della barra di vita e resta esposto: il momento buono è quello. Le reazioni che partono da un colpo su un altro non contano.' },
     },
     slot: { arma: 'Arma', armatura: 'Armatura' },
     effettiCritici: {
@@ -5877,7 +5881,7 @@ function creaRegole(DATI) {
     ev.push({ tipo, id: n.id, bersagli: colpi.map(x => x.id) });
     for (const { id, danno } of colpi) infliggi(s, unita(s, id), danno, ev, { schegge: true });
   }
-  const perso = (s, n) => { const T = s.tabellone; return !!T.fino && !!T.reazione && !T.fatta && T.turni >= regolaDel(n).servono; };
+  const perso = (s, n) => { const T = s.tabellone; return !!T.fino && !!T.reazione && !T.fatta && T.turni >= regolaDel(n).servono && reazioniPossibili(s).includes(T.reazione); };
   function apreTabellone(s, ev, quando) {
     const T = s.tabellone, n = capoStazione(s);
     if (perso(s, n)) travolge(s, ev, n, 'treno');
@@ -5889,17 +5893,20 @@ function creaRegole(DATI) {
   }
   const quanteDiverse = n => { const { serie } = regolaDel(n); return serie[Math.min(n.barra, serie.length) - 1]; };
   function serieCon(n, id, serie = n.serie || []) {
-    if (serie.at(-1) === id) return { serie: [id], ripetuta: true, piena: false };
-    const dopo = [...serie.slice(serie.indexOf(id) + 1), id], piena = dopo.length >= quanteDiverse(n);
+    if (serie.includes(id)) return { serie: [id], ripetuta: true, piena: false };
+    const dopo = [...serie, id], piena = dopo.length >= quanteDiverse(n);
     return { serie: piena ? [] : dopo, ripetuta: false, piena };
   }
+  let sentite = [];
   function sentono(s, ev, id, ripetuta, presi) {
     for (const n of presi) if (n.pv > 0 && n.chiusa) cambia(ev, n, { chiusa: false, esposto: 1 }, 'valigiaAperta');
-    if (ripetuta) for (const n of vivi(s.nemici)) if (D.nemici[n.tipo].accumula && (n.carico || 0) < D.elementi.carico) cambia(ev, n, { carico: (n.carico || 0) + 1 }, 'accumulato');
-    for (const n of vivi(s.nemici)) if (segue(n, 'corrente')) {
+    const gia = sentite.includes(id);
+    sentite.push(id);
+    if (ripetuta && !gia) for (const n of vivi(s.nemici)) if (D.nemici[n.tipo].accumula && (n.carico || 0) < D.elementi.carico) cambia(ev, n, { carico: (n.carico || 0) + 1 }, 'accumulato');
+    if (!gia) for (const n of vivi(s.nemici)) if (segue(n, 'corrente')) {
       const { serie, ripetuta: uguale, piena } = serieCon(n, id);
       cambia(ev, n, { serie, ...(uguale && { errori: Math.min(regolaDel(n).pena.massimo, (n.errori || 0) + 1) }) }, 'corrente', { reazione: id, uguale, piena });
-      if (piena) premia(s, ev, n);
+      if (piena) { if (n.errori) cambia(ev, n, { errori: n.errori - 1 }); premia(s, ev, n); }
     }
     const T = s.tabellone, capo = capoStazione(s);
     if (!capo || !T.fino || T.fatta || T.reazione !== id || (suLuiOra(capo) && !presi.includes(capo))) return;
@@ -5918,7 +5925,7 @@ function creaRegole(DATI) {
     const esiti = bersagli.filter(n => n.pv > 0 && n.regge && !dannoChiudeBarra(s, idSkill, n)).map(n => ({ id: n.id, regola: 'regge', costa: cento(costa(n)) }));
     for (const n of vivi(s.nemici)) if (segue(n, 'corrente')) {
       let serie = n.serie || [], quanti = 0;
-      for (const { id } of reazioniMossa(s, idSkill, bersagli)) { const r = serieCon(n, id, serie); quanti += r.ripetuta; ({ serie } = r); }
+      for (const id of new Set(reazioniMossa(s, idSkill, bersagli).map(r => r.id))) { const r = serieCon(n, id, serie); quanti += r.ripetuta; ({ serie } = r); }
       if (quanti) esiti.push({ id: n.id, regola: 'corrente', costa: cento(regolaDel(n).pena.parte * Math.min(regolaDel(n).pena.massimo, (n.errori || 0) + quanti)) });
     }
     return esiti;
@@ -6815,6 +6822,7 @@ function creaRegole(DATI) {
     }
   }
   function avanza(s) {
+    sentite = [];
     const ev = [];
     if (s.fase !== 'avanza') return ev;
     assume(s, ev);
@@ -7955,7 +7963,7 @@ function creaRegole(DATI) {
   }
   const costa = (n, solita = 1) => { const e = regolaDel(n).errore; return e ? Math.min(e.tetto, e.da + e.passo * (n.errori || 0)) : solita; };
   function premia(s, ev, n, { volte = 1, lascia = 0 } = {}) {
-    const { premio: { parte = 0, esposto = 0, cura: riprende = 0 }, pena } = regolaDel(n), cambi = { ...(pena && n.errori && !['registro', 'cottimo'].includes(regolaDel(n).id) && { errori: 0 }), ...(esposto && { esposto }) };
+    const { premio: { parte = 0, esposto = 0, cura: riprende = 0 }, pena } = regolaDel(n), cambi = { ...(pena && n.errori && !['registro', 'cottimo', 'corrente'].includes(regolaDel(n).id) && { errori: 0 }), ...(esposto && { esposto }) };
     ev.push({ tipo: 'premioRegola', id: n.id, regola: regolaDel(n).id });
     if (Object.keys(cambi).length) cambia(ev, n, cambi);
     if (riprende) for (const e of vivi(s.eroi)) cura(ev, e, Math.round(e.pvMax * riprende));
@@ -8476,6 +8484,7 @@ function creaRegole(DATI) {
     }
   }
   function esegui(s, idSkill, idBersaglio) {
+    sentite = [];
     const altro = cambioAttore(s);
     if (altro && !s.carte?.mazzo && !mosseEroe(unita(s, s.attore)).includes(idSkill) && mosseEroe(unita(s, altro)).includes(idSkill)) {
       const da = s.attore;
@@ -8683,6 +8692,7 @@ function creaRegole(DATI) {
     }
   }
   function lanciaUlti(s, id, idBersaglio) {
+    sentite = [];
     if (bloccoUlti(s, id)) return null;
     const k = conNodi(s, id);
     if (k.di) return lanciaPropria(s, id, idBersaglio);
@@ -9701,11 +9711,11 @@ function creaRegole(DATI) {
     if (capo && T.fino && !T.fatta && T.reazione) {
       const { tra } = REAZIONI[T.reazione], giusta = reazioni.some(r => r.id === T.reazione && (!suLuiOra(capo) || toccati(r).includes(capo)));
       const utili = suLuiOra(capo) ? bersagli.filter(n => n === capo) : bersagli;
-      if (giusta) v += 4;
-      else if (tra.includes(mio) && utili.some(n => !n.traccia)) v += 1.2;
-      else if (!tra.includes(mio) && utili.some(n => tra.includes(n.traccia) || !n.traccia)) v -= 1;
+      if (giusta) v += 6;
+      else if (tra.includes(mio) && utili.some(n => !n.traccia)) v += 2.2;
+      else if (!tra.includes(mio) && utili.some(n => tra.includes(n.traccia) || !n.traccia)) v -= 3;
     }
-    for (const x of erroriPrevisti(s, id, bersagli)) v -= x.regola === 'regge' ? 3.5 : 3;
+    for (const x of erroriPrevisti(s, id, bersagli)) v -= x.regola === 'regge' ? 7 : 8;
     for (const n of vivi(s.nemici)) if (segue(n, 'corrente')) { let { serie = [] } = n; for (const r of reazioni) { const x = serieCon(n, r.id, serie); ({ serie } = x); v += x.piena ? 4 : x.ripetuta ? 0 : 0.6; } }
     const carichi = vivi(s.nemici).filter(n => D.nemici[n.tipo].accumula).length;
     if (carichi && reazioni.some((r, i) => r.id === (reazioni[i - 1]?.id ?? s.ultimaReazione))) v -= 0.35 * carichi;

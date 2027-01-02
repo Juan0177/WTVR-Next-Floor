@@ -12,7 +12,7 @@ function progressi({ ingaggi = [], rapito = null, comprati = [] } = {}) {
   const p = R.nuoviProgressi(), zone = Object.keys(DATI.regioni);
   for (const id of zone.slice(0, zone.indexOf('giardino') + 1)) p.completate[id] = p.vinti[id] = 1;
   Object.assign(p, { oro: 1e6, quest: 3 });
-  assert.ok(R.costruisciGilda(p));
+  assert.ok(require('./carica').sede(R, p));
   for (const id of seiGilda(DATI)) assert.ok(R.arruola(p, id), id);
   Object.assign(p, { ingaggi: [...ingaggi], rapito, oro: 1e6 });
   for (const id of comprati) assert.ok(R.arruola(p, id), id);

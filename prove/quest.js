@@ -8,7 +8,7 @@ function progressi({ quest = 0, assunti = [], costruita = true } = {}) {
   const p = R.nuoviProgressi();
   for (const m of [p.completate, p.vinti]) for (const id in m) m[id] = 1;
   p.oro = 1e6;
-  if (costruita) R.costruisciGilda(p);
+  if (costruita) require('./carica').sede(R, p);
   p.quest = 3;
   for (const id of assunti) assert.ok(R.arruola(p, id), id);
   p.quest = quest;

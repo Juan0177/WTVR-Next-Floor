@@ -6,7 +6,7 @@ function progressi(quante = REGIONI.length, rune = RUNE) {
   const p = R.nuoviProgressi();
   p.reclute = TUTTI.filter(id => DATI.personaggi[id] && DATI.personaggi[id].ruolo !== 'protagonista');
   REGIONI.slice(0, quante).forEach(r => { p.completate[r] = 1; });
-  if (quante === REGIONI.length) { Object.assign(p, { quest: 3, oro: 1e9, ingaggi: [...R.capitoli] }); R.costruisciGilda(p); for (const id of Object.keys(DATI.gilda.personaggi)) R.arruola(p, id); }
+  if (quante === REGIONI.length) { Object.assign(p, { quest: 3, oro: 1e9, ingaggi: [...R.capitoli] }); require('./carica').sede(R, p); for (const id of Object.keys(DATI.gilda.personaggi)) R.arruola(p, id); }
   for (const id of Object.keys(p.gear)) p.gear[id] = D.gear[id].livelli.length;
   p.rune = rune;
   return p;

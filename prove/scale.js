@@ -25,7 +25,7 @@ function finita(livello = MASSIMO) {
   Object.assign(p, { healer: 'chierica', tank: 'pietra', spalla: 'gladiatrice', dot: 'fuochista', oro: 1e7, quest: 3, ingaggi: [...R.capitoli] });
   for (const id in p.livelli) p.livelli[id] = livello;
   for (const id in p.gear) if (D.gear[id].iniziale) p.gear[id] = D.gear[id].livelli.length;
-  R.costruisciGilda(p); for (const id of Object.keys(DATI.gilda.personaggi)) assert.ok(R.arruola(p, id), id);
+  require('./carica').sede(R, p); for (const id of Object.keys(DATI.gilda.personaggi)) assert.ok(R.arruola(p, id), id);
   return gildaCresciuta(R, p);
 }
 const eroiDi = s => [...R.tutti(s), ...(s.stampede?.altra.eroi || []), ...s.dimenticati.map(x => x.eroe).filter(Boolean)];

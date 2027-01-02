@@ -11,7 +11,7 @@ function pronti(zona) {
   p.reclute = Object.keys(DATI.personaggi).filter(k => DATI.personaggi[k].arrivo);
   for (const r of p.reclute.filter(k => k !== 'assassino')) R.scegliRecluta(p, r);
   Object.assign(p, { oro: 1e7, quest: 3 });
-  R.costruisciGilda(p);
+  require('./carica').sede(R, p);
   p.ingaggi = [...R.capitoli];
   for (const k of Object.keys(DATI.gilda.personaggi)) R.arruola(p, k);
   return p;

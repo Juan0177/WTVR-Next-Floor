@@ -15,7 +15,7 @@ function progressi(R, [regione, nodi, quanti]) {
   Object.assign(p, { oro: 1e7, quest: 3 });
   const livello = Math.max(...fatte.map(id => DATI.regioni[id].livelloMassimo || 1));
   for (const id of ['lui', 'lei']) p.livelli[id] = livello;
-  R.costruisciGilda(p);
+  require('./carica').sede(R, p);
   for (const id of SEI) R.arruola(p, id);
   if (process.env.APPENA !== '1') gildaCresciuta(R, p);     // al passo di John e Jane. APPENA=1: come sono appena assunti
   const elenco = SEI.map(id => Object.keys(DATI.gilda.nodi).filter(n => DATI.gilda.nodi[n].ramo === id));

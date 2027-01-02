@@ -10,7 +10,7 @@ function pagina(lingua, largo, alto, tomba = 're', { vinte = 1, luogo = 'tomba' 
   const S = schermata(lingua, largo, alto, S => S[S.luogo]?.(S.corpo, S.partita)), p = S.partita, pr = p.progressi;
   for (const m of [pr.completate, pr.vinti]) for (const id in m) m[id] = 1;
   Object.assign(pr, { oro: 1e7, quest: 3, prove: 1 });
-  R.costruisciGilda(pr); for (const id of SEI) R.arruola(pr, id);
+  require('./carica').sede(R, pr); for (const id of SEI) R.arruola(pr, id);
   for (let id; (id = R.reclutaInArrivo(pr));) R.accogli(pr, id);
   pr.ombre[tomba] = vinte;
   Object.assign(p, { partenze: 0, piano() { this.partenze++; }, borgo: { arriva() {}, tocca: true } });

@@ -10,7 +10,7 @@ function progressi(finite, { meno = 0, livello = 1, compagni = ['chierica'] } = 
   for (const id of Object.keys(p.livelli)) p.livelli[id] = livello;
   p.reclute = ['chierica', 'pietra', 'gladiatrice', 'fuochista', 'assassino'];
   for (const id of compagni) R.scegliRecluta(p, id);
-  if (finite > 6) { p.quest = 3; p.oro = 1e6; R.costruisciGilda(p); for (const id of SEI) R.arruola(p, id); }
+  if (finite > 6) { p.quest = 3; p.oro = 1e6; require('./carica').sede(R, p); for (const id of SEI) R.arruola(p, id); }
   return p;
 }
 const vita = s => s.nemici.reduce((t, n) => t + n.pvMax, 0), attacco = s => s.nemici.reduce((t, n) => t + n.attacco, 0);

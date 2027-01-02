@@ -8,7 +8,7 @@ function finita() {
   p.reclute = TUTTI.filter(id => DATI.personaggi[id]?.arrivo || DATI.personaggi[id]?.comprabile);
   Object.assign(p, { oro: 1e7, quest: 3, ingaggi: [...R.capitoli], nodi: Object.keys(DATI.nodi).filter(id => !DATI.nodi[id].su) });   // senza i nodi che cambiano le ulti: qui contano i pezzi
   for (const id in p.gear) if (D.gear[id].iniziale) p.gear[id] = D.gear[id].livelli.length;
-  R.costruisciGilda(p); for (const id of SEI) assert.ok(R.arruola(p, id)); gildaCresciuta(R, p);
+  require('./carica').sede(R, p); for (const id of SEI) assert.ok(R.arruola(p, id)); gildaCresciuta(R, p);
   return tutteLeUlti(R, p);
 }
 const mette = (p, ...pezzi) => { for (const id of pezzi) { while (R.compra(p, id)); assert.ok(R.equipaggia(p, id), id); } return p; };

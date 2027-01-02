@@ -1,6 +1,6 @@
 // Il cimitero: node --test prove/cimitero.js
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
-const { DATI, TESTI, creaRegole } = require('./carica')(), R = creaRegole(DATI), C = DATI.cimitero, regioni = Object.keys(DATI.regioni);
+const { DATI, TESTI, creaRegole } = require('./carica')(), R = creaRegole(DATI), C = DATI.cimitero, regioni = Object.keys(DATI.regioni).filter(id => !DATI.regioni[id].rovescio);
 const { MAPPE, TOMBE, mappaDi, caselleChiuse } = require('../grafica/mappe.js'), ASPETTO = require('../grafica/aspetto.js');
 new Function('TESTI', fs.readFileSync(path.join(__dirname, '../grafica/testi.js'), 'utf8'))(TESTI);
 const copia = x => JSON.parse(JSON.stringify(x));

@@ -9,7 +9,7 @@ function progressi({ ingaggi = [], rapito = null, livello = 30 } = {}) {
   const p = R.nuoviProgressi(), zone = Object.keys(DATI.regioni);
   for (const id of zone.slice(0, zone.indexOf('giardino') + 1)) p.completate[id] = p.vinti[id] = 1;
   Object.assign(p, { oro: 1e6, quest: 3, rapito });
-  assert.ok(R.costruisciGilda(p));
+  assert.ok(require('./carica').sede(R, p));
   for (const id of seiGilda(DATI)) assert.ok(R.arruola(p, id), id);
   for (const id in p.livelli) p.livelli[id] = livello;
   gildaCresciuta(R, p);

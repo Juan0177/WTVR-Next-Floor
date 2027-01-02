@@ -215,7 +215,7 @@ test('i quattro nodi', () => {
 });
 
 // --- La quest ---
-const pronti = () => { const p = progressi(); p.oro = 1e6; R.costruisciGilda(p); return p; };
+const pronti = () => { const p = progressi(); p.oro = 1e6; require('./carica').sede(R, p); return p; };
 // Finisce quella regione con quella squadra
 function batti(p, regione, { healer = null } = {}) {
   p.reclute = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo);

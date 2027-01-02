@@ -6,7 +6,7 @@ function progressi() {
   const p = R.nuoviProgressi();
   for (const m of [p.completate, p.vinti]) for (const id in m) m[id] = id === 'pozzo' || CAPI.includes(id) ? 0 : 1;
   p.oro = 1e6; p.quest = 3;
-  R.costruisciGilda(p);
+  require('./carica').sede(R, p);
   for (const id of SEI) assert.ok(R.arruola(p, id), id);
   for (const id of ['chierica', 'pietra', 'gladiatrice', 'fuochista', 'assassino']) { p.reclute.push(id); R.scegliRecluta(p, id); }
   for (const id of Object.keys(p.gear)) p.gear[id] = { ...DATI.gear, ...G.gear }[id].iniziale ? 8 : 0;

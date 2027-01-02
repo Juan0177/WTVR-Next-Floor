@@ -9,7 +9,7 @@ const separati = (p, q) => p.x + p.l <= q.x || q.x + q.l <= p.x || p.y + p.a <= 
 function progressi(p) {
   for (const m of [p.completate, p.vinti]) for (const id in m) m[id] = id === 'pozzo' ? 0 : 1;
   p.oro = 1e6; p.quest = 3;
-  R.costruisciGilda(p);
+  require('./carica').sede(R, p);
   for (const id of SEI) assert.ok(R.arruola(p, id));
   for (const id of ['chierica', 'pietra', 'fuochista', 'assassino']) { p.reclute.push(id); R.scegliRecluta(p, id); }   // sei posti, con Elio
   p.scelte.storia[D.regioni.pozzo.posti] = ['pietra', 'assassino'];   // nel Pozzo sono quattro: Elio viene, chi cura no

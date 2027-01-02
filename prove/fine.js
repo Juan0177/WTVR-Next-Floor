@@ -11,7 +11,7 @@ function progressi({ squadra = ['chierica', 'pietra', 'fuochista', 'assassino'],
   Object.assign(p, { oro: 1e7, quest: 3, prove: 1 });
   p.stampede.vinte = 1;
   for (const id of R.unici) p.gear[id] = 1;
-  R.costruisciGilda(p); for (const id of SEI) R.arruola(p, id);
+  require('./carica').sede(R, p); for (const id of SEI) R.arruola(p, id);
   for (let id; (id = R.reclutaInArrivo(p));) R.accogli(p, id);
   for (const id of p.reclute) R.lasciaRecluta(p, id);
   for (const id of squadra) R.scegliRecluta(p, id);

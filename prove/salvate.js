@@ -8,7 +8,7 @@ function tutto(p = R.nuoviProgressi()) {      // tutte le zone finite, tutti i c
   Object.assign(p, { oro: 1e7, quest: 3, nodi: Object.keys(DATI.nodi), ultiComprate: [...R.ultiInVendita] }); p.stampede.vinte = 1;
   for (const r in DATI.regioni) for (const g of R.uniciDi(r)) p.gear[g] = 1;
   for (let id; (id = R.reclutaInArrivo(p));) R.accogli(p, id);
-  R.costruisciGilda(p); SEI.forEach(id => R.arruola(p, id));
+  require('./carica').sede(R, p); SEI.forEach(id => R.arruola(p, id));
   return p;
 }
 const fuoriDi = p => p.reclute.filter(id => !R.squadra(p).includes(id));

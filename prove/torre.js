@@ -3,7 +3,7 @@ const test = require('node:test'), assert = require('node:assert/strict'), fs = 
 const { DATI, TESTI } = require('./carica')(), ASPETTO = require('../grafica/aspetto.js'), grafica = path.join(__dirname, '../grafica');
 new Function('TESTI', fs.readFileSync(path.join(grafica, 'testi.js'), 'utf8'))(TESTI);
 const PASSI = new Function(fs.readFileSync(path.join(grafica, 'generati/immagini.js'), 'utf8') + '; return PASSI;')(), larga = t => [...t].reduce((n, l) => n + PASSI.find(([c]) => c === l.charCodeAt(0))[1], 0);
-const { fogli, torreCapi, pianiRegione } = ASPETTO.titolo, { torre } = ASPETTO, regioni = Object.keys(DATI.regioni);
+const { fogli, torreCapi, pianiRegione } = ASPETTO.titolo, { torre } = ASPETTO, regioni = Object.keys(DATI.regioni).filter(id => !DATI.regioni[id].rovescio);
 
 for (const [i, id] of regioni.entries()) test(`torre: il piano di ${id}`, () => {
   for (const [lingua, t] of Object.entries(TESTI)) assert.ok(larga(t.regioni[id].breve) <= torre.targa - 6, `${lingua}: il nome breve non sta sulla targa`);

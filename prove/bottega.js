@@ -9,7 +9,7 @@ const CIMA = 37 + ASPETTO.sala.stacco + ASPETTO.sala.alta;
 function sala(finite = REGIONI.length, { lingua = 'it', formato: [largo, alto] = [640, 360], nomi, parte = null, prepara = () => {} } = {}) {
   const S = schermata(lingua, largo, alto, S => (S.luogo === 'bottega' ? S.bottega(S.corpo, S.partita) : null), nomi), p = S.partita, pr = p.progressi;
   for (const id of REGIONI.slice(0, finite)) { pr.completate[id] = 1; for (const c in pr.vinti) if (R.postoCapo(c)?.regione === id) pr.vinti[c] = 1; for (const g of R.uniciDi(id)) pr.gear[g] = 1; }
-  if (finite === REGIONI.length) { Object.assign(pr, { oro: 1e7, quest: 3, ingaggi: [...R.capitoli] }); pr.stampede.vinte = 1; R.costruisciGilda(pr); [...SEI, ...Object.keys(D.personaggi).filter(R.comprabile)].forEach(id => assert.ok(R.arruola(pr, id))); }
+  if (finite === REGIONI.length) { Object.assign(pr, { oro: 1e7, quest: 3, ingaggi: [...R.capitoli] }); pr.stampede.vinte = 1; require('./carica').sede(R, pr); [...SEI, ...Object.keys(D.personaggi).filter(R.comprabile)].forEach(id => assert.ok(R.arruola(pr, id))); }
   for (let id; (id = R.reclutaInArrivo(pr));) R.accogli(pr, id);
   Object.assign(pr, { oro: 1e6, essenza: 1e6 });
   p.squadra.scelta = true;

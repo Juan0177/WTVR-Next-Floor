@@ -1,7 +1,7 @@
 // Il turno in due: da quando chi era stato rapito è tornato John e Jane agiscono in un turno solo. Le regole sono in REGOLE, "Il turno in due". node --test prove/turno-insieme.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const carica = require('./carica'), { DATI, creaRegole } = carica({ animali: true });
-const R = creaRegole(DATI), D = R.dati, G = DATI.generali, ZONE = Object.keys(DATI.regioni), DUE = ['lui', 'lei'], STORIA = Object.keys(DATI.personaggi), GILDA = Object.keys(DATI.gilda.personaggi), SVELTO = G.turnoUnico.velocita;
+const R = creaRegole(DATI), D = R.dati, G = DATI.generali, ZONE = Object.keys(DATI.regioni).filter(id => !DATI.regioni[id].rovescio), DUE = ['lui', 'lei'], STORIA = Object.keys(DATI.personaggi), GILDA = Object.keys(DATI.gilda.personaggi), SVELTO = G.turnoUnico.velocita;
 const copia = x => JSON.parse(JSON.stringify(x)), altro = id => DUE.find(x => x !== id), circa = (a, b, detto) => assert.ok(Math.abs(a - b) < 1e-6, `${detto || ''}: ${a} contro ${b}`);
 
 // Chi ha finito tutto. libero: chi era stato rapito è già tornato
