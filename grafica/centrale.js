@@ -1,6 +1,6 @@
 /* CENTRALE: La Centrale di Ribalta. Il circuito del Trasformatore e della Dinamo, e la corrente che i nemici si prendono quando si ripete una reazione.
    Le regole ("corrente" e "accumula") sono in prototipo/index.html, le parole in grafica.centrale e grafica.regole.corrente di TESTI, i colori in ASPETTO.circuito.
-   La targa in alto ha una lampadina per ogni reazione diversa che serve: quelle accese hanno i due colori della loro reazione, e l'ultima ha il bordo d'oro perché è quella da non ripetere. */
+   La targa in alto ha una lampadina per ogni reazione diversa che serve: quelle accese hanno i due colori della loro reazione e il bordo d'oro, perché finché il circuito non si chiude non va ripetuta nessuna di loro. */
 Object.assign(Partita.prototype, {
   tCentrale(chiave, valori) { return this.t('grafica.centrale.' + chiave, valori); },
   nomeReazione(id) { return this.t(`gilda.reazioni.${id}.nome`); },
@@ -16,10 +16,10 @@ Object.assign(Partita.prototype, {
     return vivi.filter(n => n.id === uno);
   },
   /* Che cosa farebbe quella mossa alla corrente, o niente:
-     { come: 'corto', reazione, costa }   ripete l'ultima davanti a chi ha il circuito
+     { come: 'corto', reazione, costa }   ne ripete una già accesa
      { come: 'chiude', reazione, parte }  accende l'ultima lampadina
      { come: 'accende', reazione }        ne accende una
-     { come: 'torna', reazione }          l'aveva già fatta, ma non per ultima: si tiene solo ciò che è venuto dopo
+     { come: 'accendeCarica', reazione }  ne accende una, ma è uguale all'ultima fatta (il circuito si è appena chiuso): chi sta accanto al boss si carica
      { come: 'carica', reazione, quanti } ripete l'ultima, e qui c'è chi se ne prende la corrente */
   prevedeCorrente(id = this.mostrata) {
     if (!id || !(this.mioTurno || this.staMirando) || !this.stato.gilda) return null;
@@ -27,26 +27,26 @@ Object.assign(Partita.prototype, {
     if (!u && !vicini.length) return null;
     const mira = this.colpiti(id), previste = mira.length ? R.reazioniPreviste(this.stato, id, mira).map(r => r.reazione) : [];
     if (!previste.length) return null;
-    const ripete = (() => { let prima = this.stato.ultimaReazione; return previste.find(r => r === prima || (prima = r, false)); })();
+    const volte = [...new Set(previste)], ripete = (() => { let prima = this.stato.ultimaReazione; return volte.find(r => r === prima || (prima = r, false)); })();
     if (u) {
       const errore = R.erroriPrevisti(this.stato, id, mira).find(x => x.regola === 'corrente'), premio = R.premioPrevisto(this.stato, id, mira).find(x => x.regola === 'corrente' || x.id === u.id), { serie = [] } = u.regola;
-      if (errore) return { come: 'corto', reazione: ripete || serie.at(-1) || previste[0], costa: errore.costa, chi: u.id };
+      if (errore) return { come: 'corto', reazione: volte.find(r => serie.includes(r)) || volte[0], costa: errore.costa, chi: u.id };
       if (premio) return { come: 'chiude', reazione: previste.at(-1), parte: u.regola.premio.parte, chi: u.id };
-      return { come: serie.includes(previste[0]) ? 'torna' : 'accende', reazione: previste[0], chi: u.id };
+      return { come: ripete && vicini.length ? 'accendeCarica' : 'accende', reazione: volte[0], chi: u.id };
     }
     return ripete ? { come: 'carica', reazione: ripete, quanti: vicini.length } : null;
   },
   // Ciò che si legge toccando la targa: la regola con i suoi numeri, e a che punto si è
   spiegaCorrente() {
     const u = this.diCircuito(), { nome, testo } = Glossario.dellaRegola(u, this), { serie = [] } = u.regola;
-    return { nome, testo: [testo, serie.length ? this.tCentrale('fatte', { elenco: serie.map(r => this.nomeReazione(r)).join(', '), ultima: this.nomeReazione(serie.at(-1)) }) : this.tCentrale('nessuna')].join('\n') };
+    return { nome, testo: [testo, serie.length ? this.tCentrale('fatte', { elenco: serie.map(r => this.nomeReazione(r)).join(', ') }) : this.tCentrale('nessuna')].join('\n') };
   },
 
   // --- Eventi ------------------------------------------------------------------
   // Una reazione davanti a chi ha il circuito. In "serie" c'è già il conto nuovo: se si è appena chiuso è vuoto, e fino al premio le lampadine restano tutte accese
   ev_corrente(ev) {
     const b = this.attore(ev.id), { regia, luci } = this.stanza, K = ASPETTO.circuito, reazione = this.nomeReazione(ev.reazione), prima = this.circuito || [];
-    this.circuito = ev.piena ? [...prima.slice(prima.indexOf(ev.reazione) + 1), ev.reazione] : ev.cambi.serie;
+    this.circuito = ev.piena ? [...prima, ev.reazione] : ev.cambi.serie;
     this.circuitoPieno = !!ev.piena;
     if (!b) return;
     const { x, y } = b.petto, tinte = D.elementi.reazioni[ev.reazione].tra.map(e => K.elementi[e]);
@@ -106,6 +106,16 @@ Object.assign(Partita.prototype, {
   },
 });
 
+// Chi arriva accanto alla Dinamo è una lampadina che si accende: il clic, e qualche scintilla
+(evocato => { Partita.prototype.ev_evocato = function (ev) {
+  const fatto = evocato.call(this, ev), a = ev.unita.tipo === 'lampadina' && this.attore(ev.id);
+  if (a) {
+    Effetti.fai('lampadina');
+    this.stanza.regia.sprizza(a.x, a.petto.y, { quanti: 12, colori: [ASPETTO.circuito.filoAcceso, 0xffe08a, 0xffffff], forza: 150, dura: 460, suolo: a.y + 2 });
+  }
+  return fatto;
+}; })(Partita.prototype.ev_evocato);
+
 // Ogni volta che la scena torna uguale alle regole torna uguale anche il circuito
 (allinea => { Partita.prototype.allinea = function (muto) {
   this.circuito = this.stato.nemici.find(n => n.pv > 0 && R.regolaAttiva(this.stato, n)?.id === 'corrente')?.serie?.slice() || null;
@@ -155,7 +165,7 @@ Object.assign(Partita.prototype, {
 
 // --- La targa -------------------------------------------------------------------
 if (typeof ETICHETTE !== 'undefined') {
-  // Una lampadina larga 13 e alta 16. tinte: i due colori della reazione, o niente se è spenta. bordo: d'oro per l'ultima, rosso per quella che salterebbe
+  // Una lampadina larga 13 e alta 16. tinte: i due colori della reazione, o niente se è spenta. bordo: d'oro per quelle accese, rosso per quella che farebbe saltare tutto
   Pannello.prototype.lampadina = function (x, y, tinte, bordo) {
     const g = this.fondo, K = ASPETTO.circuito, C = ASPETTO.colori, [a, b] = tinte || [K.spenta, K.spenta], riempi = (c, X, Y, l, h) => { g.fillStyle(c); g.fillRect(x + X, y + Y, l, h); };
     riempi(bordo, 3, 0, 7, 12); riempi(bordo, 1, 1, 11, 9); riempi(bordo, 0, 3, 13, 5);
@@ -167,8 +177,8 @@ if (typeof ETICHETTE !== 'undefined') {
   ETICHETTE.push({ id: 'corrente', c: p => !!p.diCircuito?.(), tocca: q => { q.nota.apri('corrente', q.partita, q.partita.spiegaCorrente()); q.velo.input.enabled = true; }, parole: ['corrente'], disegna(q, x, y, spazio) {
     const p = q.partita, C = ASPETTO.colori, K = ASPETTO.circuito, u = p.diCircuito(), r = u.regola, serie = (p.occupato && p.circuito) || r.serie || [], previsto = p.occupato ? null : p.prevedeCorrente(), corto = previsto?.come === 'corto', chiude = previsto?.come === 'chiude' || p.circuitoPieno;
     const nome = p.t('grafica.regole.corrente.nome'), t = (k, v) => p.tCentrale('targa.' + k, v), passo = 13 + K.filo, lampade = Math.max(r.serve, serie.length), fine = lampade * passo - K.filo + 7;
-    const ultima = serie.length && !p.circuitoPieno ? p.nomeReazione(serie.at(-1)) : '', costo = corto || r.errori ? Glossario.regola(u, p, corto ? 'costo' : 'ora') : '';   // ora: quanto pesano già quelli fatti
-    const detti = corto ? [`${t('corto')} ${costo}`, t('corto')] : chiude ? [t('chiude')] : previsto?.come === 'torna' ? [t('torna', { reazione: p.nomeReazione(previsto.reazione) }), ultima && t('non', { ultima })] : ultima ? [t('non', { ultima }), ultima] : [t('inizio', { serve: r.serve }), ''];
+    const accese = serie.length > 0 && !p.circuitoPieno, costo = corto || r.errori ? Glossario.regola(u, p, corto ? 'costo' : 'ora') : '';   // ora: quanto pesano già quelli fatti
+    const detti = corto ? [`${t('corto')} ${costo}`, t('corto')] : chiude ? [t('chiude')] : accese ? [t('non'), t('nonBreve')] : [t('inizio', { serve: r.serve }), ''];
     const larga = ([n, d, c]) => 22 + (n ? q.larga(n) + 6 : 0) + fine + (d ? q.larga(d) + 7 : 0) + r.tetto * 6 + 3 + (c ? q.larga(c) + 5 : 0), sotto = corto ? '' : costo;
     const v = [[nome, detti[0], sotto], [nome, detti[0], ''], ['', detti[0], sotto], ['', detti[0], ''], ['', detti.at(-1) || '', ''], ['', '', '']].find(v => larga(v) <= spazio) || ['', '', ''], l = larga(v);
     q.scheda(x, y, l, ALTA_ETICHETTA, C.fondo, corto ? C.male : chiude ? C.bene : r.errori ? C.male : C.bordo, q.fondo, corto || chiude ? 2 : 1);
@@ -176,14 +186,14 @@ if (typeof ETICHETTE !== 'undefined') {
     let X = x + 22;
     if (v[0]) { q.testo(X, y + 5, v[0], r.errori ? C.male : u.esposto ? C.bene : C.testo); X += q.larga(v[0]) + 6; }
     // Quali lampadine cambierebbero con la mossa scelta: lampeggiano
-    const nuova = previsto?.come === 'accende' || previsto?.come === 'chiude' ? serie.length : -1, tinte = id => D.elementi.reazioni[id].tra.map(e => K.elementi[e]), via = previsto?.come === 'torna' ? serie.indexOf(previsto.reazione) : -1;
+    const nuova = ['accende', 'accendeCarica', 'chiude'].includes(previsto?.come) ? serie.length : -1, tinte = id => D.elementi.reazioni[id].tra.map(e => K.elementi[e]);
     for (let i = 0; i < lampade; i++) {
-      const X0 = X + i * passo, accesa = serie[i], ultimaQui = i === serie.length - 1 && !p.circuitoPieno, spegne = q.pulsa && ((corto && accesa) || i <= via);
+      const X0 = X + i * passo, accesa = serie[i], salta = corto && accesa === previsto.reazione, spegne = q.pulsa && corto && accesa;
       if (i) { const viva = i < serie.length || p.circuitoPieno; q.fondo.fillStyle(C.bordo); q.fondo.fillRect(X0 - K.filo, y + 8, K.filo, 3); q.fondo.fillStyle(viva ? K.filoAcceso : K.filoSpento); q.fondo.fillRect(X0 - K.filo, y + 9, K.filo, 1); }
-      q.lampadina(X0, y + 3, accesa && !spegne ? tinte(accesa) : i === nuova && q.pulsa ? tinte(previsto.reazione) : null, ultimaQui ? (corto ? C.male : C.oro) : i === nuova ? C.bene : C.bordo);
+      q.lampadina(X0, y + 3, accesa && !spegne ? tinte(accesa) : i === nuova && q.pulsa ? tinte(previsto.reazione) : null, accesa && accese ? (salta ? C.male : C.oro) : i === nuova ? C.bene : C.bordo);
     }
     X += fine;
-    if (v[1]) { q.testo(X, y + 5, v[1], corto ? C.male : chiude ? C.bene : ultima ? C.oro : C.tenue); X += q.larga(v[1]) + 7; }
+    if (v[1]) { q.testo(X, y + 5, v[1], corto ? C.male : chiude ? C.bene : accese ? C.oro : C.tenue); X += q.larga(v[1]) + 7; }
     for (let i = 0; i < r.tetto; i++) {
       q.fondo.fillStyle(C.bordo); q.fondo.fillRect(X + i * 6, y + 6, 5, 10);
       q.fondo.fillStyle(i < r.errori ? C.male : C.spento); q.fondo.fillRect(X + 1 + i * 6, y + 7, 3, 8);

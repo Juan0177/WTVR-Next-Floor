@@ -61,7 +61,7 @@ test('ogni barra chiede le sue: due per il Trasformatore, tre tre e quattro per 
     }
   });
 });
-test('ripetere l\'ultima riparte da lì, e pesa di più ogni volta fino al tetto', () => {
+test('ripetere riparte da quella, e pesa di più ogni volta fino al tetto', () => {
   for (const piano of [5, 10]) {
     const s = scontro(piano), n = capo(s), { pena } = DATI.nemici[n.tipo].regola;
     fa(s, 'vapore');
@@ -71,17 +71,40 @@ test('ripetere l\'ultima riparte da lì, e pesa di più ogni volta fino al tetto
       assert.ok(corrente[0].uguale && !corrente[0].piena && !premi.length);
       assert.deepEqual([n.serie, n.errori], [['vapore'], conta]);
     }
-    assert.ok(pena.parte * pena.massimo < 1, 'da solo il tetto non fa cadere nessuno');
   }
 });
-test('rifarne una di prima, ma non l\'ultima, non è un errore: si riparte da quella dopo', () => {
-  const s = scontro(10), n = capo(s);
-  n.barra = 3;
-  for (const r of ['vapore', 'rogo', 'conduzione']) fa(s, r);
-  const { errori, corrente } = fa(s, 'vapore');
-  assert.deepEqual([errori, corrente[0].uguale, n.serie, n.errori || 0], [[], false, ['rogo', 'conduzione', 'vapore'], 0]);
+test('rifare una qualsiasi di quelle accese, non solo l\'ultima, va in corto: si riparte da quella', () => {
+  for (const rifatta of ['vapore', 'rogo', 'conduzione']) {
+    const s = scontro(10), n = capo(s), { parte } = BOSS.regola.pena;
+    n.barra = 3;
+    for (const r of ['vapore', 'rogo', 'conduzione']) fa(s, r);
+    const { errori, corrente } = fa(s, rifatta);
+    assert.deepEqual([errori.map(e => e.costa), corrente[0].uguale, n.serie, n.errori], [[Math.round(parte * 1000) / 10], true, [rifatta], 1], rifatta);
+  }
 });
-test('chiuderlo toglie la sua parte di vita, lo lascia scoperto e cancella gli errori', () => {
+test('chiuso il circuito si riparte da zero: quelle di prima si possono rifare, anche l\'ultima', () => {
+  const s = scontro(10), n = capo(s);
+  for (const r of ['vapore', 'rogo', 'conduzione']) fa(s, r);
+  assert.deepEqual(n.serie, []);
+  const { errori } = fa(s, 'conduzione');
+  assert.deepEqual([errori, n.serie, n.errori || 0], [[], ['conduzione'], 0]);
+});
+test('due reazioni uguali nella stessa mossa contano una volta sola', () => {
+  // Banco di nebbia, di Marina e Vera: l'acqua fa Vapore su chi ha la traccia di fuoco, e il fuoco la rifà su chi l'acqua ha appena bagnato
+  const s = scontro(10), n = capo(s);
+  rimette(s); s.ultiComprate = ['bancoDiNebbia'];
+  s.nemici.forEach(x => { x.traccia = x === n ? 'fuoco' : ''; });
+  for (const e of s.eroi) e.energia = 999;
+  const previste = R.reazioniPreviste(s, 'bancoDiNebbia', s.nemici).map(r => r.reazione);
+  assert.deepEqual(previste, ['vapore', 'vapore']);
+  assert.deepEqual(R.erroriPrevisti(s, 'bancoDiNebbia', s.nemici), []);
+  const ev = R.lanciaUlti(s, 'bancoDiNebbia', n.id);
+  assert.ok(ev, `parte: ${R.bloccoUlti(s, 'bancoDiNebbia')}`);
+  assert.equal(ev.filter(e => e.tipo === 'reazione' && e.reazione === 'vapore').length, 2);
+  assert.equal(ev.filter(e => e.tipo === 'corrente' && e.reazione === 'vapore').length, 1);
+  assert.equal(n.errori || 0, 0);   // le altre reazioni sono di Tullio, che risponde da solo
+});
+test('chiuderlo toglie la sua parte di vita, lo lascia scoperto e cancella un errore solo', () => {
   for (const piano of [5, 10]) {
     const s = scontro(piano), n = capo(s), { premio, serie } = DATI.nemici[n.tipo].regola, diverse = ['vapore', 'rogo', 'conduzione'];
     n.errori = 2;
@@ -91,7 +114,7 @@ test('chiuderlo toglie la sua parte di vita, lo lascia scoperto e cancella gli e
     assert.ok(ev.some(e => e.tipo === 'premioRegola' && e.id === n.id));
     assert.ok(colpo, 'il colpo del premio si riconosce');
     assert.ok(Math.abs(colpo.valore - R.unaVita(n) * premio.parte) <= 1, `${colpo.valore}`);
-    assert.deepEqual([n.errori, n.serie, n.esposto], [0, [], premio.esposto]);
+    assert.deepEqual([n.errori, n.serie, n.esposto], [1, [], premio.esposto]);
   }
 });
 test('più errori ci sono, più fanno male i suoi colpi', () => {
@@ -152,8 +175,28 @@ test('chi è carico fa più male una volta sola, tanto quanto dicono i dati, e p
     assert.equal(pieno.n.carico, 0, tipo);
   }
 });
-test('la pena ha un tetto sotto al 60% della vita, e il circuito chiuso dà sempre un pezzo di vita', () => {
-  for (const tipo of ['trasformatore', 'dinamo']) { const { pena, premio } = DATI.nemici[tipo].regola; assert.ok(pena.massimo > 0 && pena.parte * pena.massimo < 0.6 && premio.parte > 0, tipo); }
+test('la pena ha un tetto, il primo errore non fa cadere nessuno, e il circuito chiuso dà sempre un pezzo di vita', () => {
+  for (const tipo of ['trasformatore', 'dinamo']) { const { pena, premio } = DATI.nemici[tipo].regola; assert.ok(pena.massimo > 0 && pena.parte < 1 && pena.tutti <= pena.parte && premio.parte > 0, tipo); }
+  for (const turni of [0, 1, 2]) {
+    const s = scontro(10), n = capo(s);
+    rimette(s); s.fase = 'avanza'; s.attore = null; n.errori = 1; n.turni = turni;
+    for (const u of [...s.eroi, ...s.nemici]) u.attesa = u === n ? 0 : 500;
+    R.avanza(s);
+    assert.ok(s.eroi.every(e => e.pv > 0), `azione ${turni}`);
+  }
+});
+test('la Dinamo combatte con una lampadina accanto, e ne riaccende una sola quando non c\'è più', () => {
+  assert.deepEqual(scontro(10).nemici.map(x => x.tipo), ['dinamo', 'lampadina']);
+  for (const [barra, turni] of [[1, 1], [2, 0], [3, 0]]) for (const viva of [false, true]) {
+    const s = scontro(10), n = capo(s);
+    rimette(s); s.fase = 'avanza'; s.attore = null;
+    if (!viva) s.nemici.find(x => x.tipo === 'lampadina').pv = 0;
+    Object.assign(n, { barra, turni });
+    for (const u of [...s.eroi, ...s.nemici]) u.attesa = u === n ? 0 : 500;
+    const nate = R.avanza(s).filter(e => e.tipo === 'evocato');
+    assert.deepEqual(nate.map(e => e.unita.tipo), viva ? [] : ['lampadina'], `barra ${barra}, ${viva ? 'c\'è già' : 'non c\'è'}`);
+    assert.equal(R.vivi(s.nemici).filter(x => x.tipo === 'lampadina').length, 1);
+  }
 });
 
 // --- 3. Nella pagina ---

@@ -1365,6 +1365,7 @@ ASPETTO.albero.colonne = (largo, alto, nodi, nome = 0) => {
     abbaglia:      { modo: 'tiro', luce: 'calda', forte: true },
     ronzio:        { modo: 'scarica', luce: 'fredda', scossa: 3 },
     scaricaTotale: { modo: 'scarica', luce: 'fredda', forte: true, scossa: 9 },
+    accendeLampadina: { modo: 'boato', luce: 'calda', icona: 'fulmine' },
     arcoVoltaico:  { modo: 'infila', luce: 'fredda', forte: true, filo: 'arco', scia: 'fulmine' },
   });
   ['lontano', 'medio', 'vicino'].forEach((strato, i) => { for (const [id, coda] of [['centrale', ''], ['centraleFondo', '-fondo']]) ASPETTO.sfondo[i].fogli[id] = `segnaposto/sfondo-${strato}-ribalta-centrale${coda}.png`; });

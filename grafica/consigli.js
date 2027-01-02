@@ -16,7 +16,7 @@ const VOCI_CONSIGLI = (() => {
     { id: 'turnoInDue', c: p => R.cambioAttore(p.stato), mostra: id => ['cambio', 'scheda:' + id] },
     { id: 'aperture', zona: 'mezzanino', c: p => { const a = p.apertura; return a?.bersaglio && !a.fatta && a.chi.includes(p.stato.attore) && nemico(p, n => n.id === a.bersaglio); }, mostra: (n, p) => ['apertura', 'nemico:' + posto(p, n), 'mosse'], valori: (n, p) => ({ ...ilNemico(n, p), chi: p.nome(p.stato.attore) }), quale: (_, p) => (p.apertura.come === 'forte' ? 'testo' : 'leggera') },
     { id: 'regola', c: p => nemico(p, n => conRegola(p, n)), mostra: (n, p) => [TARGHE[conRegola(p, n).id] || 'regola', stati(n, p)], valori: (n, p) => ({ ...ilNemico(n, p), regola: p.t(`grafica.regole.${conRegola(p, n).id}.nome`) }) },
-    { id: 'circuito', zona: 'centrale', c: p => nemico(p, n => conRegola(p, n)?.serie?.length), mostra: () => 'corrente', valori: (n, p) => ({ ...ilNemico(n, p), reazione: p.t(`gilda.reazioni.${n.serie.at(-1)}.nome`) }) },
+    { id: 'circuito', zona: 'centrale', c: p => nemico(p, n => conRegola(p, n)?.serie?.length), mostra: () => 'corrente', valori: ilNemico },
     { id: 'accumulo', zona: 'centrale', c: p => nemico(p, n => n.carico > 0), mostra: (n, p) => [stati(n, p), sopra(n, p)], valori: (n, p) => ({ ...ilNemico(n, p), percento: Math.round(D.nemici[n.tipo].accumula * n.carico * 100) }) },
     { id: 'pericolo', zona: 'cripta', lezione: 'basi', c: p => prossima(p, i => i.colpi?.some(c => c.cade)), mostra: (n, p) => [sopra(n, p), 'scheda:' + minaccia(n, p)], valori: (n, p) => ({ ...ilNemico(n, p), chi: p.nome(minaccia(n, p)) }),
       quale: (n, p) => (attivo(p, 'lei') && R.ritardabile(n) ? 'testo' : 'senza') },
