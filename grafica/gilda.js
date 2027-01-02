@@ -178,7 +178,7 @@ Object.assign(Schermate.prototype, {
   // Che cosa guadagna la gilda finendo un'area sotto Ribalta, se è quella a fermarla
   premioArea(f, p, zona) {
     const { gradi, dopo } = DATI.gilda, grado = gradi.find(g => g.dopo === zona), t = (k, v) => p.t('grafica.ribalta.' + k, v);
-    if (R.conSede(p.progressi) || p.progressi.completate[zona] > 0 || (!grado && zona !== dopo)) return;
+    if (p.progressi.completate[zona] > 0 || (!grado && zona !== dopo)) return;
     f.carta({ titolo: t('cresce'), righe: [{ testo: grado ? t('cresceTesto', { livello: grado.livello, zona: p.nomeRegione(grado.fino) }) : t('cresceTutto'), piana: true, colore: ASPETTO.colori.bene }] });
   },
   // Si cambia posto nel borgo senza che valga come un ritorno dalla torre

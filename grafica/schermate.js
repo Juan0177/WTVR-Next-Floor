@@ -457,9 +457,10 @@ class Schermate extends Phaser.Scene {
     });
     const detto = this.avviso ? { chiave: this.avviso, male: true } : this.nota;
     if (detto) {
-      const righe = c.aCapo(p.t(detto.chiave, detto.valori), largo - 16);
-      c.scheda(x, Y, largo, righe.length * 14 + 12, C.fondo, detto.male ? C.male : C.bene);
-      righe.forEach((r, i) => c.centrata(x, Y + 7 + i * 14, largo, r, detto.male ? C.male : C.bene));
+      const fatto = l => { const righe = c.aCapo(p.t(detto.chiave, detto.valori), l - 16); return { righe, l, a: righe.length * 14 + 12 }; };
+      const stretto = fatto(largo), { righe, l, a } = Y + stretto.a <= F.alto - 4 ? stretto : fatto(F.largo - 16), X = l === largo ? x : 8, su = Y + a <= F.alto - 4 ? Y : y - a - 12;   // se sotto ai pulsanti non ci sta prende tutta la riga, e in verticale sta sopra
+      c.scheda(X, su, l, a, C.fondo, detto.male ? C.male : C.bene);
+      righe.forEach((r, i) => c.centrata(X, su + 7 + i * 14, l, r, detto.male ? C.male : C.bene));
     }
     c.bottone(F.largo - 40, 4, 36, 30, '', () => this.commutaSuono(), { icona: Suono.zitto ? 'muto' : 'musica' });
     const app = this.tastoInstalla(p);
@@ -972,7 +973,7 @@ class Schermate extends Phaser.Scene {
       this.scegliTeam(f, p, zona);
       if (da?.regione === zona && (giu || !this.seconda(zona)) && da.piano > primo) f.colonne([true, false].map(capo => () => f.carta({ titolo: t('piano', { piano: capo ? da.piano : primo }), righe: [{ testo: capo ? t('buff', { numero: this.buffSalvati().length }) : primo > 1 ? t('buff', { numero: R.buffMiniboss(progressi) }) : t('senzaBuff'), piana: true }],
         scelta: riparte === capo, azione: () => { this.dalGuardiano = capo; this.rifai(); } })), 90);
-      const premi = giu ? (R.conSede(progressi) || progressi.completate[zona] > 0 ? [] : [() => this.premioArea(f, p, zona)]) : [() => (sotterranei ? this.bottinoZona(f, p, sotto) : this.dropZona(f, p, zona))];   // giù non ci sono pezzi unici
+      const premi = giu ? (progressi.completate[zona] > 0 ? [] : [() => this.premioArea(f, p, zona)]) : [() => (sotterranei ? this.bottinoZona(f, p, sotto) : this.dropZona(f, p, zona))];   // giù non ci sono pezzi unici
       f.colonne([...premi, ...(this.manca() && !this.cacciati() ? [() => f.carta({ titolo: this.meta('mancaTitolo'), righe: [{ testo: this.meta('manca', { numero: this.manca() }), colore: C.testo }] })] : giu && riparte ? [() => this.squadraSalvata(f, p)] : this.seconda(zona) ? [() => this.squadraSeconda(f, p)] : this.squadraDaVedere() ? [() => this.squadraZona(f, p)] : [])], 180);
     }, 'villaggio', { x: largo, y: 37, l: lato, a: alto - M.piede });
 

@@ -41,7 +41,7 @@ const Quest = {
           capo('guardiano', capi.filter(x => x !== ultimo)), { ...capo('boss', [ultimo]), fatto: fine },
         ];
       },
-      premio: p => (giu ? !R.conSede(p.progressi) : R.uniciDi(id).length > 0) && {},
+      premio: p => (giu || R.uniciDi(id).length > 0) && {},
     };
   },
 
