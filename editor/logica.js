@@ -147,7 +147,7 @@ function creaEditor({ DATI, R }) {
     inizio: () => true, strada: () => true, autografo: () => true, ottavia: R.bottegaAperta, cimitero: R.cimiteroAperto, forgia: R.forgiaAperta, strega: R.stregaAperta, incontro: R.stregaAperta, promossi: p => p.prove > 0,
     guardiano: 'cripta', re: 'cripta', colosso: 'fucina', campionessa: 'arena', bimbo: 'arena', regina: 'castello', astronoma: 'osservatorio', impresario: 'teatro', giudice: 'tribunale', giardiniera: 'giardino', custode: 'pozzo', padrona: 'casa', torre: 'cima', pianerottolo: 'cima', portinaio: 'cima',
     cresciuto: p => R.livelloVillaggio(p) > 1, ricco: p => R.livelloVillaggio(p) > 3, squadra: D.generali.squadraGrande.dopo, sesto: D.generali.squadraPiena.dopo,
-    ...Object.fromEntries(['lettera', 'letteraGia', 'permesso'].map(id => [id, R.ribaltaAperta])), ...Object.fromEntries(['ribalta', 'registroGiu'].map(id => [id, p => !!p.gilda && R.ribaltaAperta(p)])),
+    ...Object.fromEntries(['lettera', 'letteraGia', 'permesso'].map(id => [id, R.ribaltaAperta])), ...Object.fromEntries(['ribalta', 'ribaltaGia', 'registroGiu'].map(id => [id, p => !!p.gilda && R.ribaltaAperta(p)])),
     ...Object.fromEntries(DATI.gilda.arrivi.filter(x => x.dopo).flatMap(x => x.chi).map(id => ['arriva' + id[0].toUpperCase() + id.slice(1), p => !!p.gilda?.includes(id)])), ...Object.fromEntries(['crollo', 'proposta', 'propostaGia'].map(id => [id, R.gildaAperta])),
     // Guardiani e boss di Ribalta si presentano, una volta sola
     ...Object.fromEntries(Object.keys(R.nuoviProgressi().vinti).map(id => [id, R.postoCapo(id).regione]).filter(([, x]) => aree.includes(x)).flatMap(([id, x]) => [['ingresso' + id[0].toUpperCase() + id.slice(1), x], ['ingresso:' + id, x]])),

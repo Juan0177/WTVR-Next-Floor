@@ -83,7 +83,7 @@ class Viaggio extends Phaser.Scene {
     if (!sotto) this.pezzo('luna', Math.floor(largo * 0.2), 24);
     // Le strisce in fondo scorrono piano, quelle vicine di più
     this.conDisegni = Disegni.pronti;          // quelli di Ribalta arrivano con quelli degli scontri: finché mancano si vede la strada vuota
-    this.strisce = (sotto ? sotto.strisce : V.strisce).filter(({ nome }) => this.textures.getFrame(T.fogli[nome]).width > 1).map(({ nome, giu, su, corre }) => {
+    this.strisce = (sotto ? sotto.strisce : V.strisce).filter(({ nome }) => this.textures.get(T.fogli[nome]).get().width > 1).map(({ nome, giu, su, corre }) => {
       const { width: l, height: a } = this.textures.getFrame(T.fogli[nome]), quante = Math.ceil(largo / (l * n)) + 2;
       return { corre, giro: l * n, pezzi: Array.from({ length: quante }, () => this.pezzo(nome, 0, su ? 0 : terra - a * n + giu * n)) };
     });

@@ -51,7 +51,7 @@ test('tutti hanno qualcosa da dire, in due lingue, e cambia con le aree', () => 
     // La balaustra alla fine è sotto le macerie, che hanno il loro testo
     for (const nome of CITTA) for (const { dico } of MAPPE[nome].azioni.filter(a => a.dico)) { assert.ok(g.cartelli[dico], `${lingua} ${dico}`); assert.ok(g.cose[dico], `${lingua} ${dico}`); assert.ok(!Array.isArray(g.cartelli[dico]) || g.cartelli[dico].length === AREE.length + (dico === 'balaustra' ? 0 : 1), dico); }
     for (const id of DATI.gilda.arrivi.flatMap(a => a.chi)) assert.ok(g.compagniRibalta[id], id);
-    for (const nome of ['lettera', 'letteraGia', 'ribalta', 'registroGiu', 'arrivaTullio', 'arrivaNerina', 'crollo', 'proposta', 'propostaGia', 'cantiere', 'permesso', 'sede']) assert.equal(g.scene[nome].length, B.scene[nome].length, `${lingua} ${nome}`);
+    for (const nome of ['lettera', 'letteraGia', 'ribalta', 'ribaltaGia', 'registroGiu', 'arrivaTullio', 'arrivaNerina', 'crollo', 'proposta', 'propostaGia', 'cantiere', 'permesso', 'sede']) assert.equal(g.scene[nome].length, B.scene[nome].length, `${lingua} ${nome}`);
   }
 });
 
@@ -136,10 +136,57 @@ test('chi aveva già la sede ha un\'altra lettera e un altro finale', () => {
   assert.equal(borgo(0, false).comeGia('proposta'), 'proposta');
   assert.equal(borgo(0, true).comeGia('proposta'), 'propostaGia');
   assert.equal(borgo(0, true).comeGia('lettera'), 'letteraGia');
+  // La lettera gliel'ha portata il capogilda: all'arrivo nessuno dice che ha scritto
+  assert.equal(borgo(0, true).comeGia('ribalta'), 'ribaltaGia');
+  for (const [lingua, scritto] of [['en', /You wrote to us/], ['it', /Ci avete scritto/]]) { const { scene } = TESTI[lingua].grafica; assert.match(scene.ribalta.join(' '), scritto); assert.doesNotMatch(scene.ribaltaGia.join(' '), scritto); }
   assert.equal(borgo(0, true).comeGia('crollo'), 'crollo');
   assert.deepEqual(borgo(0, false, []).daDireRibalta(), ['ribalta']);
   assert.deepEqual(borgo(1, false, ['ribalta']).daDireRibalta(), ['arrivaTullio']);
   assert.deepEqual(borgo(3, false, ['ribalta']).daDireRibalta(), ['arrivaTullio', 'arrivaNerina', 'crollo', 'proposta']);
+});
+
+test('chi scende dalla corriera si vede: dietro non ci si sta', () => {
+  const m = mappaDi('ribalta', 1), chiuse = caselleChiuse(m), { x, y, l } = m.oggetti.find(o => o.tipo === 'corriera'), [ax, ay] = m.arrivi.corriera;
+  for (let i = x; i < x + l; i++) {
+    assert.ok(chiuse.has(i + ',' + (y - 1)), `${i}: nascosto dalla corriera`);
+    assert.ok(!chiuse.has(i + ',' + (y - 2)) && m.azioni.some(a => a.corriera && a.x === i && a.y === y - 1), `${i}: da qui si sale`);
+  }
+  assert.ok(ax >= x && ax < x + l && ay < y - 2, 'si arriva davanti, tutti interi');
+});
+
+test('nei dialoghi di Ribalta nessuna parola comune spiega una regola del gioco', () => {
+  const Glossario = new Function('TESTI', 'ASPETTO', 'DATI', 'R', 'D', 'Mattoni', leggi('glossario.js') + '; return Glossario;')(TESTI, ASPETTO, DATI, R, R.dati, class {});
+  const fuori = ['coincidenza', 'leggi', 'favore', 'vetro', 'agganciato', 'marchio', 'carica', 'run', 'fuoco'];
+  for (const lingua of ['en', 'it']) {
+    const g = TESTI[lingua].grafica, scene = ['lettera', 'letteraGia', 'ribalta', 'ribaltaGia', 'registroGiu', 'arrivaTullio', 'arrivaNerina', 'crollo', 'proposta', 'propostaGia', 'cantiere', 'permesso'].flatMap(n => g.scene[n]);
+    const gente = CITTA.flatMap(n => MAPPE[n].gente).flatMap(({ id }) => g.gente[id].frasi.flat(2)), cartelli = CITTA.flatMap(n => MAPPE[n].azioni).filter(a => a.dico).flatMap(a => [g.cartelli[a.dico]].flat(2));
+    for (const frase of [...scene, ...gente, ...cartelli].filter(f => typeof f === 'string')) assert.deepEqual(Glossario.segna(frase, lingua, { dialogo: true }).ids.filter(id => fuori.includes(id)), [], `${lingua}: ${frase}`);
+  }
+});
+
+test('il crollo si è già visto sotto: in città se ne sente solo il colpo', () => {
+  for (const [lingua, adesso] of [['en', /\b(shakes?|trembles?|is falling|collapses)\b/i], ['it', /\b(trema|tremano|crolla|crollano|si chiudono)\b/i]]) for (const riga of TESTI[lingua].grafica.scene.crollo) assert.doesNotMatch(riga, adesso);
+});
+
+test('il nome di guardiani e boss non finisce sotto ai comandi, a 640 per 360', () => {
+  for (const id of ['bigliettaia', 'capostazione', 'trasformatore', 'dinamo', 'puntellatore', 'cariatide']) { const u = ASPETTO.unita[id]; assert.ok((u.alta ?? u.targa ?? u.piedi[1]) <= 128, id); }
+});
+
+test('ciò che sta per succedere a un personaggio non finisce sotto al nome del nemico', () => {
+  const P = new Function('Pannello', 'ASPETTO', 'DATI', 'R', 'D', leggi('scontro/targhe.js') + '; return Pannello;')(class {}, ASPETTO, DATI, R, R.dati);
+  const prova = (eroi, targhe) => {
+    const p = new P(), posti = new Map();
+    p.bordi = () => [0, 600];
+    p.targaEroe = u => posti.set(u, p.scosta);
+    p.scostaScritte(eroi.map(([x, l], i) => ({ u: i, t: { g: { clear() {} }, pezzi: { removeAll() {} } }, su() {}, alta: 40, attore: { casa: { x, y: 200 } }, scritta: [x - l / 2, -60, l, 15] })), targhe);
+    assert.ok(!p.scosta);
+    return [...posti];
+  };
+  assert.deepEqual(prova([[300, 60]], [[400, 130, 80, 30]]), [], 'se c\'è posto resta dov\'è');
+  const [[, via]] = prova([[300, 60]], [[320, 130, 80, 30]]);
+  assert.ok(270 + via + 60 <= 320, 'si scosta');
+  assert.equal(prova([[300, 60], [245, 40]], [[320, 130, 80, 30]]).length, 2, 'e chi ha accanto le fa posto');
+  assert.deepEqual(prova([[300, 60]], [[240, 130, 80, 30]]), [], 'troppo lontano non si capirebbe di chi è');
 });
 
 // --- Nel browser ----------------------------------------------------------------
@@ -263,6 +310,21 @@ nelGioco('chi riapre il gioco a Ribalta aspetta i disegni in viaggio', async ({ 
   sito.libera();
   await arrivati();
   assert.deepEqual(await qui(p), ['ribalta', 'ribalta', 'villaggio']);
+});
+
+nelGioco('chi continua una run sotto Ribalta prima dei disegni li aspetta in viaggio, e poi ritrova la run', async ({ p, sito, apri, arrivati }) => {
+  const { p: P, q } = partita(0), { gilda } = q;
+  P.stato = R.iniziaSeconda(q, 1, AREE[0], gilda);
+  const testo = P.testoSalvataggio();
+  assert.equal(R.leggiSalvataggio(testo).run?.regione, AREE[0]);
+  await p.evaluate(testo => { window.P.salva = () => {}; localStorage.clear(); Salvataggio.salva(testo); }, testo);
+  sito.ferma = true;
+  await apri();
+  assert.deepEqual(await p.evaluate(() => { window.P.continua(); return [V.attivo, V.meta.dove]; }), [true, 'buco']);
+  await p.waitForTimeout(300);
+  sito.libera();
+  await arrivati();
+  assert.ok(await p.evaluate(area => window.P.giu() && window.P.stato.regione === area && window.P.stato.piano === 1, AREE[0]));
 });
 
 nelGioco('un salvataggio di prima, che di Ribalta non sa niente, riparte dal borgo', async ({ p, apri, comincia, ascolta }) => {

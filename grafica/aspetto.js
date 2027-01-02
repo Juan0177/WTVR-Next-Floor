@@ -744,7 +744,7 @@ const ASPETTO = {
              caporale: ['caporale', 'lei', 'caporale', 'lui', 'caporale', 'capogilda', 'avviso'], fineRapporto: ['capogilda', 'carceriere', 'cerusico', 'macellaio', 'cartomante', 'cesira', 'linda', 'nilo', 'zeno', 'capogilda', 'lui', 'capogilda'],
              // Ribalta (ribalta.js). Quelle che finiscono in "Gia" sono per chi la sede nel borgo ce l'aveva già
              lettera: ['avviso', 'lei', 'lui', 'lei', 'lui', 'lei', 'avviso'], letteraGia: ['avviso', 'capogilda', 'lui', 'capogilda', 'lei', 'capogilda', 'avviso'],
-             ribalta: ['autista', 'lui', 'autista', 'lei', 'capoRibalta', 'lui', 'capoRibalta', 'lei', 'capoRibalta', 'lui', 'capoRibalta'],
+             ribalta: ['autista', 'lui', 'autista', 'lei', 'capoRibalta', 'lui', 'capoRibalta', 'lei', 'capoRibalta', 'lui', 'capoRibalta'], ribaltaGia: ['autista', 'lui', 'autista', 'lei', 'capoRibalta', 'lui', 'capoRibalta', 'lei', 'capoRibalta', 'lui', 'capoRibalta'],
              registroGiu: ['registrar', 'lui', 'registrar', 'lei', 'registrar', 'lui', 'lei', 'registrar', 'lui', 'registrar', 'lei', 'registrar'],
              arrivaTullio: ['capoRibalta', 'tullio', 'lei', 'tullio', 'lui', 'tullio', 'avviso'], arrivaNerina: ['capoRibalta', 'nerina', 'lui', 'nerina', 'lei', 'nerina', 'avviso'],
              crollo: ['avviso', 'lei', 'vera', 'lui', 'vera', 'lei', 'lui', 'vera', 'avviso'],
@@ -1356,9 +1356,9 @@ ASPETTO.albero.colonne = (largo, alto, nodi, nome = 0) => {
     condensatore: foglio('condensatore', { scia: 'fulmine', largo: 120, alto: 96, piedi: [57, 92], testa: [42, 50, 32, 32], fianco: 30 }),
     manutentore:  foglio('manutentore', { scia: 'polvere', largo: 66, alto: 66, piedi: [31, 57], testa: [22, 12, 20, 20] }),
     isolatore:    foglio('isolatore', { scia: 'acciaio', largo: 104, alto: 94, piedi: [50, 91], testa: [38, 12, 26, 26], fianco: 28 }),
-    trasformatore: foglio('trasformatore', { scia: 'fulmine', largo: 148, alto: 142, piedi: [66, 136], testa: [50, 58, 40, 40], fianco: 42, animazioni: { ...SEGNAPOSTO.animazioni, chiama } }),
+    trasformatore: foglio('trasformatore', { scia: 'fulmine', largo: 148, alto: 142, piedi: [66, 136], targa: 124, testa: [50, 58, 40, 40], fianco: 42, animazioni: { ...SEGNAPOSTO.animazioni, chiama } }),
     // siSpegne: il circuito si è chiuso, e per un momento non ha più niente da dare
-    dinamo:       foglio('dinamo', { scia: 'fulmine', largo: 156, alto: 137, piedi: [68, 134], testa: [57, 17, 28, 28], fianco: 44, animazioni: { ...SEGNAPOSTO.animazioni, chiama, siSpegne: { da: 30, quanti: 6, fps: 5 } } }),
+    dinamo:       foglio('dinamo', { scia: 'fulmine', largo: 156, alto: 137, piedi: [68, 134], targa: 124, testa: [57, 17, 28, 28], fianco: 44, animazioni: { ...SEGNAPOSTO.animazioni, chiama, siSpegne: { da: 30, quanti: 6, fps: 5 } } }),
   });
   Object.assign(ASPETTO.mosse, {
     chiaveInglese: { luce: 'calda', forte: true, scossa: 4, scia: 'acciaio' },
@@ -1403,7 +1403,7 @@ ASPETTO.albero.colonne = (largo, alto, nodi, nome = 0) => {
     stalattite: foglio('stalattite', { scia: 'ghiaccio', largo: 80, alto: 100, piedi: [39, 93], testa: [28, 28, 24, 24], fianco: 23 }),
     topo:       foglio('topo', { scia: 'rosso', largo: 104, alto: 64, piedi: [42, 57], testa: [56, 18, 24, 24], fianco: 29 }),
     maceria:    foglio('maceria', { scia: 'polvere', largo: 80, alto: 68, piedi: [38, 61], testa: [28, 24, 24, 24], fianco: 26 }),
-    puntellatore: foglio('puntellatore', { scia: 'polvere', largo: 160, alto: 140, piedi: [66, 131], testa: [58, 28, 28, 28], fianco: 38, animazioni: regge }),
+    puntellatore: foglio('puntellatore', { scia: 'polvere', largo: 160, alto: 140, piedi: [66, 131], targa: 126, testa: [58, 28, 28, 28], fianco: 38, animazioni: regge }),
     cariatide:  foglio('cariatide', { targa: 128, scia: 'roccia', largo: 176, alto: 148, piedi: [76, 140], testa: [62, 18, 30, 30], fianco: 42, animazioni: regge }),
   });
   Object.assign(ASPETTO.mosse, {

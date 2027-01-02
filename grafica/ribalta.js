@@ -41,7 +41,7 @@ Object.assign(Borgo.prototype, {
     const capo = this.ospite('capoRibalta', x, y - 2, 'giu');
     this.affianca();
     await this.pausa(500);
-    await this.battute('ribalta');
+    await this.battute(this.comeGia('ribalta'));
     for (const id of ['tullio', 'nerina']) if (p.progressi.gilda.includes(id)) p.scene.push('arriva' + id[0].toUpperCase() + id.slice(1));   // chi li aveva già assunti li conosce
     this.segnaScena('ribalta');
     const tutti = nuovi.length ? nuovi : p.progressi.gilda;

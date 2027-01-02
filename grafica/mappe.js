@@ -549,7 +549,7 @@ MAPPE.ribalta = {
     { tipo: 'panchinaFerro', x: 2, y: 24, l: 2, a: 1 }, { tipo: 'valigie', x: 8, y: 24, l: 2, a: 1 }, { tipo: 'panchinaFerro', x: 27, y: 24, l: 2, a: 1 },
     ...[[10, 11], [23, 11], [10, 17], [23, 16], [3, 19], [31, 19], [11, 22], [21, 22], [3, 9], [30, 9], [16, 9]].map(([x, y]) => ({ tipo: 'lampioneAlto', x, y, l: 1, a: 1 })),
   ],
-  chiuse: [...Array.from({ length: 34 }, (_, x) => [x, 26])],
+  chiuse: [...Array.from({ length: 34 }, (_, x) => [x, 26]), ...[13, 14, 15, 16, 17, 18, 19].map(x => [x, 25])],   // i binari, e dietro alla corriera: lì non si vedrebbe chi ci sta
   gente: [
     { id: 'strillone', x: 18, y: 9, verso: 'giu', vaga: 1 }, { id: 'lampionaio', x: 7, y: 9, verso: 'destra', vaga: 2 },
     { id: 'vedova', x: 11, y: 14, verso: 'destra' }, { id: 'arganista', x: 22, y: 13, verso: 'sinistra' },
@@ -559,7 +559,7 @@ MAPPE.ribalta = {
   azioni: [
     { x: 14, y: 18, dico: 'registroIngresso' }, { x: 19, y: 18, dico: 'tubo' }, ...[24, 25, 26].map(x => ({ x, y: 18, dico: 'ombrelli' })),
     ...[21, 22].map(x => ({ x, y: 18, buco: true, da: 4 })), ...Array.from({ length: 10 }, (_, i) => ({ x: 12 + i, y: 16, dico: 'balaustra', fino: 3 })).filter(({ x }) => x !== 16 && x !== 17), ...Array.from({ length: 10 }, (_, i) => ({ x: 12 + i, y: 16, dico: 'macerie', da: 4 })),
-    ...[13, 14, 15, 16, 17, 18, 19].map(x => ({ x, y: 26, verso: 'borgo', arrivo: 'strada', corriera: true })),
+    ...[13, 14, 15, 16, 17, 18, 19].map(x => ({ x, y: 25, verso: 'borgo', arrivo: 'strada', corriera: true })),
     ...[2, 3, 27, 28].map(x => ({ x, y: 24, dico: 'panchinaFerro' })), ...[8, 9].map(x => ({ x, y: 24, dico: 'valigie' })),
     ...[12, 13, 14, 15, 24, 25, 26, 27, 28, 29, 30, 31, 32].map(x => ({ x, y: 7, dico: 'portoneChiuso' })), ...[30, 31].map(x => ({ x, y: 23, dico: 'biglietteria' })),
   ],
@@ -568,7 +568,7 @@ MAPPE.ribalta = {
     ...[6, 7].map(x => ({ x, y: 7, verso: 'ribaltaMagazzini', arrivo: 'porta' })), { x: 20, y: 7, verso: 'ribaltaAccademia', arrivo: 'porta' },
     { x: 5, y: 16, verso: 'ribaltaSede', arrivo: 'porta' }, { x: 29, y: 16, verso: 'ribaltaOfficina', arrivo: 'porta' }, { x: 5, y: 23, verso: 'ribaltaPalestra', arrivo: 'porta' },
   ],
-  arrivi: { inizio: [16, 19, 'su'], corriera: [16, 25, 'su'], buco: [16, 18, 'giu'], ribaltaMagazzini: [6, 8, 'giu'], ribaltaAccademia: [20, 8, 'giu'], ribaltaSede: [5, 17, 'giu'], ribaltaOfficina: [29, 17, 'giu'], ribaltaPalestra: [5, 24, 'giu'] },
+  arrivi: { inizio: [16, 19, 'su'], corriera: [16, 23, 'su'], buco: [16, 18, 'giu'], ribaltaMagazzini: [6, 8, 'giu'], ribaltaAccademia: [20, 8, 'giu'], ribaltaSede: [5, 17, 'giu'], ribaltaOfficina: [29, 17, 'giu'], ribaltaPalestra: [5, 24, 'giu'] },
   // Nelle scene: dove arriva il capogilda, e dove si mette chi parla con lui davanti al buco
   scena: { da: [5, 17], capo: [15, 18], nuovo: [18, 18] },
   luci: [

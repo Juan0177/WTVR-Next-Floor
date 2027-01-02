@@ -53,7 +53,7 @@ function creaQuest({ DATI, R, E, Quest, ASPETTO }) {
     // Chi non è ancora partito non ha la gilda; dopo un'area finita, invece, resta, e si rivede solo l'arrivo
     corriera: {
       lettera: scena('lettera', 'letteraGia'),
-      viaggio: (si, p) => { const { progressi: q } = p; scena('ribalta', 'registroGiu')(si, p); if (si) R.arrivaARibalta(q); else if (q.trasferta && !E.finite(q).some(R.rovescia)) Object.assign(q, { gilda: null, trasferta: false }); },
+      viaggio: (si, p) => { const { progressi: q } = p; scena('ribalta', 'ribaltaGia', 'registroGiu')(si, p); if (si) R.arrivaARibalta(q); else if (q.trasferta && !E.finite(q).some(R.rovescia)) Object.assign(q, { gilda: null, trasferta: false }); },
       registro: scena('registroGiu'),
     },
     nuovaSede: { proposta: scena('proposta', 'propostaGia'), cantiere: (si, { progressi: q }) => E.sede(q, si) },
