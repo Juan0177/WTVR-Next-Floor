@@ -1,6 +1,7 @@
 // Le substat del gear: si aggiungono, si sostituiscono e si ritirano dai nani con le rune, e la Vena le dà. I numeri si leggono dai DATI. node --test prove/substat.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, creaRegole } = require('./carica')(), { gildaCresciuta } = require('./carica'), R = creaRegole(DATI), D = R.dati, SB = DATI.substat, V = DATI.vena;
+require('./carica').comEra(R);   // qui i salvataggi vecchi si leggono com'erano, anche oltre la gilda
 const TUTTI = Object.keys(D.personaggi), PEZZI = Object.keys(D.gear), ZONE = Object.keys(DATI.regioni).filter(id => !DATI.regioni[id].rovescio), SEI = R.primiGilda.concat(DATI.gilda.quest.chi), COMPAGNI = ['chierica', 'pietra', 'gladiatrice', 'fuochista', 'assassino'];
 const copia = x => JSON.parse(JSON.stringify(x)), vicino = (a, b, dove, scarto = 1e-9) => assert.ok(Math.abs(a - b) <= scarto, `${dove}: ${a} ${b}`);
 // Chi ha finito le zone fino a quella compresa, con il gear di quel momento

@@ -2,6 +2,7 @@
 // salvataggi-vecchi.json.gz tiene sette salvataggi veri, scritti dalle regole di allora, e i numeri di ogni pezzo ai 28 livelli che aveva dalla 61 alla 65. Non si può rifare: quelle regole non ci sono più
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path'), zlib = require('zlib');
 const { DATI, creaRegole } = require('./carica')(), { gildaCresciuta } = require('./carica'), R = creaRegole(DATI), D = R.dati, ZONE = Object.keys(DATI.regioni).filter(id => !DATI.regioni[id].rovescio), PEZZI = Object.keys(D.gear), voci = R.vociSubstat();
+require('./carica').comEra(R);   // qui i salvataggi vecchi si leggono com'erano, anche oltre la gilda
 const { salvataggi, tabelle } = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(__dirname, 'salvataggi-vecchi.json.gz')))), copia = x => JSON.parse(JSON.stringify(x));
 // Dove finiva ogni tappa dei 28 livelli di allora, e quanto costava ogni refine
 const FINE = [1, 3, 5, 10, 15, 20, 25, 26, 27, 28], REFINE = [80, 160, 320, 640, 1280, 2500, 5000, 10000], somma = l => l.reduce((a, b) => a + b, 0);

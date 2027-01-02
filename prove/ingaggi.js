@@ -2,6 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, creaRegole } = require('./carica')(), { gildaCresciuta, seiGilda } = require('./carica');
 const R = creaRegole(DATI), I = DATI.ingaggi, OTTO = Object.values(I.capitoli).flatMap(c => c.chi || []), PRIMI = R.capitoli.slice(0, 4), copia = x => JSON.parse(JSON.stringify(x));
+require('./carica').comEra(R);   // qui i salvataggi vecchi si leggono com'erano, anche oltre la gilda
 const COMPAGNI = ['chierica', 'pietra', 'gladiatrice', 'fuochista', 'assassino', 'prefica'], regola = n => DATI.nemici[n.tipo ?? n].regola;
 
 // Finito il Giardino, con i primi sei della gilda. ingaggi: i capitoli già finiti

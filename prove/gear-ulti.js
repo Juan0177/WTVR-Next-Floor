@@ -1,6 +1,7 @@
 // Il gear per le ulti: quattro pezzi a testa, sette per John e Jane, che ne hanno tre per quando sono rimasti senza l'altro. node --test prove/gear-ulti.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { TESTI, DATI, R, Partita, schermata } = require('./schermata'), { gildaCresciuta, tutteLeUlti } = require('./carica'), D = R.dati;
+require('./carica').comEra(R);   // qui i salvataggi vecchi si leggono com'erano, anche oltre la gilda
 const PEZZI = Object.keys(D.gear).filter(id => D.gear[id].come), TUTTI = Object.keys(D.personaggi), SEI = Object.keys(DATI.gilda.personaggi), di = id => PEZZI.filter(g => D.gear[g].per === id), SOLI = PEZZI.filter(g => D.ulti[D.gear[g].ulti]?.sola);
 function finita() {
   const p = R.nuoviProgressi();

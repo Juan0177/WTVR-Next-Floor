@@ -3,6 +3,7 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, traduci, creaRegole } = require('./carica')(), { tutteLeUlti, gildaCresciuta } = require('./carica');
 DATI.generali.critProbabilita = 0;            // niente critici: i danni sono esatti
 const R = creaRegole(DATI), D = R.dati, B = D.bottega;
+require('./carica').comEra(R);   // qui i salvataggi vecchi si leggono com'erano, anche oltre la gilda
 const copia = x => JSON.parse(JSON.stringify(x)), ZONE = Object.keys(DATI.regioni), SEI = Object.keys(DATI.gilda.personaggi), STORIA = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo || DATI.personaggi[id].comprabile);
 const COPPIA = R.ultiInVendita.filter(id => !D.ulti[id].con), INDUE = R.ultiInDue, NODI = Object.keys(D.nodi).filter(id => D.nodi[id].su), DEI_RAMI = Object.keys(D.nodi).filter(id => B.rami[D.nodi[id].ramo]);
 const catena = id => (id ? [...catena(R.nodoPrecedente(id)), id] : []);

@@ -3,6 +3,7 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, creaRegole } = require('./carica')({ difese: false });
 DATI.generali.critProbabilita = 0;            // niente critici: i danni sono esatti
 const R = creaRegole(DATI);
+require('./carica').comEra(R);   // qui i salvataggi vecchi si leggono com'erano, anche oltre la gilda
 const G = DATI.generali, { fossa, rintocco, veglia } = DATI.skill, { cordoglio } = DATI.passive, { requiem, bloodCurse, ultimoSaluto } = DATI.ulti;
 const TUTTI = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo && !DATI.gilda.personaggi[id]);
 

@@ -1,6 +1,7 @@
 // La Stampede dei boss: due squadre da quattro miste contro tutti i boss e i guardiani delle prime otto zone. node --test prove/stampede.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, creaRegole } = require('./carica')({ animali: true }), R = creaRegole(DATI), { progressi, squadre, scontro } = require('./simula-stampede');
+require('./carica').comEra(R);   // qui i salvataggi vecchi si leggono com'erano, anche oltre la gilda
 const T = DATI.stampede, copia = x => JSON.parse(JSON.stringify(x)), gilda = id => !!DATI.gilda.personaggi[id], MISTE = squadre(R, null, 'miste');
 const pronti = (tappa = 'giardino') => progressi(R, tappa);
 const via = (p, l = MISTE, seme = 7) => R.iniziaStampede(p, seme, l);

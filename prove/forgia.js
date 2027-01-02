@@ -2,6 +2,7 @@
 const test = require('node:test'), assert = require('node:assert');
 const { DATI, TESTI, creaRegole } = require('./carica')();
 const R = creaRegole(DATI), { livelli, dopo } = DATI.forgia, G = DATI.generali;
+require('./carica').comEra(R);   // qui i salvataggi vecchi si leggono com'erano, anche oltre la gilda
 
 const aperta = (oro = 0) => { const p = R.nuoviProgressi(); for (const id of Object.keys(p.completate)) p.completate[id] = 1; return Object.assign(p, { oro, reclute: ['chierica', 'pietra'], healer: 'chierica', tank: 'pietra' }); };
 const temprato = (livello, chi = Object.keys(DATI.personaggi)) => { const p = aperta(); for (const e of chi) p.tempra[e] = livello; return p; };

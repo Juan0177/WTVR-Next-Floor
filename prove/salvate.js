@@ -2,6 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const { ASPETTO, DATI, TESTI, R, Controller: finto, schermata, dentro } = require('./schermata');
 const D = R.dati, { massimo, lettere } = DATI.squadreSalvate, SEI = require('./carica').seiGilda(DATI), ELENCHI = ['storia', 'gilda', R.STAMPEDE], FORMATI = [[640, 360], [851, 424], [1276, 636], [1440, 760], [360, 640], [412, 915], [541, 981]];
+require('./carica').comEra(R);   // qui i salvataggi vecchi si leggono com'erano, anche oltre la gilda
 const copia = x => JSON.parse(JSON.stringify(x)), ruolo = id => D.personaggi[id].ruolo, motivi = (p, q, i = 0) => R.mancaSalvata(p, q, p.salvate[q][i]).map(m => m.tipo);
 function tutto(p = R.nuoviProgressi()) {      // tutte le zone finite, tutti i compagni e la gilda al completo
   for (const m of [p.completate, p.vinti]) for (const id in m) m[id] = 1;

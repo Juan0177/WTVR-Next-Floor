@@ -3,6 +3,7 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, creaRegole } = require('./carica')(), { tolto } = require('./carica'), VERI = require('./carica')({ animali: true }).DATI;
 DATI.generali.critProbabilita = 0;            // niente critici: i danni sono esatti
 const R = creaRegole(DATI), D = R.dati, copia = x => structuredClone(x), A = DATI.azioniNemici;
+require('./carica').comEra(R);   // qui i salvataggi vecchi si leggono com'erano, anche oltre la gilda
 const COMPAGNI = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].ruolo !== 'protagonista');
 const RUOLI = ['tank', 'healer', 'scudi', 'controllo', 'spalla', 'parata', 'dot'];
 const NUOVI = ['portabara', 'oliatrice', 'incudine', 'polveriera', 'medica', 'mangiafuoco', 'scudiera', 'coppiera', 'damigella', 'lunaria', 'planetario', 'rammendatrice', 'buttafuori', 'prestigiatore',

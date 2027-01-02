@@ -5,6 +5,7 @@ const { DATI, TESTI, creaRegole } = require('./carica')({ animali: true });
 DATI.regioni.cima.torre = { vita: 0.6, danno: 0.5 };
 for (const n of [DATI.nemici.portinaio, DATI.nemici.torre]) (n.regola || n).uguali *= 0.5;
 const R = creaRegole(DATI), D = R.dati, ids = Object.keys(DATI.regioni), lingue = Object.keys(TESTI), COMPAGNI = ['chierica', 'pietra', 'gladiatrice', 'fuochista', 'assassino'], Q = DATI.generali.quote, TORRE = DATI.nemici.torre.regola, vicini = (a, b, quanto = 1, dove) => assert.ok(Math.abs(a - b) <= quanto, `${dove || ''} ${a} invece di ${b}`);
+require('./carica').comEra(R);   // qui i salvataggi vecchi si leggono com'erano, anche oltre la gilda
 
 // Quassù si sale in quattro: John, Jane e altri due
 function progressi({ con = ['chierica', 'pietra'], forte = true } = {}) {

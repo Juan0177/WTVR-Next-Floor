@@ -2,6 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, creaRegole } = require('./carica')();
 const R = creaRegole(DATI), L = DATI.generali.leggi;
+require('./carica').comEra(R);   // qui i salvataggi vecchi si leggono com'erano, anche oltre la gilda
 DATI.generali.critProbabilita = 0;            // niente caso
 const COMPAGNI = ['chierica', 'pietra', 'gladiatrice', 'fuochista', 'assassino'], copia = o => JSON.parse(JSON.stringify(o));
 

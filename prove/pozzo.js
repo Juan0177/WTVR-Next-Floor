@@ -1,6 +1,7 @@
 // Zona 9, il Pozzo: la moneta, i debiti che paga l'altra squadra, e un boss con quattro metà. node --test prove/pozzo.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, creaRegole } = require('./carica')(), R = creaRegole(DATI), G = DATI.gilda, SEI = require('./carica').seiGilda(DATI), Z = DATI.regioni.pozzo, M = Z.moneta;
+require('./carica').comEra(R);   // qui i salvataggi vecchi si leggono com'erano, anche oltre la gilda
 const CAPI = ['verricello', 'riflesso', 'custode'];
 function progressi() {
   const p = R.nuoviProgressi();

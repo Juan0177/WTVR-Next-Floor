@@ -2,6 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const carica = require('./carica'), { DATI, TESTI, creaRegole } = carica(), G = DATI.generali;
 const calmo = { ...DATI, generali: { ...G, critProbabilita: 0 } }, R = creaRegole(calmo);   // niente critici: i danni sono esatti
+require('./carica').comEra(R);   // qui i salvataggi vecchi si leggono com'erano, anche oltre la gilda
 const tipi = Object.keys(DATI.nemici), regioni = Object.keys(DATI.regioni).filter(id => !R.conMete(id));
 
 // Un nemico solo, di quel tipo, e tocca a "chi"

@@ -1,6 +1,7 @@
 // Chi colpisce in base alla vita o alla difesa invece che all'attacco: quanto fa male, che cosa gli serve, la sua difesa e i salvataggi della 63. node --test prove/scale.js
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const { gildaCresciuta } = require('./carica'), { DATI, creaRegole } = require('./carica')({ difese: false }), R = creaRegole(DATI), D = R.dati, SB = DATI.substat, ALTO = 2, MEZZO = 5;   // a che livello di gear si guarda, se uno vale l'altro
+require('./carica').comEra(R);   // qui i salvataggi vecchi si leggono com'erano, anche oltre la gilda
 const TUTTI = Object.keys(D.personaggi), CHI = TUTTI.filter(id => D.personaggi[id].scala), ALTRI = TUTTI.filter(id => !CHI.includes(id)), scala = id => D.personaggi[id].scala, ZONE = Object.keys(DATI.regioni);
 const copia = x => JSON.parse(JSON.stringify(x)), pezzi = (id, slot) => Object.keys(D.gear).filter(g => D.gear[g].per === id && D.gear[g].slot === slot), iniziale = (id, slot) => pezzi(id, slot).find(g => D.gear[g].iniziale), livelliDi = g => D.gear[g].livelli.map((_, i) => i + 1), LIVELLI = livelliDi('spada'), MASSIMO = DATI.generali.livelli.costi.length + 1;
 // Le stesse regole, ma con tutti che colpiscono in base all'attacco: è la tabella da cui vengono le rese

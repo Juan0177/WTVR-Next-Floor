@@ -3,6 +3,7 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, creaRegole } = require('./carica')();
 DATI.generali.critProbabilita = 0;            // niente critici: i danni sono esatti
 const R = creaRegole(DATI), G = DATI.generali, ZONE = Object.keys(DATI.regioni).filter(id => !DATI.regioni[id].rovescio);
+require('./carica').comEra(R);   // qui i salvataggi vecchi si leggono com'erano, anche oltre la gilda
 const BOSS = { re: 'cripta', colosso: 'fucina', campionessa: 'arena', regina: 'castello', astronoma: 'osservatorio', impresario: 'teatro', giudice: 'tribunale', giardiniera: 'giardino', custode: 'pozzo', padrona: 'casa' };
 const COMPAGNI = ['chierica', 'pietra', 'fuochista', 'gladiatrice', 'assassino'], SEI = ['juan', 'vera', 'marina', 'selva', 'tullio', 'nerina'];
 const regola = n => DATI.nemici[n.tipo ?? n].regola, copia = x => JSON.parse(JSON.stringify(x));

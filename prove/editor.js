@@ -3,7 +3,7 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, creaRegole } = require('./carica')(), R = creaRegole(DATI), D = R.dati, A = require('../grafica/aspetto.js');
 const E = require('../editor/logica.js')({ DATI, R, restano: A.borgo.primaDellaGilda }), ZONE = E.zone, DOVE = [...ZONE, null], VALUTE = ['oro', 'essenza', 'rune', 'materiali', 'lacrime'];
 const ALTO = 2, EXTRA = D.substat.gradi.length - 1;   // il valore da cui parte una substat nuova, e il più alto
-const copia = x => JSON.parse(JSON.stringify(x)), testo = x => JSON.stringify(x), posto = zona => (zona === null ? ZONE.length : ZONE.indexOf(zona)), SCENE = [...Object.keys(A.borgo.scene).filter(id => !id.endsWith('Gia')), ...Object.keys(A.introduzioni), ...A.borgo.segnate, ...Object.keys(A.ingressi).map(id => 'ingresso:' + id)];
+const copia = x => JSON.parse(JSON.stringify(x)), testo = x => JSON.stringify(x), posto = zona => (zona === null ? ZONE.length : ZONE.indexOf(zona)), SCENE = [...Object.keys(A.borgo.scene), ...Object.keys(A.introduzioni), ...A.borgo.segnate, ...Object.keys(A.ingressi).map(id => 'ingresso:' + id)];
 const senza = (p, chiavi) => Object.fromEntries(Object.entries(p).filter(([k]) => !chiavi.includes(k)));
 const ricco = p => Object.assign(p, { oro: 1e12, essenza: 1e12, rune: 1e6, materiali: { medaglie: 1e12, pergamene: 1e12 }, lacrime: Object.fromEntries(Object.keys(p.lacrime).map(id => [id, 1e9])) });
 const daVendere = (p, id) => [...R.inNegozio(p, id), ...R.inBottega(p, id)];

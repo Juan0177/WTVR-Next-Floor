@@ -45,7 +45,7 @@ test('Auto gioca un\'area intera, e a ogni tanto il salvataggio si rilegge ugual
     const p = giu(i), s = R.iniziaGilda(p, 11 + i, area, p.gilda); let n = 0;
     for (; R.inCorso(s) && n < 6000; n++) {
       R.incassa(p, s); if (n % 40 === 0) { const l = rilegge(p, s); assert.ok(l?.run, `${area}, piano ${s.piano}, ${s.fase}`); assert.deepEqual(copia(l.run), JSON.parse(R.scriviSalvataggio(p, {}, s)).run, `${area} ${n}`); }
-      for (const e of s.eroi) e.pv = e.basi.vita = e.pvMax = 1e7; if (n % 12 === 0) for (const x of s.nemici) if (x.pv > 1) { x.pv = 1; x.scudo = 0; }
+      for (const e of s.eroi) e.pv = e.basi.vita = e.pvMax = 1e7; if (n % 5 === 0) for (const x of s.nemici) Object.assign(x, { pv: Math.min(x.pv, 1), scudo: 0, ...(x.errori && { errori: 0 }) });
       const u = ['azione', 'avanza'].includes(s.fase) && R.ultiAutomatica(s);
       if (u) R.lanciaUlti(s, u.ulti, u.bersaglio); else if (s.fase === 'avanza') R.avanza(s); else if (s.fase === 'azione') { const m = R.sceltaAutomatica(s); assert.ok(R.esegui(s, m.skill, m.bersaglio)); }
       else if (s.fase === 'parata') R.risolviParata(s, 'perfetta'); else if (s.fase === 'buff') R.scegliBuff(s, s.offerta[0]); else if (s.fase === 'percorso') R.scegliStrada(s, 0); else R.riposa(s, 'cura');

@@ -1,6 +1,7 @@
 // Le armi alternative: una a testa, in negozio dopo la gilda. node --test prove/armi.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { TESTI, DATI, R, schermata } = require('./schermata'), { gildaCresciuta } = require('./carica'), D = R.dati;
+require('./carica').comEra(R);   // qui i salvataggi vecchi si leggono com'erano, anche oltre la gilda
 const ARMI = Object.keys(D.gear).filter(id => D.gear[id].dopoGilda), TUTTI = Object.keys(D.personaggi), SEI = Object.keys(DATI.gilda.personaggi), di = id => ARMI.find(a => D.gear[a].per === id);
 function finita(gilda = true) {
   const p = R.nuoviProgressi();

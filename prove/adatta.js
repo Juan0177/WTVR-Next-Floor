@@ -2,6 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, creaRegole } = require('./carica')(), R = creaRegole(DATI), ZONE = Object.keys(DATI.regioni).filter(id => !DATI.regioni[id].rovescio),   // Ribalta è solo della gilda: la provano le ribalta-*.js
       SEI = require('./carica').seiGilda(DATI), copia = x => JSON.parse(JSON.stringify(x));
+require('./carica').comEra(R);   // qui i salvataggi vecchi si leggono com'erano, anche oltre la gilda
 // Chi ha finito le prime "finite" zone, con tutto il gear normale a "gear" livelli dal massimo
 function progressi(finite, { meno = 0, livello = 1, compagni = ['chierica'] } = {}) {
   const p = R.nuoviProgressi();

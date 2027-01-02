@@ -1,6 +1,7 @@
 // La strega e i tratti nascosti: node --test prove/strega.js
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const { DATI, TESTI, traduci, creaRegole } = require('./carica')(), R = creaRegole(DATI), T = DATI.tratti, G = DATI.generali;
+require('./carica').comEra(R);   // qui i salvataggi vecchi si leggono com'erano, anche oltre la gilda
 const { MAPPE, mappaDi, disegnoDi, tappeDi, caselleChiuse } = require('../grafica/mappe.js'), ASPETTO = require('../grafica/aspetto.js');
 new Function('TESTI', fs.readFileSync(path.join(__dirname, '../grafica/testi.js'), 'utf8'))(TESTI);
 const TUTTI = Object.keys(DATI.personaggi).filter(id => !DATI.personaggi[id].comprabile), RECLUTE = TUTTI.filter(id => DATI.personaggi[id].ruolo !== 'protagonista'), copia = x => JSON.parse(JSON.stringify(x));

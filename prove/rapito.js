@@ -2,6 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, creaRegole } = require('./carica')();
 const R = creaRegole(DATI), D = R.dati, ids = Object.keys(DATI.regioni), ZONA = DATI.rapimento.zona, DUE = ['lui', 'lei'], STORIA = Object.keys(DATI.personaggi), RECLUTE = STORIA.filter(id => !DUE.includes(id));
+require('./carica').comEra(R);   // qui i salvataggi vecchi si leggono com'erano, anche oltre la gilda
 const copia = x => JSON.parse(JSON.stringify(x)), ruolo = id => D.personaggi[id].ruolo, altro = id => DUE.find(x => x !== id), prima = regione => ids.slice(0, ids.indexOf(regione));
 
 // Una partita arrivata a un certo punto. finite: le regioni superate. vinte: quante Stampede. guida: chi si è scelto di essere

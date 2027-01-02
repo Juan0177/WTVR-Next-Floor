@@ -60,3 +60,5 @@ module.exports.liberati = (p, come = process.env.LIBERATO) => {
 module.exports.seiGilda = DATI => Object.keys(DATI.gilda.personaggi).filter(id => !DATI.gilda.personaggi[id].dopo);
 // La sede nel borgo viene dopo Ribalta: qui le sue tre aree sono finite e si costruisce. Chi prova altro non deve passare di lì
 module.exports.sede = (R, p) => { for (const id of Object.keys(R.dati.regioni)) if (R.rovescia(id)) p.completate[id] ||= 1; return R.costruisciGilda(p); };
+// Per le prove dei salvataggi di prima della 68: li legge com'erano, anche di chi era andato oltre la gilda. Nel gioco chi è oltre torna indietro, e lo prova ribalta-regole.js
+module.exports.comEra = R => { const leggi = R.leggiSalvataggio; R.leggiSalvataggio = testo => leggi(testo, { intero: true }); };

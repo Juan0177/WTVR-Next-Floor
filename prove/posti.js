@@ -10,6 +10,7 @@ function tutto(zona, p = R.nuoviProgressi()) {
   p.reclute = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo);
   for (const id of ['chierica', 'pietra', 'gladiatrice', 'fuochista']) R.scegliRecluta(p, id);
   require('./carica').sede(R, p); for (const id of GILDA) assert.ok(R.arruola(p, id), id);
+require('./carica').comEra(R);   // qui i salvataggi vecchi si leggono com'erano, anche oltre la gilda
   return p;
 }
 // Le zone strette che si vedono prima che torni chi era stato rapito. In Casa e in cima si arriva solo dopo
