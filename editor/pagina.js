@@ -1,7 +1,7 @@
 /* PAGINA DELL'EDITOR DEI SALVATAGGI: apre il file, mostra che cosa cambia e lo ridà. Le modifiche le fa sempre logica.js (E), che restituisce ciò che il gioco leggerebbe davvero.
    A ogni modifica si ricostruisce tutta la pagina in memoria e si cambia solo ciò che è diverso (unisci), così restano dove sono lo scorrimento, il campo in uso e il tocco a metà.
    I salvataggi arrivano da fuori: ogni testo entra come testo, mai come HTML. */
-const R = creaRegole(DATI), D = R.dati, E = creaEditor({ DATI, R }), Q = creaQuest({ DATI, R, E, Quest, ASPETTO });
+const R = creaRegole(DATI), D = R.dati, E = creaEditor({ DATI, R, restano: ASPETTO.borgo.primaDellaGilda }), Q = creaQuest({ DATI, R, E, Quest, ASPETTO });
 // I testi della gilda insieme agli altri, come in grafica/partita.js
 for (const t of Object.values(TESTI)) {
   for (const [k, voci] of Object.entries(t.gilda)) if (t[k]) Object.assign(t[k], voci);
@@ -99,11 +99,12 @@ function apri(testo, da) {
   try { stato = E.apri(testo); } catch { /* resta null */ }
   if (!stato) { avvisa(t(da.origine === 'browser' ? 'illeggibileBrowser' : 'illeggibile'), true); return; }
   if (cambiato() && !confirm(t('esci'))) return;
-  comincia(stato, da);
+  const { tornato = false, ...suo } = stato;
+  comincia(suo, { ...da, tornato });
 }
-function comincia(stato, { origine, nome: n, letto = null }) {
+function comincia(stato, { origine, nome: n, letto = null, tornato = false }) {
   if (!stato.altro || typeof stato.altro !== 'object') stato.altro = {};
-  Object.assign(S, { stato, salvato: stato, segno: null, passato: [], origine, nome: n, letto, messo: false, conflitto: false, zona: '', massimo: false, rapide: new Map(), fatto: null, chi: 'lui', gearDi: 'lui', ramo: 'lui', cerca: '' });
+  Object.assign(S, { stato, salvato: stato, segno: null, passato: [], origine, tornato, nome: n, letto, messo: false, conflitto: false, zona: '', massimo: false, rapide: new Map(), fatto: null, chi: 'lui', gearDi: 'lui', ramo: 'lui', cerca: '' });
   S.aperte.clear(); S.pezzi.clear(); S.quest.clear();
   if (!S.linguaScelta && Object.hasOwn(TESTI, stato.altro.lingua)) S.lingua = stato.altro.lingua;
   avvisa('');
@@ -205,6 +206,7 @@ function barra() {
   const nota = !browser ? '' : S.conflitto ? t(S.messo ? 'salvatoSopra' : 'salvatoIntanto') : S.messo && S.salvato === S.stato ? t('rimesso') : '';
   return el('section', { class: 'riquadro barra', 'data-k': 'barra' },
     el('div', { class: 'nome' }, S.origine === 'file' ? S.nome : t(browser ? 'daBrowser' : 'nuova')), el('div', { class: 'dove' }, punto ? t('barra.prossima', { zona: nomeZona(punto) }) : t('barra.finito')),
+    S.tornato && el('p', { 'data-k': 'tornato' }, t('tornato')),
     nota && el('p', { class: S.conflitto ? 'errore' : '', role: 'alert', 'data-k': 'nota' }, nota),
     el('div', { class: 'tasti', 'data-k': 'tasti' }, bottone(t('barra.annulla'), annulla, { disabled: !S.passato.length }), bottone(t('barra.altro'), () => { if (cambiato() && !confirm(t('esci'))) return; S.stato = null; avvisa(''); disegna(); scrollTo(0, 0); }),
       bottone(t('barra.scarica'), scarica, { class: 'forte' }), browser && bottone(t(S.conflitto ? 'barra.rimettiSi' : 'barra.rimetti'), rimetti, { 'data-k': 'rimetti' })));
@@ -231,11 +233,11 @@ function questRapide({ base, dopo }) {
 }
 function riporta() {
   const { zona, massimo } = S, punto = E.puntoDi(S.stato), posto = id => (id === null || id === TUTTO ? E.zone.length : E.zone.indexOf(id));
-  const { base, dopo, cambi } = zona ? ritorno() : {}, verso = posto(zona) - posto(punto), ultima = base && E.finite(base.progressi).at(-1), saltate = E.saltate(S.stato.progressi), X = id => id && id !== TUTTO && nomeZona(id), soldi = (cambi || []).filter(c => c.gruppo === 'valute');
+  const { base, dopo, cambi } = zona ? ritorno() : {}, verso = posto(zona) - posto(punto), ultima = base && E.finite(base.progressi).at(-1), X = id => id && id !== TUTTO && nomeZona(id), soldi = (cambi || []).filter(c => c.gruppo === 'valute');
   const frase = !zona ? '' : t('riporta.' + (!verso ? 'stesso' : verso < 0 ? (punto ? 'indietro' : 'indietroFinito') : zona === TUTTO ? 'avantiFinito' : 'avanti'), { adesso: X(punto), dopo: X(zona) });
   return el('section', { class: 'riquadro primo', id: 'riporta', 'data-k': 'riporta' }, el('h2', null, t('riporta.titolo')), el('p', null, t('riporta.cosa')),
     S.fatto && el('div', { class: 'fatto', 'data-k': 'fatto' }, el('p', null, S.fatto === TUTTO ? t('riporta.fattoTutto') : t('riporta.fatto', { zona: nomeZona(S.fatto) })), el('div', { class: 'tasti' }, bottone(t('barra.scarica'), scarica, { class: 'forte' }))),
-    el('div', { class: 'campi', 'data-k': 'campi' }, scelta('zona', t('riporta.zona'), zona, [['', t('riporta.scegli')], ...[...E.zone, null].map((id, i) => { const senza = i && saltate.includes(E.zone[i - 1]) && !E.zone.slice(i).some(R.rovescia), detta = !i ? t('riporta.nessuna') : senza ? t('riporta.saltate', { zona: nomeZona(E.zone.slice(0, i).findLast(x => !R.rovescia(x))) }) : nomeZona(E.zone[i - 1]); return [id ?? TUTTO, id === punto ? t('riporta.adesso', { zona: detta }) : detta]; })],
+    el('div', { class: 'campi', 'data-k': 'campi' }, scelta('zona', t('riporta.zona'), zona, [['', t('riporta.scegli')], ...[...E.zone, null].map((id, i) => { const detta = i ? nomeZona(E.zone[i - 1]) : t('riporta.nessuna'); return [id ?? TUTTO, id === punto ? t('riporta.adesso', { zona: detta }) : detta]; })],
       v => { Object.assign(S, { zona: v, rapide: new Map(), fatto: null }); disegna(); })),
     spunta('massimo', t('riporta.massimo'), massimo, v => { Object.assign(S, { massimo: v, fatto: null }); disegna(); }, { nota: t('riporta.massimoCosa') }),
     zona && !dopo && el('p', { class: 'errore', 'data-k': 'no' }, t('rifiutato')),
@@ -288,7 +290,7 @@ const SEZIONI = {
   personaggi(p, altro) {
     const { chi } = S, gilda = R.dellaGilda(chi), protagonista = E.protagonisti.includes(chi), rapito = p.rapito === chi, ce = id => E.protagonisti.includes(id) || R.disponibile(p, id), elenco = l => l.map(id => [id, ce(id) ? nomeEroe(id) : t('personaggi.assente', { chi: nomeEroe(id) })]);
     const perche = !gilda || ce(chi) ? '' : !p.gilda || (p.trasferta && !DATI.gilda.arrivi.some(x => x.chi.includes(chi))) ? t('personaggi.primaGilda') : p.trasferta && !E.giaGiu(p).includes(chi) ? t('personaggi.primaZona', { zona: nomeZona(DATI.gilda.arrivi.find(x => x.chi.includes(chi)).dopo) }) : R.nellaGilda(p, chi) ? '' : chi === DATI.gilda.quest.chi ? t('personaggi.primaQuest') : t('personaggi.primaZona', { zona: nomeZona(D.personaggi[chi].dopo) });
-    return [spunta('gilda', t('personaggi.gildaC'), R.conSede(p), v => cambia(q => E.sede(q, v)), { nota: t(p.trasferta ? 'personaggi.trasferta' : 'personaggi.gildaCosa') }), el('p', { class: 'tenue' }, t('personaggi.squadra', { elenco: R.squadra(p).map(nomeEroe).join(', ') })),
+    return [spunta('gilda', t('personaggi.gildaC'), R.conSede(p), v => cambia(q => E.sede(q, v)), { nota: t(R.gildaAperta(p) ? 'personaggi.gildaCosa' : 'personaggi.trasferta', { zona: nomeZona(DATI.gilda.dopo) }), disabled: !R.gildaAperta(p) }), el('p', { class: 'tenue' }, t('personaggi.squadra', { elenco: R.squadra(p).map(nomeEroe).join(', ') })),
       el('div', { class: 'campi' }, scelta('chi', t('personaggi.chi'), chi, [{ gruppo: t('personaggi.storia'), voci: elenco(E.eroi.filter(id => !R.dellaGilda(id))) }, { gruppo: t('personaggi.gilda'), voci: elenco(E.eroi.filter(id => R.dellaGilda(id))) }], v => { S.chi = v; disegna(); })),
       el('h3', null, nomeEroe(chi)), rapito && el('p', { class: 'tenue' }, t('personaggi.rapito')),
       !protagonista && spunta('unito-' + chi, t('personaggi.unito'), ce(chi), v => cambia(q => { const dove = gilda ? 'gilda' : 'reclute'; if (v) aggiungi(q[dove], chi); else q[dove] = senza(q[dove], chi); }), { nota: perche, disabled: !!perche }),

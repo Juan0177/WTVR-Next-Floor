@@ -7,6 +7,7 @@ TESTI.en.editor = {
     copiaCosa: 'The copy is the save that was in this browser before you put yours in.',
   },
   illeggibile: 'This file is not a Next Floor save, or it is damaged. Nothing was changed.', illeggibileBrowser: 'The save in this browser can\'t be read. Nothing was changed.',
+  tornato: 'This save is from before Ribalta and had gone past that point, so it was brought back to just before the guild.',
   daBrowser: 'Save in this browser', nuova: 'New game',
   barra: { prossima: 'Next zone to finish: {zona}', finito: 'All zones finished', annulla: 'Undo', scarica: 'Download', rimetti: 'Put it back in the browser', rimettiSi: 'Put it back anyway', altro: 'Other file', nome: 'next-floor' },
   esci: 'You changed this save and have not downloaded it. Leave it anyway?',
@@ -19,7 +20,7 @@ TESTI.en.editor = {
   runChiusa: 'The run in progress was closed, because it would have undone this change.', ripartenzaPersa: 'The checkpoint at the guardian was removed: it no longer fits this save.',
   riporta: {
     titolo: 'Bring to a point', cosa: 'Pick the last zone finished. The save becomes what it was right after, with the characters of that moment.',
-    zona: 'Finished up to', scegli: 'Choose a zone', nessuna: 'No zone', adesso: '{zona} (as it is now)', saltate: '{zona}, without Ribalta', personaggi: 'Characters, set automatically: {elenco}.',
+    zona: 'Finished up to', scegli: 'Choose a zone', nessuna: 'No zone', adesso: '{zona} (as it is now)', personaggi: 'Characters, set automatically: {elenco}.',
     massimo: 'Everything maxed for that point', massimoCosa: 'Levels, skills, gear, skill tree and all that could be bought by then.',
     indietro: 'This goes back. Next zone to finish: now {adesso}, then {dopo}. Whatever came later goes away.', indietroFinito: 'This goes back. All zones are finished now. The next one will be: {dopo}. Whatever came later goes away.',
     avanti: 'This moves forward. Next zone to finish: now {adesso}, then {dopo}. The zones in between count as finished.', avantiFinito: 'This moves forward. Next zone to finish: now {adesso}. Afterwards every zone counts as finished.',
@@ -49,7 +50,7 @@ TESTI.en.editor = {
     segue: 'Quest followed in the village', automatica: 'Let the game choose', punto: 'Steps done: {fatti} of {tutti}', daSola: 'Follows the rest of the game by itself.', finisci: 'Finish it', daCapo: 'Start over', altre: 'The others appear once the zone that opens them is finished, in "Zones and story".',
   },
   personaggi: {
-    chi: 'Character', assente: '{chi} (not here)', squadra: 'Party: {elenco}', storia: 'Story', gilda: 'Guild', gildaC: 'The guild is built in the village', gildaCosa: 'Without it nobody can be hired there. Removing it leaves only the ones who joined in Ribalta.', trasferta: 'For now the guild is only in Ribalta. It can be built here once the areas below are finished.',
+    chi: 'Character', assente: '{chi} (not here)', squadra: 'Party: {elenco}', storia: 'Story', gilda: 'Guild', gildaC: 'The guild is built in the village', gildaCosa: 'Without it nobody can be hired there. Removing it leaves only the ones who joined in Ribalta.', trasferta: 'First finish {zona}, in "Zones and story". Until then the guild can only be in Ribalta.',
     unito: 'Joined', inSquadra: 'In the party', inSquadraCosa: 'Takes the place of whoever has the same role.', pieno: 'The party is full. First take somebody else out.', nonAncora: 'Not here yet. Tick "Joined" to change the rest.',
     primaGilda: 'First build the guild, just above.', primaQuest: 'First win the bet, in "Quests": the captain.', primaZona: 'First finish {zona}, in "Zones and story".', rapito: 'Kidnapped at this point of the story. What you change here counts from the return.',
     nome: 'Name (10 letters at most)', livello: 'Level', esperienza: 'Experience towards the next level', skill: 'Skills', tempra: 'Temper', sovratempra: 'Overtemper', massimo: 'Max out {chi}', massimoCosa: 'Level, skills, temper and hidden traits.',
@@ -73,6 +74,7 @@ TESTI.it.editor = {
     copiaCosa: 'La copia è il salvataggio che era in questo browser prima che ci mettessi il tuo.',
   },
   illeggibile: 'Questo file non è un salvataggio di Next Floor, oppure è rovinato. Non è cambiato niente.', illeggibileBrowser: 'Il salvataggio di questo browser non si legge. Non è cambiato niente.',
+  tornato: 'Questo salvataggio è di prima di Ribalta ed era andato oltre: è stato riportato a prima della gilda.',
   daBrowser: 'Salvataggio di questo browser', nuova: 'Partita nuova',
   barra: { prossima: 'Prossima zona da finire: {zona}', finito: 'Tutte le zone finite', annulla: 'Annulla', scarica: 'Scarica', rimetti: 'Rimettilo nel browser', rimettiSi: 'Rimettilo lo stesso', altro: 'Altro file', nome: 'next-floor' },
   esci: 'Hai cambiato questo salvataggio e non l\'hai scaricato. Lo lasci lo stesso?',
@@ -85,7 +87,7 @@ TESTI.it.editor = {
   runChiusa: 'La run in corso è stata chiusa, perché avrebbe cancellato questa modifica.', ripartenzaPersa: 'La partenza dal guardiano è stata tolta: non va più bene per questo salvataggio.',
   riporta: {
     titolo: 'Porta a un certo punto', cosa: 'Scegli l\'ultima zona finita. Il salvataggio diventa com\'era subito dopo, con i personaggi di quel momento.',
-    zona: 'Finito fino a', scegli: 'Scegli una zona', nessuna: 'Nessuna zona', adesso: '{zona} (com\'è adesso)', saltate: '{zona}, senza Ribalta', personaggi: 'Personaggi, messi in automatico: {elenco}.',
+    zona: 'Finito fino a', scegli: 'Scegli una zona', nessuna: 'Nessuna zona', adesso: '{zona} (com\'è adesso)', personaggi: 'Personaggi, messi in automatico: {elenco}.',
     massimo: 'Tutto al massimo per quel punto', massimoCosa: 'Livelli, skill, gear, skill tree e tutto ciò che si poteva comprare fin lì.',
     indietro: 'Così si torna indietro. Prossima zona da finire: adesso {adesso}, dopo {dopo}. Quello che è arrivato più avanti se ne va.', indietroFinito: 'Così si torna indietro. Adesso le zone sono tutte finite. Dopo, la prossima sarà: {dopo}. Quello che è arrivato più avanti se ne va.',
     avanti: 'Così si va avanti. Prossima zona da finire: adesso {adesso}, dopo {dopo}. Quelle in mezzo valgono come finite.', avantiFinito: 'Così si va avanti. Prossima zona da finire: adesso {adesso}. Dopo saranno tutte finite.',
@@ -115,7 +117,7 @@ TESTI.it.editor = {
     segue: 'Quest seguita nel villaggio', automatica: 'Decide il gioco', punto: 'Passi fatti: {fatti} su {tutti}', daSola: 'Segue da solo il resto del gioco.', finisci: 'Finiscila', daCapo: 'Da capo', altre: 'Le altre compaiono finendo la zona che le apre, in "Zone e storia".',
   },
   personaggi: {
-    chi: 'Personaggio', assente: '{chi} (non c\'è)', squadra: 'In squadra: {elenco}', storia: 'Storia', gilda: 'Gilda', gildaC: 'La gilda è costruita nel villaggio', gildaCosa: 'Senza, lì non si assume nessuno. Se la togli resta solo chi si è unito a Ribalta.', trasferta: 'Per ora la gilda è solo a Ribalta. Qui si costruisce quando sono finite le aree là sotto.',
+    chi: 'Personaggio', assente: '{chi} (non c\'è)', squadra: 'In squadra: {elenco}', storia: 'Storia', gilda: 'Gilda', gildaC: 'La gilda è costruita nel villaggio', gildaCosa: 'Senza, lì non si assume nessuno. Se la togli resta solo chi si è unito a Ribalta.', trasferta: 'Prima va finita la zona {zona}, in "Zone e storia". Fino ad allora la gilda può essere solo a Ribalta.',
     unito: 'Fa parte del gruppo', inSquadra: 'In squadra', inSquadraCosa: 'Prende il posto di chi ha lo stesso ruolo.', pieno: 'La squadra è piena. Prima togli qualcun altro.', nonAncora: 'Non c\'è ancora. Spunta "Fa parte del gruppo" per cambiare il resto.',
     primaGilda: 'Prima costruisci la gilda, qui sopra.', primaQuest: 'Prima va vinta la scommessa, in "Quest": il capitano.', primaZona: 'Prima va finita la zona {zona}, in "Zone e storia".', rapito: 'A questo punto della storia non c\'è: qualcuno se l\'è portato via. Quello che cambi qui vale da quando torna.',
     nome: 'Nome (al massimo 10 lettere)', livello: 'Livello', esperienza: 'Esperienza verso il prossimo livello', skill: 'Skill', tempra: 'Tempra', sovratempra: 'Sovratempra', massimo: 'Porta al massimo {chi}', massimoCosa: 'Livello, skill, tempra e tratti nascosti.',

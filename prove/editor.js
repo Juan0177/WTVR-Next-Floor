@@ -1,9 +1,9 @@
 // L'editor dei salvataggi: riportare qualcuno a prima di una zona, cambiare a mano, dire che cosa cambia. node --test prove/editor.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, creaRegole } = require('./carica')(), R = creaRegole(DATI), D = R.dati, A = require('../grafica/aspetto.js');
-const E = require('../editor/logica.js')({ DATI, R }), ZONE = E.zone, DOVE = [...ZONE, null], VALUTE = ['oro', 'essenza', 'rune', 'materiali', 'lacrime'];
+const E = require('../editor/logica.js')({ DATI, R, restano: A.borgo.primaDellaGilda }), ZONE = E.zone, DOVE = [...ZONE, null], VALUTE = ['oro', 'essenza', 'rune', 'materiali', 'lacrime'];
 const ALTO = 2, EXTRA = D.substat.gradi.length - 1;   // il valore da cui parte una substat nuova, e il più alto
-const copia = x => JSON.parse(JSON.stringify(x)), testo = x => JSON.stringify(x), posto = zona => (zona === null ? ZONE.length : ZONE.indexOf(zona)), SCENE = [...Object.keys(A.borgo.scene), ...Object.keys(A.introduzioni), ...A.borgo.segnate, ...Object.keys(A.ingressi).map(id => 'ingresso:' + id)];
+const copia = x => JSON.parse(JSON.stringify(x)), testo = x => JSON.stringify(x), posto = zona => (zona === null ? ZONE.length : ZONE.indexOf(zona)), SCENE = [...Object.keys(A.borgo.scene).filter(id => !id.endsWith('Gia')), ...Object.keys(A.introduzioni), ...A.borgo.segnate, ...Object.keys(A.ingressi).map(id => 'ingresso:' + id)];
 const senza = (p, chiavi) => Object.fromEntries(Object.entries(p).filter(([k]) => !chiavi.includes(k)));
 const ricco = p => Object.assign(p, { oro: 1e12, essenza: 1e12, rune: 1e6, materiali: { medaglie: 1e12, pergamene: 1e12 }, lacrime: Object.fromEntries(Object.keys(p.lacrime).map(id => [id, 1e9])) });
 const daVendere = (p, id) => [...R.inNegozio(p, id), ...R.inBottega(p, id)];
@@ -330,19 +330,14 @@ test('riporta: gli otto degli ingaggi e i loro capitoli vanno via prima del Giar
 
 // --- Ribalta ----------------------------------------------------------------
 const AREE = ['stazione', 'centrale', 'fondamenta'], GIU = { stazione: ['marina', 'selva', 'vera'], centrale: ['marina', 'selva', 'tullio', 'vera'], fondamenta: ['marina', 'nerina', 'selva', 'tullio', 'vera'] };
-// Un salvataggio della versione prima di Ribalta: la sede c'è già, e delle aree non c'è niente
+// Lo stesso salvataggio com'era nella versione prima di Ribalta: la sede c'è già, e delle aree non c'è niente
 function daPrima(stato) {
-  const v = JSON.parse(E.scrivi(stato)), { progressi: p } = v, capi = AREE.flatMap(R.nemiciDi);
+  const v = JSON.parse(E.scrivi(stato)), { progressi: p } = v;
   for (const o of [p.completate, p.scalati]) for (const id of AREE) delete o[id];
-  for (const id of capi) { delete p.vinti[id]; delete p.bestiario.volte[id]; }
+  for (const id of AREE.flatMap(R.nemiciDi)) { delete p.vinti[id]; delete p.bestiario.volte[id]; }
   delete p.trasferta;
-  v.scene = v.scene.filter(id => !['lettera', 'letteraGia', 'ribalta', 'registroGiu', 'arrivaTullio', 'arrivaNerina', 'crollo', 'proposta', 'propostaGia', ...AREE].includes(id) && !/^ingresso(:|[TDPC])/.test(id));
-  const letto = E.apri(JSON.stringify({ ...v, versione: 67 }));
-  assert.ok(letto && R.conSede(letto.progressi) && !letto.progressi.trasferta);
-  return letto;
+  return JSON.stringify({ ...v, versione: 67 });
 }
-const VECCHI = { finito: daPrima(FINITO), giardino: daPrima(gioca(posto('giardino'))), pozzo: daPrima(OTTO), mezzanino: daPrima(STATI.rapito) };
-const senzaAree = p => assert.deepEqual(AREE.map(id => [p.completate[id], p.scalati[id]]), AREE.map(() => [0, 0]));
 
 test('Ribalta: le tre aree stanno tra il Tribunale e il Giardino', () => {
   assert.deepEqual(ZONE.slice(posto('tribunale'), posto('giardino') + 1), ['tribunale', ...AREE, 'giardino']);
@@ -350,7 +345,7 @@ test('Ribalta: le tre aree stanno tra il Tribunale e il Giardino', () => {
   assert.deepEqual(ZONE.filter(id => !R.rovescia(id)), Object.keys(D.regioni).filter(id => !R.rovescia(id)));
 });
 test('Ribalta: prima di un\'area la gilda è in trasferta, con chi è già arrivato e ciò che il suo grado permette', () => {
-  const casi = { finito: FINITO, nuovo: E.partenza(), 'prima della gilda': STATI['prima della gilda'], ...VECCHI };
+  const casi = { finito: FINITO, nuovo: E.partenza(), 'prima della gilda': STATI['prima della gilda'] };
   for (const [nome, stato] of Object.entries(casi)) for (const massimo of [false, true]) for (const [i, area] of AREE.entries()) {
     const { progressi: p } = E.riporta(stato, area, { massimo }), dove = `${nome}, ${area}${massimo ? ', massimo' : ''}`, grado = R.gradoGilda(p);
     assert.ok(p.trasferta && !R.conSede(p), dove);
@@ -403,40 +398,32 @@ test('Ribalta: prima del Giardino la partita va avanti, con la sede o con il can
   }
   for (const zona of [...ZONE.slice(posto('pozzo')), null]) assert.ok(R.conSede(E.riporta(E.partenza(), zona).progressi), `${zona}: senza sede il Giardino non si finisce`);
 });
-test('Ribalta: chi aveva la sede da prima la tiene, e le aree gli restano da fare', () => {
-  for (const [nome, stato] of Object.entries(VECCHI)) {
-    assert.equal(E.puntoDi(stato), nome === 'finito' ? null : nome, nome);
-    const qui = E.riporta(stato, E.puntoDi(stato)), via = ['bestiario', 'ripartenza', 'lacrime'], ordina = x => (Array.isArray(x) ? [...x].sort() : x), solo = p => Object.fromEntries(Object.entries(senza(p, via)).map(([k, x]) => [k, ordina(x)]));
-    assert.deepEqual(solo(qui.progressi), solo(stato.progressi), nome + ': dove è già non cambia');
-    for (const zona of DOVE) for (const massimo of [false, true]) {
-      const dove = `${nome}, ${zona}${massimo ? ', massimo' : ''}`, nuovo = E.riporta(stato, zona, { massimo }), { progressi: p } = nuovo;
-      assert.equal(testo(E.riporta(nuovo, zona, { massimo })), testo(nuovo), dove);
-      assert.equal(testo(E.apri(E.scrivi(nuovo))), testo(nuovo), dove);
-      assert.equal(E.puntoDi(nuovo), zona, dove);
-      if (zona !== null && !AREE.includes(zona)) assert.ok(R.regioneAperta(p, zona) && (R.mancaGilda(p, zona) || R.iniziaRun(copia(p), 3, false, zona)), dove);
-      if (zona !== null && posto(zona) < posto('giardino')) continue;
-      senzaAree(p);
-      assert.ok(R.conSede(p), dove);
-      assert.ok(R.iniziaSeconda(copia(p), 3, 'stazione'), dove + ': la Stazione si può fare');
-      if (!massimo && indietro(stato, zona)) for (const k of ['oro', 'essenza', 'rune']) assert.ok(p[k] <= stato.progressi[k], `${dove}: ${k}`);
+test('Ribalta: un salvataggio vecchio andato oltre si apre a prima della gilda, e lo dice una volta sola', () => {
+  for (const [nome, da] of Object.entries({ finito: FINITO, giardino: gioca(posto('giardino')), pozzo: OTTO, rapito: STATI.rapito })) {
+    const { tornato, ...stato } = E.apri(daPrima(da)), { progressi: p, altro } = stato;
+    assert.equal(tornato, true, nome);
+    assert.deepEqual([p.gilda, p.trasferta, stato.run, E.puntoDi(stato), p.oro], [null, false, null, 'stazione', da.progressi.oro], nome);
+    // Il gioco riaprendolo non saprebbe più che è tornato: scene, zone e lezioni sono già a posto
+    assert.deepEqual(altro.scene, da.altro.scene.filter(id => A.borgo.primaDellaGilda.includes(id)), nome);
+    assert.deepEqual(altro.scoperte, ZONE.slice(0, posto('stazione')), nome);
+    assert.ok(altro.lezioni.every(id => R.lezioneAperta(p, id)) && !altro.riserve.length && !altro.quest, nome);
+    const ancora = E.apri(E.scrivi(stato));
+    assert.ok(!('tornato' in ancora), nome);
+    assert.deepEqual(copia(ancora), copia(stato), nome);
+    for (const zona of DOVE) {
+      const nuovo = E.riporta(stato, zona);
+      assert.equal(E.puntoDi(nuovo), zona, `${nome}, ${zona}`);
+      assert.equal(testo(E.riporta(nuovo, zona)), testo(nuovo), `${nome}, ${zona}`);
     }
   }
+  const { stato: prima } = E.cambia(FINITO, p => E.finisci(p, 'teatro', 0));
+  assert.ok(!('tornato' in E.apri(daPrima(prima))), 'chi non era andato oltre resta dov\'è');
 });
-test('Ribalta: a chi aveva la sede da prima le aree si segnano e si tolgono senza muovere il resto', () => {
-  const { finito: stato, giardino } = VECCHI, altre = ZONE.filter(id => !AREE.includes(id));
-  senzaAree(E.cambia(stato, p => E.finisci(p, 'pozzo', 5)).stato.progressi);
-  const avanti = E.cambia(giardino, p => E.finisci(p, 'pozzo', 1)).stato;
-  senzaAree(avanti.progressi);
-  assert.equal(E.puntoDi(avanti), 'mezzanino');
-  const su = E.cambia(stato, p => E.finisci(p, 'centrale', 1)).stato;
-  assert.deepEqual(AREE.map(id => su.progressi.completate[id]), [1, 1, 0]);
-  assert.equal(E.puntoDi(su), null);
-  const giu = E.cambia(su, p => E.finisci(p, 'stazione', 0)).stato;
-  senzaAree(giu.progressi);
-  assert.ok(R.conSede(giu.progressi));
-  assert.deepEqual(altre.map(id => giu.progressi.completate[id]), altre.map(id => stato.progressi.completate[id]));
-  const { progressi: p } = E.cambia(FINITO, q => E.finisci(q, 'fondamenta', 0)).stato;        // chi invece la sede l'ha comprata dopo la perde
+test('Ribalta: togliendo un\'area se ne vanno la sede e ciò che viene dopo', () => {
+  const { progressi: p } = E.cambia(FINITO, q => E.finisci(q, 'fondamenta', 0)).stato;
   assert.ok(p.trasferta && !p.completate.giardino && !p.gilda.includes('juan'));
+  const { progressi: q } = E.cambia(E.riporta(FINITO, 'centrale'), x => E.sede(x, true)).stato;
+  assert.ok(q.trasferta, 'la sede non si costruisce prima del tempo');
 });
 test('Ribalta: togliere la sede lascia la gilda in trasferta, e i nodi e le persone di dopo se ne vanno', () => {
   const r = E.cambia(FINITO, p => E.sede(p, false)).stato, { progressi: p } = r;
@@ -465,7 +452,7 @@ const QUEST = [...DOVE.map(zona => ['prima di ' + zona, E.riporta(FINITO, zona, 
   ['Stampede persa', E.cambia(E.riporta(FINITO, D.stampede.chiude, { massimo: true }), p => { Object.assign(p.stampede, { vinte: 0, persa: true }); p.rapito = null; }).stato],
   ['ingaggi da fare', E.cambia(FINITO, Q.fai('ingaggi', null, false)).stato],
   ['cimitero', E.cambia(FINITO, (p, altro) => { altro.scene = ['quiete', 'pista']; }).stato], ['senza scene', E.cambia(FINITO, (p, altro) => { altro.scene = ['pista']; altro.lezioni = []; }).stato],
-  ...Object.entries(VECCHI).map(([nome, stato]) => ['con la sede da prima, ' + nome, stato]), ['arrivo a Ribalta', E.cambia(E.riporta(FINITO, 'stazione'), Q.fai('corriera', null, false)).stato], ['cantiere', E.cambia(E.riporta(FINITO, 'giardino'), Q.fai('nuovaSede', null, false)).stato]];
+  ['arrivo a Ribalta', E.cambia(E.riporta(FINITO, 'stazione'), Q.fai('corriera', null, false)).stato], ['cantiere', E.cambia(E.riporta(FINITO, 'giardino'), Q.fai('nuovaSede', null, false)).stato]];
 
 test('quest: ogni passo si può segnare e togliere, e il gioco lo vede', () => {
   const viste = new Set();
@@ -545,7 +532,7 @@ test('zone: segnandone una come finita chi si unisce entra subito, togliendola s
 });
 test('lista rapida: ogni quest possibile si può dare per finita o no, con chi porta, a ogni punto', () => {
   const viste = new Set();
-  for (const [come, da] of [['nuovo', E.partenza()], ['finito', FINITO], ['con la sede da prima', VECCHI.finito]]) for (const zona of DOVE) {
+  for (const [come, da] of [['nuovo', E.partenza()], ['finito', FINITO]]) for (const zona of DOVE) {
     const base = E.riporta(da, zona), lista = Q.rapide(base), dove = `${come}, ${zona}`, fatte = s => Q.rapide(s).filter(q => q.fatta).map(q => q.id);
     assert.ok(!lista.some(q => q.id === 'rapito' || q.id.startsWith('zona.')), dove);
     const tutte = Q.segnaRapide(base, new Map(lista.map(q => [q.id, true]))), nessuna = Q.segnaRapide(base, new Map(lista.map(q => [q.id, false])));
