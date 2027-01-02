@@ -25,7 +25,7 @@ function finisci(s, vince) {
 
 test('c\'è una tomba per ogni guardiano e ogni boss, e nient\'altro', () => {
   assert.deepEqual([...R.tombe, ...C.senza].sort(), Object.keys(DATI.guadagni.essenzaCapi).sort());   // o ha la sua tomba, o sta tra chi non ne ha: mai tutti e due, mai nessuno
-  assert.deepEqual([...new Set(C.senza.map(id => R.postoCapo(id).regione))], ['casa', 'mezzanino', 'cima']);   // la Casa non lascia ombre, lì non è morto nessuno; il Mezzanino tiene da parte, e la cima nemmeno
+  assert.deepEqual([...new Set(C.senza.map(id => R.postoCapo(id).regione))], ['casa', 'mezzanino', 'cima', 'stazione', 'centrale', 'fondamenta']);   // la Casa non lascia ombre, lì non è morto nessuno; il Mezzanino tiene da parte, e la cima e Ribalta nemmeno
   for (const id of C.senza) assert.equal(R.iniziaOmbra(progressi(), 1, id), null, id);
   assert.deepEqual(TOMBE.map(t => t.capo).sort(), [...R.tombe].sort());
   for (const id of R.tombe) assert.ok(R.postoCapo(id), id);

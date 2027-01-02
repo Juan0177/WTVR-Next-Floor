@@ -268,6 +268,7 @@ test('testi: ogni nome della zona c\'è in tutte le lingue', () => {
 
 // --- Attacchi perforanti: attraversano il bersaglio e colpiscono chi sta dietro in fila ---
 const unita = (s, id) => s.eroi.find(e => e.id === id);
+const diRibalta = new Set(Object.keys(DATI.regioni).filter(R.rovescia).flatMap(R.nemiciDi));   // lì sotto le regole sono altre, e le provano le ribalta-*.js
 const perforanti = Object.keys(DATI.azioniNemici).filter(id => DATI.azioniNemici[id].perfora);
 function contro(tipo, azione, prepara = () => {}) {
   const { s } = nuova(2, conElio());
@@ -283,7 +284,7 @@ function contro(tipo, azione, prepara = () => {}) {
 const PROFONDI = ['pozzo', 'mezzanino'], nemiciDi = id => new Set(R.pianiDi(id).flatMap(p => (p.gruppi || []).flatMap(g => g.nemici)));
 test('nel Pozzo e nel Mezzanino alcuni nemici attraversano chi colpiscono, altrove nessuno', () => {
   assert.ok(perforanti.length >= 3);
-  const chi = Object.keys(DATI.nemici).filter(id => [DATI.nemici[id].schema, ...(DATI.nemici[id].atti || [])].flat().some(a => perforanti.includes(a)));
+  const chi = Object.keys(DATI.nemici).filter(id => !diRibalta.has(id)).filter(id => [DATI.nemici[id].schema, ...(DATI.nemici[id].atti || [])].flat().some(a => perforanti.includes(a)));
   for (const id of chi) assert.ok(PROFONDI.some(z => nemiciDi(z).has(id)), id);
   for (const z of PROFONDI) { const zona = nemiciDi(z), suoi = chi.filter(id => zona.has(id)); assert.ok(suoi.length >= (z === 'pozzo' ? 3 : 1) && suoi.length < zona.size, `${z}: alcuni, non tutti`); }
 });
@@ -351,7 +352,7 @@ test('prima di entrare si vede chi perfora, contro la Custode barra per barra', 
 const DB = DATI.generali.debuff;
 test('nel Pozzo ci sono nemici che rallentano e nemici che bruciano, e qualcuno nel Mezzanino, altrove solo il Mangiafuoco dell\'Arena', () => {
   for (const k of ['lento', 'scotta']) {
-    const chi = Object.keys(DATI.nemici).filter(id => [DATI.nemici[id].schema, ...(DATI.nemici[id].atti || [])].flat().some(a => DATI.azioniNemici[a][k]));
+    const chi = Object.keys(DATI.nemici).filter(id => !diRibalta.has(id)).filter(id => [DATI.nemici[id].schema, ...(DATI.nemici[id].atti || [])].flat().some(a => DATI.azioniNemici[a][k]));
     assert.ok(chi.filter(id => nemiciDi('pozzo').has(id)).length >= 2, k);
     for (const id of chi) assert.ok((id === 'mangiafuoco' && k === 'scotta') || PROFONDI.some(z => nemiciDi(z).has(id)), `${k} ${id}`);
   }

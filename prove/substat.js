@@ -341,7 +341,7 @@ test('una Vena a metà si salva e si riprende uguale, in ogni zona e a ogni scon
 // --- Salvataggi ---
 test('substat, valori e rune si salvano e si ritrovano, anche a metà di una run', () => {
   const p = progressi(); p.gear.zannaRe = 1; [['spada', 'vita'], ['spada', 'critico'], ['zannaRe', 'cure'], ['corazza', 'difesaFissa']].forEach(([id, stat], g) => assert.ok(R.mettiSubstat(p, id, stat, undefined, SEMI[g]))); assert.ok(R.mettiSubstat(p, 'spada', 'ricarica', 0, SEMI[0])); assert.ok(R.ritiraSubstat(p, 'spada', 0, SEMI[EXTRA]));
-  assert.equal(JSON.parse(R.scriviSalvataggio(p, {})).versione, 67);
+  assert.equal(JSON.parse(R.scriviSalvataggio(p, {})).versione, 68);
   const letto = leggi(p); assert.deepEqual(letto.progressi, copia(p)); assert.ok(!('convertito' in letto)); assert.deepEqual([p.substat, p.runeUsate], [{ spada: [['ricarica', 3], ['critico', 1]], zannaRe: [['cure', 2]], corazza: [['difesaFissa', 3]] }, 5 * SB.costo + SB.ritira]);
   for (const s of [R.iniziaRun(p, 4, false, 'arena'), R.iniziaVena(p, 4)]) { for (let i = 0; i < 12; i++) avanti(s, false); const x = leggi(p, s); assert.deepEqual(x.progressi, copia(p)); assert.deepEqual(R.tutti(x.run).map(e => [e.attacco, e.pvMax]), R.tutti(s).map(e => [e.attacco, e.pvMax])); }
 });

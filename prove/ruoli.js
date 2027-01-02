@@ -8,6 +8,7 @@ const RUOLI = ['tank', 'healer', 'scudi', 'controllo', 'spalla', 'parata', 'dot'
 const NUOVI = ['portabara', 'oliatrice', 'incudine', 'polveriera', 'medica', 'mangiafuoco', 'scudiera', 'coppiera', 'damigella', 'lunaria', 'planetario', 'rammendatrice', 'buttafuori', 'prestigiatore',
   'garante', 'gendarme', 'nutrice', 'zucca', 'civetta', 'sanguisuga', 'lanterna'];
 
+const diRibalta = new Set(Object.keys(DATI.regioni).filter(R.rovescia).flatMap(R.nemiciDi));   // lì sotto le regole sono altre, e le provano le ribalta-*.js
 function progressi(nodi = []) {                // tutte le zone finite, tutti i compagni e la gilda al completo
   const p = R.nuoviProgressi();
   for (const m of [p.completate, p.vinti]) for (const id in m) m[id] = 1;
@@ -98,7 +99,7 @@ test('smette al suo turno, quando viene sbilanciato e quando cade', () => {
 });
 test('da solo non provoca, e nemmeno quando lo stanno già facendo tutti gli altri: attacca', () => {
   const tank = NUOVI.concat('mirmillone', 'armatura', 'pupazzo', 'secchio', 'annegato', 'valigia').filter(id => DATI.nemici[id].schema.includes('provoca'));
-  assert.equal(tank.length, Object.values(DATI.nemici).filter(n => n.schema?.includes('provoca')).length);
+  assert.equal(tank.length, Object.entries(DATI.nemici).filter(([id, n]) => n.schema?.includes('provoca') && !diRibalta.has(id)).length);
   for (const id of tank) {
     assert.equal(DATI.nemici[id].ruolo, 'tank', id);
     const solo = scontro([id]), x = agisce(solo.s, solo.n1, 'provoca');

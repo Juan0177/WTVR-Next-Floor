@@ -3269,7 +3269,7 @@ const DATI = {
 // Un nodo piccolo si chiama ramo_anello_casella: chi aggiunge un nodo grande in un anello che c'è già toglie il posto a uno piccolo, e deve pensare ai salvataggi
 for (const { nodi, rami } of [{ nodi: DATI.nodi, rami: DATI.albero.rami }, DATI.gilda]) (function pianta({ regioni, albero }) {
   const lato = (raggio, anello) => raggio * 1.5 || (anello % 2 ? -1 : 1);   // al centro si alternano
-  const zone = Object.keys(regioni).filter(id => !regioni[id].finale && !regioni[id].traLeScale), anelli = [null, null, ...zone];   // dopo l'ultima zona non c'è più niente da comprare
+  const zone = Object.keys(regioni).filter(id => !regioni[id].finale && !regioni[id].traLeScale && !regioni[id].rovescio), anelli = [null, null, ...zone];   // dopo l'ultima zona non c'è più niente da comprare
   for (const [ramo, { misto, lati = true }] of Object.entries(rami)) {
     const suoi = Object.keys(nodi).filter(id => nodi[id].ramo === ramo), griglia = anelli.map(() => ({}));
     suoi.filter(id => !nodi[id].regione).forEach((id, i) => { griglia[Math.floor(i / 3)][[0, -2, 2][i < 3 ? i : 5 - i]] = id; });   // il quarto sta sopra al terzo
@@ -3331,7 +3331,7 @@ const TESTI = {
     personaggi: { lui: { nome: 'John' }, lei: { nome: 'Jane' }, chierica: { nome: 'Clara', classe: 'Priestess' }, pietra: { nome: 'Rocco', classe: 'Stone Guardian' }, gladiatrice: { nome: 'Livia', classe: 'Gladiatrix' }, fuochista: { nome: 'Brando', classe: 'Stoker' }, assassino: { nome: 'Elio', classe: 'Assassin' }, prefica: { nome: 'Fosca', classe: 'Mourner' }, carceriere: { nome: 'Gualtiero', breve: 'Gualti', classe: 'Jailer' }, cerusico: { nome: 'Ettore', classe: 'Barber-surgeon' }, macellaio: { nome: 'Ivo', classe: 'Butcher' }, cartomante: { nome: 'Zaira', classe: 'Fortune-teller' } },
     // La sede della gilda nel borgo
     sede: {
-      nome: 'The Guild', cantiere: 'Building site', cantiereTesto: 'Here you can build a guild: new characters to hire, one at a time. Five are ready. The last one, nobody has seen. They fight as a second team, on their own, and win with reactions between elements.',
+      nome: 'The Guild', cantiere: 'Building site', cantiereTesto: 'Here you can give the guild of Ribalta a roof of its own. The people you already know come with it, and they keep everything they have learned. One place is still empty: the last one, nobody has seen.',
       costruisci: 'Build for {costo} gold', manca: 'You need {manca} more gold.', costruita: 'The guild is open!',
       assumi: 'Hire for {prezzo} gold', assunto: 'Hired', arrivo: 'Joins at level {livello}, with level 1 skills and starting gear: everything else you buy and level up.', elemento: 'Element: {elemento}',
       prova: 'Try one fight', provaTesto: 'One fight at level 1 with {chi}, {primo} and {secondo}. You win nothing and lose nothing.', vinta: 'Fight won', persa: 'Fight lost', torna: 'Back to the guild',
@@ -3965,7 +3965,7 @@ const TESTI = {
       stazione: { nome: 'The Station', breve: 'Station', capo: 'The Stationmaster', vittoria: 'The last train has left',
                   testo: 'The first thing the city dropped into the hole. The trains still run, nobody gets off. Only the guild goes down here. At every round the board announces an elemental reaction: whoever makes it catches the train, takes a piece off the Stationmaster\'s health and leaves the Stationmaster exposed. If the round ends and you had the turns to make it, the train runs over the whole party, harder each time, but it never knocks anyone out by itself. The next one is already written below. From the second health bar on, the reaction must touch the Stationmaster. Those with a suitcase shrug off half of every hit until a reaction springs it open.' },
       centrale: { nome: 'The Power Plant', breve: 'Plant', capo: 'The Dynamo', vittoria: 'Upstairs, the lights flicker',
-                  testo: 'The city up there is never dark, and this is why. Making the same reaction twice in a row feeds the machines: each one stores a charge, and its next move hurts more. With the Dynamo, different reactions in a row close the circuit: it loses a large piece of its health bar. Three different ones, then four on the last bar. Repeat one that is already lit and it short-circuits: the count starts over and its blows get heavier, up to three times. Every circuit you close takes one away.' },
+                  testo: 'The city up there is never dark, and this is why. Making the same reaction twice in a row feeds the machines: each one stores a charge, and its next move hurts more. With the Dynamo, different reactions in a row close the circuit: it loses a large piece of its health bar. Three different ones, then four on the last bar. Repeat one that is already lit and it short-circuits: the count starts over and its blows get heavier, up to three times. Every circuit you close takes one away. Reactions set off by someone who answers alone never short-circuit.' },
       fondamenta: { nome: 'The Foundations', breve: 'Found.', capo: 'The Caryatid', vittoria: 'Nobody is holding it up anymore',
                   testo: 'Under everything there is someone holding it. When an enemy holds up the ceiling, leave it alone until its next turn: hit something else, heal, get ready. Every move that touches it brings stones down on the whole party, more each time, and only part of the hit gets through. If nobody touches it, it loses a piece of its health bar and is left exposed: that is when you strike. Reactions that start from a hit on somebody else do not count as touching it.' },
     },
@@ -4508,7 +4508,7 @@ const TESTI = {
     personaggi: { lui: { nome: 'John' }, lei: { nome: 'Jane' }, chierica: { nome: 'Clara', classe: 'Sacerdotessa' }, pietra: { nome: 'Rocco', classe: 'Guardiano di pietra' }, gladiatrice: { nome: 'Livia', classe: 'Gladiatrice' }, fuochista: { nome: 'Brando', classe: 'Fuochista' }, assassino: { nome: 'Elio', classe: 'Assassino' }, prefica: { nome: 'Fosca', classe: 'Prefica' }, carceriere: { nome: 'Gualtiero', breve: 'Gualti', classe: 'Carceriere' }, cerusico: { nome: 'Ettore', classe: 'Cerusico' }, macellaio: { nome: 'Ivo', classe: 'Macellaio' }, cartomante: { nome: 'Zaira', classe: 'Cartomante' } },
     // La sede della gilda nel borgo
     sede: {
-      nome: 'La Gilda', cantiere: 'Cantiere', cantiereTesto: 'Qui si può costruire una gilda: personaggi nuovi da assumere, uno alla volta. Cinque sono pronti. L\'ultimo non l\'ha visto nessuno. Combattono da soli, come seconda squadra, e vincono con le reazioni tra elementi.',
+      nome: 'La Gilda', cantiere: 'Cantiere', cantiereTesto: 'Qui si può dare alla gilda di Ribalta un tetto tutto suo. Chi conoscete già viene con lei, e si tiene tutto quello che ha imparato. Un posto è ancora vuoto: l\'ultimo non l\'ha visto nessuno.',
       costruisci: 'Costruisci per {costo} oro', manca: 'Mancano {manca} oro.', costruita: 'La gilda è aperta!',
       assumi: 'Assumi per {prezzo} oro', assunto: 'Nella gilda', arrivo: 'Arriva al livello {livello}, con le skill al livello 1 e il gear di partenza: il resto si compra e si livella.', elemento: 'Elemento: {elemento}',
       prova: 'Prova uno scontro', provaTesto: 'Uno scontro al livello 1 con {chi}, {primo} e {secondo}. Non si vince e non si perde niente.', vinta: 'Scontro vinto', persa: 'Scontro perso', torna: 'Torna alla gilda',
@@ -5141,7 +5141,7 @@ const TESTI = {
       stazione: { nome: 'La Stazione', breve: 'Stazione', capo: 'Il Capostazione', vittoria: 'È partito l\'ultimo treno',
                   testo: 'La prima cosa che la città ha lasciato cadere nel buco. I treni passano ancora, non scende mai nessuno. Qui sotto ci va solo la gilda. A ogni round il tabellone annuncia una reazione elementale: chi la fa prende la coincidenza, toglie un pezzo di vita al Capostazione e lo lascia esposto. Se il round finisce e avevate i turni per farla, il treno passa su tutta la squadra, ogni volta più forte, ma da solo non fa cadere nessuno. Sotto c\'è già scritta la prossima. Dalla seconda barra di vita la reazione deve toccare lui. Chi ha una valigia sente metà dei colpi finché una reazione non gliela apre.' },
       centrale: { nome: 'La Centrale', breve: 'Centrale', capo: 'La Dinamo', vittoria: 'In città le luci tremano',
-                  testo: 'La città lassù non è mai al buio, e il motivo è questo. Rifare due volte di fila la stessa reazione nutre le macchine: ognuna prende una carica, e la sua prossima mossa fa più male. Con la Dinamo le reazioni diverse di fila chiudono il circuito: le tolgono un grosso pezzo della barra di vita. Ne servono tre diverse, quattro sull\'ultima barra. Se ne rifate una già accesa va in corto: il conto riparte e i suoi colpi si fanno più pesanti, fino a tre volte. Ogni circuito chiuso ne toglie uno.' },
+                  testo: 'La città lassù non è mai al buio, e il motivo è questo. Rifare due volte di fila la stessa reazione nutre le macchine: ognuna prende una carica, e la sua prossima mossa fa più male. Con la Dinamo le reazioni diverse di fila chiudono il circuito: le tolgono un grosso pezzo della barra di vita. Ne servono tre diverse, quattro sull\'ultima barra. Se ne rifate una già accesa va in corto: il conto riparte e i suoi colpi si fanno più pesanti, fino a tre volte. Ogni circuito chiuso ne toglie uno. Le reazioni di chi risponde da solo non mandano mai in corto.' },
       fondamenta: { nome: 'Le Fondamenta', breve: 'Fondam.', capo: 'La Cariatide', vittoria: 'Non regge più nessuno',
                   testo: 'Sotto a tutto c\'è qualcuno che lo tiene su. Quando un nemico regge il soffitto, lasciatelo stare fino al suo prossimo turno: colpite altro, curatevi, preparatevi. Ogni mossa che lo tocca fa cadere sassi su tutta la squadra, ogni volta di più, e passa solo una parte del colpo. Se non lo tocca nessuno perde un pezzo della barra di vita e resta esposto: il momento buono è quello. Le reazioni che partono da un colpo su un altro non contano.' },
     },
@@ -6589,8 +6589,9 @@ function creaRegole(DATI) {
     const dopo = [...serie, id], piena = dopo.length >= quanteDiverse(n);
     return { serie: piena ? [] : dopo, ripetuta: false, piena };
   }
+  const diverse = reazioni => new Set(reazioni.map(r => r.id));
   // Le reazioni già successe nella mossa in corso: una mossa che ne fa partire due uguali conta come una
-  let sentite = [];
+  let sentite = [], scelta = false;   // scelta: la reazione viene dalla mossa di chi gioca, e non da chi risponde da solo
   // Una reazione è appena successa. ripetuta: uguale a quella prima. presi: chi ha toccato
   function sentono(s, ev, id, ripetuta, presi) {
     for (const n of presi) if (n.pv > 0 && n.chiusa) cambia(ev, n, { chiusa: false, esposto: 1 }, 'valigiaAperta');
@@ -6599,6 +6600,7 @@ function creaRegole(DATI) {
     if (ripetuta && !gia) for (const n of vivi(s.nemici)) if (D.nemici[n.tipo].accumula && (n.carico || 0) < D.elementi.carico) cambia(ev, n, { carico: (n.carico || 0) + 1 }, 'accumulato');
     if (!gia) for (const n of vivi(s.nemici)) if (segue(n, 'corrente')) {
       const { serie, ripetuta: uguale, piena } = serieCon(n, id);
+      if (uguale && !scelta) continue;   // chi reagisce da solo può accendere una lampadina, mai mandare in corto: nessuno l'ha scelto
       cambia(ev, n, { serie, ...(uguale && { errori: Math.min(regolaDel(n).pena.massimo, (n.errori || 0) + 1) }) }, 'corrente', { reazione: id, uguale, piena });
       if (piena) { if (n.errori) cambia(ev, n, { errori: n.errori - 1 }); premia(s, ev, n); }   // un circuito chiuso cancella un corto
     }
@@ -6621,7 +6623,7 @@ function creaRegole(DATI) {
     const esiti = bersagli.filter(n => n.pv > 0 && n.regge && !dannoChiudeBarra(s, idSkill, n)).map(n => ({ id: n.id, regola: 'regge', costa: cento(costa(n)) }));
     for (const n of vivi(s.nemici)) if (segue(n, 'corrente')) {
       let serie = n.serie || [], quanti = 0;
-      for (const id of new Set(reazioniMossa(s, idSkill, bersagli).map(r => r.id))) { const r = serieCon(n, id, serie); quanti += r.ripetuta; ({ serie } = r); }
+      for (const id of diverse(reazioniMossa(s, idSkill, bersagli))) { const r = serieCon(n, id, serie); quanti += r.ripetuta; ({ serie } = r); }
       if (quanti) esiti.push({ id: n.id, regola: 'corrente', costa: cento(regolaDel(n).pena.parte * Math.min(regolaDel(n).pena.massimo, (n.errori || 0) + quanti)) });
     }
     return esiti;
@@ -7635,7 +7637,7 @@ function creaRegole(DATI) {
 
   // Fa agire la prossima unità; si ferma quando tocca a uno del party
   function avanza(s) {
-    sentite = [];
+    sentite = []; scelta = false;
     const ev = [];
     if (s.fase !== 'avanza') return ev;
     assume(s, ev);
@@ -8774,7 +8776,10 @@ function creaRegole(DATI) {
     presiDiMira(s, ev);
     colpoEroe(s, e, b, dannoFuoriTurno(s, e, D.passive.tuono.molt) * (1 + piu) * (1 - resiste(b, elementoDi(e))), ev);
     segna(ev, e, {}, b, reazioni, barra);
+    const era = scelta;
+    scelta = false;
     reagiscono(s, ev, e, reazioni);
+    scelta = era;
   }
   // Il danno delle reazioni che arriva subito a un nemico: per uno scudo conta insieme alla mossa
   const dannoReazioni = (s, idSkill, b) => (!s.gilda ? 0 : reazioniMossa(s, idSkill, colpitiCon(s, idSkill, b)).filter(r => !r.turni).flatMap(r => r.colpi).filter(c => c.n.id === b.id).reduce((t, c) => t + c.danno, 0));
@@ -9020,7 +9025,7 @@ function creaRegole(DATI) {
       presi: (n, { volte, entro }) => (n.strappi || 0) < volte && bersagli.some(b => b.chi && b.da === n.id && b.turni <= entro && muore(b)),
       aperture: () => !!s.apertura && bersagli.some(b => finisce(s, unita(s, s.attore), idSkill, b)),
       coincidenza: n => { const T = s.tabellone; return !!T?.fino && !T.fatta && !muore(n) && reazioniMossa(s, idSkill, bersagli).some(r => r.id === T.reazione && (!suLuiOra(n) || toccati(r).some(x => x.id === n.id))); },
-      corrente: n => { let serie = n.serie || [], piena = false; for (const { id } of reazioniMossa(s, idSkill, bersagli)) { const r = serieCon(n, id, serie); ({ serie } = r); piena ||= r.piena; } return piena && !muore(n); },
+      corrente: n => { let serie = n.serie || [], piena = false; for (const id of diverse(reazioniMossa(s, idSkill, bersagli))) { const r = serieCon(n, id, serie); ({ serie } = r); piena ||= r.piena; } return piena && !muore(n); },
     };
     if (!k.molt && !k.conto && !vivi(s.nemici).some(n => segue(n, 'registro'))) return [];
     return vivi(s.nemici).filter(n => scatta[regolaDel(n).id]?.(n, regolaDel(n))).map(n => {
@@ -9515,7 +9520,7 @@ function creaRegole(DATI) {
 
   // Nel turno in due vale anche una mossa dell'altro: tocca a lui, e se non si può fare resta tutto com'era
   function esegui(s, idSkill, idBersaglio) {
-    sentite = [];
+    sentite = []; scelta = true;
     const altro = cambioAttore(s);
     if (altro && !s.carte?.mazzo && !mosseEroe(unita(s, s.attore)).includes(idSkill) && mosseEroe(unita(s, altro)).includes(idSkill)) {
       const da = s.attore;
@@ -9731,7 +9736,7 @@ function creaRegole(DATI) {
 
   // Fuori turno: chi stava agendo resta di turno e l'ordine non cambia
   function lanciaUlti(s, id, idBersaglio) {
-    sentite = [];
+    sentite = []; scelta = true;
     if (bloccoUlti(s, id)) return null;
     const k = conNodi(s, id);
     if (k.di) return lanciaPropria(s, id, idBersaglio);
@@ -10842,7 +10847,7 @@ function creaRegole(DATI) {
       else if (!tra.includes(mio) && utili.some(n => tra.includes(n.traccia) || !n.traccia)) v -= 3;   // la rovina
     }
     for (const x of erroriPrevisti(s, id, bersagli)) v -= x.regola === 'regge' ? 7 : 8;
-    for (const n of vivi(s.nemici)) if (segue(n, 'corrente')) { let { serie = [] } = n; for (const r of reazioni) { const x = serieCon(n, r.id, serie); ({ serie } = x); v += x.piena ? 4 : x.ripetuta ? 0 : 0.6; } }
+    for (const n of vivi(s.nemici)) if (segue(n, 'corrente')) { let { serie = [] } = n; for (const reazione of diverse(reazioni)) { const x = serieCon(n, reazione, serie); ({ serie } = x); v += x.piena ? 4 : x.ripetuta ? 0 : 0.6; } }
     const carichi = vivi(s.nemici).filter(n => D.nemici[n.tipo].accumula).length;
     if (carichi && reazioni.some((r, i) => r.id === (reazioni[i - 1]?.id ?? s.ultimaReazione))) v -= 0.35 * carichi;
     return v + 0.5 * new Set(reazioni.flatMap(toccati).filter(n => n.chiusa)).size;

@@ -46,7 +46,7 @@ for (const { nome, eroi, salvataggio } of salvataggi) test(`un salvataggio vero,
   const { versione, progressi: v } = salvataggio, letto = leggi(salvataggio); assert.ok(letto?.convertito); const { progressi: q, run } = letto;
   assert.ok(run); assert.deepEqual(eroiDi(run).map(e => [e.id, e.attacco, e.pvMax, e.velocita]), eroi); assert.ok(eroiDi(run).every(e => !('refineUlti' in e)));
   assert.equal(!!q.ripartenza, !!v.ripartenza); assert.ok(!['refine', 'tiro', 'spesa', 'perZona'].some(k => k in q));
-  if (versione === 66) { assert.deepEqual(conNomi(q.substat), v.substat); assert.deepEqual(copia({ ...q, substat: 0 }), { ...v, substat: 0 }, 'e tutto il resto è com\'era'); }
+  if (versione === 66) { assert.deepEqual(conNomi(q.substat), v.substat); const ribalta = Object.fromEntries(Object.keys(DATI.regioni).filter(R.rovescia).map(id => [id, 0])), capi = Object.fromEntries(Object.keys(q.vinti).filter(id => R.rovescia(R.postoCapo(id).regione)).map(id => [id, 0])); assert.equal(q.trasferta, false); const { trasferta, ...resto } = copia({ ...q, substat: 0 }); assert.deepEqual(resto, { ...v, substat: 0, completate: { ...v.completate, ...ribalta }, scalati: { ...v.scalati, ...ribalta }, vinti: { ...v.vinti, ...capi } }, 'e tutto il resto è com\'era'); }
   let oro = v.oro, rune = versione >= 65 ? v.rune : (v.rune + (v.tiro ? 1 : 0)) * 5;
   for (const [id, n] of Object.entries(v.gear)) {
     if (!n) { assert.ok(!q.gear[id] && !(id in q.substat), id); continue; }
