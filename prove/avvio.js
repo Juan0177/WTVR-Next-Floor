@@ -8,9 +8,9 @@ const pagina = fs.readFileSync(path.join(grafica, 'index.html'), 'utf8'), script
 const TORRE = 'generati/immagini-torre.js', alTitolo = script.filter(f => f !== TORRE);        // TORRE: ciò che si scarica quando il titolo c'è già
 const compresso = f => zlib.gzipSync(fs.readFileSync(path.join(grafica, f))).length / 1024;
 
-test('il peso da scaricare, compresso: prima del titolo sotto i 2200 KB, in tutto sotto i 3300', () => {
+test('il peso da scaricare, compresso: prima del titolo sotto i 2200 KB, in tutto sotto i 3900', () => {
   assert.ok(script.includes(TORRE));
-  for (const [quali, massimo] of [[alTitolo, 2200], [script, 3300]]) {
+  for (const [quali, massimo] of [[alTitolo, 2200], [script, 3900]]) {
     const pesi = quali.map(f => [f, compresso(f)]), tutto = pesi.reduce((n, [, p]) => n + p, compresso('index.html'));
     assert.ok(tutto < massimo, `${Math.round(tutto)} KB: ${pesi.sort((a, b) => b[1] - a[1]).slice(0, 5).map(([f, p]) => `${f} ${Math.round(p)}`).join(', ')}`);
   }
@@ -84,7 +84,8 @@ test('i disegni riscritti sono identici a quelli di partenza, pixel per pixel', 
 test('dopo il titolo arriva solo ciò che si vede negli scontri, e i primi non hanno bisogno di niente che arrivi dopo', () => {
   const ASPETTO = require('../grafica/aspetto.js'), { DATI, creaRegole } = require('./carica')(), { personaggi } = creaRegole(DATI).dati, nomi = v => { const n = new Set(); JSON.stringify(v, (k, x) => { if (typeof x === 'string' && x.endsWith('.png')) n.add(x); return x; }); return n; };
   const { sfondo, finali, unita, ...altro } = ASPETTO, diScontro = id => !(id in personaggi), parte = quali => Object.fromEntries(Object.entries(unita).filter(([id]) => quali(id)));
-  const prima = nomi([altro, parte(id => !diScontro(id))]), dopo = nomi([sfondo, finali, parte(diScontro)]);
+  // Ribalta si vede solo dopo un viaggio, che aspetta tutti i disegni: i suoi file hanno il suo nome
+  const diRibalta = n => n.includes('ribalta'), tutti = nomi([altro, parte(id => !diScontro(id))]), prima = new Set([...tutti].filter(n => !diRibalta(n))), dopo = new Set([...nomi([sfondo, finali, parte(diScontro)]), ...[...tutti].filter(diRibalta)]);
   assert.ok(dopo.size > 150);
   for (const n of Object.keys(PRIMI)) { assert.ok(prima.has(n), `${n} può arrivare dopo`); assert.ok(!(n in DOPO), n); }
   for (const n of Object.keys(DOPO)) assert.ok(dopo.has(n) && !prima.has(n), `${n} serve prima`);
@@ -284,7 +285,7 @@ conLaTorreFerma('titolo e borgo non usano mai i disegni degli scontri, a qualunq
       S.vai('titolo');
       for (let i = 0; i < 30; i++) T.scatto();
       S.chiudi();
-      for (const nome of Object.keys(MAPPE)) if (nome !== 'gilda' || gilda) { dove = `${nome} dopo ${k} zone`; B.carica(nome, Object.values(MAPPE[nome].arrivi || {})[0] || [4, 4, 'giu']); }
+      for (const nome of Object.keys(MAPPE)) if (!MAPPE[nome].citta && (nome !== 'gilda' || gilda)) { dove = `${nome} dopo ${k} zone`; B.carica(nome, Object.values(MAPPE[nome].arrivi || {})[0] || [4, 4, 'giu']); }
     }
     dove = 'bestiario';                       // la prova della prova: qui invece mancano
     S.vai('bestiario');

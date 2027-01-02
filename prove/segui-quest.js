@@ -26,7 +26,12 @@ function* momenti() {
     base(nuova);
     yield [nome, () => partita(base, scene)];
     yield [nome + ', a metà zona', () => partita(p => { base(p); p.essenza = 50; const id = ZONE[n]; if (id) { p.vinti[Quest.capiDi(id)[0]] = 1; } }, scene)];
-    if (R.gildaAperta(nuova)) for (const quest of [0, 1, 2, 3]) for (const gilda of [[], R.primiGilda, GILDA]) yield [`${nome}, gilda di ${gilda.length}, quest ${quest}`, () => partita(p => { base(p); Object.assign(p, { gilda: [...gilda], quest }); }, [...scene, ...(quest ? ['indizio'] : [])])];
+    if (R.ribaltaAperta(nuova)) for (const quest of [0, 1, 2, 3]) for (const gilda of [[], R.primiGilda, GILDA]) yield [`${nome}, gilda di ${gilda.length}, quest ${quest}`, () => partita(p => { base(p); Object.assign(p, { gilda: [...gilda], quest }); }, [...scene, ...(quest ? ['indizio'] : [])])];
+    // A Ribalta senza la sede, un'area alla volta
+    if (ZONE[n - 1] === DATI.gilda.arrivo) for (let aree = 0; aree <= 3; aree++) for (const viste of [['ribalta'], ['ribalta', 'registroGiu'], ['ribalta', 'registroGiu', 'proposta']]) yield [`${nome}, ${aree} aree sotto Ribalta, ${viste.at(-1)}`, () => partita(p => {
+      base(p); R.arrivaARibalta(p);
+      for (const id of ZONE.filter(R.rovescia).slice(0, aree)) { p.completate[id] = 1; R.raggiungono(p); }
+    }, [...scene.filter(s => !['ribalta', 'registroGiu', 'proposta'].includes(s)), ...viste])];
     if (R.cimiteroAperto(nuova)) for (const vinte of [1, 4]) yield [`${nome}, ${vinte} ombre`, () => partita(p => { base(p); for (const id of R.tombe.slice(0, vinte)) p.ombre[id] = 1; }, scene)];
     if (R.substatAperte(nuova)) for (const rune of [0, 1]) yield [`${nome}, conosciuta Betta, ${rune} rune`, () => partita(p => { base(p); p.rune = rune; }, [...scene, 'minatrice'])];
     if (R.stregaAperta(nuova)) yield [`${nome}, prova vinta`, () => partita(p => { base(p); p.prove = 1; }, [...scene, 'incontro'])];

@@ -70,7 +70,7 @@ Object.assign(Schermate.prototype, {
     }
     if (s.vena) return voce(this.fine('ripeti'), () => this.entraVena());
     // Superato il guardiano si riparte da lui, anche se si era partiti dal piano 1: da capo si perderebbero i buff salvati
-    Object.assign(this, { regioneScelta: zona, dalGuardiano: !!s.daGuardiano || (!s.gilda && pr.ripartenza?.regione === zona) });
+    Object.assign(this, { regioneScelta: zona, dalGuardiano: !!s.daGuardiano || ((!s.gilda || R.rovescia(zona)) && pr.ripartenza?.regione === zona) });
     if (s.ondata) return p.sotterranei ? voce(this.fine('ripeti'), () => this.entraNellaTorre()) : null;
     if ((bene && s.completate[zona] === 1) || !R.regioneAperta(pr, zona) || this.manca()) return null;
     return voce(this.fine('ripetiDa', { piano: this.riparte() ? pr.ripartenza.piano : R.daMiniboss(pr, zona) ? R.pianoMiniboss : 1 }), () => this.entraNellaTorre());
@@ -97,7 +97,7 @@ Object.assign(Schermate.prototype, {
       Object.assign(f, { x: 12, y: Math.max(f.y, giu), largo: dentro });
     }
     // Sotto, fermi mentre il resto scorre, i pulsanti
-    const ancora = !x.riporta && this.ripeti(), torna = { testo: this.tornando(p.stato), vivo: !x.riporta, azione: () => p.esci() }, novita = !x.riporta && p.borgo.novita ? c.aCapo(this.fine('novita'), dentro) : [];
+    const ancora = !x.riporta && this.ripeti(), torna = { testo: this.tornando(p.stato), vivo: !x.riporta, azione: () => p.esci() }, novita = !x.riporta && p.borgo.novita ? c.aCapo(p.giu() ? p.t('grafica.ribalta.novita') : this.fine('novita'), dentro) : [];
     const voci = [ancora, x.riporta && { testo: this.inCasa('riporta.titolo'), vivo: true, icona: 'casa', azione: () => this.vai('riporta') }, torna].filter(Boolean);
     Object.assign(c, { x: X + 14, largo: dentro });
     const piede = M.sopra + novita.length * 14 + (novita.length && 7) + c.inFile(voci).length * (M.pulsante + 8), a = Math.min(f.y + 4 + piede, F.alto - 8), Y = Math.floor((F.alto - a) / 2);

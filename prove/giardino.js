@@ -5,7 +5,7 @@ function progressi({ gilda = SEI } = {}) {
   const p = R.nuoviProgressi();
   for (const m of [p.completate, p.vinti]) for (const id in m) m[id] = id === 'giardino' ? 0 : 1;
   p.oro = 1e6; p.quest = 3;
-  R.costruisciGilda(p);
+  require('./carica').sede(R, p);
   for (const id of gilda) assert.ok(R.arruola(p, id), id);
   for (const id of ['chierica', 'pietra', 'gladiatrice', 'fuochista', 'assassino']) { p.reclute.push(id); R.scegliRecluta(p, id); }
   for (const id of Object.keys(p.gear)) p.gear[id] = { ...DATI.gear, ...G.gear }[id].iniziale ? 7 : 0;
@@ -268,7 +268,7 @@ test('i buff della zona escono per tutte e due le squadre', () => {
 test('skill tree: un nodo di statistiche e uno per le due metà a ogni personaggio, dopo aver finito la zona', () => {
   const nodi = Object.entries(DATI.nodi).filter(([, n]) => n.regione === 'giardino' && !n.piccolo);
   for (const ramo of ['lui', 'lei', 'chierica', 'pietra', 'gladiatrice', 'fuochista', 'assassino']) assert.deepEqual(nodi.filter(([, n]) => n.ramo === ramo).map(([, n]) => 'stat' in n), [true, false], ramo);
-  assert.equal(DATI.albero.costo.length, Object.keys(DATI.regioni).filter(id => !R.soloStoria(id)).length + 2, 'ogni anello ha il suo costo');
+  assert.equal(DATI.albero.costo.length, Object.keys(DATI.regioni).filter(id => !DATI.regioni[id].rovescio).filter(id => !R.soloStoria(id)).length + 2, 'ogni anello ha il suo costo');
   const conNodo = (id, meta) => {
     const p = progressi(); p.nodi.push(id);
     const { s } = nuova(4, p);

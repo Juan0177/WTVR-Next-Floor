@@ -8,7 +8,7 @@
      attesi()    una Promise, mantenuta quando pronti diventa vero
    Il resto lo usa solo avvio.js. */
 const Disegni = (() => {
-  const TORRE = 'generati/immagini-torre.js', LUNGO = 1476;       // KB prima di essere compresso: lo controlla prove/avvio.js
+  const TORRE = 'generati/immagini-torre.js', LUNGO = 2240;       // KB prima di essere compresso: lo controlla prove/avvio.js
   const ATTESA = 60000, SCARICO = 0.85, INSIEME = 8, TEMPO = 4;   // SCARICO: quanto di "quanto" è lo scaricamento, il resto è aprirli. INSIEME: quanti se ne aprono per volta. TEMPO: millisecondi per fotogramma
   let pronti = false, quanto = 0, guasto = false, gioco = null, vuota = null, tentativo = null, orologio, mantieni;
   const promessa = new Promise(ok => { mantieni = ok; }), aperte = new Map();

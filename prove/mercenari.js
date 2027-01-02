@@ -50,7 +50,7 @@ test('si comprano in gilda dopo il Giardino e il loro capitolo, e partono da zer
   for (const id of Object.keys(p.completate)) if (id !== 'giardino') p.completate[id] = 1;
   p.livelli.lui = p.livelli.lei = 20;
   assert.deepEqual(R.inVendita(p), [], 'senza la sede non si vende niente');
-  assert.ok(R.costruisciGilda(p));
+  assert.ok(require('./carica').sede(R, p));
   assert.ok(!R.inVendita(p).some(R.comprabile) && !R.arruola(p, carceriere), 'prima il Giardino');
   assert.ok(R.inVendita(p).some(R.dellaGilda), 'gli altri ci sono già');
   p.completate.giardino = 1;

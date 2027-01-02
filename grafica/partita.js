@@ -27,6 +27,7 @@ class Partita {
     this.consigliVisti = [];                  // i loro id: ognuno si vede una volta (consigli.js)
     this.riserve = [];                        // chi della gilda, per scelta, resta nella sede
     this.quest = Quest.nuovo();               // quale si segue e quali si sono già lette (elenco-quest.js)
+    this.villaggio = 'borgo';                 // in quale dei due si è: 'borgo' o 'ribalta'
     this.scene = [];                          // quelle già viste: chiavi di ASPETTO.borgo.scene, di ASPETTO.introduzioni per le zone, o una di ASPETTO.borgo.segnate
     pannello.collega(this);
   }
@@ -67,7 +68,7 @@ class Partita {
   continua() { if (R.inCorso(this.stato)) this.parti(); else this.schermate.vai('villaggio'); }
   nuova() {
     this.autosave.scollega();                 // prima di salvare: quello su Drive non si copre
-    Object.assign(this, { progressi: R.nuoviProgressi(), stato: null, squadra: this.squadraNuova(), scene: [], scoperte: [], riserve: [], lezioni: [], consigliVisti: [], quest: Quest.nuovo() });
+    Object.assign(this, { progressi: R.nuoviProgressi(), stato: null, squadra: this.squadraNuova(), scene: [], scoperte: [], riserve: [], lezioni: [], consigliVisti: [], quest: Quest.nuovo(), villaggio: 'borgo' });
     this.schermate.avviso = null;
     this.salva();
     this.borgo.ricomincia();
@@ -75,7 +76,7 @@ class Partita {
   }
 
   // --- Progressi e salvataggio -----------------------------------------
-  testoSalvataggio() { return R.scriviSalvataggio(this.progressi, { lingua: this.lingua, squadra: this.squadra, scene: this.scene, scoperte: this.scoperte, riserve: this.riserve, lezioni: this.lezioni, consigli: this.consigliVisti, quest: this.quest }, this.stato); }
+  testoSalvataggio() { return R.scriviSalvataggio(this.progressi, { lingua: this.lingua, squadra: this.squadra, scene: this.scene, scoperte: this.scoperte, riserve: this.riserve, lezioni: this.lezioni, consigli: this.consigliVisti, quest: this.quest, villaggio: this.villaggio }, this.stato); }
   // Il gear addosso si vede sui personaggi, ovunque siano
   vesti() { Vestiti.aggiorna(this.stanza.textures, this.progressi); }
   salva() {
@@ -94,14 +95,16 @@ class Partita {
     if (D.personaggi[q?.protagonista]?.ruolo === 'protagonista') this.squadra.protagonista = q.protagonista;
     // I salvataggi di prima non dicono dove si è entrati: lo si capisce da chi è già caduto e dalla run in corso
     const { scoperte } = letto.altro, vinta = id => ASPETTO.titolo.torreCapi.some(c => c.regione === id && this.progressi.vinti[c.capo] > 0);
-    this.scoperte = Object.keys(D.regioni).filter(id => (Array.isArray(scoperte) && scoperte.includes(id)) || this.stato?.regione === id || vinta(id));
+    this.scoperte = Object.keys(D.regioni).filter(id => (Array.isArray(scoperte) && scoperte.includes(id) && (!letto.tornato || this.progressi.completate[id] > 0)) || this.stato?.regione === id || vinta(id));
     const { riserve } = letto.altro, { gilda } = this.progressi;
     this.riserve = Array.isArray(riserve) && gilda?.some(id => !riserve.includes(id)) ? gilda.filter(id => riserve.includes(id)) : [];   // almeno uno viene
-    this.scene = Array.isArray(letto.altro.scene) ? letto.altro.scene.filter(s => s in ASPETTO.borgo.scene || s in ASPETTO.introduzioni || ASPETTO.borgo.segnate.includes(s)) : [];
+    this.scene = Array.isArray(letto.altro.scene) ? letto.altro.scene.filter(s => s in ASPETTO.borgo.scene || s in ASPETTO.introduzioni || ASPETTO.borgo.segnate.includes(s) || (s.startsWith('ingresso:') && s.slice(9) in ASPETTO.ingressi)) : [];
+    if (letto.tornato) this.scene = this.scene.filter(s => ASPETTO.borgo.primaDellaGilda.includes(s));
     // Fino al 29 dicembre 2026 "moneta" si perdeva a ogni ricarica: chi ha già assunto Juan il lancio l'ha visto
     if (gilda?.includes(DATI.gilda.quest.chi) && !this.scene.includes('moneta')) this.scene.push('moneta');
-    this.lezioni = Array.isArray(letto.altro.lezioni) ? R.lezioni.filter(id => letto.altro.lezioni.includes(id)) : [];
-    this.quest = Quest.letto(letto.altro.quest);
+    this.lezioni = Array.isArray(letto.altro.lezioni) ? R.lezioni.filter(id => letto.altro.lezioni.includes(id) && (!letto.tornato || R.lezioneAperta(this.progressi, id))) : [];
+    this.quest = letto.tornato ? Quest.nuovo() : Quest.letto(letto.altro.quest);
+    this.villaggio = letto.altro.villaggio === 'ribalta' && this.ciSiVa && this.scene.includes('ribalta') ? 'ribalta' : 'borgo';   // i salvataggi di prima non lo dicono: erano tutti a casa
     this.consigliVisti = letto.altro.consigli ? Consigli.letti(letto.altro.consigli) : [];
     this.squadra.scelta = !!q?.scelta;
     this.guida(this.squadra.protagonista);
@@ -123,6 +126,20 @@ class Partita {
   // Chi della gilda va in squadra: tutti quelli assunti, meno chi si è lasciato nella sede. Se sono più dei posti le regole ne propongono sei, e gli altri aspettano lì
   get squadraGilda() { return R.propostaGilda(this.progressi, (this.progressi.gilda || []).filter(id => !this.riserve.includes(id))); }
   get nellaSede() { const ci = this.squadraGilda; return (this.progressi.gilda || []).filter(id => !ci.includes(id)); }
+  // In quale dei due villaggi si è: 'borgo' o 'ribalta'. Lo segna il borgo quando cambia mappa
+  get aRibalta() { return this.villaggio === 'ribalta'; }
+  // La corriera parte: è arrivata la lettera, e ci sono tutti e due
+  get ciSiVa() { return R.ribaltaAperta(this.progressi) && !this.progressi.rapito; }
+  // Quante delle tre aree sono finite: a Ribalta la città e la gente cambiano con loro
+  get areeFatte() { const { completate } = this.progressi; return Object.keys(D.regioni).filter(id => R.rovescia(id) && completate[id] > 0).length; }
+  // Ci si è già stati, e i suoi disegni sono arrivati
+  get ribaltaVista() { return this.ciSiVa && this.scene.includes('ribalta') && (typeof Disegni === 'undefined' || Disegni.pronti); }
+  // Di chi, o di quale ramo, ci si occupa qui. Finché la gilda è in trasferta sta solo a Ribalta, e a Ribalta c'è solo lei
+  quiCe(id) { const { progressi: pr } = this; return !pr.gilda || R.conSede(pr) || R.dellaGilda(id) === this.aRibalta; }
+  // Le zone in cui si entra da questo villaggio: quelle della torre che scende si aprono solo da Ribalta
+  zoneQui() { return R.regioniAperte(this.progressi).filter(id => R.rovescia(id) === this.aRibalta); }
+  // La run è nella torre che scende: la gioca la gilda, e si torna a Ribalta
+  giu(s = this.stato) { return !!s && R.rovescia(s.regione) && !['tomba', 'vena', 'ondata', 'ingaggio', 'saggio', 'sfida', 'scuola'].some(k => s[k]); }
   // Si va dove porta la run, e all'arrivo comincia il piano. Il viaggio che si vede lo aggiunge viaggio.js
   parti(dopo = () => this.piano()) { dopo(); }
   // seconda: va la squadra della gilda, che non tocca la run salvata al guardiano
@@ -195,6 +212,7 @@ class Partita {
     if (this.stato?.saggio) {
       this.schermate.ramo = this.stato.saggio;
       this.stato = null;
+      if (this.aRibalta) { this.borgo.arriva('ribaltaPalestra', 'porta'); return this.schermate.vai('palestra'); }
       this.borgo.arriva('gilda', 'porta');
       return this.schermate.vai('assumi');
     }
@@ -214,7 +232,8 @@ class Partita {
       this.borgo.arriva('vena', 'filone');
       return this.schermate.venaDa === 'nani' ? this.schermate.apriSubstat() : this.schermate.vai('villaggio');
     }
-    if (this.stato?.stampede && this.stato.fase !== 'sconfitta') this.borgo.arriva('cimitero', 'fossa');
+    if (this.giu()) { if (this.stato.fase === 'sconfitta') this.borgo.arriva('ribaltaSede', 'letto'); else this.borgo.arriva('ribalta', 'buco'); }   // chi è caduto lo riportano su, in branda
+    else if (this.stato?.stampede && this.stato.fase !== 'sconfitta') this.borgo.arriva('cimitero', 'fossa');
     else if (this.stato?.tomba && !this.stato.stampede) this.stato.tomba === R.PROVA ? this.borgo.arriva('casaStrega', 'porta') : this.borgo.arriva('cimitero', this.stato.tomba);
     else if (this.stato?.fase === 'sconfitta') this.borgo.arriva('casa', 'letto'); else this.borgo.arriva('borgo', 'torre');
     this.schermate.vai('villaggio');
@@ -248,7 +267,7 @@ class Partita {
   }
   // Mette in scena il piano attuale, dall'inizio o dal punto in cui la run era stata salvata
   piano() {
-    if (this.daRaccontare('portinaio')) return;
+    if (this.daRaccontare('portinaio') || this.entraCapo?.()) return;
     this.ferma();
     this.schermate.chiudi();
     this.prepara();
@@ -765,6 +784,7 @@ class Partita {
     this.quote = this.vistaQuote();
     this.apertura = this.vistaApertura?.() ?? null;
     this.cottimo = this.vistaCottimo?.() ?? null;
+    this.orario = this.vistaOrario?.() ?? null;
     for (const e of this.stato.conti ? this.stato.eroi : []) Object.assign(this.vista.get(e.id), { certo: +R.saraCritico(this.stato, e), conto: R.saraCritico(this.stato, e) ? 0 : R.contoCritico(this.stato, e) });
     this.nascosti = this.stato.eroi.filter(e => R.vitaNascosta(this.stato, e.id)).map(e => e.id);   // di chi non si legge la vita, finché le carte sono coperte
     // Mentre si anima un'azione le regole sono già oltre: la barra dei turni resta quella di prima
@@ -817,7 +837,7 @@ class Partita {
   }
   // Chi ha la regola da leggere nella targa: chi è indicato, se ne ha una, altrimenti il primo. targa: solo quelle che non ne hanno già una loro
   regolaDi(targa) {
-    const chi = [...this.vista.values()].filter(u => u.regola && u.pv > 0 && !(targa && ['pubblico', 'leggi', 'debiti', 'cottimo'].includes(u.regola.id)));
+    const chi = [...this.vista.values()].filter(u => u.regola && u.pv > 0 && !(targa && ['pubblico', 'leggi', 'debiti', 'cottimo', 'corrente'].includes(u.regola.id)));
     return chi.find(u => u.id === this.pannello?.puntato) || chi[0];
   }
   // La regola è rispettata: oro pieno addosso a lui, e ciò che gli costa arriva subito dopo
@@ -1350,7 +1370,7 @@ class Partita {
       this.dico(() => this.t('grafica.scontro.ruoli.torna', { chi: this.nome(ev.id) }));
       this.stanza.regia.colonna(a.x, a.casa.y + 2, 42, C.verde, { dura: 620 });
     }
-    if (ev.assunto) { this.chiamaCapo(); this.dico(() => this.tCottimo('eventi.assunto', { chi: this.nome(this.capoCottimo().id) })); }
+    if (ev.assunto && !this.arrivaMaceria?.()) { this.chiamaCapo(); this.dico(() => this.tCottimo('eventi.assunto', { chi: this.nome(this.capoCottimo().id) })); }
     a.sorgi();
     this.stanza.regia.crepe(a.x, a.y + 2, 46, { quante: 6, dura: 700, colori: [0x14111c, 0x7c839c] });
     this.stanza.regia.pulviscolo(a.x, a.y, { colori: C.viola, quanti: 12, alto: 56, dura: 760 });
@@ -1361,7 +1381,7 @@ class Partita {
   ev_morte(ev) {
     this.stanza.cade(this.attore(ev.id));
     if (this.vista.get(ev.id).lato === 'eroi') { this.ultimoCaduto = ev.id; this.dico(() => this.t('ui.cade', { chi: this.nome(ev.id) })); }
-    if (ev.licenziato) this.dico(() => this.tCottimo('eventi.licenziato'));
+    if (ev.licenziato && !this.cadeMaceria?.()) this.dico(() => this.tCottimo('eventi.licenziato'));
     this.pannello.disegna();
     return this.stanza.pausa(D.tempi.morte * 1.6);
   }
@@ -1560,3 +1580,4 @@ class Partita {
     return this.stanza.pausa(D.tempi.azione);
   }
 }
+Partita.prototype.villaggio = 'borgo';        // finché non lo dice il salvataggio

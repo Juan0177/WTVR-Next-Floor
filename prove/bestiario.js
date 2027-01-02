@@ -85,7 +85,7 @@ test('un\'ombra affrontata più volte insieme conta tutte le volte; nei Sotterra
 test('un boss diviso tra due squadre conta quando cade nell\'ultima metà', () => {
   const p = progressi(ZONE.length);
   p.quest = 3; p.oro = 1e9;
-  p.ingaggi = [...R.capitoli]; R.costruisciGilda(p); for (const id of Object.keys(DATI.gilda.personaggi)) R.arruola(p, id);
+  p.ingaggi = [...R.capitoli]; require('./carica').sede(R, p); for (const id of Object.keys(DATI.gilda.personaggi)) R.arruola(p, id);
   const s = R.iniziaRun(p, 2, false, 'giardino'), piani = R.pianiDi('giardino'), ultimo = piani.at(-1);
   assert.ok(ultimo.gruppi.every(g => g.nemici.includes('giardiniera')));
   s.piano = piani.length;
@@ -114,7 +114,7 @@ test('nella Stampede ogni boss e ogni guardiano conta una volta, e le due squadr
 test('lezioni, saggio e sfida non segnano niente', () => {
   const p = progressi(ZONE.length);
   p.quest = 3; p.oro = 1e9;
-  R.costruisciGilda(p); R.arruola(p, 'vera');
+  require('./carica').sede(R, p); R.arruola(p, 'vera');
   for (const s of [R.iniziaLezione(p, Object.keys(DATI.scuola.lezioni)[0]), R.iniziaSaggio(p, 3, 'vera')]) { assert.ok(s); combatte(p, s); R.incassa(p, s); }
   const q = progressi(ZONE.length), sfida = R.iniziaSfida(q, 3);
   if (sfida) { combatte(q, sfida); assert.deepEqual(q.bestiario.volte, {}); }

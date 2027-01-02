@@ -15,11 +15,13 @@ const Stati = {
   nemico(u, vista) {
     const gilda = [...vista.values()].some(v => D.personaggi[v.tipo]?.elemento), { rinasce, rubaTurni, riduzioneConEvocati, mira, estrae, scoppia, ruolo } = D.nemici[u.tipo], { regola } = u, tetto = R.parteColpo(u), barre = R.barreDi(u) > 1 ? R.barreDi(u) : 0, tiene = u.chi && vista.get(u.da)?.regola, percento = x => Math.round(Math.abs(x) * 100) + '%', difesa = R.difesa(u), fuoco = R.resisteFuoco(u), ritardo = R.resisteRitardo(u), piu = n => (n > 1 ? String(n) : ''), rovente = u.calore && R.rovente(u), indole = this.indole(u, vista);
     return [
-      ['provoca', u.provoca, ''], ['regola', regola, regola?.tetto ? `${regola.errori}/${regola.tetto}` : ''], ['toga', regola?.id === 'leggi' && tetto, percento(tetto / (u.volte || 1))], ['togaGiu', regola?.assolti, ''], ['radici', tiene?.id === 'presi', `${tiene?.costa}%`],
+      ['provoca', u.provoca, ''], ['chiusa', u.chiusa, percento(D.nemici[u.tipo].chiusa || 0)], ['regola', regola, regola?.tetto ? `${regola.errori}/${regola.tetto}` : ''], ['toga', regola?.id === 'leggi' && tetto, percento(tetto / (u.volte || 1))], ['togaGiu', regola?.assolti, ''], ['radici', tiene?.id === 'presi', `${tiene?.costa}%`],
+      ['accumulo', u.carico && D.nemici[u.tipo].accumula, `+${Math.round((u.carico || 0) * (D.nemici[u.tipo].accumula || 0) * 100)}%`],   // la corrente presa dalle reazioni ripetute (centrale.js)
       ['preso', u.chi, ''], ['guscio', u.guscio, ''], ...D.generali.immunita.giro.map(e => ['immune' + e[0].toUpperCase() + e.slice(1), u.immune === e, '']), ['legame', u.legame, u.legame],   // cambiano durante lo scontro: per primi
       ['difesa', difesa > 0, percento(difesa)], ['resisteFuoco', fuoco > 0, percento(fuoco)], ['temeFuoco', fuoco < 0, percento(fuoco)], ['tenace', ritardo > 0, percento(ritardo)],
       ['marchiato', u.marchiato, piu(u.marchiato)], ['sbilanciato', u.sbilanciato, piu(u.sbilanciato)], ['fuoco', u.fuoco, u.fuoco], ['braci', u.braci, u.braci],
       ['incandescente', rovente, ''], ['calore', u.calore && !rovente, u.calore], ['vetro', u.lastre, u.lastre], ['cupola', !u.dono && u.scudo, u.scudo], ['dono', u.dono && u.scudo, u.scudo], ['esposto', u.esposto, ''], ['posa', u.posa, ''],
+      ['regge', u.regge, ''],   // le Fondamenta
       ['ferita', u.ferita, u.ferita], ['sangue', u.sangue?.[0], u.sangue?.[0]], ['maledetto', u.maledetto, u.maledetto], ['radunato', u.radunato, ''], ['carico', u.inCarica, ''], ['barra', barre, `${u.barra}/${barre}`], ['fase2', furioso(u) && !barre, ''],
       ['rinasce', rinasce && R.rinasceAncora(u), percento(R.sogliaRinascita(u))], ['dirige', rubaTurni, ''], ['duro', regola?.id !== 'leggi' && tetto, percento(tetto / (u.volte || 1))], ['rende', R.restituisceOra(u), ''],
       ['scorta', riduzioneConEvocati && [...vista.values()].some(v => v.evocato && v.pv > 0), 'x' + riduzioneConEvocati],

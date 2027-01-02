@@ -22,7 +22,7 @@ function progressi(R) {
   Object.assign(p, { oro: 1e9, quest: 3 });
   const livello = Math.max(...Object.values(DATI.regioni).map(r => r.livelloMassimo || 1));
   for (const id of ['lui', 'lei']) p.livelli[id] = livello;
-  R.costruisciGilda(p);
+  require('./carica').sede(R, p);
   p.ingaggi = [...R.capitoli];
   for (const id of Object.keys(DATI.gilda.personaggi)) R.arruola(p, id);
   gildaCresciuta(R, p);

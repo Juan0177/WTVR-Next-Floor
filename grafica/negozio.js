@@ -8,6 +8,8 @@ Object.assign(Schermate.prototype, {
       this.banco(f, eroe, R.inNegozio(pr, eroe), quadro, () => this.pezziUnici(f, eroe), this.daTrovare(eroe));
     }, elenco);
   },
+  // L'area di Ribalta che ferma il prossimo livello di un pezzo della gilda, o null. Gli altri aspettano una zona della torre, e lì non si dice
+  areaPezzo(id) { const { progressi: pr } = this.partita, dopo = D.gear[id].livelli[pr.gear[id]]?.dopo; return dopo && !R.prossimoLivello(pr, id) ? R.areaPer(pr, D.gear[id].per, dopo) : null; },
   conviene(id) { const { progressi: pr } = this.partita; return R.prossimoLivello(pr, id)?.prezzo <= pr.oro; },   // si può comprare subito
   // Dove stanno l'elenco e il pezzo scelto, da quell'altezza in giù. daLato: da dove comincia il secondo in orizzontale, se non è la stessa
   postiBanco(cima, daLato = cima) {
@@ -57,7 +59,8 @@ Object.assign(Schermate.prototype, {
       const prezzo = p.breve(prossimo.prezzo), largo = f.larga(prezzo);
       f.testo(fine - largo, y + alta - 16, prezzo, conviene ? C.oro : C.tenue);
       f.icona(fine - largo - 15, y + alta - 18, 'oro').setAlpha(conviene ? 1 : 0.45);
-    } else f.testo(fine - f.larga(this.b('massimo')), y + alta - 16, this.b('massimo'), C.bene);
+    } else if (this.areaPezzo(id)) { const area = p.t(`regioni.${this.areaPezzo(id)}.breve`), l = fine - X - f.larga(this.b('livello', { livello, massimo })) - 8; f.testo(fine - f.larga(area), y + alta - 16, f.larga(area) <= l ? area : '', C.tenue); }
+    else f.testo(fine - f.larga(this.b('massimo')), y + alta - 16, this.b('massimo'), C.bene);
     const apri = () => { this.pezzo = id; this.rifai(); };
     f.tocchi.push({ x, y, l, a: alta, azione: apri, primo: scelta, sopra: apri, conferma: conviene && (() => this.compraPezzo(id)) });   // con il controller basta passarci sopra per leggerlo
   },
@@ -153,6 +156,7 @@ Object.assign(Schermate.prototype, {
     if (q.speciali.length) scrivi(q.speciali.join(', '), C.testo); else if (!q.numeri.length && !q.ulti) scrivi(this.effetti(id, q.livello), C.testo);
     if (q.ulti) scrivi(this.maiuscola(q.ulti), spenta ? C.tenue : C.bene);
     if (spenta) scrivi(spenta, C.tenue);
+    if (this.areaPezzo(id)) scrivi(this.v('richiedeRegione', { regione: p.nomeRegione(this.areaPezzo(id)) }), C.oro);
     if (q.persi.length) scrivi(q.persi.join(', '), C.male);
     if (q.ultiPersa) {                        // per ultima: dove non ci sta tutta si dice solo di quale ulti
       const posto = Math.floor((fondo - y - 12 - palco[0]) / 14) - righe.length, { ulti } = D.gear[suo];

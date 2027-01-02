@@ -3,6 +3,7 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, traduci, creaRegole } = require('./carica')(), { tutteLeUlti, gildaCresciuta } = require('./carica');
 DATI.generali.critProbabilita = 0;            // niente critici: i danni sono esatti
 const R = creaRegole(DATI), D = R.dati, B = D.bottega;
+require('./carica').comEra(R);   // qui i salvataggi vecchi si leggono com'erano, anche oltre la gilda
 const copia = x => JSON.parse(JSON.stringify(x)), ZONE = Object.keys(DATI.regioni), SEI = Object.keys(DATI.gilda.personaggi), STORIA = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo || DATI.personaggi[id].comprabile);
 const COPPIA = R.ultiInVendita.filter(id => !D.ulti[id].con), INDUE = R.ultiInDue, NODI = Object.keys(D.nodi).filter(id => D.nodi[id].su), DEI_RAMI = Object.keys(D.nodi).filter(id => B.rami[D.nodi[id].ramo]);
 const catena = id => (id ? [...catena(R.nodoPrecedente(id)), id] : []);
@@ -12,7 +13,7 @@ function progressi(finite = ZONE, { gilda = finite === ZONE, oro = 1e6 } = {}) {
   for (const id of finite) p.completate[id] = 1;
   if (finite === ZONE) for (const id in p.vinti) p.vinti[id] = 1;
   Object.assign(p, { oro, essenza: 1e6, reclute: [...STORIA] });
-  if (gilda) { p.quest = 3; R.costruisciGilda(p); gildaCresciuta(R, p, SEI); p.oro = oro; }
+  if (gilda) { p.quest = 3; require('./carica').sede(R, p); gildaCresciuta(R, p, SEI); p.oro = oro; }
   return p;
 }
 const testoDi = (lingua, gruppo, id) => TESTI[lingua][gruppo][id] || TESTI[lingua].gilda[gruppo][id];

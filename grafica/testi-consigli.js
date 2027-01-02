@@ -5,7 +5,11 @@
 TESTI.en.grafica.consigli = {
   titolo: 'Tip: {nome}', avanti: 'Got it', basta: 'No more tips', lezione: 'There is a lesson on the ground floor.', si: 'Tips: on', no: 'Tips: off',
   voci: {
+    coincidenza: { nome: 'the board', testo: 'The board wants {reazione}: {uno} and {due}. One element leaves its trace, the other sets it off. Check the turn order: both have to act before the round ends.' },
+    valigia: { nome: 'shut case', testo: 'Half of every hit on {nemico} ends up in the case. Use two elements on it, one after the other: the reaction opens the case and leaves it exposed.' },
     turnoInDue: { nome: 'one turn for two', testo: '{lui} and {lei} share this turn. The button next to the moves switches between them, as often as you like, until you use a move.' },
+    circuito: { nome: 'the circuit', testo: 'Bulbs with a gold edge are reactions you\'ve already done: don\'t repeat any of them. Light them all and {nemico} loses a large piece of health.' },
+    accumulo: { nome: 'charged enemies', testo: 'You repeated a reaction, and {nemico} took the charge: its next move deals +{percento}%. Choose a different reaction, and beat whoever is charged before its turn.' },
     regola: { nome: 'the rule of a boss', testo: '{nemico} has a rule: {regola}. Respect it and you are rewarded. Each mistake makes the next one cost more: the sign at the top keeps count.' },
     pericolo: { nome: 'red border', testo: '{chi} may fall to the next blow of {nemico}. Beat that enemy first, or push its turn back with {lei}\'s Frost Arrow.',
       senza: '{chi} may fall to the next blow of {nemico}. Beat that enemy first, or let whoever can heal or protect act now.' },
@@ -26,6 +30,7 @@ TESTI.en.grafica.consigli = {
     scudoLuce: { nome: 'shield of light', testo: 'It only gives way if a single move takes it all off, otherwise it comes back whole and burns you. Prepare with Mark or Sweep, then strike your hardest.' },
     barre: { nome: 'more than one health bar', testo: 'When a bar of {nemico} runs out, extra damage and marks are lost. Finish it with a small hit, and keep the strongest moves for the next full bar.' },
     posa: { nome: 'striking a pose', testo: '{nemico} answers the first move that hurts it. Choose who can take the blow, then stop the bar on green. Waiting does not help: the pose stays.' },
+    regge: { nome: 'holding the ceiling', testo: 'Don\'t touch {nemico} while it holds up the ceiling: every move that hits it drops rocks on all of you. Hit the others or get ready: on its turn it lets go, exposed.' },
     cerone: { nome: 'greasepaint', testo: '{chi} has {strati} layers. On their turn each one takes {percentoCerone}% of max health, then one comes off. {chierica}\'s Heal removes {curaCerone}: do not let them pile up.',
       senza: '{chi} has {strati} layers. On their turn each one takes {percentoCerone}% of max health, then one comes off. Beat whoever puts them on you first.' },
     leggi: { nome: 'the law', testo: 'A forbidden move costs whoever uses it {percentoCondanna}% of max health and {energiaCondanna} energy. The laws change every round: choose another move, or wait for the next one.' },
@@ -59,7 +64,11 @@ TESTI.en.grafica.consigli = {
 TESTI.it.grafica.consigli = {
   titolo: 'Consiglio: {nome}', avanti: 'Ho capito', basta: 'Non mostrarne più', lezione: 'C\'è una lezione al piano terra.', si: 'Consigli: sì', no: 'Consigli: no',
   voci: {
+    coincidenza: { nome: 'il tabellone', testo: 'Il tabellone vuole {reazione}: {uno} e {due}. Un elemento lascia la traccia, l\'altro la fa reagire. Guardate i turni: devono agire tutti e due prima che il round finisca.' },
+    valigia: { nome: 'valigia chiusa', testo: 'Metà di ogni colpo su {nemico} finisce nella valigia. Usate su di lui due elementi, uno dopo l\'altro: la reazione la apre e lo lascia esposto.' },
     turnoInDue: { nome: 'un turno in due', testo: '{lui} e {lei} dividono questo turno. Il pulsante accanto alle mosse passa dall\'uno all\'altra, quante volte vuoi, finché non usi una mossa.' },
+    circuito: { nome: 'il circuito', testo: 'Le lampadine con il bordo d\'oro sono le reazioni già fatte: non ripeterne nessuna. Accese tutte, {nemico} perde un bel pezzo di vita.' },
+    accumulo: { nome: 'nemici carichi', testo: 'Avete ripetuto una reazione, e {nemico} ha preso la carica: la sua prossima mossa fa +{percento}%. Scegli una reazione diversa, e batti chi è carico prima del suo turno.' },
     regola: { nome: 'la regola dei boss', testo: '{nemico} ha una regola: {regola}. Chi la rispetta ci guadagna, e a ogni errore il prossimo costa di più. La targa in alto tiene il conto.' },
     pericolo: { nome: 'bordo rosso', testo: '{chi} può cadere al prossimo colpo di {nemico}. Fai cadere prima quel nemico, o rallentalo con Freccia gelida di {lei}.',
       senza: '{chi} può cadere al prossimo colpo di {nemico}. Fai cadere prima quel nemico, o fai agire chi sa curare o proteggere.' },
@@ -80,6 +89,7 @@ TESTI.it.grafica.consigli = {
     scudoLuce: { nome: 'scudo di luce', testo: 'Cede solo se una mossa sola lo toglie tutto, altrimenti torna intero e vi brucia. Preparate con Marchio o Spazzata, poi usate il colpo più forte.' },
     barre: { nome: 'più barre di vita', testo: 'Quando una barra di {nemico} finisce, il danno in più e i marchi vanno persi. Finiscila con un colpo piccolo, e tieni le mosse forti per la prossima.' },
     posa: { nome: 'in posa', testo: '{nemico} risponde alla prima mossa che gli fa danno. Scegli chi può reggere, poi ferma la barra sul verde. Aspettare non serve: la posa resta.' },
+    regge: { nome: 'regge il soffitto', testo: 'Non toccare {nemico} finché regge il soffitto: ogni mossa che lo colpisce fa cadere sassi su tutti. Colpisci gli altri: al suo turno lo posa, e resta esposto.' },
     cerone: { nome: 'cerone', testo: '{chi} ne ha {strati} strati. Al suo turno ognuno toglie il {percentoCerone}% della vita massima, poi uno si stacca. Cura di {chierica} ne toglie {curaCerone}: non farli salire.',
       senza: '{chi} ne ha {strati} strati. Al suo turno ognuno toglie il {percentoCerone}% della vita massima, poi uno si stacca. Buttate giù per primo chi ve lo mette addosso.' },
     leggi: { nome: 'la legge', testo: 'Una mossa vietata costa a chi la fa il {percentoCondanna}% della vita massima e {energiaCondanna} energia. Le leggi cambiano a ogni round: usa un\'altra mossa, o aspetta il prossimo.' },

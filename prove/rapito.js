@@ -2,6 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, creaRegole } = require('./carica')();
 const R = creaRegole(DATI), D = R.dati, ids = Object.keys(DATI.regioni), ZONA = DATI.rapimento.zona, DUE = ['lui', 'lei'], STORIA = Object.keys(DATI.personaggi), RECLUTE = STORIA.filter(id => !DUE.includes(id));
+require('./carica').comEra(R);   // qui i salvataggi vecchi si leggono com'erano, anche oltre la gilda
 const copia = x => JSON.parse(JSON.stringify(x)), ruolo = id => D.personaggi[id].ruolo, altro = id => DUE.find(x => x !== id), prima = regione => ids.slice(0, ids.indexOf(regione));
 
 // Una partita arrivata a un certo punto. finite: le regioni superate. vinte: quante Stampede. guida: chi si è scelto di essere
@@ -19,7 +20,7 @@ function partita({ finite = prima('pozzo'), vinte = 1, guida = 'lui', forte = tr
 }
 function riempi(p) { for (const id of p.reclute) R.scegliRecluta(p, id, false); return p; }
 function rapita(come = {}) { const p = partita(come); assert.equal(R.rapisci(p), altro(p.guida)); return p; }
-const conGilda = p => { p.gilda = null; p.oro = 1e8; p.quest = 3; p.ingaggi = [...R.capitoli]; assert.ok(R.costruisciGilda(p)); for (const id of Object.keys(DATI.gilda.personaggi)) R.arruola(p, id); return require('./carica').gildaCresciuta(R, p); };
+const conGilda = p => { p.gilda = null; p.oro = 1e8; p.quest = 3; p.ingaggi = [...R.capitoli]; assert.ok(require('./carica').sede(R, p)); for (const id of Object.keys(DATI.gilda.personaggi)) R.arruola(p, id); return require('./carica').gildaCresciuta(R, p); };
 const rilegge = (p, run = null) => { const x = R.leggiSalvataggio(R.scriviSalvataggio(p, {}, run)); assert.ok(x, 'il salvataggio non si legge'); return x; };
 const aperte = p => Object.fromEntries(['pozzo', ZONA, 'casa', 'cima'].map(id => [id, R.regioneAperta(p, id)]));
 function passo(s) {

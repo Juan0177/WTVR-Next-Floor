@@ -628,6 +628,7 @@ function colBoss([regione, tipo, piano], altro, segni = {}) {
   if (s.schiera) s.schiera.meta = Math.max(0, R.pianoAttuale(s).mete?.findIndex(m => m[0].nemici.includes(tipo)) ?? 0);   // dove ci sono due metà, quella in cui sta lui
   Object.assign(n, { tipo, barra: 1, pv: 9000, pvMax: 9000, scudo: 0, lastre: 0, calore: 0, ...segni });
   if (D.nemici[tipo].regola?.id === 'aperture') s.apertura = { bersaglio: n.id, come: 'forte', da: n.id, fatta: false, turno: false, altri: false, fino: 100, serie: 0, errori: segni.errori ?? 0, lasciate: segni.errori ?? 0, grazia: false, giro: 1 };   // come allo scontro con lei: al primo piano non c'è
+  if (D.nemici[tipo].regola?.id === 'coincidenza') s.tabellone = { reazione: 'conduzione', dopo: 'detonazione', fatta: false, turni: 1, fino: 100 };
   if (D.nemici[tipo].regola?.id === 'cottimo') s.cottimo = { quota: 2, fatti: 1, turni: 0, fino: 100, giro: 1 };
   p.vista = new Map([...s.eroi, ...s.nemici].map(u => [u.id, { ...u, regola: u.lato === 'nemici' ? R.regolaAttiva(s, u) : null }]));
   p.pozzo = regione === 'pozzo' ? { debiti: { storia: 1, gilda: 0 }, paga: 'gilda', pagati: 0 } : null;
@@ -635,9 +636,9 @@ function colBoss([regione, tipo, piano], altro, segni = {}) {
   p.previsioni = {};                        // quelle di chi c'era prima di lui
   return { ...x, n: p.vista.get(n.id) };
 }
-const CON_TARGA = ['corte', 'calore', 'vetro', 'luce', 'posa', 'presi', 'lati', 'registro', 'quote', 'aperture'];
+const CON_TARGA = ['corte', 'calore', 'vetro', 'luce', 'posa', 'presi', 'lati', 'registro', 'quote', 'aperture', 'coincidenza', 'regge'];
 test('ogni boss dice la sua regola: targa, legenda, foglio e spiegazione, in tutte le lingue e misure', () => {
-  assert.equal(CON_REGOLA.length, 29, String(CON_REGOLA.map(c => c.join(' '))));
+  assert.equal(CON_REGOLA.length, 36, String(CON_REGOLA.map(c => c.join(' '))));
   assert.deepEqual([...new Set(CON_REGOLA.map(([, t]) => D.nemici[t].regola.id))].sort(), Object.keys(TESTI.it.grafica.regole).filter(k => TESTI.it.grafica.regole[k].breve).sort());
   const voce = ETICHETTE.find(e => e.id === 'regola'), lunghe = new Set();
   for (const caso of CON_REGOLA) for (const lingua of LINGUE) for (const [l, a] of MISURE) for (const errori of [0, 2]) {

@@ -1,7 +1,8 @@
 // I salvataggi delle versioni dalla 54 alla 66 letti da quella di adesso: un livello di gear per zona, le substat scelte con il valore "alto", l'oro dei refine e le rune che tornano, e la run in corso. node --test prove/gear-salvataggi.js
 // salvataggi-vecchi.json.gz tiene sette salvataggi veri, scritti dalle regole di allora, e i numeri di ogni pezzo ai 28 livelli che aveva dalla 61 alla 65. Non si può rifare: quelle regole non ci sono più
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path'), zlib = require('zlib');
-const { DATI, creaRegole } = require('./carica')(), { gildaCresciuta } = require('./carica'), R = creaRegole(DATI), D = R.dati, ZONE = Object.keys(DATI.regioni), PEZZI = Object.keys(D.gear), voci = R.vociSubstat();
+const { DATI, creaRegole } = require('./carica')(), { gildaCresciuta } = require('./carica'), R = creaRegole(DATI), D = R.dati, ZONE = Object.keys(DATI.regioni).filter(id => !DATI.regioni[id].rovescio), PEZZI = Object.keys(D.gear), voci = R.vociSubstat();
+require('./carica').comEra(R);   // qui i salvataggi vecchi si leggono com'erano, anche oltre la gilda
 const { salvataggi, tabelle } = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(__dirname, 'salvataggi-vecchi.json.gz')))), copia = x => JSON.parse(JSON.stringify(x));
 // Dove finiva ogni tappa dei 28 livelli di allora, e quanto costava ogni refine
 const FINE = [1, 3, 5, 10, 15, 20, 25, 26, 27, 28], REFINE = [80, 160, 320, 640, 1280, 2500, 5000, 10000], somma = l => l.reduce((a, b) => a + b, 0);
@@ -21,7 +22,7 @@ function progressi(fino = 'casa') {
   p.vinti.guardiano = 1; p.reclute = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo || DATI.personaggi[id].comprabile);
   for (const id of ['chierica', 'pietra', 'gladiatrice', 'fuochista']) assert.ok(R.scegliRecluta(p, id));
   for (const id of Object.keys(p.livelli)) p.livelli[id] = DATI.regioni[fino].livelloMassimo;
-  Object.assign(p, { oro: 1e7, quest: 3, ingaggi: [...R.capitoli] }); R.costruisciGilda(p); for (const id of Object.keys(DATI.gilda.personaggi)) assert.ok(R.arruola(p, id), id); gildaCresciuta(R, p);
+  Object.assign(p, { oro: 1e7, quest: 3, ingaggi: [...R.capitoli] }); require('./carica').sede(R, p); for (const id of Object.keys(DATI.gilda.personaggi)) assert.ok(R.arruola(p, id), id); gildaCresciuta(R, p);
   for (const id of Object.keys(p.gear)) p.gear[id] = D.gear[id].iniziale ? R.livelloMassimo(p, id) : 1;
   return p;
 }
@@ -46,7 +47,7 @@ for (const { nome, eroi, salvataggio } of salvataggi) test(`un salvataggio vero,
   const { versione, progressi: v } = salvataggio, letto = leggi(salvataggio); assert.ok(letto?.convertito); const { progressi: q, run } = letto;
   assert.ok(run); assert.deepEqual(eroiDi(run).map(e => [e.id, e.attacco, e.pvMax, e.velocita]), eroi); assert.ok(eroiDi(run).every(e => !('refineUlti' in e)));
   assert.equal(!!q.ripartenza, !!v.ripartenza); assert.ok(!['refine', 'tiro', 'spesa', 'perZona'].some(k => k in q));
-  if (versione === 66) { assert.deepEqual(conNomi(q.substat), v.substat); assert.deepEqual(copia({ ...q, substat: 0 }), { ...v, substat: 0 }, 'e tutto il resto è com\'era'); }
+  if (versione === 66) { assert.deepEqual(conNomi(q.substat), v.substat); const ribalta = Object.fromEntries(Object.keys(DATI.regioni).filter(R.rovescia).map(id => [id, 0])), capi = Object.fromEntries(Object.keys(q.vinti).filter(id => R.rovescia(R.postoCapo(id).regione)).map(id => [id, 0])); assert.equal(q.trasferta, false); const { trasferta, ...resto } = copia({ ...q, substat: 0 }); assert.deepEqual(resto, { ...v, substat: 0, completate: { ...v.completate, ...ribalta }, scalati: { ...v.scalati, ...ribalta }, vinti: { ...v.vinti, ...capi } }, 'e tutto il resto è com\'era'); }
   let oro = v.oro, rune = versione >= 65 ? v.rune : (v.rune + (v.tiro ? 1 : 0)) * 5;
   for (const [id, n] of Object.entries(v.gear)) {
     if (!n) { assert.ok(!q.gear[id] && !(id in q.substat), id); continue; }

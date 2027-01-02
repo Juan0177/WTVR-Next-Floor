@@ -275,9 +275,12 @@ const BRANI = {
       tribunale: { trasponi: -5, tempo: 136, strumenti: { voce: { suono: 'tromba', volume: 1 }, sotto: { suono: 'organo', da: 'g3', volume: 0.9 } }, colpi: { martelletto: 'x...........x...' } },
       giardino: { trasponi: 4, tempo: 146, strumenti: { voce: { suono: 'lama', volume: 1 }, sotto: { suono: 'liuto', da: 'g3', volume: 1.1 } }, colpi: { tamburo: 'x.....x.x...o...' } },
       pozzo: { trasponi: -1, tempo: 148, strumenti: { voce: { suono: 'ocarina', volume: 1.1 }, sotto: { suono: 'pozzo', da: 'g3', volume: 0.9 } }, colpi: { goccia: '......x.......o.', moneta: 'x...............' } },
+      stazione: { trasponi: -7, tempo: 150, strumenti: { voce: { suono: 'tromba', volume: 0.9 }, sotto: { suono: 'corno', da: 'd3', volume: 0.5 } }, colpi: { tamburo: 'x.o.....x.o.....', ticchettio: 'x...x...x...x...' } },
       casa: { trasponi: -4, tempo: 140, strumenti: { voce: { suono: 'carillon', volume: 1.4 } }, colpi: { tamburo: 'x.....o.x...o...' } },
       cima: { trasponi: -6, tempo: 132, strumenti: { voce: { suono: 'organo', volume: 1.15 }, sotto: { suono: 'corno', da: 'd3', volume: 0.45 } }, colpi: { moneta: 'x...............' } },
+      centrale: { trasponi: -2, tempo: 138, strumenti: { voce: { suono: 'corno', volume: 1.2 }, sotto: { suono: 'organo', da: 'g3', volume: 0.9 } }, colpi: { ticchettio: 'x.o.x.o.x.o.x.o.' } },
       mezzanino: { trasponi: 5, tempo: 142, strumenti: { voce: { suono: 'ocarina', volume: 1.1 }, sotto: { suono: 'pizzico', da: 'g3', volume: 1 } }, colpi: { ticchettio: 'x.o.x.o.x.o.x.o.' } },
+      fondamenta: { trasponi: -7, tempo: 134, strumenti: { voce: { suono: 'corno', volume: 1.15 }, sotto: { suono: 'organo', da: 'c3', volume: 0.5 } }, colpi: { incudine: 'x.......o...x...' } },
     } },
 
   bossCripta: { tempo: 156, misura: 8, forma: 'A A B', daCapo: true,
@@ -524,8 +527,87 @@ BRANI.vena = { tempo: 60, misura: 8, forma: 'A B',
       filone: 'eb5/2 c5/2 ab4/4 | g4/6 bb4/2 | c5/2 ab4/2 f4/4 | eb4/6 ./2 | c5/2 eb5/2 g5/4 | f5/4 d5/4 | b4/2 d5/2 g4/4 | ./8' },
   } };
 
+// Ribalta: una città che non dorme e non sa perché. La fisarmonica non c'è, resta l'organo che tiene, sotto cammina un pizzicato, e in alto un carillon suona una canzone di cui nessuno ricorda le parole. In B si sente la corriera che parte
+BRANI.ribalta = { tempo: 84, misura: 8, forma: 'A B A',
+  strumenti: { voce: { suono: 'carillon', volume: 0.95 }, corno: { suono: 'corno', volume: 0.55 }, archi: { suono: 'tappeto', da: 'f3', volume: 0.55 }, sotto: { suono: 'pizzico', da: 'f3', volume: 0.7 }, basso: { suono: 'basso', da: 'f2', volume: 1 } },
+  parti: {
+    A: { accordi: 'Fm | Fm | Db | C | Fm | Bbm | C | Fm', archi: '135/8', basso: '1/3 5 1/2 5/2', sotto: './2 3 5 ./2 5 3', colpi: { goccia: '............x...' },
+      voce: 'f4/3 ab4 c5/4 | bb4/2 ab4/2 g4/2 ab4/2 | db5/3 c5 ab4/4 | g4/6 ./2 | c5/3 db5 c5/2 ab4/2 | bb4/3 ab4 f4/4 | g4/2 bb4/2 e4/4 | f4/6 ./2' },
+    B: { accordi: 'Db | Ab | Bbm | C | Db | Ab | C | C', archi: '135/8', basso: '1/2 5/2 1/2 5/2 | 1/2 5/2 1/2 5/2 | 1/2 5/2 1/2 5/2 | 1/2 5/2 1/2 5/2 | 1/2 5/2 1/2 5/2 | 1/2 5/2 1/2 5/2 | 1/4 5/4 | 1/8', sotto: './2 3 5 ./2 5 3', colpi: { rullante: '..o...o...o...o.' },
+      corno: 'f4/4 ab4/4 | c5/6 ab4/2 | bb4/4 db5/4 | c5/8 | ab4/4 f4/4 | eb4/6 ab4/2 | g4/4 e4/4 | c4/8' },
+  } };
+// La Stazione di Ribalta. Il tamburo sono le ruote sulle giunture, due colpi e una pausa. Il carillon è il segnale degli annunci: quattro note che chiedono attenzione, e poi l'annuncio non arriva.
+// In B il treno si allontana, e la melodia la finisce il corno, da un altro binario
+BRANI.stazione = { tempo: 88, misura: 8, forma: 'A A B',
+  strumenti: { segnale: { suono: 'carillon', volume: 0.95 }, voce: { suono: 'violino', volume: 1 }, lontano: { suono: 'corno', volume: 0.55 }, pioggia: { suono: 'gocce', da: 'e4', volume: 0.8 }, archi: { suono: 'tappeto', da: 'g3', volume: 1 }, basso: { suono: 'basso', da: 'e2', volume: 0.95 } },
+  parti: {
+    A: { accordi: 'Em | Em | C | B | Am | Em | F#dim | B', pioggia: '. 5 . 8 . 5 . 3', archi: '135/8', basso: '1/3 1 5/2 1/2', colpi: { tamburo: 'x.o.....x.o.....', ticchettio: 'x...o...x...o...' },
+      segnale: 'b5/2 g5/2 e5/2 b4/2 | ./8 | ./8 | ./8 | c6/2 a5/2 e5/2 c5/2 | ./8 | ./8 | ./8',
+      voce: './8 | e4/3 f#4 g4/4 | e5/3 d5 c5/2 g4/2 | f#4/6 ./2 | ./8 | g4/3 a4 b4/4 | c5/3 b4 a4/2 f#4/2 | d#5/4 b4/2 ./2' },
+    B: { accordi: 'C | G | Am | Em | C | Am | F#dim | B', pioggia: '8 5 3 5 8 5 3 5', archi: '135/8', basso: '1/2 1 5 8/2 5/2', colpi: { tamburo: 'x.o...x.o...x.o.', ticchettio: 'x...o...x...o...' },
+      voce: 'g5/3 f#5 e5/4 | d5/3 b4 g4/4 | c5/2 e5/2 a5/2 g5/2 | b4/6 ./2 | ./8 | ./8 | ./8 | ./8',
+      lontano: './8 | ./8 | ./8 | ./8 | e4/3 d4 c4/2 g3/2 | c4/2 e4/2 a4/2 g4/2 | f#4/3 e4 c4/2 a3/2 | b3/4 d#4/4' },
+  } };
+// Il Capostazione. La cassa è una locomotiva che non rallenta mai. T: il fischio, tre volte, e il segnale degli annunci suonato dall'organo. In B tutto corre di mezzo tono più in alto, come un treno che arriva
+BRANI.bossStazione = { tempo: 164, misura: 8, forma: 'T A A B', daCapo: true,
+  strumenti: { fischio: { suono: 'quadra', volume: 0.9 }, voce: { suono: 'tromba', volume: 1 }, ottoni: { suono: 'corno', da: 'e3', volume: 0.55 }, clave: { suono: 'pizzico', da: 'e4', volume: 0.75 }, canne: { suono: 'organo', volume: 1.1 }, basso: { suono: 'bassoDuro', da: 'e2', volume: 1.15 } },
+  parti: {
+    T: { accordi: 'Em | Em | C | B | Em | Em | F#dim | B', ottoni: '135/1 ./3 135/1 ./3', basso: '1 1 . 1 1 1 . 5', colpi: { cassa: 'x.x.....x.x.....', rullante: '............x.xx', ticchettio: 'x.o.x.o.x.o.x.o.' },
+      fischio: 'b5/1 ./1 b5/4 ./2 | ./8 | ./8 | ./8 | c6/1 ./1 c6/4 ./2 | ./8 | ./8 | b5/6 ./2', canne: './8 | b4/2 g4/2 e4/2 b3/2 | ./8 | d#4/2 f#4/2 b4/4 | ./8 | b4/2 g4/2 e4/2 b3/2 | c5/2 a4/2 f#4/2 c4/2 | d#4/4 b4/4' },
+    A: { accordi: 'Em | G | Am | B | Em | C | F#dim | B', clave: '1 5 3 5 8 5 3 5', ottoni: '135/1 ./3 135/1 ./3', basso: '1 1 8 1 1 5 1 8', colpi: { cassa: 'x.x...x.x.x...x.', rullante: '....x.......x..o', piatto: 'x.o.o.o.x.o.o.o.' },
+      voce: 'e5 f#5 g5 b5 e5/2 b4/2 | d5/2 g5/2 b5/4 | c6 b5 a5 e5 c5/2 e5/2 | d#5/4 f#5/4 | e5 f#5 g5 b5 e6/2 b5/2 | c6/3 b5 g5/4 | a5 c6 a5 f#5 c5/2 f#5/2 | b5/2 a5 f#5 d#5/4' },
+    B: { accordi: 'Fm | Fm | Db | C | Bbm | Fm | Gdim | C', clave: '8 5 3 5 8 5 3 5', ottoni: '135/6 ./2', basso: '1 1 8 1 5 1 8 1', colpi: { cassa: 'x.x.x.x.x.x.x.x.', rullante: '....x.......x.xx', piatto: 'x.o.x.o.x.o.x.o.' },
+      voce: 'f5/2 ab5/2 c6/4 | ab5/3 g5 f5/4 | db6/2 c6 ab5 f5/2 db5/2 | e5/4 g5/4 | bb5/2 db6/2 f6/4 | c6/3 ab5 f5/4 | g5 bb5 db6 bb5 g5/2 bb5/2 | c6/4 e6/2 c6/2', fischio: './8 | ./8 | ./8 | c6/1 ./1 c6/4 ./2 | ./8 | ./8 | ./8 | ./8' },
+  } };
+// La Centrale. Il ronzio è un si bemolle, e non si ferma mai: gli cammina sopra un basso sempre uguale, quello di chi gira dentro alle ruote
+BRANI.centrale = { tempo: 104, misura: 8, forma: 'A A B',
+  strumenti: { voce: { suono: 'corno', volume: 0.85 }, scintille: { suono: 'gocce', da: 'bb4', volume: 1 }, ronzio: { suono: 'organo', da: 'f3', volume: 0.4 }, archi: { suono: 'tappeto', da: 'bb3', volume: 0.9 }, basso: { suono: 'basso', da: 'e2' } },
+  parti: {
+    A: { accordi: 'Bbm | Bbm | Gb | F | Bbm | Ebm | Gb | F7', ronzio: '15/8', archi: '135/8', scintille: '. 8 . 5 ./4 | ./2 . 8 . 5 ./2', basso: '1 1 1 1 1 1 1 5', colpi: { ticchettio: 'x...o...x...o...', incudine: '............x...................', cassa: 'x.......x.......' },
+      voce: 'bb4/3 c5 db5/4 | f5/2 db5/2 bb4/4 | db5/3 c5 bb4/2 gb4/2 | a4/4 c5/4 | bb4/3 c5 db5/2 f5/2 | gb5/3 f5 eb5/4 | db5/2 bb4/2 gb4/4 | f4/2 a4/2 c5/4' },
+    B: { accordi: 'Gb | Db | Ebm | Bbm | Gb | Ab | Cdim | F', ronzio: '15/8', archi: '135/8', scintille: '1 5 8 5 0 5 8 5', basso: '1 1 1 1 5 5 8 5', colpi: { ticchettio: 'x.o.x.o.x.o.x.o.', incudine: 'x...............', cassa: 'x.......x.....x.' },
+      voce: 'db5/4 bb4/4 | f5/3 eb5 db5/4 | gb5/2 eb5/2 bb4/4 | db5/6 ./2 | bb5/3 ab5 gb5/4 | eb5/2 c5/2 ab4/4 | gb5/2 eb5/2 c5/4 | a4/6 ./2' },
+  } };
+// La Dinamo. In T le quattro note della torre, nella tonalità del ronzio; in A e in B ogni battuta cambia accordo e non ripete mai quella prima. In C il circuito si chiude: una battuta sì e una di buio, dove restano solo i passi
+BRANI.bossCentrale = { tempo: 150, misura: 8, forma: 'T A B C', daCapo: true,
+  strumenti: { dinamo: { suono: 'organo', volume: 1.3 }, voce: { suono: 'tromba', volume: 1 }, canne: { suono: 'organo', da: 'f3', volume: 0.45 }, clave: { suono: 'pizzico', da: 'f4', volume: 0.75 }, basso: { suono: 'bassoDuro', da: 'e2', volume: 1.1 } },
+  parti: {
+    T: { accordi: 'Bbm | Gb | Ebm | F | Bbm | Db | Cdim | F', canne: '135/6 ./2', basso: '1/2 1 1 1/2 5/2', colpi: { cassa: 'x.......x.......', rullante: '............x.xx', piatto: 'x...............', ticchettio: 'x.o.x.o.x.o.x.o.' },
+      dinamo: 'f4/2 bb4/2 c5/2 db5/2 | db5/3 c5 bb4/4 | gb4/2 bb4/2 c5/2 eb5/2 | eb5/3 db5 c5/4 | f4/2 bb4/2 c5/2 db5/2 | ab5/3 f5 db5/4 | gb5/2 f5/2 eb5/2 c5/2 | a4/4 f5/4' },
+    A: { accordi: 'Bbm | Gb | Ebm | F | Bbm | Gb | Cdim | F', canne: '135/1 ./3 135/1 ./3', clave: '1 5 3 5 8 5 3 5', basso: '1 1 8 1 1 5 1 8', colpi: { cassa: 'x...x...x...x...', rullante: '....x.......x..o', piatto: 'x.o.o.o.o.o.o.o.' },
+      voce: 'bb4 c5 db5 f5 bb5/2 f5/2 | gb5 f5 db5 bb4 db5/4 | gb5 f5 eb5 bb4 eb5/2 gb5/2 | f5 eb5 c5 a4 c5/4 | bb4 db5 f5 bb5 ab5/2 f5/2 | gb5 f5 db5 bb4 gb4/4 | eb5 gb5 bb5 gb5 eb5/2 c5/2 | f5/4 a5/4' },
+    B: { accordi: 'Gb | Ab | Fm | Bbm | Ebm | Bbm | C7 | F7', canne: '135/8', clave: '8 5 3 5 8 5 3 5', basso: '1 1 8 1 5 1 8 1', colpi: { cassa: 'x.....x.x.....x.', rullante: '....x.......x.xx', piatto: 'x.o.o.o.x.o.o.o.', incudine: 'x.......x.......' },
+      voce: 'bb5/4 gb5/2 db5/2 | c6/3 bb5 ab5/4 | ab5 f5 c5 ab4 f5/4 | db6/2 bb5/2 f5/4 | gb5/2 bb5/2 eb5/4 | f5/2 db5/2 bb4/4 | e5 g5 bb5 g5 c6/2 bb5/2 | a5/2 c6/2 f5/4',
+      dinamo: './4 db5/2 bb4/2 | ./4 eb5/2 c5/2 | ./4 c5/2 ab4/2 | f4/4 db5/4 | ./4 bb4/2 gb4/2 | ./4 f4/2 db4/2 | g4/4 e4/4 | f4/4 a4/4' },
+    C: { accordi: 'Bbm | Bbm | Gb | F', canne: '135/1 ./3 135/1 ./3 | ./8', basso: '1 1 8 1 1 5 1 8 | 1/2 ./6', colpi: { cassa: 'x...x...x...x...x...............', rullante: '....x.......x.xx................', ticchettio: '................x...o...x...o...' },
+      dinamo: 'f4/2 bb4/2 c5/2 db5/2 | ./8 | gb5/2 f5/2 db5/2 bb4/2 | ./8' },
+  } };
+// Ribalta: Le Fondamenta. Un passo pesante e lento, in Do minore: il peso sta sempre sul primo tempo, e la voce prova a salire di un gradino e torna giù. Sotto qualcuno batte sulla pietra, da dentro al muro
+BRANI.fondamenta = { tempo: 84, misura: 8, forma: 'A A B',
+  strumenti: { voce: { suono: 'corno', volume: 0.8 }, muro: { suono: 'pozzo', da: 'c4', volume: 0.9 }, archi: { suono: 'tappeto', da: 'g3', volume: 1 }, basso: { suono: 'basso', da: 'c2', volume: 1.1 } },
+  parti: {
+    A: { accordi: 'Cm | Cm | Ab | G | Cm | Fm | Ddim | G', muro: './2 5 3 ./4 | ./6 5 3', archi: '135/8', basso: '1/3 1 1/4', colpi: { tamburo: 'x.......o.......', incudine: '......o.......o.........o.......', goccia: '..................x.............' },
+      voce: 'c4/3 d4 eb4/4 | d4/2 c4/2 g3/4 | c4/3 d4 eb4/2 f4/2 | d4/6 ./2 | eb4/3 f4 g4/4 | ab4/2 g4/2 f4/4 | d4/3 eb4 f4/2 ab4/2 | g4/4 b3/2 ./2' },
+    B: { accordi: 'Ab | Eb | Fm | Cm | Db | Ab | Ddim | G', muro: '8 5 3 5 8 5 3 .', archi: '135/8', basso: '1/3 1 5/2 1/2', colpi: { tamburo: 'x...o...x.....o.', incudine: 'o...............' },
+      voce: 'eb4/3 f4 ab4/4 | g4/3 f4 eb4/4 | f4/2 ab4/2 c5/4 | bb4/2 g4/2 eb4/4 | f4/3 ab4 db5/4 | c5/3 bb4 ab4/4 | f4/2 d4/2 ab4/2 f4/2 | g4/6 ./2' },
+  } };
+// La Cariatide. In T tira su il soffitto: le quattro note della torre, una per battuta, sempre più in alto. In A regge: sotto si corre e lei tiene una nota lunga sola. In B posa, e si sente il fiato
+BRANI.bossFondamenta = { tempo: 138, misura: 8, forma: 'T A A B', daCapo: true,
+  strumenti: { lei: { suono: 'organo', volume: 1.35 }, sotto: { suono: 'violino', volume: 1.5 }, canne: { suono: 'organo', da: 'c3', volume: 0.45 }, clave: { suono: 'pizzico', da: 'c4', volume: 0.75 }, basso: { suono: 'bassoDuro', da: 'c2', volume: 1.15 } },
+  parti: {
+    T: { accordi: 'Cm | Cm | Ab | G | Cm | Fm | Ddim | G', canne: '135/6 ./2', basso: '1/2 1 1 1/2 1/2', colpi: { cassa: 'x.......x.......', rullante: '............x.xx', piatto: 'x...............', incudine: 'x...............' },
+      lei: 'g3/2 c4/2 c4/4 | g3/2 c4/2 d4/4 | ab3/2 c4/2 eb4/4 | b3/2 d4/2 g4/4 | g4/2 c5/2 c5/4 | ab4/2 c5/2 f5/4 | d5/2 f5/2 ab5/4 | g5/8' },
+    A: { accordi: 'Cm | Cm | Ab | Ab | Fm | Cm | Ddim | G', canne: '135/1 ./3 135/1 ./3', clave: '1 5 3 5 8 5 3 5', basso: '1 1 8 1 1 5 1 8', colpi: { cassa: 'x...x...x...x...', rullante: '....x.......x..o', piatto: 'x.o.o.o.o.o.o.o.' },
+      lei: 'g4/8 | ./8 | ab4/8 | ./8 | c5/8 | ./8 | ab4/8 | g4/4 b4/4',
+      sotto: './2 eb5 d5 c5/2 g4/2 | c5 d5 eb5 g5 eb5/2 d5/2 | ./2 c5 bb4 ab4/2 eb5/2 | c5 eb5 f5 ab5 g5/2 eb5/2 | ./2 ab5 g5 f5/2 c5/2 | eb5 d5 c5 g4 c5/2 eb5/2 | f5 ab5 g5 f5 d5/2 f5/2 | d5/4 g5/4' },
+    B: { accordi: 'Ab | Eb | Fm | Cm | Db | Ab | Ddim | G7', canne: '135/8', clave: '8 5 3 5 8 5 3 5', basso: '1 1 8 1 5 1 8 1', colpi: { cassa: 'x.....x.x.....x.', rullante: '....x.......x.xx', piatto: 'x.o.o.o.x.o.o.o.' },
+      lei: 'eb5/4 c5/4 | bb4/3 ab4 g4/4 | ab4/2 c5/2 f5/4 | eb5/3 d5 c5/4 | db5/4 f5/4 | eb5/3 db5 c5/4 | d5/2 f5/2 ab5/2 f5/2 | g5/2 d5/2 b4/4',
+      sotto: './4 ab5/2 eb5/2 | ./4 g5/2 eb5/2 | ./4 c6/2 ab5/2 | ./4 g5/2 eb5/2 | ./4 ab5/2 f5/2 | ./4 ab5/2 eb5/2 | f5 d5 ab4 d5 f5/2 ab5/2 | b5/2 g5/2 f5/2 d5/2' },
+  } };
+
 const SCALETTA = {
-  luoghi: { borgo: 'borgo', negozio: 'negozio', emporio: 'negozio', casa: 'casa', casetta: 'casetta', cimitero: 'cimitero', casaStrega: 'strega', gilda: 'negozio', miniera: 'vena', vena: 'vena' },
+  luoghi: { borgo: 'borgo', negozio: 'negozio', emporio: 'negozio', casa: 'casa', casetta: 'casetta', cimitero: 'cimitero', casaStrega: 'strega', gilda: 'negozio', miniera: 'vena', vena: 'vena',
+    ...Object.fromEntries(['ribalta', 'ribaltaMagazzini', 'ribaltaAccademia', 'ribaltaOfficina', 'ribaltaPalestra', 'ribaltaSede'].map(nome => [nome, 'ribalta'])) },
   pagine: { titolo: 'titolo', nuova: 'titolo', negozio: 'negozio', bottega: 'negozio', fabbro: 'fabbro', strega: 'strega', gilda: 'negozio', albero: 'albero', torre: 'porta', daUno: 'porta', vena: 'vena', nani: 'vena', riposo: 'riposo', potenzia: 'riposo', finale: 'finale', titoli: 'finale' },
   zone: {
     cripta: { scontro: 'cripta', boss: 'bossCripta' }, fucina: { scontro: 'fucina', boss: 'bossFucina' }, arena: { scontro: 'arena', boss: 'bossArena' },
@@ -536,6 +618,9 @@ const SCALETTA = {
     mezzanino: { scontro: 'mezzanino', boss: 'bossMezzanino' },
     casa: { scontro: 'vuoto', boss: 'bossVuoto' },
     cima: { scontro: 'cima', boss: 'bossCima' },
+    stazione: { scontro: 'stazione', boss: 'bossStazione' },
+    centrale: { scontro: 'centrale', boss: 'bossCentrale' },
+    fondamenta: { scontro: 'fondamenta', boss: 'bossFondamenta' },
   },
   tombe: { becchino: 'bossCimitero' },       // le ombre suonano la musica della loro zona, tranne chi una zona non ce l'ha
   ondate: 'ondate',                          // i Sotterranei, da qualunque zona arrivino i nemici

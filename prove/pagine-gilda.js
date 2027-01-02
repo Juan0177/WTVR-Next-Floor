@@ -6,7 +6,7 @@ const larga = testo => [...testo].reduce((t, l) => t + (avanza.get(l.charCodeAt(
 function finita(p) {
   for (const m of [p.completate, p.vinti]) for (const id in m) m[id] = 1;
   p.oro = 1e6; p.quest = 3;
-  R.costruisciGilda(p);
+  require('./carica').sede(R, p);
   for (const id of SEI) assert.ok(R.arruola(p, id));
   return p;
 }

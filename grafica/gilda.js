@@ -13,7 +13,7 @@ Object.assign(Schermate.prototype, {
   assunto(id) { const { progressi: pr } = this.partita; return R.comprabile(id) ? pr.reclute.includes(id) : pr.gilda.includes(id); },
   // La bacheca: tutti, divisi per dove vanno. Toccandone uno si apre la sua pagina
   gilda(f, p) {
-    if (!p.progressi.gilda) return this.cantiere(f, p);
+    if (!R.conSede(p.progressi)) return this.cantiere(f, p);
     const C = ASPETTO.colori;
     const gruppi = this.gruppiGilda(), attesi = R.inAttesa(p.progressi), dopo = gruppi.flatMap(g => g.chiusi).filter(id => !attesi.includes(id));
     this.pagina(this.sede('nome'), () => {
@@ -51,7 +51,7 @@ Object.assign(Schermate.prototype, {
   },
   // La pagina di uno solo. In cima ci sono gli altri del suo gruppo
   assumi(f, p) {
-    if (!p.progressi.gilda) return this.cantiere(f, p);
+    if (!R.conSede(p.progressi)) return this.cantiere(f, p);
     const vero = p.progressi, G = DATI.gilda, C = ASPETTO.colori, gruppi = this.gruppiGilda(), { id: gruppo, chi: tutti } = gruppi.find(g => g.chi.includes(this.ramo)) || gruppi[1], storia = gruppo === 'storia';
     const pr = R.tuttaLaGilda(vero), segreto = id => !storia && !R.nellaGilda(vero, id), suo = id => this.assunto(id);
     if (storia) pr.reclute = [...new Set([...pr.reclute, ...tutti])];
@@ -115,7 +115,7 @@ Object.assign(Schermate.prototype, {
   cantiere(f, p) {
     const { progressi: pr } = p, C = ASPETTO.colori, { costo, quest } = DATI.gilda, manca = costo - pr.oro;
     this.pagina(this.sede('cantiere'), () => {
-      f.paragrafo(this.sede('cantiereTesto'), C.testo);
+      f.paragrafo(p.t('grafica.ribalta.cantiereTesto'), C.testo);
       f.ritratti(f.x, f.y, R.inVetrina(pr), undefined, id => id === quest.chi);
       f.y += 36;
       f.bottone(f.x, f.y, Math.min(300, f.largo), 40, this.sede('costruisci', { costo: p.breve(costo) }), () => {
@@ -157,12 +157,13 @@ Object.assign(Schermate.prototype, {
   // contro le ombre del cimitero. Non alla prova della strega, che sveglia i tratti della squadra della storia
   puoSeconda(dove) {
     const { progressi } = this.partita;
-    return !!progressi.gilda?.length && (['ondate', 'vena'].includes(dove) || R.tombe.includes(dove) || (progressi.completate[dove] > 0 && !R.conMete(dove) && !R.conBravura(dove)));
+    if (R.rovescia(dove)) return !!progressi.gilda?.length;
+    return R.conSede(progressi) && progressi.gilda.length > 0 && (['ondate', 'vena'].includes(dove) || R.tombe.includes(dove) || (progressi.completate[dove] > 0 && !R.conMete(dove) && !R.conBravura(dove)));
   },
-  seconda(zona) { return !!this.conGilda && this.puoSeconda(zona); },
+  seconda(zona) { return (!!this.conGilda || R.rovescia(zona)) && this.puoSeconda(zona); },   // nella torre che scende va solo la gilda
   // cambia: la pagina che si apre toccando quella già scelta
   scegliTeam(f, p, zona, cambia) {
-    if (!this.puoSeconda(zona)) return;
+    if (!this.puoSeconda(zona) || R.rovescia(zona)) return;
     const { progressi } = p, totale = R.postiGilda(progressi);
     f.carte([false, true].map(gilda => {
       const scelta = this.seconda(zona) === gilda, apre = scelta && cambia;
@@ -172,15 +173,23 @@ Object.assign(Schermate.prototype, {
   },
   // La carta che dice chi della gilda viene, e apre la pagina per cambiarlo
   squadraSeconda(f, p) { f.carta({ titolo: this.sede('scegli'), squadra: p.squadraGilda, stato: p.t('grafica.zona.cambia'), azione: () => this.vai('squadraTorre') }); },
+  // Ripartendo dal guardiano sotto Ribalta, chi c'era: si legge, non si cambia
+  squadraSalvata(f, p) { f.carta({ titolo: p.t('grafica.ribalta.salvata'), squadra: R.gildaRipartenza(p.progressi), stato: p.t('grafica.zona.vedi'), azione: () => this.vai('squadraTorre') }); },
+  // Che cosa guadagna la gilda finendo un'area sotto Ribalta, se è quella a fermarla
+  premioArea(f, p, zona) {
+    const { gradi, dopo } = DATI.gilda, grado = gradi.find(g => g.dopo === zona), t = (k, v) => p.t('grafica.ribalta.' + k, v);
+    if (p.progressi.completate[zona] > 0 || (!grado && zona !== dopo)) return;
+    f.carta({ titolo: t('cresce'), righe: [{ testo: grado ? t('cresceTesto', { livello: grado.livello, zona: p.nomeRegione(grado.fino) }) : t('cresceTutto'), piana: true, colore: ASPETTO.colori.bene }] });
+  },
   // Si cambia posto nel borgo senza che valga come un ritorno dalla torre
   porta(luogo, dove) { const { borgo } = this.partita, { rientrati } = borgo; borgo.arriva(luogo, dove); borgo.rientrati = rientrati; },
   // Dalla sede: si sceglie la squadra e si va a provarla
   squadraGilda(f, p) {
-    const sospesa = R.inCorso(p.stato), con = azione => () => { this.conGilda = true; azione(); };
+    const giu = p.aRibalta, sospesa = R.inCorso(p.stato), con = azione => () => { this.conGilda = true; azione(); };
     this.paginaSquadra({ ...this.diGilda(), sotto: () => {
-      f.paragrafo(sospesa ? this.sede('sospesa') : this.doveGilda(), sospesa ? ASPETTO.colori.male : undefined);
-      f.fila([{ testo: this.sede('allaTorre'), icona: 'mischia', vivo: !sospesa, spento: sospesa, azione: con(() => { this.porta('borgo', 'torre'); this.regioneScelta = R.regioniAperte(p.progressi).findLast(id => this.puoSeconda(id)) || null; this.vai('torre'); }) },
-        R.cimiteroAperto(p.progressi) && (p.scene.includes('cimitero') || R.stampedeArrivata(p.progressi)) && { testo: this.sede('alCimitero'), icona: 'essenza', spento: sospesa, azione: con(() => { this.porta('cimitero', 'porta'); this.vai('villaggio'); }) }], 36);
-    } }, 'gilda');
+      f.paragrafo(sospesa ? this.sede('sospesa') : giu ? p.t('grafica.ribalta.daSopra') : this.doveGilda(), sospesa ? ASPETTO.colori.male : undefined);
+      f.fila([{ testo: giu ? p.t('grafica.ribalta.giu') : this.sede('allaTorre'), icona: 'mischia', vivo: !sospesa, spento: sospesa, azione: giu ? () => { this.porta('ribalta', 'buco'); this.vai('villaggio'); p.borgo.scena(() => p.borgo.alBuco()); } : con(() => { this.porta('borgo', 'torre'); this.regioneScelta = p.zoneQui().findLast(id => this.puoSeconda(id)) || null; this.vai('torre'); }) },
+        !giu && R.cimiteroAperto(p.progressi) && (p.scene.includes('cimitero') || R.stampedeArrivata(p.progressi)) && { testo: this.sede('alCimitero'), icona: 'essenza', spento: sospesa, azione: con(() => { this.porta('cimitero', 'porta'); this.vai('villaggio'); }) }], 36);
+    } }, giu ? 'villaggio' : 'gilda');
   },
 });

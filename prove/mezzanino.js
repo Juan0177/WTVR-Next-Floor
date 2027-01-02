@@ -1,7 +1,7 @@
 // Il Mezzanino, la zona tra il Pozzo e Casa: finire la mossa aperta, la Guardarobiera, l'Entità e chi ha portato via, i buff di qui e il salvataggio. node --test prove/mezzanino.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, traduci, creaRegole } = require('./carica')({ animali: true });
-const R = creaRegole(DATI), D = R.dati, ids = Object.keys(DATI.regioni), lingue = Object.keys(TESTI), ZONA = 'mezzanino', Z = DATI.regioni[ZONA], ENTITA = DATI.nemici.entita, GUARDIANA = DATI.nemici.guardarobiera, GUIDE = ['lui', 'lei'], ROUND = DATI.generali.durataRound;
+const R = creaRegole(DATI), D = R.dati, ids = Object.keys(DATI.regioni).filter(id => !DATI.regioni[id].rovescio), lingue = Object.keys(TESTI), ZONA = 'mezzanino', Z = DATI.regioni[ZONA], ENTITA = DATI.nemici.entita, GUARDIANA = DATI.nemici.guardarobiera, GUIDE = ['lui', 'lei'], ROUND = DATI.generali.durataRound;
 const altra = id => GUIDE.find(x => x !== id), tipoDi = id => (id === 'lui' ? 'corrottoLui' : 'corrottoLei'), capoDi = piano => (piano === 3 ? 'guardarobiera' : 'entita'), copia = x => JSON.parse(JSON.stringify(x));
 const vicini = (a, b, quanto = 1, dove = '') => assert.ok(Math.abs(a - b) <= quanto, `${dove} ${a} e ${b}`);
 

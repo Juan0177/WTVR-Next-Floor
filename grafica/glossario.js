@@ -5,7 +5,7 @@ const SEGNO = '\u0002', FINE_SEGNO = '\u0003', BASE_SEGNO = 0xE000, SPAZIO_FERMO
 
 const DI_CHI = ['energia', 'ulti'];          // le voci che cambiano con il personaggio di cui si legge
 // Le parole che, davanti a un boss con quella regola, spiegano la sua
-const DI_REGOLA = { favore: 'pubblico', leggi: 'leggi', debito: 'debiti', vetro: 'vetro', posa: 'posa', scudoLuce: 'luce', presi: 'presi', calore: 'calore', quote: 'quote', aperture: 'aperture', cottimo: 'cottimo' };
+const DI_REGOLA = { favore: 'pubblico', leggi: 'leggi', debito: 'debiti', vetro: 'vetro', posa: 'posa', scudoLuce: 'luce', presi: 'presi', calore: 'calore', quote: 'quote', aperture: 'aperture', cottimo: 'cottimo', coincidenza: 'coincidenza', corrente: 'corrente', regge: 'regge' };
 const BUFF_DI_TUTTI = ['cambioGuardia', 'chiavePesante', 'conduttore'];   // i buff che danno energia a chiunque; tutti gli altri la danno a John e Jane
 
 const Glossario = {
@@ -93,8 +93,9 @@ const Glossario = {
   },
   // Il favore che cambia da solo e con i colpi forti, la luce che torna dagli scudi, gli animali
   delleZone() {
-    const percento = x => Math.round(x * 100), { favore } = D.generali, { azioniNemici: A, nemici: N } = D;
-    return { favoreCaduta: -favore.caduta, restaFavore: favore.ovazione.resta, percentoBordata: percento(A.bordata.pubblico), percentoVerdetto: percento(A.verdetto.pubblico), percentoLuceTorna: percento(N.apprendista.riverbero), percentoAstronoma: percento(N.astronoma.regola.errore.da), massimoAstronoma: percento(N.astronoma.regola.errore.tetto), massimoOrologiaio: percento(N.orologiaio.regola.errore.tetto), percentoRegina: percento(N.regina.regola.errore.da), massimoRegina: percento(N.regina.regola.errore.tetto), percentoGuardiani: percento(N.verricello.regola.danno), percentoCustode: percento(N.custode.regola.danno),
+    const percento = x => Math.round(x * 100), { favore } = D.generali, { azioniNemici: A, nemici: N } = D, cariche = Object.values(N).map(n => n.accumula).filter(Boolean);
+    return { massimoCarica: R.dati.elementi.carico, percentoCarica: percento(Math.min(...cariche)), percentoCaricaMax: percento(Math.max(...cariche)),
+             favoreCaduta: -favore.caduta, restaFavore: favore.ovazione.resta, percentoBordata: percento(A.bordata.pubblico), percentoVerdetto: percento(A.verdetto.pubblico), percentoLuceTorna: percento(N.apprendista.riverbero), percentoValigia: percento(N.facchino.chiusa), turniTreno: N.capostazione.regola.servono, percentoAstronoma: percento(N.astronoma.regola.errore.da), massimoAstronoma: percento(N.astronoma.regola.errore.tetto), massimoOrologiaio: percento(N.orologiaio.regola.errore.tetto), percentoRegina: percento(N.regina.regola.errore.da), massimoRegina: percento(N.regina.regola.errore.tetto), percentoGuardiani: percento(N.verricello.regola.danno), percentoCustode: percento(N.custode.regola.danno),
              curaVeglia: D.skill.veglia.strati, percentoCarezza: percento(A.carezza.perfora), percentoBruca: percento(A.bruca.curaSe), puntiGazza: A.luccichio.regala, percentoScoppia: percento(Math.max(...Object.values(N).map(n => n.scoppia || 0))) };
   },
   // Chi si compra per la storia: Buona sorte, Malaugurio e i tagli del macellaio, con i nodi e il livello delle skill che hanno
@@ -148,7 +149,8 @@ const Glossario = {
   // colpi: quelli che peggiorano con i reati, e reato: di quanto
   valoriRegola(u, p) {
     const { regola: r } = u, { regola: k, riduzioneConEvocati } = D.nemici[u.tipo], cento = x => Math.round((x || 0) * 100), colpi = [D.nemici[u.tipo].schema, ...(D.nemici[u.tipo].atti || [])].flat().filter((a, i, l) => D.azioniNemici[a].parteReato && l.indexOf(a) === i), passo = Math.round((k.premio?.parte || 0) * 1000) / 10 / (u.volte || 1);
-    return { ...r, guida: p.stato?.guida ? p.nomeEroe(p.stato.guida) : '', primo: cento(k.pena?.parte ?? k.errore?.da ?? k.linfa), primoTutti: cento(k.pena?.tutti), passo: cento(k.errore?.passo), adesso: cento(k.pena?.parte) * r.errori, premio: r.premio.parte, cura: r.premio.cura, passoPremio: passo, massimoPremio: r.premio.massimo,
+    const reazione = id => (id ? p.t(`gilda.reazioni.${id}.nome`) : '');   // quella che annuncia il tabellone
+    return { ...r, ...(r.reazione !== undefined && { reazione: reazione(r.reazione), dopo: reazione(r.dopo) }), guida: p.stato?.guida ? p.nomeEroe(p.stato.guida) : '', primo: cento(k.pena?.parte ?? k.errore?.da ?? k.linfa), primoTutti: cento(k.pena?.tutti), passo: cento(k.errore?.passo), adesso: cento(k.pena?.parte) * r.errori, premio: r.premio.parte, cura: r.premio.cura, passoPremio: passo, massimoPremio: r.premio.massimo,
              moltEsposto: D.generali.corazza.esposto, coperto: cento(riduzioneConEvocati), scorza: cento(k.scorza), passaPoco: cento(k.passa?.[0]), passaTanto: cento(k.passa?.at(-1)), toga: cento(k.toga), colpi: colpi.map(a => p.t(`azioniNemici.${a}`)).join(p.t('grafica.regole.e')), reato: cento(D.azioniNemici[colpi[0]]?.parteReato), condanna: r.costa, energiaCondanna: D.generali.leggi.condanna.energia, perDebito: cento(k.danno), ognuno: cento(k.interessi), calma: cento(k.calma), percentoVetro: cento(D.generali.corazza.subiti) };
   },
   // Chi ha le leggi ma non la toga certe parole le dice in un altro modo
@@ -157,7 +159,7 @@ const Glossario = {
   // Tutta la regola, e a che punto è: per la targa in alto e per la parola che la riguarda
   dellaRegola(u, p) {
     const { regola: r } = u, { regola: k } = D.nemici[u.tipo], in2 = r.premio.esposto > 0;
-    const parti = { esposto: in2, scorza: k.scorza, passa: k.passa, cura: r.premio.cura > 0, apre: k.apre, comanda: r.comanda, toga: k.toga, senzaToga: !k.toga, ultima: r.dopo === false, dopo: r.dopo }, T = TESTI[p.lingua].grafica.regole[r.id];
+    const parti = { esposto: in2, aiuto: r.id === 'regge' && k.aiuto, scorza: k.scorza, passa: k.passa, cura: r.premio.cura > 0, apre: k.apre, comanda: r.comanda, toga: k.toga, senzaToga: !k.toga, ultima: r.dopo === false, dopo: r.dopo, suLui: k.suLui, adesso: r.reazione }, T = TESTI[p.lingua].grafica.regole[r.id];
     return { nome: p.t('grafica.regole.titolo', { chi: p.nome(u.id), nome: this.regola(u, p, 'nome') }), testo: ['testo', ...Object.keys(parti).filter(x => parti[x] && T[x])].map(x => this.regola(u, p, x)).join(' ') + '\n' + this.puntoRegola(u, p) };
   },
   puntoRegola(u, p) { return p.t('grafica.regole.punto', { ...u.regola, conto: this.regola(u, p, 'conto'), costo: this.regola(u, p, 'costo') }); },

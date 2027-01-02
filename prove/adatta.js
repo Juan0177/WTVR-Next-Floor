@@ -1,6 +1,8 @@
 // Le zone già finite seguono la squadra che entra: node --test prove/adatta.js. Le percentuali si misurano con prove/simula-adatta.js
 const test = require('node:test'), assert = require('node:assert/strict');
-const { DATI, TESTI, creaRegole } = require('./carica')(), R = creaRegole(DATI), ZONE = Object.keys(DATI.regioni), SEI = require('./carica').seiGilda(DATI), copia = x => JSON.parse(JSON.stringify(x));
+const { DATI, TESTI, creaRegole } = require('./carica')(), R = creaRegole(DATI), ZONE = Object.keys(DATI.regioni).filter(id => !DATI.regioni[id].rovescio),   // Ribalta è solo della gilda: la provano le ribalta-*.js
+      SEI = require('./carica').seiGilda(DATI), copia = x => JSON.parse(JSON.stringify(x));
+require('./carica').comEra(R);   // qui i salvataggi vecchi si leggono com'erano, anche oltre la gilda
 // Chi ha finito le prime "finite" zone, con tutto il gear normale a "gear" livelli dal massimo
 function progressi(finite, { meno = 0, livello = 1, compagni = ['chierica'] } = {}) {
   const p = R.nuoviProgressi();
@@ -10,7 +12,7 @@ function progressi(finite, { meno = 0, livello = 1, compagni = ['chierica'] } = 
   for (const id of Object.keys(p.livelli)) p.livelli[id] = livello;
   p.reclute = ['chierica', 'pietra', 'gladiatrice', 'fuochista', 'assassino'];
   for (const id of compagni) R.scegliRecluta(p, id);
-  if (finite > 6) { p.quest = 3; p.oro = 1e6; R.costruisciGilda(p); for (const id of SEI) R.arruola(p, id); }
+  if (finite > 6) { p.quest = 3; p.oro = 1e6; require('./carica').sede(R, p); for (const id of SEI) R.arruola(p, id); }
   return p;
 }
 const vita = s => s.nemici.reduce((t, n) => t + n.pvMax, 0), attacco = s => s.nemici.reduce((t, n) => t + n.attacco, 0);
@@ -41,7 +43,7 @@ test('una zona che non è nell\'elenco tiene i suoi numeri', () => {
 
 test('il boss e il guardiano hanno un numero loro: vale solo al loro piano, e la gilda ha il proprio', () => {
   const p = progressi(9);
-  for (const [zona, numeri] of Object.entries(DATI.adatta.zone)) if (!R.conMete(zona)) for (const gilda of [false, true]) {
+  for (const [zona, numeri] of Object.entries(DATI.adatta.zone)) if (!R.conMete(zona) && !R.rovescia(zona)) for (const gilda of [false, true]) {
     const { boss = 0, saleBoss = 0, guardiano = 0 } = gilda ? numeri.gilda : numeri, s = gilda ? R.iniziaSeconda(copia(p), 3, zona) : R.nuovaRun(3, p, false, zona), { vita, danno } = s.adatta;
     const visto = piano => { const { gruppi: [g], torre } = DATI.regioni[zona].piani[piano - 1], forza = DATI.regioni[zona].forza || { vita: 1, danno: 1 }, qui = R.gruppo({ ...s, piano, gruppo: 0 }); return [qui.vita / (g.vita * forza.vita * (torre?.vita ?? 1) * vita), qui.danno / (g.danno * forza.danno * (torre?.danno ?? 1) * danno)]; };
     const atteso = Math.exp(boss) * vita ** saleBoss;

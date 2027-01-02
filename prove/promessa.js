@@ -4,6 +4,7 @@ const { DATI: VERI, TESTI, creaRegole } = require('./carica')({ difese: false })
 const DATI = JSON.parse(JSON.stringify(VERI));
 DATI.generali.critProbabilita = 0;            // niente critici: i danni sono esatti
 const R = creaRegole(DATI), D = R.dati, K = DATI.ulti.promessa, copia = x => JSON.parse(JSON.stringify(x));
+require('./carica').comEra(R);   // qui i salvataggi vecchi si leggono com'erano, anche oltre la gilda
 
 function scontro(chi = ['chierica'], { quanti = 2, regole = R } = {}) {
   const p = regole.nuoviProgressi();

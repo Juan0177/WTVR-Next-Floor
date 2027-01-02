@@ -110,3 +110,93 @@ class QuadroTorre extends Mattoni {
     for (const [dx, dy] of nubi) this.pezzo('nube', Math.floor(largo * dx), su + Math.floor(alto * dy));
   }
 }
+
+/* La torre rovesciata: in cima Ribalta con la balaustra, e sotto un'area per piano, la prima in alto. Si scende, e più si scende più è buio.
+   Le misure e i colori sono in ASPETTO.torre.buco. Le frecce vanno come si legge: su torna verso la città, giù scende. */
+class QuadroBuco extends QuadroTorre {
+  static misura(alto, aree) {
+    const { cima, piano } = ASPETTO.torre.buco, da = i => cima + i * piano, fondo = da(Math.max(1, aree.length)), scelta = Math.max(0, aree.findIndex(a => a.scelto));
+    // Se non ci sta tutto si inquadra quella scelta, senza lasciare vuoto in fondo
+    return { cima, da, fondo, su: Math.max(0, Math.min(fondo + 24 - alto, da(scelta) + Math.floor((piano - alto) / 2))) };
+  }
+  // aree: dall'alto, { id, nome, scelto }. chiuse: le scale sono sotto le macerie, e si scende con il montacarichi. sopra: chi resta alla balaustra, gruppo: chi scende.
+  // Restituisce i riquadri da toccare, come QuadroTorre
+  mostra(inquadra, largo, alto, aree, { chiuse, sopra, gruppo }) {
+    this.pulisci();
+    const B = ASPETTO.torre.buco, M = ASPETTO.torre, C = ASPETTO.colori, T = ASPETTO.viaggio.mete.citta, { l, a, stacco } = M.frecce, accanto = aree.length > 1 && largo >= (B.pozzo + 2) * 2 + l + 12, centro = Math.floor((largo - (accanto ? l + 4 : 0)) / 2), { cima, da, su } = QuadroBuco.misura(alto, aree), fondo = Math.max(alto + su, da(aree.length + 1));
+    inquadra.setBackgroundColor(T.fondo).setScroll(0, su);
+    const g = this.tela().fillStyle(T.schegge);
+    for (let i = 1; i * 900 < largo * cima; i++) g.fillRect(Math.floor(i * 0.61803 % 1 * largo), Math.floor(i * 0.75488 % 1 * (cima - 30)), 1, 1);
+    this.striscia('ribalta-skyline', largo, cima, 1);
+    // La terra, tagliata di netto: ogni area ha il suo strato
+    const scavo = this.tela(), strato = i => Math.min(i, B.terra.length - 1), p = B.pozzo;   // le frecce stanno di lato, e il pozzo si sposta per far loro posto
+    scavo.fillStyle(B.suolo).fillRect(0, cima - 3, largo, 5);
+    for (let i = 0; i <= aree.length; i++) {
+      const y = i ? da(i) : cima + 2, a = i < aree.length ? da(i + 1) - y : fondo - y;
+      scavo.fillStyle(B.terra[strato(i)]).fillRect(0, y, largo, a).fillStyle(B.sasso[strato(i)]);
+      for (let n = 1; n < largo / 10; n++) scavo.fillRect(Math.floor(n * 0.61803 % 1 * largo), y + 4 + Math.floor((n * 0.75488 + i * 0.3) % 1 * (a - 8)), 3 + n % 4, 2);
+      scavo.fillStyle(0x14111c).fillRect(centro - p - 2, y, p * 2 + 4, a).fillStyle(B.parete).fillRect(centro - p - 1, y, p * 2 + 2, a).fillStyle(B.buio[strato(i)]).fillRect(centro - p + 3, y, p * 2 - 6, a);
+    }
+    aree.forEach(({ id }, i) => { this.dentro(id, centro, da(i), B, strato(i)); this.scala(centro, da(i), i, B, chiuse); });
+    if (chiuse) this.macerie(centro, cima, B); else this.pezzo('ribalta-ingresso', centro, cima - 42, 0.5);
+    const scelta = aree.findIndex(a => a.scelto), persona = (id, x, y, verso) => this.pezzi.add(this.scena.add.image(x, y, ASPETTO.borgo.passi[id], verso).setOrigin(0.5, 1));
+    sopra.forEach((id, i) => persona(id, Math.max(centro - 48, 24) - i * 15, cima - 1, 0));
+    if (chiuse) {                             // il montacarichi sta all'altezza dell'area scelta
+      const x = centro + p - 20;
+      scavo.fillStyle(B.cavo).fillRect(x - 5, cima, 1, Math.max(0, da(scelta) + B.piano - 52 - cima)).fillRect(x + 5, cima, 1, Math.max(0, da(scelta) + B.piano - 52 - cima));
+      if (scelta >= 0) this.pezzo('ribalta-montacarichi', x, da(scelta) + B.piano - 56, 0.5);
+    }
+    if (scelta >= 0) gruppo.forEach((id, i) => persona(id, centro - p + 16 + i * 15, da(scelta) + B.piano - 4, 0));
+    aree.forEach(({ nome, scelto }, i) => {
+      const t = this.tela(), y = da(i), l = Math.max(M.targa, this.larga(nome) + 12);
+      if (scelto) for (const [bordo, colore] of [[0, 0x14111c], [1, C.bordoVivo]]) {
+        const X = centro - p - 4 + bordo, Y = y + bordo, L = p * 2 + 8 - bordo * 2, A = B.piano - bordo * 2, s = bordo ? 2 : 1;
+        t.fillStyle(colore).fillRect(X, Y, L, s).fillRect(X, Y + A - s, L, s).fillRect(X, Y, s, A).fillRect(X + L - s, Y, s, A);
+      }
+      this.scheda(centro - Math.floor(l / 2), y + B.targa, l, 16, scelto ? C.scelta : C.scheda, scelto ? C.bordoVivo : 0x8a93bd, t);
+      this.testo(centro - Math.floor(this.larga(nome) / 2), y + B.targa + 3, nome, scelto ? C.oro : C.testo);
+    });
+    const X = centro + p + Math.floor((largo - centro - p - l) / 2), mezzo = Math.floor(alto / 2), giu = Math.min(alto - a - 4, da(aree.length) + 8 - su);
+    const frecce = aree.length < 2 ? [] : [1, -1].map((passo, i) => ({ passo, id: aree[scelta - passo]?.id, l, a, ...(accanto ? { x: X, y: mezzo - a - stacco / 2 + i * (a + stacco) } : { x: centro - l - stacco / 2 + i * (l + stacco), y: giu }) }));
+    for (const f of frecce) this.freccia(f.x, su + f.y, f);
+    return [...frecce.filter(f => f.id), ...aree.map(({ id }, i) => ({ id, x: centro - p, y: da(i) - su, l: p * 2, a: B.piano }))];
+  }
+  // Il pavimento di un'area, con il buco della rampa dopo, e due rampe di gradini contro la parete
+  scala(centro, y, i, B, chiuse) {
+    const g = this.tela(), p = B.pozzo, sotto = y + B.piano - 4, lato = i % 2 ? 1 : -1;
+    g.fillStyle(B.parete).fillRect(centro - p + 3, sotto, p * 2 - 6, 4).fillStyle(0x14111c).fillRect(centro - p + 3, sotto + 3, p * 2 - 6, 1);
+    if (chiuse) return;
+    g.fillStyle(B.gradino);
+    for (let n = 0; n < B.scala; n++) { const x = centro + lato * (p - 8 - n * 3); g.fillRect(x - 3, sotto - 3 - n * 4, 6, 2).fillRect(x + (lato > 0 ? 2 : -3), sotto - 3 - n * 4, 1, 5); }
+  }
+  // Che cosa si vede da fuori di ogni area: sagome, e una cosa sola accesa
+  dentro(id, centro, y, B, i) {
+    const g = this.tela(), base = y + B.piano - 4, scuro = B.sasso[Math.max(0, i - 1)], { lume, ferro } = B;
+    if (id === 'stazione') {                  // un treno fermo, un orologio
+      g.fillStyle(scuro).fillRect(centro - 30, base - 26, 78, 22).fillRect(centro - 36, base - 18, 6, 14);
+      g.fillStyle(lume).fillRect(centro - 24, base - 21, 9, 7).fillRect(centro - 10, base - 21, 9, 7).fillRect(centro + 18, base - 21, 9, 7);
+      g.fillStyle(0x14111c).fillRect(centro + 4, base - 21, 9, 17);
+      for (const dx of [-26, -14, 20, 34]) g.fillRect(centro + dx, base - 5, 7, 5);
+      g.fillStyle(ferro).fillRect(centro - 1, y + 28, 2, 8).fillRect(centro - 6, y + 34, 12, 12).fillStyle(0x14111c).fillRect(centro - 1, y + 36, 2, 5).fillRect(centro, y + 39, 4, 2);
+    } else if (id === 'centrale') {           // una ruota, due tubi, un filo che scende
+      g.fillStyle(ferro).fillRect(centro - 50, y + 30, 100, 3).fillRect(centro + 38, y + 30, 3, B.piano - 34).fillRect(centro - 42, y + 30, 3, 20);
+      g.fillStyle(scuro);
+      for (let r = -20; r <= 20; r++) { const m = Math.floor(Math.sqrt(400 - r * r)); g.fillRect(centro - m, base - 24 + r, m * 2, 1); }
+      g.fillStyle(B.buio[i]).fillRect(centro - 12, base - 36, 24, 24).fillStyle(scuro).fillRect(centro - 2, base - 42, 4, 36).fillRect(centro - 18, base - 26, 36, 4);
+      g.fillStyle(lume).fillRect(centro - 43, y + 50, 5, 6).fillRect(centro - 2, base - 26, 4, 4);
+    } else {                                  // le colonne, e una regge più delle altre
+      for (const dx of [-44, -20, 30]) g.fillStyle(scuro).fillRect(centro + dx, y + 28, 12, B.piano - 32).fillRect(centro + dx - 3, y + 28, 18, 5).fillRect(centro + dx - 3, base - 5, 18, 5);
+      g.fillStyle(ferro).fillRect(centro + 3, base - 30, 10, 30).fillRect(centro + 4, base - 38, 8, 8).fillRect(centro - 1, base - 46, 4, 18).fillRect(centro + 13, base - 46, 4, 18).fillRect(centro - 8, base - 50, 32, 4);
+      g.fillStyle(lume).fillRect(centro + 6, base - 35, 2, 2).fillRect(centro + 9, base - 35, 2, 2);
+    }
+  }
+  // Finite le Fondamenta il buco è pieno di pietre. Sotto, una luce
+  macerie(centro, cima, B) {
+    const g = this.tela(), p = B.pozzo;
+    for (let i = 0; i < 44; i++) {            // un mucchio, più alto in mezzo
+      const l = 12 + i * 7 % 13, a = 7 + i * 5 % 7, riga = Math.floor(i / 11), mezza = p - 4 - (3 - riga) * 13, x = centro - mezza + Math.floor(i * 0.61803 % 1 * (mezza * 2 - l)), y = cima - 24 + riga * 8 + i % 3;
+      g.fillStyle(0x14111c).fillRect(x, y, l, a).fillStyle(i % 3 ? B.parete : B.gradino).fillRect(x + 1, y + 1, l - 2, a - 2).fillStyle(B.sasso[0]).fillRect(x + 1, y + a - 3, l - 2, 2);
+    }
+    g.fillStyle(B.lume).fillRect(centro - 6, cima - 5, 8, 4).fillRect(centro - 3, cima - 1, 4, 2);
+  }
+}

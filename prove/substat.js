@@ -1,7 +1,8 @@
 // Le substat del gear: si aggiungono, si sostituiscono e si ritirano dai nani con le rune, e la Vena le dà. I numeri si leggono dai DATI. node --test prove/substat.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, creaRegole } = require('./carica')(), { gildaCresciuta } = require('./carica'), R = creaRegole(DATI), D = R.dati, SB = DATI.substat, V = DATI.vena;
-const TUTTI = Object.keys(D.personaggi), PEZZI = Object.keys(D.gear), ZONE = Object.keys(DATI.regioni), SEI = R.primiGilda.concat(DATI.gilda.quest.chi), COMPAGNI = ['chierica', 'pietra', 'gladiatrice', 'fuochista', 'assassino'];
+require('./carica').comEra(R);   // qui i salvataggi vecchi si leggono com'erano, anche oltre la gilda
+const TUTTI = Object.keys(D.personaggi), PEZZI = Object.keys(D.gear), ZONE = Object.keys(DATI.regioni).filter(id => !DATI.regioni[id].rovescio), SEI = R.primiGilda.concat(DATI.gilda.quest.chi), COMPAGNI = ['chierica', 'pietra', 'gladiatrice', 'fuochista', 'assassino'];
 const copia = x => JSON.parse(JSON.stringify(x)), vicino = (a, b, dove, scarto = 1e-9) => assert.ok(Math.abs(a - b) <= scarto, `${dove}: ${a} ${b}`);
 // Chi ha finito le zone fino a quella compresa, con il gear di quel momento
 function progressi(fino = 'tribunale', { gilda = false } = {}) {
@@ -11,7 +12,7 @@ function progressi(fino = 'tribunale', { gilda = false } = {}) {
   for (const id of COMPAGNI.slice(0, finite.length)) { p.reclute.push(id); R.scegliRecluta(p, id); }
   for (const id of Object.keys(p.livelli)) p.livelli[id] = DATI.regioni[fino].livelloMassimo || 1;
   for (const id of PEZZI) if (D.gear[id].iniziale && id in p.gear) p.gear[id] = R.livelloMassimo(p, id);
-  if (gilda) { p.oro = 1e7; p.quest = 3; p.ingaggi = [...R.capitoli]; R.costruisciGilda(p); for (const id of R.inVetrina(p)) assert.ok(R.arruola(p, id), id); gildaCresciuta(R, p); p.oro = 0; }
+  if (gilda) { p.oro = 1e7; p.quest = 3; p.ingaggi = [...R.capitoli]; require('./carica').sede(R, p); for (const id of R.inVetrina(p)) assert.ok(R.arruola(p, id), id); gildaCresciuta(R, p); p.oro = 0; }
   p.rune = 1000;
   return p;
 }
@@ -341,7 +342,7 @@ test('una Vena a metà si salva e si riprende uguale, in ogni zona e a ogni scon
 // --- Salvataggi ---
 test('substat, valori e rune si salvano e si ritrovano, anche a metà di una run', () => {
   const p = progressi(); p.gear.zannaRe = 1; [['spada', 'vita'], ['spada', 'critico'], ['zannaRe', 'cure'], ['corazza', 'difesaFissa']].forEach(([id, stat], g) => assert.ok(R.mettiSubstat(p, id, stat, undefined, SEMI[g]))); assert.ok(R.mettiSubstat(p, 'spada', 'ricarica', 0, SEMI[0])); assert.ok(R.ritiraSubstat(p, 'spada', 0, SEMI[EXTRA]));
-  assert.equal(JSON.parse(R.scriviSalvataggio(p, {})).versione, 67);
+  assert.equal(JSON.parse(R.scriviSalvataggio(p, {})).versione, 68);
   const letto = leggi(p); assert.deepEqual(letto.progressi, copia(p)); assert.ok(!('convertito' in letto)); assert.deepEqual([p.substat, p.runeUsate], [{ spada: [['ricarica', 3], ['critico', 1]], zannaRe: [['cure', 2]], corazza: [['difesaFissa', 3]] }, 5 * SB.costo + SB.ritira]);
   for (const s of [R.iniziaRun(p, 4, false, 'arena'), R.iniziaVena(p, 4)]) { for (let i = 0; i < 12; i++) avanti(s, false); const x = leggi(p, s); assert.deepEqual(x.progressi, copia(p)); assert.deepEqual(R.tutti(x.run).map(e => [e.attacco, e.pvMax]), R.tutti(s).map(e => [e.attacco, e.pvMax])); }
 });

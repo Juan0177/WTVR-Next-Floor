@@ -12,7 +12,7 @@ Object.assign(Schermate.prototype, {
   // --- Le squadre che si possono formare --------------------------------------
   // regione: dove si va. Una che vuole due squadre ha anche quella della gilda, e dove i posti sono contati si sceglie solo per lì
   diStoria(regione) {
-    const { partita: p } = this, pr = p.progressi, squadra = R.squadra(pr, regione), protagonista = id => D.personaggi[id].ruolo === 'protagonista', fuori = pr.reclute.filter(id => !squadra.includes(id)), tutta = regione && R.conMete(regione) ? pr.gilda || [] : [], gilda = tutta.length ? R.squadraGilda(pr, regione) : [], sede = tutta.filter(id => !gilda.includes(id));
+    const { partita: p } = this, pr = p.progressi, squadra = R.squadra(pr, regione), protagonista = id => D.personaggi[id].ruolo === 'protagonista', fuori = pr.reclute.filter(id => !squadra.includes(id)), tutta = regione && R.conMete(regione) && R.conSede(pr) ? pr.gilda : [], gilda = tutta.length ? R.squadraGilda(pr, regione) : [], sede = tutta.filter(id => !gilda.includes(id));
     const fatto = azione => () => { azione(); this.cambiata(); };
     // Chi ha lo stesso ruolo di uno già in squadra può solo prendere il suo posto, anche se la squadra è piena
     const suoPosto = id => squadra.find(x => x !== id && !protagonista(x) && D.personaggi[x].ruolo === D.personaggi[id].ruolo);

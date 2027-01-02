@@ -4,7 +4,7 @@ const { ASPETTO, DATI, TESTI, R, schermata, dentro } = require('./schermata'), D
 function progressi(p) {
   for (const m of [p.completate, p.vinti]) for (const id in m) m[id] = id === 'giardino' ? 0 : 1;
   p.oro = 1e6; p.quest = 3;
-  R.costruisciGilda(p);
+  require('./carica').sede(R, p);
   for (const id of SEI) assert.ok(R.arruola(p, id));
   for (const id of ['chierica', 'pietra', 'gladiatrice', 'fuochista', 'assassino']) { p.reclute.push(id); R.scegliRecluta(p, id); }
   return p;

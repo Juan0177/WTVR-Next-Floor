@@ -2,6 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, creaRegole } = require('./carica')();
 const R = creaRegole(DATI), { quante, oro, minimo, categorie } = DATI.strade, ZONA = DATI.regioni.osservatorio;
+require('./carica').comEra(R);   // qui i salvataggi vecchi si leggono com'erano, anche oltre la gilda
 
 function progressi(compagni = ['chierica', 'pietra', 'fuochista']) {
   const p = R.nuoviProgressi();

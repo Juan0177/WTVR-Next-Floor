@@ -1,12 +1,13 @@
 // Zona 9, il Pozzo: la moneta, i debiti che paga l'altra squadra, e un boss con quattro metà. node --test prove/pozzo.js
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, creaRegole } = require('./carica')(), R = creaRegole(DATI), G = DATI.gilda, SEI = require('./carica').seiGilda(DATI), Z = DATI.regioni.pozzo, M = Z.moneta;
+require('./carica').comEra(R);   // qui i salvataggi vecchi si leggono com'erano, anche oltre la gilda
 const CAPI = ['verricello', 'riflesso', 'custode'];
 function progressi() {
   const p = R.nuoviProgressi();
   for (const m of [p.completate, p.vinti]) for (const id in m) m[id] = id === 'pozzo' || CAPI.includes(id) ? 0 : 1;
   p.oro = 1e6; p.quest = 3;
-  R.costruisciGilda(p);
+  require('./carica').sede(R, p);
   for (const id of SEI) assert.ok(R.arruola(p, id), id);
   for (const id of ['chierica', 'pietra', 'gladiatrice', 'fuochista', 'assassino']) { p.reclute.push(id); R.scegliRecluta(p, id); }
   for (const id of Object.keys(p.gear)) p.gear[id] = { ...DATI.gear, ...G.gear }[id].iniziale ? 8 : 0;
@@ -268,6 +269,7 @@ test('testi: ogni nome della zona c\'è in tutte le lingue', () => {
 
 // --- Attacchi perforanti: attraversano il bersaglio e colpiscono chi sta dietro in fila ---
 const unita = (s, id) => s.eroi.find(e => e.id === id);
+const diRibalta = new Set(Object.keys(DATI.regioni).filter(R.rovescia).flatMap(R.nemiciDi));   // lì sotto le regole sono altre, e le provano le ribalta-*.js
 const perforanti = Object.keys(DATI.azioniNemici).filter(id => DATI.azioniNemici[id].perfora);
 function contro(tipo, azione, prepara = () => {}) {
   const { s } = nuova(2, conElio());
@@ -283,7 +285,7 @@ function contro(tipo, azione, prepara = () => {}) {
 const PROFONDI = ['pozzo', 'mezzanino'], nemiciDi = id => new Set(R.pianiDi(id).flatMap(p => (p.gruppi || []).flatMap(g => g.nemici)));
 test('nel Pozzo e nel Mezzanino alcuni nemici attraversano chi colpiscono, altrove nessuno', () => {
   assert.ok(perforanti.length >= 3);
-  const chi = Object.keys(DATI.nemici).filter(id => [DATI.nemici[id].schema, ...(DATI.nemici[id].atti || [])].flat().some(a => perforanti.includes(a)));
+  const chi = Object.keys(DATI.nemici).filter(id => !diRibalta.has(id)).filter(id => [DATI.nemici[id].schema, ...(DATI.nemici[id].atti || [])].flat().some(a => perforanti.includes(a)));
   for (const id of chi) assert.ok(PROFONDI.some(z => nemiciDi(z).has(id)), id);
   for (const z of PROFONDI) { const zona = nemiciDi(z), suoi = chi.filter(id => zona.has(id)); assert.ok(suoi.length >= (z === 'pozzo' ? 3 : 1) && suoi.length < zona.size, `${z}: alcuni, non tutti`); }
 });
@@ -351,7 +353,7 @@ test('prima di entrare si vede chi perfora, contro la Custode barra per barra', 
 const DB = DATI.generali.debuff;
 test('nel Pozzo ci sono nemici che rallentano e nemici che bruciano, e qualcuno nel Mezzanino, altrove solo il Mangiafuoco dell\'Arena', () => {
   for (const k of ['lento', 'scotta']) {
-    const chi = Object.keys(DATI.nemici).filter(id => [DATI.nemici[id].schema, ...(DATI.nemici[id].atti || [])].flat().some(a => DATI.azioniNemici[a][k]));
+    const chi = Object.keys(DATI.nemici).filter(id => !diRibalta.has(id)).filter(id => [DATI.nemici[id].schema, ...(DATI.nemici[id].atti || [])].flat().some(a => DATI.azioniNemici[a][k]));
     assert.ok(chi.filter(id => nemiciDi('pozzo').has(id)).length >= 2, k);
     for (const id of chi) assert.ok((id === 'mangiafuoco' && k === 'scotta') || PROFONDI.some(z => nemiciDi(z).has(id)), `${k} ${id}`);
   }

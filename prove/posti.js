@@ -1,6 +1,6 @@
 // In quanti si entra. Finché chi è stato rapito non torna: quattro per squadra nel Pozzo, nel Mezzanino e nella Stampede, con una scelta ricordata a parte da quella delle altre zone. Da quando è tornato: cinque nella squadra della storia e quattro nella gilda, ovunque. node --test prove/posti.js
 const test = require('node:test'), assert = require('node:assert/strict'), { DATI, TESTI, R, ASPETTO, schermata, dentro } = require('./schermata');
-const D = R.dati, ZONE = Object.keys(DATI.regioni), STRETTE = ZONE.filter(id => DATI.regioni[id].posti), LARGHE = ZONE.filter(id => !DATI.regioni[id].posti), GILDA = Object.keys(DATI.gilda.personaggi), LINGUE = Object.keys(TESTI), copia = x => JSON.parse(JSON.stringify(x));
+const D = R.dati, ZONE = Object.keys(DATI.regioni).filter(id => !DATI.regioni[id].rovescio), STRETTE = ZONE.filter(id => DATI.regioni[id].posti), LARGHE = ZONE.filter(id => !DATI.regioni[id].posti), GILDA = Object.keys(DATI.gilda.personaggi), LINGUE = Object.keys(TESTI), copia = x => JSON.parse(JSON.stringify(x));
 const ruolo = id => D.personaggi[id].ruolo, ids = s => s.eroi.map(e => e.id), rilegge = (p, s = null) => R.leggiSalvataggio(R.scriviSalvataggio(p, {}, s));
 // Tutto finito prima di "zona", con tutti i compagni e la gilda
 function tutto(zona, p = R.nuoviProgressi()) {
@@ -9,7 +9,8 @@ function tutto(zona, p = R.nuoviProgressi()) {
   Object.assign(p, { oro: 1e7, quest: 3, ingaggi: [...R.capitoli] }); p.stampede.vinte = 1;
   p.reclute = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].arrivo);
   for (const id of ['chierica', 'pietra', 'gladiatrice', 'fuochista']) R.scegliRecluta(p, id);
-  R.costruisciGilda(p); for (const id of GILDA) assert.ok(R.arruola(p, id), id);
+  require('./carica').sede(R, p); for (const id of GILDA) assert.ok(R.arruola(p, id), id);
+require('./carica').comEra(R);   // qui i salvataggi vecchi si leggono com'erano, anche oltre la gilda
   return p;
 }
 // Le zone strette che si vedono prima che torni chi era stato rapito. In Casa e in cima si arriva solo dopo
@@ -212,7 +213,7 @@ test('ogni zona con i posti contati dice in quanti si va, davanti alla torre e n
 test('da quando è tornato chi era stato rapito nessuna zona ha più posti suoi: cinque e quattro ovunque, e la Stampede dice quanti in ognuna', () => {
   const prepara = pr => Object.assign(pr, liberata(pr));
   for (const lingua of LINGUE) {
-    for (const zona of ZONE) { const S = pagina('squadraTorre', zona, { lingua, prepara }); assert.equal(S.formata.posti, '', zona); assert.deepEqual(S.formata.gruppi.map(g => [g.ids.length, g.posti]), R.conMete(zona) ? [[5, 5], [4, 4]] : [[5, 5]], zona); }
+    for (const zona of ZONE.filter(id => !R.rovescia(id))) { const S = pagina('squadraTorre', zona, { lingua, prepara }); assert.equal(S.formata.posti, '', zona); assert.deepEqual(S.formata.gruppi.map(g => [g.ids.length, g.posti]), R.conMete(zona) ? [[5, 5], [4, 4]] : [[5, 5]], zona); }
     const S = pagina('squadraStampede', null, { lingua, prepara }), riga = S.sq('posti.stampedeDue', { prima: 5, seconda: 4 }); assert.match(riga, /5.*4/); assert.doesNotMatch(riga, /\{|posti\./); assert.ok(testi(S).includes(riga)); assert.deepEqual(S.formata.gruppi.map(g => g.ids.length), [5, 4]);
   }
 });

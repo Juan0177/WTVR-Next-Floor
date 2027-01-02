@@ -141,7 +141,7 @@ const Musica = {
   dove(partita) {
     if (partita.inViaggio) return partita.viaggio.torna || !partita.stato ? (partita.borgo.nome ? { brano: SCALETTA.luoghi[partita.borgo.nome] || 'borgo', variante: this.suonano(partita.progressi) } : null) : this.scontro(partita.stato);   // si sente già dove si va
     const { schermate, borgo, stato } = partita, { luogo } = schermate, { pagine, luoghi, zone, attutite, sopra } = SCALETTA;
-    if (pagine[luogo]) return { brano: pagine[luogo] };
+    if (pagine[luogo] && !(partita.aRibalta && ['torre', 'daUno', 'albero', 'negozio', 'fabbro', 'gilda'].includes(luogo))) return { brano: pagine[luogo] };   // le stesse pagine, aperte a Ribalta, suonano la città
     if (partita.stanza.epilogo?.attivo) return { brano: partita.stanza.epilogo.attivo };
     if (luogo === 'riepilogo' || (luogo === 'resoconto' && ['sconfitta', 'vittoria'].includes(stato.fase))) return { brano: stato.fase === 'sconfitta' ? 'sconfitta' : 'vittoria' };
     if (luogo && !attutite.includes(luogo) && !sopra.includes(luogo) && !schermate.dallaPausa) {   // il borgo, e le pagine che si aprono da lì o dal titolo. Dalla pausa invece si sente ancora lo scontro

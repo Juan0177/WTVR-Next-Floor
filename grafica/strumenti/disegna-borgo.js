@@ -446,7 +446,8 @@ const OGGETTI = {
   tavolo(t, x, y, l, a, { piatti }) { const L = l * Q; t.pezzo(NERO, q => { for (const dx of [3, L - 6]) q.rett(x + dx, y - 8, 3, 8, '#64402a'); q.rett(x + 1, y - 17, L - 2, 11, '#a4704a'); q.rett(x + 1, y - 17, L - 2, 1, '#d8a878'); }); if (piatti) { for (const dx of [8, 23]) { t.pezzo(NERO, q => q.ellisse(x + dx, y - 12, 4, 2, '#f4f1e6')); t.rett(x + dx - 1, y - 12, 3, 1, '#c8742e'); } return; } t.pezzo(NERO, q => { q.rett(x + 8, y - 16, 13, 8, '#f0e6cc'); q.rett(x + 14, y - 16, 1, 8, '#b59a74'); }); for (const dx of [10, 16]) t.rett(x + dx, y - 14, 3, 1, '#8a8d9e'); t.rett(x + 24, y - 19, 1, 6, '#ffffff'); t.rett(x + 23, y - 14, 3, 3, '#3a3d59'); },
 };
 
-for (const nome of Object.keys(MAPPE)) for (const livello of tappeDi(nome)) {
+// citta: Ribalta, che si disegna per ultima (disegna-ribalta.js): così i disegni del borgo restano identici
+function disegnaMappa(nome, livello) {
   const m = mappaDi(nome, livello);
   const L = m.terreno[0].length * Q, A = m.terreno.length * Q, sotto = new Tela(L, A), sopra = new Tela(L, A);
   seme = 9;
@@ -471,6 +472,7 @@ for (const nome of Object.keys(MAPPE)) for (const livello of tappeDi(nome)) {
   salva(disegnoDi(nome, livello), sotto);
   salva(disegnoDi(nome, livello) + '-sopra', sopra);
 }
+for (const nome of Object.keys(MAPPE).filter(nome => !MAPPE[nome].citta)) for (const livello of tappeDi(nome)) disegnaMappa(nome, livello);
 
 /* --- Ciò che cambia durante la partita: disegni a parte, prima e dopo. La base sta in fondo, al centro ------ */
 // Secco finché non si parla con il becchino, poi del colore delle ombre
@@ -1010,3 +1012,11 @@ function carro(pieno) {
   return t;
 }
 for (const [nome, t] of [['carro', carro()], ['carro-pieno', carro(true)], ['solchi', solchi()], ['registro', registro()], ['vanga', vangaPiantata()], ['cartello-freccia', cartelloFreccia()], ['impronte', impronte()], ['fosse-piccole', fossePiccole()], ['tomba-becchino', tombaBecchino()]]) salvaIndizio(nome, t);
+
+/* --- Ribalta: terreni, oggetti, gente e cose che cambiano sono in disegna-ribalta.js --- */
+const RIBALTA = require('./disegna-ribalta.js')({ Q, NERO, caso, Tela, OGGETTI });
+Object.assign(TERRENI, RIBALTA.TERRENI);
+Object.assign(OGGETTI, RIBALTA.OGGETTI);
+for (const nome of Object.keys(MAPPE).filter(nome => MAPPE[nome].citta)) disegnaMappa(nome, 1);   // la città è la stessa a ogni tappa: cambia solo il buco, che è una cosa a parte
+for (const [nome, t] of Object.entries(RIBALTA.cose())) salva(nome, tintaDi(nome) ? t : incupisci('mappa-', t));
+for (const [nome, s] of Object.entries(RIBALTA.GENTE)) salva(`passo-ribalta-${nome}`, foglioPassi(s));

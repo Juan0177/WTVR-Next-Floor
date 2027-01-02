@@ -46,7 +46,7 @@ class Attorno {
     for (const { id, x } of messi) this[id](x, terra);
     this.riempi(vuoti, terra, messi);
     // Dove la gilda non ci sta con la sua casa, i suoi stanno attorno al fuoco sul prato
-    if (noti.includes('gilda') && !messi.some(m => m.id === 'gilda') && T.progressi.gilda) this.radura();
+    if (noti.includes('gilda') && !messi.some(m => m.id === 'gilda') && R.conSede(T.progressi)) this.radura();
     this.cielo(terra);
     this.occhi(terra);
   }
@@ -63,7 +63,7 @@ class Attorno {
   }
 
   gilda(x, terra) {
-    if (!this.T.progressi.gilda) return void this.piede('cantiere', x, terra + 14, 9);
+    if (!R.conSede(this.T.progressi)) return void this.piede('cantiere', x, terra + 14, 9);
     this.piede('gilda-accesa', x, terra + 14, 9);
     this.bivacco(x, ASPETTO.titolo.dintorni.posti.gilda.largo);
   }

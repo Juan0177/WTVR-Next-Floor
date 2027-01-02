@@ -13,18 +13,25 @@ const Salvataggio = {
       if (testo === null) return { letto: null };
       const letto = R.leggiSalvataggio(testo);
       if (letto) {
-        if (mio !== null && letto.convertito) localStorage.setItem(this.CHIAVE + '-precedente', mio);
+        if (mio !== null) this.conserva(mio, letto);
         if (mio === null) {                   // con i progressi arriva anche il collegamento a Drive: il file là è lo stesso
           const drive = localStorage.getItem(this.DEL_PROTOTIPO + '-drive');
           if (drive) localStorage.setItem(this.CHIAVE + '-drive', drive);
         }
-        return { letto, nota: mio === null ? 'grafica.copiati' : null };
+        return { letto, nota: letto.tornato ? 'grafica.tornato' : mio === null ? 'grafica.copiati' : null };
       }
       if (mio === null) return { letto: null };           // quello del prototipo resta dov'è
       localStorage.setItem(this.CHIAVE + '-illeggibile', mio);
       localStorage.removeItem(this.CHIAVE + '-drive');    // si riparte da zero: non deve coprire quello di Drive
       return { letto: null, avviso: 'villaggio.illeggibile' };
     } catch { return { letto: null, avviso: 'villaggio.nonSalva' }; }
+  },
+  // Un salvataggio convertito non si butta: com'era resta qui accanto. Quello di chi è tornato a prima della gilda ha un posto suo, che le versioni dopo non coprono
+  conserva(testo, { convertito, tornato }) {
+    try {
+      if (convertito) localStorage.setItem(this.CHIAVE + '-precedente', testo);
+      if (tornato) localStorage.setItem(this.CHIAVE + '-prima-di-ribalta', testo);
+    } catch { /* senza spazio si gioca lo stesso */ }
   },
   salva(testo) {
     if (Prova.attiva) return true;           // una prova non si conserva

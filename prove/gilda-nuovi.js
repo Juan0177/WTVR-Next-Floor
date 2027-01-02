@@ -2,6 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, traduci, creaRegole } = require('./carica')();
 const R = creaRegole(DATI), D = R.dati, G = DATI.gilda, { reazioni: REA, risonanza: RISO } = DATI.elementi, S = G.skill, P = G.passive, U = G.ulti;
+require('./carica').comEra(R);   // qui i salvataggi vecchi si leggono com'erano, anche oltre la gilda
 const DIECI = Object.keys(G.personaggi), NUOVI = DIECI.filter(id => G.personaggi[id].dopo), VECCHI = DIECI.filter(id => !NUOVI.includes(id));
 const vicino = (a, b, detto) => assert.ok(Math.abs(a - b) <= 1, `${detto ?? ''} ${a} contro ${b}`), copia = x => JSON.parse(JSON.stringify(x));
 function progressi({ nodi = [], proprie = {} } = {}) {

@@ -11,11 +11,13 @@ const VOCI_CONSIGLI = (() => {
   // Il nemico la cui prossima mossa è così
   const prossima = (p, f) => nemico(p, n => p.previsioni[n.id] && f(p.previsioni[n.id])), puo = (p, id) => R.blocco(p.stato, id) === null, in2 = p => attivo(p, 'lui') && attivo(p, 'lei');
   const minaccia = (n, p) => p.previsioni[n.id].colpi.find(c => c.cade).id, tocca = (p, id) => p.stato.attore === id;
-  const conRegola = (p, n) => R.regolaAttiva(p.stato, n), TARGHE = { pubblico: 'favore', leggi: 'leggi', debiti: 'moneta', cottimo: 'cottimo' };   // dove si legge la regola di un boss: le altre hanno una targa loro
+  const conRegola = (p, n) => R.regolaAttiva(p.stato, n), TARGHE = { pubblico: 'favore', leggi: 'leggi', debiti: 'moneta', cottimo: 'cottimo', corrente: 'corrente' };   // dove si legge la regola di un boss: le altre hanno una targa loro
   return [
     { id: 'turnoInDue', c: p => R.cambioAttore(p.stato), mostra: id => ['cambio', 'scheda:' + id] },
     { id: 'aperture', zona: 'mezzanino', c: p => { const a = p.apertura; return a?.bersaglio && !a.fatta && a.chi.includes(p.stato.attore) && nemico(p, n => n.id === a.bersaglio); }, mostra: (n, p) => ['apertura', 'nemico:' + posto(p, n), 'mosse'], valori: (n, p) => ({ ...ilNemico(n, p), chi: p.nome(p.stato.attore) }), quale: (_, p) => (p.apertura.come === 'forte' ? 'testo' : 'leggera') },
     { id: 'regola', c: p => nemico(p, n => conRegola(p, n)), mostra: (n, p) => [TARGHE[conRegola(p, n).id] || 'regola', stati(n, p)], valori: (n, p) => ({ ...ilNemico(n, p), regola: p.t(`grafica.regole.${conRegola(p, n).id}.nome`) }) },
+    { id: 'circuito', zona: 'centrale', c: p => nemico(p, n => conRegola(p, n)?.serie?.length), mostra: () => 'corrente', valori: ilNemico },
+    { id: 'accumulo', zona: 'centrale', c: p => nemico(p, n => n.carico > 0), mostra: (n, p) => [stati(n, p), sopra(n, p)], valori: (n, p) => ({ ...ilNemico(n, p), percento: Math.round(D.nemici[n.tipo].accumula * n.carico * 100) }) },
     { id: 'pericolo', zona: 'cripta', lezione: 'basi', c: p => prossima(p, i => i.colpi?.some(c => c.cade)), mostra: (n, p) => [sopra(n, p), 'scheda:' + minaccia(n, p)], valori: (n, p) => ({ ...ilNemico(n, p), chi: p.nome(minaccia(n, p)) }),
       quale: (n, p) => (attivo(p, 'lei') && R.ritardabile(n) ? 'testo' : 'senza') },
     { id: 'ulti', zona: 'cripta', lezione: 'ulti', c: p => R.coppia(p.stato).length > 1 && in2(p) && (b => b === null || (b === 'marchio' && p.energia >= D.ulti[p.stato.ulti].energia))(R.bloccoUlti(p.stato, p.stato.ulti)), mostra: (_, p) => 'ulti:' + p.stato.ulti,
@@ -34,7 +36,10 @@ const VOCI_CONSIGLI = (() => {
     { id: 'morale', c: p => eroe(p, e => e.sconforto > 0), mostra: scheda },
     { id: 'furia', c: p => { const { stato: s } = p, manca = tempo => R.furia(s, s.tempo + tempo * D.generali.durataRound); return !s.stampede && manca(0) <= 1 && [1, 2, 3].find(n => manca(n) > 1); }, mostra: () => 'turni',
       valori: (n, p) => ({ roundFuria: R.round(p.stato) + n, moltFuria: R.furia(p.stato, p.stato.tempo + n * D.generali.durataRound) }) },
+    { id: 'coincidenza', zona: 'stazione', c: p => p.orario?.reazione && !p.orario.fatta && nemico(p, n => n.id === p.orario.id), mostra: (n, p) => ['regola', stati(n, p)], valori: (n, p) => p.valoriOrario() },
+    { id: 'valigia', zona: 'stazione', c: p => nemico(p, n => n.chiusa), mostra: stati, valori: ilNemico },
     { id: 'posa', zona: 'teatro', lezione: 'teatro', c: p => nemico(p, n => n.posa && !conRegola(p, n)), mostra: stati, valori: ilNemico },
+    { id: 'regge', zona: 'fondamenta', c: p => nemico(p, n => n.regge), mostra: (n, p) => ['nemico:' + posto(p, n), stati(n, p)], valori: ilNemico },
     { id: 'scudoLuce', zona: 'osservatorio', lezione: 'scudi', c: p => nemico(p, n => n.scudo > 0 && !n.dono && !n.immune && !n.guscio), mostra: stati },
     { id: 'vetro', zona: 'castello', lezione: 'vetro', c: p => nemico(p, n => n.lastre > 0), mostra: stati },
     { id: 'leggi', zona: 'tribunale', lezione: 'leggi', c: p => p.leggi?.attive.length > 0, mostra: () => 'leggi' },
@@ -104,7 +109,7 @@ Object.assign(Partita.prototype, {
   // La prima volta che si apre una pagina: il riquadro delle spiegazioni, che si chiude con un tocco qualsiasi
   consigliaPagina(luogo, nota) {
     const id = 'pagina.' + luogo;
-    if (!nota?.apri || !Consigli.accesi || !Consigli.PAGINE.includes(luogo) || this.consigliVisti?.includes(id)) return;
+    if (!nota?.apri || !Consigli.accesi || !Consigli.PAGINE.includes(luogo) || (luogo === 'squadraTorre' && this.aRibalta) || this.consigliVisti?.includes(id)) return;
     this.vistoConsiglio(id);
     const di = 'grafica.consigli.pagine.' + luogo;
     nota.apri(id, this, { nome: this.t(di + '.nome'), testo: this.t(di + '.testo') });

@@ -7,7 +7,7 @@ const gruppi = (lista, n) => (n ? lista.flatMap((x, i) => gruppi(lista.slice(i +
 
 // Chi ha finito tutte le regioni fino a "ultima" compresa, con questi compagni in squadra
 function progressi(compagni, ultima = 'castello') {
-  const p = R.nuoviProgressi(), regioni = Object.keys(DATI.regioni);
+  const p = R.nuoviProgressi(), regioni = Object.keys(DATI.regioni).filter(id => !DATI.regioni[id].rovescio);
   for (const id of regioni.slice(0, regioni.indexOf(ultima) + 1)) p.completate[id] = 1;
   p.reclute = [...COMPAGNI];
   for (const id of compagni) assert.ok(R.scegliRecluta(p, id), id);
@@ -31,7 +31,7 @@ test('finito il Castello di vetro si entra in cinque, prima in quattro', () => {
   assert.equal(R.postoLibero(dopo), false);
   assert.equal(R.scegliRecluta(dopo, 'fuochista'), false, 'al massimo cinque');
   for (const r of ['osservatorio', 'teatro']) dopo.completate[r] = 1;   // aprono anche il Teatro e il Tribunale
-  for (const regione of Object.keys(DATI.regioni).filter(id => !R.conMete(id) && !R.soloStoria(id))) {
+  for (const regione of Object.keys(DATI.regioni).filter(id => !DATI.regioni[id].rovescio).filter(id => !R.conMete(id) && !R.soloStoria(id))) {
     const s = R.iniziaRun(dopo, 1, false, regione);
     assert.deepEqual([s.eroi.map(e => e.id), R.puntiMassimi(s)], [['lui', 'lei', 'chierica', 'pietra', 'gladiatrice'], 6], regione);
   }

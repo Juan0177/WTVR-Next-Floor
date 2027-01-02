@@ -2,7 +2,8 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, creaRegole } = require('./carica')();
 DATI.generali.critProbabilita = 0;            // niente critici: i danni sono esatti
-const R = creaRegole(DATI), G = DATI.generali, ZONE = Object.keys(DATI.regioni);
+const R = creaRegole(DATI), G = DATI.generali, ZONE = Object.keys(DATI.regioni).filter(id => !DATI.regioni[id].rovescio);
+require('./carica').comEra(R);   // qui i salvataggi vecchi si leggono com'erano, anche oltre la gilda
 const BOSS = { re: 'cripta', colosso: 'fucina', campionessa: 'arena', regina: 'castello', astronoma: 'osservatorio', impresario: 'teatro', giudice: 'tribunale', giardiniera: 'giardino', custode: 'pozzo', padrona: 'casa' };
 const COMPAGNI = ['chierica', 'pietra', 'fuochista', 'gladiatrice', 'assassino'], SEI = ['juan', 'vera', 'marina', 'selva', 'tullio', 'nerina'];
 const regola = n => DATI.nemici[n.tipo ?? n].regola, copia = x => JSON.parse(JSON.stringify(x));
@@ -12,7 +13,7 @@ function progressi(zona, finite = false) {
   const p = R.nuoviProgressi(), dopo = finite ? [] : ZONE.slice(ZONE.indexOf(zona)), capi = dopo.flatMap(r => R.pianiDi(r)).flatMap(x => (x.gruppi || []).flatMap(g => g.nemici));
   for (const id in p.completate) p.completate[id] = dopo.includes(id) ? 0 : 1;
   for (const id in p.vinti) p.vinti[id] = capi.includes(id) ? 0 : 1;
-  if (p.completate.tribunale) { Object.assign(p, { oro: 1e6, quest: 3 }); R.costruisciGilda(p); for (const id of SEI) assert.ok(R.arruola(p, id), id); }
+  if (p.completate.tribunale) { Object.assign(p, { oro: 1e6, quest: 3 }); require('./carica').sede(R, p); for (const id of SEI) assert.ok(R.arruola(p, id), id); }
   for (const id of COMPAGNI.slice(0, finite ? 5 : [0, 1, 3, 4, 4, 5, 5, 5, 5, 5][ZONE.indexOf(zona)])) { p.reclute.push(id); R.scegliRecluta(p, id); }
   for (const id in p.livelli) p.livelli[id] = DATI.regioni[zona].livelloMassimo || 35;
   return p;
@@ -46,9 +47,10 @@ const premi = (ev, n) => ev.filter(e => e.tipo === 'premioRegola' && e.id === n.
 const tolto = (ev, n) => ev.filter(e => e.tipo === 'danno' && e.id === n.id && e.premio).reduce((t, e) => t + e.valore, 0);
 const finiti = (x, dove = 's') => { if (typeof x === 'number') assert.ok(Number.isFinite(x), dove); else if (x && typeof x === 'object') for (const k in x) finiti(x[k], `${dove}.${k}`); };
 
+const diRibalta = new Set(Object.keys(DATI.regioni).filter(R.rovescia).flatMap(R.nemiciDi));   // lì sotto le regole sono altre, e le provano le ribalta-*.js
 // --- Per tutti ---
 test('ogni boss ha una regola, i numeri salgono fino a un tetto, e il suo premio c\'è', () => {
-  for (const [tipo, d] of Object.entries(DATI.nemici).filter(([, d]) => d.regola)) {
+  for (const [tipo, d] of Object.entries(DATI.nemici).filter(([id, d]) => d.regola && !diRibalta.has(id))) {
     const { id, premio, pena, errore } = d.regola;
     assert.ok(d.capo && id, tipo);
     if (id === 'debiti') assert.ok(d.regola.calma > 0 && d.regola.calma < 1, tipo); else assert.ok(Object.values(premio).every(x => x > 0), tipo);

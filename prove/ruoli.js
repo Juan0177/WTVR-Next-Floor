@@ -3,18 +3,20 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const { DATI, TESTI, creaRegole } = require('./carica')(), { tolto } = require('./carica'), VERI = require('./carica')({ animali: true }).DATI;
 DATI.generali.critProbabilita = 0;            // niente critici: i danni sono esatti
 const R = creaRegole(DATI), D = R.dati, copia = x => structuredClone(x), A = DATI.azioniNemici;
+require('./carica').comEra(R);   // qui i salvataggi vecchi si leggono com'erano, anche oltre la gilda
 const COMPAGNI = Object.keys(DATI.personaggi).filter(id => DATI.personaggi[id].ruolo !== 'protagonista');
 const RUOLI = ['tank', 'healer', 'scudi', 'controllo', 'spalla', 'parata', 'dot'];
 const NUOVI = ['portabara', 'oliatrice', 'incudine', 'polveriera', 'medica', 'mangiafuoco', 'scudiera', 'coppiera', 'damigella', 'lunaria', 'planetario', 'rammendatrice', 'buttafuori', 'prestigiatore',
   'garante', 'gendarme', 'nutrice', 'zucca', 'civetta', 'sanguisuga', 'lanterna'];
 
+const diRibalta = new Set(Object.keys(DATI.regioni).filter(R.rovescia).flatMap(R.nemiciDi));   // lì sotto le regole sono altre, e le provano le ribalta-*.js
 function progressi(nodi = []) {                // tutte le zone finite, tutti i compagni e la gilda al completo
   const p = R.nuoviProgressi();
   for (const m of [p.completate, p.vinti]) for (const id in m) m[id] = 1;
   p.quest = 3; p.stampede.vinte = 1; p.oro = 1e7;
   for (const r in DATI.regioni) for (const g of R.uniciDi(r)) p.gear[g] = 1;
   for (let id; (id = R.reclutaInArrivo(p));) R.accogli(p, id);
-  p.ingaggi = [...R.capitoli]; R.costruisciGilda(p); for (const id of Object.keys(DATI.gilda.personaggi)) R.arruola(p, id);
+  p.ingaggi = [...R.capitoli]; require('./carica').sede(R, p); for (const id of Object.keys(DATI.gilda.personaggi)) R.arruola(p, id);
   return Object.assign(p, { nodi });
 }
 // Uno scontro con questi nemici, tutti uguali nei numeri, senza vetro né scudi e all'ultima barra, e il turno di chi serve
@@ -98,7 +100,7 @@ test('smette al suo turno, quando viene sbilanciato e quando cade', () => {
 });
 test('da solo non provoca, e nemmeno quando lo stanno già facendo tutti gli altri: attacca', () => {
   const tank = NUOVI.concat('mirmillone', 'armatura', 'pupazzo', 'secchio', 'annegato', 'valigia').filter(id => DATI.nemici[id].schema.includes('provoca'));
-  assert.equal(tank.length, Object.values(DATI.nemici).filter(n => n.schema?.includes('provoca')).length);
+  assert.equal(tank.length, Object.entries(DATI.nemici).filter(([id, n]) => n.schema?.includes('provoca') && !diRibalta.has(id)).length);
   for (const id of tank) {
     assert.equal(DATI.nemici[id].ruolo, 'tank', id);
     const solo = scontro([id]), x = agisce(solo.s, solo.n1, 'provoca');
@@ -405,7 +407,7 @@ test('Auto, della storia e della gilda, colpisce chi provoca o tutti, anche quan
 });
 test('run intere in ogni zona, anche con la gilda: le intenzioni sono esatte, Auto sceglie sempre un bersaglio valido e ogni stato si rilegge', () => {
   const visti = {}, stati = {}, obbligati = { storia: 0, gilda: 0 }, tutti = Object.keys(DATI.gilda.personaggi), sei = giro => (giro % 2 ? tutti.slice(-DATI.gilda.massimo) : tutti.slice(0, DATI.gilda.massimo));   // in campo ne vanno sei: una volta i primi, una volta gli ultimi
-  for (const regione of Object.keys(DATI.regioni).filter(id => !R.conBravura(id))) for (let seme = 0; seme < 8; seme++) {
+  for (const regione of Object.keys(DATI.regioni).filter(id => !DATI.regioni[id].rovescio).filter(id => !R.conBravura(id))) for (let seme = 0; seme < 8; seme++) {
     const p = progressi(seme % 3 === 1 ? Object.keys(DATI.nodi) : []), gilda = seme % 4 === 3 && !R.conMete(regione) && !R.soloStoria(regione);
     if (!gilda) Object.assign(p, { gilda: p.gilda && p.gilda.filter(id => DATI.gilda.personaggi[id].dopo !== regione) }).completate[regione] = 0;   // chi arriva finita questa regione non c'è ancora
     for (const id of R.squadra(p).slice(2)) R.lasciaRecluta(p, id);
@@ -513,7 +515,7 @@ test('ogni nemico ha nome, nome breve, oro e un ruolo che esiste, e ogni sua mos
   for (const id of daZona) { const cura = DATI.nemici[id].schema.some(a => ['cura', 'rianima'].includes(A[a].tipo) || A[a].succhia); if (cura && !DATI.nemici[id].capo) assert.equal(DATI.nemici[id].ruolo, 'healer', id); }
 });
 test('dalla Cripta al Pozzo, dal piano 6 in poi: quasi tutti i gruppi hanno chi cura, ogni piano chi provoca, e dove si entra in cinque i nemici sono 4 o 5', () => {
-  const regioni = Object.keys(DATI.regioni), zone = regioni.slice(0, regioni.indexOf('pozzo') + 1), ha = (g, ruolo) => g.nemici.some(t => DATI.nemici[t].ruolo === ruolo);
+  const regioni = Object.keys(DATI.regioni).filter(id => !DATI.regioni[id].rovescio), zone = regioni.slice(0, regioni.indexOf('pozzo') + 1), ha = (g, ruolo) => g.nemici.some(t => DATI.nemici[t].ruolo === ruolo);
   assert.deepEqual(zone, ['cripta', 'fucina', 'arena', 'castello', 'osservatorio', 'teatro', 'tribunale', 'giardino', 'pozzo']);
   for (const zona of zone) DATI.regioni[zona].piani.forEach((piano, i) => {
     const gruppi = piano.gruppi || piano.mete?.flat(), dove = `${zona}, piano ${i + 1}`;

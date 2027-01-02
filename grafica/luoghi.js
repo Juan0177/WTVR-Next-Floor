@@ -3,11 +3,11 @@
 
    Un'area nuova è un nome in AREE, lo stesso che ha in MAPPE, e una voce in VOCI. Un luogo nuovo è una voce in quella della sua area:
      icona       una di ASPETTO.icone
-     meta        una lista: vale la prima che lì si trova. Come quelle delle quest: { torre }, { chi } una persona, { apri } una cosa da usare, { tomba }, { indizio }, oppure { verso: [mappe] } un passaggio già aperto
+     meta        una lista: vale la prima che lì si trova. Come quelle delle quest: { torre }, { buco }, { chi } una persona, { apri } una cosa da usare, { tomba }, { indizio }, oppure { verso: [mappe] } un passaggio già aperto
      ogni(p)     se sono tanti dello stesso tipo: gli id di quelli che ci sono adesso. Allora meta è una funzione dell'id, e il luogo si chiama "nome:id"
    Le parole sono in grafica.mappa di testi.js. Aggiunto a Borgo, va caricato dopo segui-quest.js */
 const Luoghi = {
-  AREE: ['borgo', 'cimitero', 'miniera', 'vena'],
+  AREE: ['borgo', 'cimitero', 'miniera', 'vena', 'ribalta'],   // Ribalta solo da quando ci si è stati: prima i suoi disegni possono non esserci
   VOCI: {
     borgo: {
       torre: { icona: 'stendardo', meta: [{ torre: true }] },
@@ -20,6 +20,7 @@ const Luoghi = {
       carro: { icona: 'cartellino', meta: [{ apri: 'ingaggi' }] },
       cimitero: { icona: 'candela', meta: [{ verso: ['cimitero'] }] },
       miniera: { icona: 'runa', meta: [{ verso: ['miniera'] }] },
+      corriera: { icona: 'stendardo', meta: [{ verso: ['ribalta'] }] },
     },
     cimitero: {
       borgo: { icona: 'casa', meta: [{ verso: ['borgo'] }] },
@@ -37,6 +38,15 @@ const Luoghi = {
       nani: { icona: 'oro', meta: [{ chi: 'minatrice' }] },
       filone: { icona: 'runa', meta: [{ apri: 'vena' }] },
     },
+    ribalta: {
+      buco: { icona: 'stendardo', meta: [{ buco: true }] },
+      sede: { icona: 'raduno', meta: [{ verso: ['ribaltaSede'] }] },
+      magazzini: { icona: 'oro', meta: [{ verso: ['ribaltaMagazzini'] }] },
+      accademia: { icona: 'radici', meta: [{ verso: ['ribaltaAccademia'] }] },
+      officina: { icona: 'calore', meta: [{ verso: ['ribaltaOfficina'] }] },
+      palestra: { icona: 'mischia', meta: [{ verso: ['ribaltaPalestra'] }] },
+      corriera: { icona: 'casa', meta: [{ verso: ['borgo'] }] },
+    },
   },
   TENTATIVI: 20, ATTESA: 300,                 // quante volte si riprende la strada, prima di lasciar perdere, e ogni quanti ms se qualcuno la chiude
 };
@@ -46,9 +56,9 @@ Object.assign(Borgo.prototype, {
   vistaDi(nome) { return nome === this.nome ? this.mappa : this.mappaOra(nome); },
   // Le aree a cui si arriva a piedi, nell'ordine di AREE
   areeNote() {
-    const viste = new Set([Luoghi.AREE[0], this.nome]);
+    const viste = new Set([this.partita.villaggio, this.nome]);
     for (const nome of viste) for (const { passaggio, chiuso } of this.passaggi(nome, this.vistaDi(nome))) if (!chiuso) viste.add(passaggio);
-    return Luoghi.AREE.filter(nome => viste.has(nome));
+    return Luoghi.AREE.filter(nome => viste.has(nome) && (nome !== 'ribalta' || this.partita.ribaltaVista));
   },
   // I luoghi di un'area: { id, area, icona, caselle, x, y }, e per una tomba anche di chi è. x e y sono il punto della mappa, in pixel, su cui poggia il segno
   luoghiDi(area) {
